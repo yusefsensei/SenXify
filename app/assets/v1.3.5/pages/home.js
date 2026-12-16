@@ -2,13 +2,13 @@ import { call } from '../api.js?v=0.0.53';
 import { escapeHtml, toast, copyToClipboard, fmtPrice } from '../utils.js?v=0.0.52';
 import { setUser } from '../state.js';
 import { hapticImpact, showConfirm, getBotUsername } from '../telegram.js?v=0.0.52';
-import { methodLabel } from '../payment-ui.js?v=0.0.75';
+import { methodLabel } from '../payment-ui.js?v=0.0.76';
 import { cancelVerifyPayment } from '../card-verify.js?v=0.0.6';
-import { walletCardHtml, bindWalletCard, updateWalletCard } from '../v2/wallet-card.js?v=9';
+import { walletCardHtml, bindWalletCard, updateWalletCard } from '../v2/wallet-card.js?v=11';
 import { productTitleHtml } from '../v2/flags.js?v=1';
 import { invoiceStats, serviceStatus, fmtFa, fmtDateFa, fmtMysqlDateFa } from '../v2/service-meta.js?v=1';
 import { displayName, initials } from '../v2/profile.js?v=1';
-import { openThemeSheet } from '../v2/theme-sheet.js?v=10';
+import { openThemeSheet } from '../v2/theme-sheet.js?v=11';
 
 function shortFaDate(unixSeconds) {
     const sec = Number(unixSeconds);

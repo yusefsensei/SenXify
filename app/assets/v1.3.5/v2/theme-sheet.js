@@ -1,4 +1,4 @@
-import { CARD_FINISHES, getCardFinish, setCardFinish, applyCardFinish } from './wallet-card.js?v=9';
+import { CARD_FINISHES, getCardFinish, setCardFinish, applyCardFinish } from './wallet-card.js?v=11';
 import { escapeHtml } from '../utils.js?v=0.0.52';
 
 const ACCENT_KEY = 'faoxima.theme.accent';
@@ -57,16 +57,40 @@ export function applySavedAccent() {
     return accent;
 }
 
+function prefersReducedMotion() {
+    try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (_) { return false; }
+}
+
 let activeSheet = null;
 
-function closeSheet() {
-    if (!activeSheet) return;
-    const { overlay, opener, onKeydown } = activeSheet;
-    activeSheet = null;
-    document.body.style.overflow = '';
-    document.removeEventListener('keydown', onKeydown);
-    overlay.remove();
-    try { opener && opener.focus(); } catch (_) { }
+function finishClose(state) {
+    if (state.finished) return;
+    state.finished = true;
+    if (state.closeTimer) clearTimeout(state.closeTimer);
+    state.overlay.remove();
+    document.removeEventListener('keydown', state.onKeydown);
+    if (activeSheet === state) {
+        activeSheet = null;
+        document.body.style.overflow = state.prevOverflow;
+        try { state.opener && state.opener.focus(); } catch (_) { }
+    }
+}
+
+function closeSheet(immediate = false) {
+    const state = activeSheet;
+    if (!state) return;
+    if (state.closing) {
+        if (immediate) finishClose(state);
+        return;
+    }
+    state.closing = true;
+    state.overlay.classList.remove('is-open');
+    state.overlay.classList.add('is-closing');
+    if (immediate || prefersReducedMotion()) {
+        finishClose(state);
+        return;
+    }
+    state.closeTimer = setTimeout(() => finishClose(state), 280);
 }
 
 function accentSwatchClass(id, active) {
@@ -91,15 +115,17 @@ function labelClass(active) {
 }
 
 export function openThemeSheet({ isAdmin = false } = {}) {
-    closeSheet();
+    closeSheet(true);
+    const opener = document.activeElement;
     const finish = getCardFinish();
     const accent = getAccent();
 
     const overlay = document.createElement('div');
+    overlay.className = 'v2-theme-overlay';
     overlay.setAttribute('role', 'presentation');
     overlay.style.cssText = 'position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;background:rgba(5,4,10,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);';
     overlay.innerHTML = `
-        <section aria-label="ظاهر برنامه" role="dialog" aria-modal="true" aria-labelledby="themeSheetTitle" class="w-full bg-surface-container border-t border-outline-variant rounded-t-2xl px-gutter-lg pt-gutter-md pb-gutter-xl shadow-2xl flex flex-col gap-gutter-md" style="max-width:420px;max-height:calc(100dvh - 32px);overflow-y:auto;">
+        <section aria-label="ظاهر برنامه" role="dialog" aria-modal="true" aria-labelledby="themeSheetTitle" class="v2-theme-sheet w-full bg-surface-container border-t border-outline-variant rounded-t-2xl px-gutter-lg pt-gutter-md pb-gutter-xl shadow-2xl flex flex-col gap-gutter-md" style="max-width:420px;max-height:calc(100dvh - 32px);overflow-y:auto;">
             <div class="w-10 h-1 rounded-full bg-outline mx-auto"></div>
 
             <header class="flex items-start justify-between gap-gutter-md">
@@ -145,8 +171,11 @@ export function openThemeSheet({ isAdmin = false } = {}) {
     `;
 
     const host = document.getElementById('app') || document.body;
-    host.appendChild(overlay);
+    const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
+    host.appendChild(overlay);
+    void overlay.offsetWidth;
+    overlay.classList.add('is-open');
 
     const onKeydown = (event) => {
         if (event.key === 'Escape') {
@@ -155,7 +184,8 @@ export function openThemeSheet({ isAdmin = false } = {}) {
         }
     };
     document.addEventListener('keydown', onKeydown);
-    activeSheet = { overlay, opener: document.activeElement, onKeydown };
+    const state = { overlay, opener, onKeydown, prevOverflow, closing: false, finished: false, closeTimer: null };
+    activeSheet = state;
 
     overlay.querySelectorAll('[data-theme]').forEach((button) => {
         button.addEventListener('click', () => {

@@ -195,6 +195,8 @@ function renderAdminPanel(host, brand) {
         if (!norm) { $hex.setAttribute('aria-invalid', 'true'); $status.textContent = 'کد رنگ شش‌رقمی معتبر وارد کن؛ مثلاً #7c5cff'; $hex.focus(); return; }
         const old = $saveLabel.textContent;
         $save.disabled = true;
+        $save.classList.add('is-loading');
+        $save.setAttribute('aria-busy', 'true');
         $saveLabel.textContent = 'در حال ذخیره…';
         try {
             const res = await call('brand_save', { method: 'POST', body: { accent: norm }, timeoutMs: 15000 });
@@ -221,6 +223,8 @@ function renderAdminPanel(host, brand) {
             toast(err.message || 'خطا در ذخیره رنگ', 'error', 4000);
         } finally {
             $save.disabled = false;
+            $save.classList.remove('is-loading');
+            $save.removeAttribute('aria-busy');
             $saveLabel.textContent = old;
         }
     });
@@ -403,6 +407,8 @@ async function renderNotificationSection(host) {
 
         const old = $saveLabel.textContent;
         $save.disabled = true;
+        $save.classList.add('is-loading');
+        $save.setAttribute('aria-busy', 'true');
         $saveLabel.textContent = 'در حال ارسال…';
         try {
             const res = await call('notification_save', { method: 'POST', body, timeoutMs: 15000 });
@@ -417,6 +423,8 @@ async function renderNotificationSection(host) {
             toast(err.message || 'خطا در ارسال اعلان', 'error', 4000);
         } finally {
             $save.disabled = false;
+            $save.classList.remove('is-loading');
+            $save.removeAttribute('aria-busy');
             $saveLabel.textContent = old;
         }
     });
@@ -487,6 +495,8 @@ function renderBrandFields(host, brand) {
         }
         const old = $saveLabel.textContent;
         $save.disabled = true;
+        $save.classList.add('is-loading');
+        $save.setAttribute('aria-busy', 'true');
         $saveLabel.textContent = 'در حال ذخیره…';
         try {
             const res = await call('brand_save', { method: 'POST', body: { mark, title }, timeoutMs: 15000 });
@@ -502,6 +512,8 @@ function renderBrandFields(host, brand) {
             toast(err.message || 'خطا در ذخیره نشان', 'error', 4000);
         } finally {
             $save.disabled = false;
+            $save.classList.remove('is-loading');
+            $save.removeAttribute('aria-busy');
             $saveLabel.textContent = old;
         }
     });

@@ -65,6 +65,8 @@ export async function transfer(view) {
 
         $feedback.innerHTML = '';
         $submit.disabled = true;
+        $submit.classList.add('is-loading');
+        $submit.setAttribute('aria-busy', 'true');
         $submit.textContent = 'در حال بررسی گیرنده…';
         try {
             const res = await call('wallet_transfer_quote', {
@@ -89,6 +91,8 @@ export async function transfer(view) {
             $feedback.innerHTML = `<div class="transfer-error" role="alert">${icon('alert')}<div><b>گیرنده بررسی نشد</b><p>${escapeHtml(msg)}</p></div></div>`;
         } finally {
             $submit.disabled = false;
+            $submit.classList.remove('is-loading');
+            $submit.removeAttribute('aria-busy');
             $submit.innerHTML = `بررسی گیرنده و ادامه ${icon('arrowLeft')}`;
         }
     });
@@ -102,6 +106,8 @@ export async function transfer(view) {
     $confirmSubmit.addEventListener('click', async () => {
         if ($confirmSubmit.disabled) return;
         $confirmSubmit.disabled = true;
+        $confirmSubmit.classList.add('is-loading');
+        $confirmSubmit.setAttribute('aria-busy', 'true');
         $confirmCancel.disabled = true;
         $feedback.innerHTML = '';
         $confirmSubmit.textContent = 'در حال انتقال…';
@@ -120,6 +126,8 @@ export async function transfer(view) {
             const msg = err instanceof ApiError ? err.message : 'خطا در انجام انتقال';
             $feedback.innerHTML = `<div class="transfer-error" role="alert">${icon('alert')}<div><b>${err instanceof ApiError ? 'انتقال انجام نشد' : 'نتیجهٔ انتقال دریافت نشد'}</b><p>${escapeHtml(err instanceof ApiError ? msg : 'برای پیگیری همین درخواست، دوباره دکمهٔ تأیید را بزن.')}</p></div></div>`;
             $confirmSubmit.disabled = false;
+            $confirmSubmit.classList.remove('is-loading');
+            $confirmSubmit.removeAttribute('aria-busy');
             $confirmCancel.disabled = false;
             $confirmSubmit.innerHTML = `${icon('refresh')} بررسی و تلاش مجدد`;
         }

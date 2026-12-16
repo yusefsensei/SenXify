@@ -3,12 +3,12 @@ import { services as servicesPage } from './pages/services.js?v=0.0.57';
 
 import { buy as buyPage, storeConfig as storeConfigPage, purchaseStates as purchaseStatesPage } from './pages/buy.js?v=0.0.86';
 import { account as accountPage } from './pages/account.js?v=0.0.56';
-import { settings as settingsPage } from './pages/settings.js?v=0.0.53';
-import { recharge as rechargePage } from './pages/recharge.js?v=0.0.83';
+import { settings as settingsPage } from './pages/settings.js?v=0.0.54';
+import { recharge as rechargePage } from './pages/recharge.js?v=0.0.84';
 import { icon } from './icons.js?v=0.0.52';
-import { methodLabel, handleInitResult } from './payment-ui.js?v=0.0.75';
+import { methodLabel, handleInitResult } from './payment-ui.js?v=0.0.76';
 import { startVerifyTracker } from './card-verify.js?v=0.0.6';
-import { applySavedAccent } from './v2/theme-sheet.js?v=10';
+import { applySavedAccent } from './v2/theme-sheet.js?v=11';
 
 applySavedAccent();
 
@@ -245,7 +245,7 @@ async function usertestPage(view) {
 let _ticketsModulePromise = null;
 function loadTicketsPage() {
     if (_ticketsModulePromise) return _ticketsModulePromise;
-    _ticketsModulePromise = import('./pages/tickets.js?v=2');
+    _ticketsModulePromise = import('./pages/tickets.js?v=3');
     return _ticketsModulePromise;
 }
 async function ticketsPage(view) {
@@ -275,7 +275,7 @@ async function historyPage(view) {
 let _transferModulePromise = null;
 function loadTransferPage() {
     if (_transferModulePromise) return _transferModulePromise;
-    _transferModulePromise = import('./pages/transfer.js?v=0.0.2');
+    _transferModulePromise = import('./pages/transfer.js?v=0.0.3');
     return _transferModulePromise;
 }
 async function transferPage(view) {
@@ -375,11 +375,18 @@ function notFound(view) {
     `;
 }
 
+function revealView(view) {
+    view.classList.remove('is-page-enter');
+    void view.offsetWidth;
+    view.classList.add('is-page-enter');
+}
+
 async function dispatch() {
     const view = document.getElementById('view');
     if (!view) return;
 
     const path = readPath();
+    view.classList.remove('is-page-enter');
 
     if (typeof currentCleanup === 'function') {
         try { currentCleanup(); } catch (_) {}
@@ -407,6 +414,7 @@ async function dispatch() {
 
     if (!matched) {
         notFound(view);
+        revealView(view);
         return;
     }
 
@@ -424,6 +432,8 @@ async function dispatch() {
             </div>
         `;
     }
+
+    revealView(view);
 
     try { window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' }); } catch (_) {}
 }

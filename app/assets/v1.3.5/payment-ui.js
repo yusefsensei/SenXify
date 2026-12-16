@@ -276,6 +276,8 @@ export function wireCardToCard(view, d, opts = {}) {
         const $label = $submit.querySelector('.receipt-submit-label');
         const oldLabel = $label.textContent;
         $submit.disabled = true;
+        $submit.classList.add('is-loading');
+        $submit.setAttribute('aria-busy', 'true');
         $pick.disabled = true;
         $label.textContent = 'در حال ارسال…';
 
@@ -325,6 +327,8 @@ export function wireCardToCard(view, d, opts = {}) {
             hapticNotify('error');
             toast(err.message || 'خطا در ارسال رسید', 'error', 5000);
             $submit.disabled = false;
+            $submit.classList.remove('is-loading');
+            $submit.removeAttribute('aria-busy');
             $pick.disabled = false;
             $label.textContent = oldLabel;
         }

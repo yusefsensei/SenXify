@@ -5,6 +5,10 @@ import { icon } from './icons.js?v=0.0.52';
 let current = null;
 let readyPromise = null;
 
+function prefersReducedMotion() {
+    try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (_) { return false; }
+}
+
 function bannerHtml(notif) {
     return `
         <div class="notice-banner" id="active-notice-banner" role="alert">
@@ -35,7 +39,11 @@ function showBanner(notif) {
 
     const close = el.querySelector('#notice-banner-close');
     close.addEventListener('click', () => {
-        el.remove();
+        if (el.classList.contains('is-leaving')) return;
+        el.classList.add('is-leaving');
+        const remove = () => el.remove();
+        if (prefersReducedMotion()) remove();
+        else setTimeout(remove, 200);
         dismiss(notif.id).then(syncBellDot);
     });
 }
@@ -87,7 +95,7 @@ function recentListHtml(notifications) {
     `).join('');
 
     return `
-        <div class="notice-overlay" id="notice-recent-overlay" role="dialog" aria-modal="true">
+        <div class="notice-overlay" id="notice-recent-overlay" role="dialog" aria-modal="true" aria-label="اعلان‌های اخیر">
             <div class="notice-recent-panel">
                 <div class="notice-recent-head">
                     <span>اعلان‌های اخیر</span>
@@ -118,14 +126,37 @@ async function showRecentList() {
     const existing = document.getElementById('notice-recent-overlay');
     if (existing) existing.remove();
 
+    const opener = document.activeElement;
     const wrap = document.createElement('div');
     wrap.innerHTML = recentListHtml(notifications);
     const overlay = wrap.firstElementChild;
     document.body.appendChild(overlay);
 
-    const close = () => overlay.remove();
+    let closing = false;
+    const finish = () => {
+        document.removeEventListener('keydown', onKeydown);
+        const wasConnected = overlay.isConnected;
+        overlay.remove();
+        if (wasConnected) { try { opener && opener.focus(); } catch (_) { } }
+    };
+    function close() {
+        if (closing) return;
+        closing = true;
+        document.removeEventListener('keydown', onKeydown);
+        overlay.classList.add('is-leaving');
+        if (prefersReducedMotion()) finish();
+        else setTimeout(finish, 200);
+    }
+    const onKeydown = (event) => {
+        if (event.key === 'Escape') {
+            event.preventDefault();
+            close();
+        }
+    };
+    document.addEventListener('keydown', onKeydown);
     overlay.querySelector('#notice-recent-close').addEventListener('click', close);
     overlay.addEventListener('click', (e) => { if (e.target === overlay) close(); });
+    try { overlay.querySelector('#notice-recent-close')?.focus(); } catch (_) { }
 
     // Marking the newest item in this list as seen is enough to clear the bell dot —
     // handleDismiss on the server only ever moves last_seen_notification_id forward, so

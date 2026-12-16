@@ -2,12 +2,12 @@ window.__FAOXIMA_APP_STARTED__ = true;
 
 import * as Telegram from './telegram.js?v=0.0.52';
 import { verify, submitPhone } from './api.js?v=0.0.53';
-import { start as startRouter } from './router.js?v=0.0.121';
+import { start as startRouter } from './router.js?v=0.0.122';
 import { getToken, clearToken } from './state.js?v=0.0.52';
-import { loadSavedTheme } from './pages/settings.js?v=0.0.52';
+import { loadSavedTheme } from './pages/settings.js?v=0.0.54';
 import { loadBrandFromServer } from './brand.js?v=0.0.53';
 import { icon } from './icons.js?v=0.0.52';
-import { initNotifications } from './notifications.js?v=0.0.52';
+import { initNotifications } from './notifications.js?v=0.0.53';
 
 window.__FAOXIMA_MODULES_OK__ = true;
 
@@ -466,10 +466,19 @@ window.addEventListener('unhandledrejection', (e) => {
 (function(){
   function clearPanel(){
     var h=document.getElementById('action-panel-host');
-    if(!h||!h.querySelector('.ico-success'))return;
-    h.innerHTML='';
-    var a=document.querySelectorAll('.action-tile.is-active');
-    for(var i=0;i<a.length;i++)a[i].classList.remove('is-active');
+    if(!h||!h.querySelector('.ico-success')||h.classList.contains('is-closing'))return;
+    var reduce=false;
+    try{reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(_){}
+    var card=h.firstElementChild;
+    var finish=function(){
+      if(card&&h.firstElementChild===card)h.innerHTML='';
+      h.classList.remove('is-closing');
+      var a=document.querySelectorAll('.action-tile.is-active');
+      for(var i=0;i<a.length;i++)a[i].classList.remove('is-active');
+    };
+    if(reduce){finish();return;}
+    h.classList.add('is-closing');
+    setTimeout(finish,190);
   }
   document.addEventListener('click',function(e){
     var h=document.getElementById('action-panel-host');

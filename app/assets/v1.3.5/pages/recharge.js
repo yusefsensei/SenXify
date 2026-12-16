@@ -1,7 +1,7 @@
 import { call, callForm } from '../api.js?v=0.0.53';
 import { escapeHtml, copyToClipboard, toast, blobToDataUrl } from '../utils.js?v=0.0.53';
 import { hapticImpact, hapticNotify, openLink } from '../telegram.js?v=0.0.52';
-import { startUrlGatewayFlow, startTonpayCustomFlow, startAtlaspayCustomFlow, stripEmoji } from '../payment-ui.js?v=0.0.75';
+import { startUrlGatewayFlow, startTonpayCustomFlow, startAtlaspayCustomFlow, stripEmoji } from '../payment-ui.js?v=0.0.76';
 import { cancelVerifyPayment } from '../card-verify.js?v=0.0.6';
 import { getToken } from '../state.js';
 

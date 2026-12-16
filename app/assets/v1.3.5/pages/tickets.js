@@ -323,6 +323,8 @@ export async function ticketNew(view) {
 
         const old = $label.textContent;
         $submit.disabled = true;
+        $submit.classList.add('is-loading');
+        $submit.setAttribute('aria-busy', 'true');
         $label.textContent = 'در حال ارسال…';
         try {
             const res = await callForm('ticket_create', {
@@ -336,6 +338,8 @@ export async function ticketNew(view) {
         } catch (err) {
             toast(err.message || 'خطا در ثبت تیکت', 'error', 4000);
             $submit.disabled = false;
+            $submit.classList.remove('is-loading');
+            $submit.removeAttribute('aria-busy');
             $label.textContent = old;
         }
     });
@@ -633,6 +637,8 @@ export async function ticketDetail(view, encodedTracking) {
                 if (text === '' && (!files || files.length === 0)) { toast('متن یا پیوست را وارد کنید', 'warn'); return; }
                 const old = $rlabel.textContent;
                 $send.disabled = true;
+                $send.classList.add('is-loading');
+                $send.setAttribute('aria-busy', 'true');
                 $rlabel.textContent = 'در حال ارسال…';
                 try {
                     const payload = { t: tracking, text };
@@ -644,6 +650,8 @@ export async function ticketDetail(view, encodedTracking) {
                 } catch (err) {
                     toast(err.message || 'خطا در ارسال', 'error', 4000);
                     $send.disabled = false;
+                    $send.classList.remove('is-loading');
+                    $send.removeAttribute('aria-busy');
                     $rlabel.textContent = old;
                 }
             });
