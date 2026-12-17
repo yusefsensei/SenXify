@@ -38,7 +38,8 @@ export function flagCodes(name) {
     const raw = String(name || '').toLowerCase();
     if (raw.includes('mtproto')) return ['FR'];
     if (/tunnel\s*7|tunnel7|tunnel pro/.test(raw)) return ['TR', 'DE', 'FR', 'PL', 'CZ', 'JP'];
-    return ['TR', 'DE', 'FR'];
+    if (/tunnel\s*3|tunnel3|tunnel/.test(raw)) return ['TR', 'DE', 'FR'];
+    return [];
 }
 
 export function flagRow(codes, cls = 'w-4 h-3') {

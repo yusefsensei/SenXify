@@ -69,7 +69,7 @@ unset($adminWebPage);
     </script>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>ورود به پنل مدیریت | فاکسیما</title>
+    <title>ورود به پنل مدیریت | SenXify</title>
     <link rel="stylesheet" href="css/theme.css?v=toman75">
     <link rel="stylesheet" href="css/ads.css?v=adtheme112">
     <style>
@@ -98,7 +98,7 @@ unset($adminWebPage);
         </div>
 
         <div class="login-body">
-            <h2>پنل مدیریت فاکسیما</h2>
+            <h2>پنل مدیریت SenXify</h2>
             <p>برای ادامه، اطلاعات حساب خود را وارد کنید.</p>
 
             <?php if (!empty($texterrr)): ?>
@@ -143,21 +143,13 @@ unset($adminWebPage);
             <div id="fxAdBanner" data-endpoint="ad_api.php" data-nonce="<?php echo htmlspecialchars((string)$_SESSION['fx_ad_nonce'], ENT_QUOTES, 'UTF-8'); ?>" hidden></div>
 
             <div class="login-social" style="display:flex; gap:10px; justify-content:center; margin-top:18px; padding-top:14px; border-top:1px solid var(--border-soft);">
-                <a href="https://t.me/faoxima" target="_blank" rel="noopener noreferrer"
-                   aria-label="کانال تلگرام فاکسیما"
-                   title="کانال تلگرام فاکسیما"
+                <a href="https://t.me/yusefsensei" target="_blank" rel="noopener noreferrer"
+                   aria-label="کانال تلگرام Yusef Sensei"
+                   title="کانال تلگرام Yusef Sensei"
                    style="display:inline-flex; align-items:center; justify-content:center; width:38px; height:38px; border-radius:var(--radius-md); background:var(--accent-soft, rgba(59,130,246,0.12)); color:var(--accent, #3b82f6); transition:transform .15s ease, background .15s ease;"
                    onmouseover="this.style.transform='translateY(-2px)';"
                    onmouseout="this.style.transform='translateY(0)';">
                     <?php echo \Faoxima\Admin\Web\Support\Icons::icon('telegram', 'svg-icon'); ?>
-                </a>
-                <a href="https://github.com/Mmd-Amir/Faoxima" target="_blank" rel="noopener noreferrer"
-                   aria-label="مخزن گیت‌هاب فاکسیما"
-                   title="مخزن گیت‌هاب فاکسیما"
-                   style="display:inline-flex; align-items:center; justify-content:center; width:38px; height:38px; border-radius:var(--radius-md); background:var(--accent-soft, rgba(59,130,246,0.12)); color:var(--accent, #3b82f6); transition:transform .15s ease, background .15s ease;"
-                   onmouseover="this.style.transform='translateY(-2px)';"
-                   onmouseout="this.style.transform='translateY(0)';">
-                    <?php echo \Faoxima\Admin\Web\Support\Icons::icon('github', 'svg-icon'); ?>
                 </a>
             </div>
 

@@ -1,9 +1,9 @@
-import { hapticImpact, hapticNotify } from '../telegram.js?v=0.0.52';
+﻿import { hapticImpact, hapticNotify } from '../telegram.js?v=0.0.52';
 import { icon } from '../icons.js?v=0.0.52';
 import { call } from '../api.js?v=0.0.53';
 import { getToken } from '../state.js';
 import { toast } from '../utils.js?v=0.0.52';
-import { applyBrand } from '../brand.js?v=0.0.52';
+import { applyBrand } from '../brand.js?v=0.0.54';
 import { applyColor, applyMode, getUserMode, THEMES as ACCENT_THEMES } from '../theme.js?v=0.0.52';
 
 const THEME_NAMES = {
@@ -449,7 +449,7 @@ function renderBrandFields(host, brand) {
         </div>
         <div class="form-row mt-sm">
             <label class="muted" style="font-size:12px" for="brand-title-input">عنوان برند در کنار نشان (۱ تا ۱۰ کاراکتر)</label>
-            <input id="brand-title-input" type="text" maxlength="10" placeholder="مثلاً Faoxima" value="${escapeAttr(brand.title || '')}" />
+            <input id="brand-title-input" type="text" maxlength="10" placeholder="مثلاً SenXify" value="${escapeAttr(brand.title || '')}" />
         </div>
         <button id="brand-save-btn" type="button" class="btn btn-primary btn-block mt-sm">
             ${icon('check', 'class="ico ico-leading"')}

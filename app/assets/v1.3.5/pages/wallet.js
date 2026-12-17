@@ -1,6 +1,6 @@
 import { call } from '../api.js?v=0.0.53';
 import { escapeHtml, toast } from '../utils.js?v=0.0.52';
-import { walletCardHtml, bindWalletCard, updateWalletCard } from '../v2/wallet-card.js?v=11';
+import { walletCardHtml, bindWalletCard, updateWalletCard } from '../v2/wallet-card.js?v=12';
 import { tomanFa, fmtMysqlDateFa } from '../v2/service-meta.js?v=1';
 
 function shortFaDate(raw) {
@@ -17,7 +17,7 @@ function faNum(value) {
 
 export async function wallet(view) {
     view.innerHTML = `
-        <div class="relative min-h-[884px] max-w-[390px] mx-auto bg-gradient-to-b from-primary-container/35 via-background to-background px-page-margin pt-gutter-lg pb-28 flex flex-col gap-gutter-lg">
+        <div class="relative min-h-[884px] mx-auto bg-gradient-to-b from-primary-container/35 via-background to-background px-page-margin pt-gutter-lg pb-28 flex flex-col gap-gutter-lg">
 
             <header class="flex items-center justify-between gap-gutter-sm">
                 <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">کیف پول</h1>

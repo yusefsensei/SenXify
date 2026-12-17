@@ -404,10 +404,10 @@
     width: 100%;
   }
   #app .max-w-\[358px\] {
-    max-width: 358px;
+    max-width: none;
   }
   #app .max-w-\[390px\] {
-    max-width: 390px;
+    max-width: none;
   }
   #app .flex-1 {
     flex: 1;
@@ -1576,7 +1576,7 @@ body[dir="rtl"] { direction: rtl; }
   z-index: 40;
   display: block;
   width: auto;
-  max-width: 358px;
+  max-width: none;
   margin: 0 auto;
   padding: 6px;
   border: 1px solid var(--color-outline-variant);

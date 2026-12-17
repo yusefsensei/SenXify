@@ -1,11 +1,11 @@
-window.__FAOXIMA_APP_STARTED__ = true;
+﻿window.__FAOXIMA_APP_STARTED__ = true;
 
 import * as Telegram from './telegram.js?v=0.0.52';
 import { verify, submitPhone } from './api.js?v=0.0.53';
 import { start as startRouter } from './router.js?v=0.0.122';
 import { getToken, clearToken } from './state.js?v=0.0.52';
-import { loadSavedTheme } from './pages/settings.js?v=0.0.54';
-import { loadBrandFromServer } from './brand.js?v=0.0.53';
+import { loadSavedTheme } from './pages/settings.js?v=0.0.55';
+import { loadBrandFromServer } from './brand.js?v=0.0.54';
 import { icon } from './icons.js?v=0.0.52';
 import { initNotifications } from './notifications.js?v=0.0.53';
 
@@ -130,7 +130,7 @@ function showInitialSkeleton() {
     const view = document.getElementById('view');
     if (!view) return;
     view.innerHTML = `
-        <div class="relative min-h-[884px] max-w-[390px] mx-auto bg-gradient-to-b from-primary-container/35 via-background to-background px-page-margin pt-gutter-lg pb-28 flex flex-col gap-gutter-md" role="status" aria-label="در حال بارگذاری">
+        <div class="relative min-h-[884px] mx-auto bg-gradient-to-b from-primary-container/35 via-background to-background px-page-margin pt-gutter-lg pb-28 flex flex-col gap-gutter-md" role="status" aria-label="در حال بارگذاری">
             <div class="h-16 rounded-xl border border-outline-variant bg-surface-container"></div>
             <div class="h-40 rounded-xl border border-outline-variant bg-surface-container"></div>
             <div class="h-24 rounded-xl border border-outline-variant bg-surface-container"></div>

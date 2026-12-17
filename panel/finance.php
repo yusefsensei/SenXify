@@ -35,7 +35,7 @@ $savedNum = (int) ($_GET['saved'] ?? 0);
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>تنظیمات مالی | پنل فاکسیما</title>
+    <title>تنظیمات مالی | پنل SenXify</title>
     <link rel="stylesheet" href="css/theme.css?v=toman75">
     <link rel="stylesheet" href="css/admin-extra.css?v=flat39">
     <script src="js/money-input.js?v=fx1" defer></script>

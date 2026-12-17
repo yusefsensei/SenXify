@@ -2,107 +2,7 @@ import { call } from '../api.js?v=0.0.53';
 import { escapeHtml, toast } from '../utils.js?v=0.0.52';
 import { hapticImpact, hapticNotify } from '../telegram.js?v=0.0.52';
 import { fmtFa } from '../v2/service-meta.js?v=1';
-import { flagRow, productTitleHtml, plainTitle } from '../v2/flags.js?v=1';
-
-const CATALOG = {
-    tunnel3: {
-        id: 'tunnel3',
-        name: 'Tunnel 🇹🇷🇩🇪🇫🇷',
-        subtitle: '۳ سرور پرسرعت',
-        durations: [
-            {
-                key: '1d',
-                label: 'یک‌روزه',
-                packages: [{ gb: 10, price: 18000 }],
-            },
-            {
-                key: '1m',
-                label: 'یک‌ماهه',
-                packages: [
-                    { gb: 10, price: 45000 },
-                    { gb: 20, price: 90000 },
-                    { gb: 30, price: 133000 },
-                    { gb: 40, price: 180000 },
-                    { gb: 50, price: 220000 },
-                    { gb: 60, price: 264000 },
-                    { gb: 70, price: 308000 },
-                    { gb: 80, price: 354000 },
-                    { gb: 90, price: 397000 },
-                    { gb: 100, price: 441000 },
-                ],
-            },
-            {
-                key: '2m',
-                label: 'دوماهه',
-                packages: [
-                    { gb: 100, price: 453000 },
-                    { gb: 120, price: 536000 },
-                    { gb: 150, price: 644000 },
-                    { gb: 180, price: 766000 },
-                    { gb: 200, price: 847000 },
-                ],
-            },
-            {
-                key: '3m',
-                label: 'سه‌ماهه',
-                note: 'قیمت‌های زیر ۳۰۰ گیگ موقتی و قابل ویرایش هستند',
-                packages: [
-                    { gb: 100, price: 413000, provisional: true },
-                    { gb: 120, price: 496000, provisional: true },
-                    { gb: 150, price: 620000, provisional: true },
-                    { gb: 180, price: 744000, provisional: true },
-                    { gb: 200, price: 827000, provisional: true },
-                    { gb: 250, price: 1033000, provisional: true },
-                    { gb: 300, price: 1240000 },
-                ],
-            },
-        ],
-    },
-    tunnel7: {
-        id: 'tunnel7',
-        name: 'Tunnel 🇹🇷🇩🇪🇫🇷🇵🇱🇨🇿🇯🇵🇫🇷',
-        subtitle: '۷ لوکیشن • فقط یک‌ماهه',
-        durations: [
-            {
-                key: '1m',
-                label: 'یک‌ماهه',
-                packages: [
-                    { gb: 10, price: 50000 },
-                    { gb: 20, price: 95000 },
-                    { gb: 30, price: 138000 },
-                    { gb: 40, price: 185000 },
-                    { gb: 50, price: 225000 },
-                    { gb: 60, price: 269000 },
-                    { gb: 70, price: 313000 },
-                    { gb: 80, price: 359000 },
-                    { gb: 90, price: 402000 },
-                    { gb: 100, price: 446000 },
-                ],
-            },
-        ],
-    },
-    mtproto: {
-        id: 'mtproto',
-        name: 'Mtproto Tunnel France 🇫🇷',
-        subtitle: 'پروکسی فرانسه • فقط یک‌ماهه',
-        durations: [
-            {
-                key: '1m',
-                label: 'یک‌ماهه',
-                packages: [
-                    { gb: 10, price: 35000 },
-                    { gb: 20, price: 65000 },
-                    { gb: 30, price: 95000 },
-                    { gb: 40, price: 120000 },
-                    { gb: 50, price: 155000 },
-                ],
-            },
-        ],
-    },
-};
-
-const DURATION_DAYS = { '1d': 1, '1m': 30, '2m': 60, '3m': 90 };
-const catalogCache = {};
+import { flagCodes, flagRow, productTitleHtml, plainTitle } from '../v2/flags.js?v=1';
 
 function faNum(value) {
     return fmtFa(Number(value) || 0, 0);
@@ -111,11 +11,7 @@ function faNum(value) {
 function parseHashParams() {
     const raw = String((typeof location !== 'undefined' && location.hash) || '');
     const idx = raw.indexOf('?');
-    return new URLSearchParams(idx >= 0 ? raw.slice(idx + 1).split('&').slice(0, 12).join('&') : '');
-}
-
-function cloneCatalog() {
-    return JSON.parse(JSON.stringify(CATALOG));
+    return new URLSearchParams(idx >= 0 ? raw.slice(idx + 1).split('&').slice(0, 16).join('&') : '');
 }
 
 function readCachedBalance() {
@@ -149,107 +45,6 @@ async function fetchBalance() {
     return readCachedBalance();
 }
 
-function panelText(panel) {
-    return `${panel?.id || ''} ${panel?.name || ''}`.toLowerCase();
-}
-
-function flagCount(text) {
-    const matches = String(text || '').match(/[\u{1F1E6}-\u{1F1FF}]{2}/gu);
-    return matches ? matches.length : 0;
-}
-
-function pickPanel(panels, productId) {
-    const list = Array.isArray(panels) ? panels.filter(Boolean) : [];
-    if (!list.length) return null;
-    const scored = list.map((panel, idx) => {
-        const text = panelText(panel);
-        const flags = flagCount(text);
-        let score = 0;
-        if (productId === 'mtproto') {
-            if (/mtproto|mt\s*proto/.test(text)) score += 100;
-            if (/پروکسی|prox/.test(text)) score += 20;
-            if (/france|فرانسه/.test(text)) score += 8;
-            if (/tunnel\s*7|tunnel7/.test(text) || flags >= 3) score -= 50;
-        } else if (productId === 'tunnel7') {
-            if (/tunnel\s*7|tunnel7|t7/.test(text)) score += 100;
-            if (/7\s*(?:مسیر|لوکیشن|location)/.test(text)) score += 60;
-            if (flags >= 3) score += 45;
-            if (/mtproto|prox|پروکسی/.test(text)) score -= 80;
-        } else {
-            if (/tunnel\s*3|tunnel3|t3/.test(text)) score += 100;
-            if (/tunnel|تونل/.test(text)) score += 30;
-            if (/mtproto|prox|پروکسی/.test(text)) score -= 80;
-            if (/tunnel\s*7|tunnel7/.test(text) || flags >= 3) score -= 60;
-        }
-        return { panel, score, idx };
-    });
-    scored.sort((a, b) => (b.score - a.score) || (a.idx - b.idx));
-    if (productId === 'tunnel3' && scored[0].score <= 0) {
-        const fallback = scored.find((s) => !/mtproto|tunnel\s*7|tunnel7|پروکسی/.test(panelText(s.panel)));
-        if (fallback) return fallback.panel;
-    }
-    return scored[0].score > 0 ? scored[0].panel : null;
-}
-
-function applyRealServices(catalogProduct, panel, services) {
-    const product = catalogProduct;
-    product.panel = panel ? { id: panel.id, name: panel.name || '' } : null;
-    const list = Array.isArray(services) ? services : [];
-    for (const duration of product.durations) {
-        const days = DURATION_DAYS[duration.key] || 0;
-        for (const pkg of duration.packages) {
-            const match = list.find((svc) => Number(svc?.time_days) === days && Number(svc?.traffic_gb) === Number(pkg.gb));
-            if (match) {
-                const realPrice = Number(match.price);
-                pkg.fallbackPrice = pkg.price;
-                if (Number.isFinite(realPrice) && realPrice >= 0) pkg.price = realPrice;
-                pkg.serviceId = String(match.id || '');
-                pkg.serviceName = String(match.name || '');
-                pkg.fx_quote = String(match.fx_quote || '');
-                pkg.real = true;
-            }
-        }
-    }
-    return product;
-}
-
-let panelsPromise = null;
-function loadPanels() {
-    if (!panelsPromise) {
-        panelsPromise = call('countries')
-            .then((res) => (Array.isArray(res?.obj) ? res.obj : []))
-            .catch(() => []);
-    }
-    return panelsPromise;
-}
-
-async function resolveProductCatalog(productId) {
-    const id = CATALOG[productId] ? productId : 'tunnel3';
-    if (catalogCache[id]) return catalogCache[id];
-    const product = cloneCatalog()[id];
-    try {
-        const panels = await loadPanels();
-        const panel = pickPanel(panels, id);
-        if (!panel) {
-            catalogCache[id] = product;
-            return product;
-        }
-        let services = [];
-        try {
-            const svcRes = await call('services', { params: { country_id: String(panel.id) } });
-            services = Array.isArray(svcRes?.obj) ? svcRes.obj : [];
-        } catch (_) { services = []; }
-        applyRealServices(product, panel, services);
-    } catch (_) { /* Keep the reference catalog when live panels are unreachable. */ }
-    catalogCache[id] = product;
-    return product;
-}
-
-function resolvedProductOrFallback(productId) {
-    const id = CATALOG[productId] ? productId : 'tunnel3';
-    return catalogCache[id] || cloneCatalog()[id];
-}
-
 function randomOperationId() {
     try {
         const bytes = crypto.getRandomValues(new Uint8Array(16));
@@ -259,700 +54,753 @@ function randomOperationId() {
     }
 }
 
-function purchasePayload(res) {
-    if (!res) return {};
-    if (res.obj && (res.obj.success !== undefined || res.obj.requires_payment !== undefined || res.obj.service)) return res.obj;
-    return res;
+function trafficLabel(gb) {
+    const n = Number(gb) || 0;
+    return n > 0 ? `${faNum(n)} گیگابایت` : 'حجم نامحدود';
+}
+
+function durationLabel(days) {
+    const n = Number(days) || 0;
+    if (n <= 0) return '';
+    if (n === 1) return 'یک‌روزه';
+    if (n === 30) return 'یک‌ماهه';
+    if (n === 60) return 'دوماهه';
+    if (n === 90) return 'سه‌ماهه';
+    if (n === 180) return 'شش‌ماهه';
+    if (n === 365) return 'یک‌ساله';
+    return `${faNum(n)} روزه`;
+}
+
+function productSpecs(product) {
+    const specs = [];
+    if (product && product.traffic_gb !== undefined && product.traffic_gb !== null) specs.push(trafficLabel(product.traffic_gb));
+    const duration = durationLabel(product?.time_days);
+    if (duration) specs.push(duration);
+    const ipLimit = Number(product?.ip_limit) || 0;
+    if (ipLimit > 0) specs.push(`${faNum(ipLimit)} کاربر هم‌زمان`);
+    return specs;
+}
+
+function specText(product) {
+    return productSpecs(product).join(' • ') || 'بسته اشتراک';
+}
+
+function panelFlagCodes(panel, products) {
+    const codes = [];
+    const names = [panel?.name, ...(Array.isArray(products) ? products.map((p) => p?.name) : [])];
+    for (const raw of names) {
+        const text = String(raw || '');
+        if (!/[\u{1F1E6}-\u{1F1FF}]{2}/u.test(text)) continue;
+        for (const code of flagCodes(text)) {
+            if (!codes.includes(code)) codes.push(code);
+        }
+    }
+    return codes;
+}
+
+function panelTitle(panel) {
+    return plainTitle(panel?.name) || String(panel?.id || 'پنل');
+}
+
+async function loadStore() {
+    const panelsRes = await call('countries');
+    const panels = Array.isArray(panelsRes?.obj) ? panelsRes.obj.filter(Boolean) : [];
+    if (!panels.length) return [];
+    const groups = await Promise.all(panels.map(async (panel) => {
+        try {
+            const svcRes = await call('services', { params: { country_id: String(panel.id) } });
+            const products = Array.isArray(svcRes?.obj) ? svcRes.obj.filter(Boolean) : [];
+            return { panel, products };
+        } catch (_) {
+            return { panel, products: [] };
+        }
+    }));
+    return groups.filter((group) => group.products.length > 0);
+}
+
+function resolveSelection(groups, params) {
+    const panelKey = String(params.get('panel') || params.get('country_id') || '');
+    const panelNameKey = String(params.get('panel_name') || '');
+    const serviceKey = String(params.get('service') || params.get('service_id') || params.get('product') || '');
+    const productNameKey = String(params.get('product_name') || '');
+
+    let group = null;
+    if (panelKey) group = groups.find((g) => String(g.panel.id) === panelKey) || null;
+    if (!group && panelNameKey) group = groups.find((g) => String(g.panel.name) === panelNameKey) || null;
+    if (!group && (serviceKey || productNameKey)) {
+        group = groups.find((g) => g.products.some((p) => String(p.id) === serviceKey || (productNameKey && String(p.name) === productNameKey))) || null;
+    }
+    if (!group) group = groups[0];
+
+    let product = null;
+    if (serviceKey) product = group.products.find((p) => String(p.id) === serviceKey) || null;
+    if (!product && productNameKey) {
+        const wanted = plainTitle(productNameKey);
+        product = group.products.find((p) => String(p.name) === productNameKey)
+            || group.products.find((p) => plainTitle(p.name) === wanted)
+            || group.products.find((p) => plainTitle(p.name) && wanted.includes(plainTitle(p.name)))
+            || null;
+    }
+    if (!product) product = group.products[0];
+
+    return { panel: group.panel, product, products: group.products };
+}
+
+function purchaseData(res) {
+    const envelope = res && typeof res === 'object' ? res : {};
+    const obj = envelope.obj && typeof envelope.obj === 'object' ? envelope.obj : {};
+    return { ...envelope, ...obj };
+}
+
+function directBuyData(value) {
+    if (!value || typeof value !== 'object') return null;
+    if (value.requires_payment) return value;
+    if (value.data && typeof value.data === 'object') {
+        if (value.data.requires_payment) return value.data;
+        if (value.data.obj && typeof value.data.obj === 'object' && value.data.obj.requires_payment) return value.data.obj;
+    }
+    if (value.obj && typeof value.obj === 'object' && value.obj.requires_payment) return value.obj;
+    return null;
+}
+
+function goToDirectPayment(pay) {
+    const amountDue = Math.max(1, Math.round(Number(pay?.amount_due) || 0));
+    const qs = new URLSearchParams();
+    qs.set('amount', String(amountDue));
+    if (pay?.checkout_id) qs.set('checkout_id', String(pay.checkout_id));
+    if (pay?.username) qs.set('purchase_username', String(pay.username));
+    if (pay?.order_id) qs.set('order_id', String(pay.order_id));
+    window.location.hash = `#/recharge?${qs.toString()}`;
+}
+
+function storeHeaderHtml(balance) {
+    const balanceText = balance !== null && balance !== undefined ? `${faNum(balance)} تومان` : '—';
+    return `
+        <header class="sx-store-head">
+            <div class="sx-store-title">
+                <span class="sx-eyebrow"><span class="material-symbols-outlined" aria-hidden="true">storefront</span> SenXify Store</span>
+                <h1>فروشگاه</h1>
+                <p>پنل‌ها و بسته‌های فعال، با مشخصات و قیمت واقعی</p>
+            </div>
+            <a href="#/wallet" class="sx-wallet-pill" aria-label="موجودی کیف پول">
+                <span class="material-symbols-outlined" aria-hidden="true">account_balance_wallet</span>
+                <span id="storeBalance" class="tabular-nums">${escapeHtml(balanceText)}</span>
+            </a>
+        </header>
+    `;
+}
+
+function storeLoadingHtml(balance) {
+    return `
+        <div class="sx-store">
+            ${storeHeaderHtml(balance)}
+            <section class="sx-card sx-loading-card">
+                <span class="sx-spinner" aria-hidden="true"></span>
+                <span>در حال دریافت پنل‌ها و محصولات فروشگاه…</span>
+            </section>
+        </div>
+    `;
+}
+
+function storeErrorHtml(message) {
+    return `
+        <div class="sx-store">
+            ${storeHeaderHtml(readCachedBalance())}
+            <section class="sx-card sx-empty-card">
+                <div class="sx-empty-icon"><span class="material-symbols-outlined">cloud_off</span></div>
+                <h2>دریافت فروشگاه ممکن نشد</h2>
+                <p>${escapeHtml(message || 'اتصال به سرور برقرار نشد. لطفاً دوباره تلاش کنید.')}</p>
+                <button type="button" id="sxStoreRetry" class="sx-btn sx-btn-primary">تلاش مجدد</button>
+            </section>
+        </div>
+    `;
+}
+
+function productRowHtml(panel, product) {
+    const price = Number(product?.price) || 0;
+    const specs = productSpecs(product);
+    return `
+        <a class="sx-product-row" href="#/buy/config?panel=${encodeURIComponent(String(panel.id))}&service=${encodeURIComponent(String(product.id))}">
+            <div class="sx-product-main">
+                <div class="sx-product-name">${productTitleHtml(product.name || 'بسته اشتراک', 'w-3.5 h-2.5')}</div>
+                <div class="sx-product-meta">
+                    ${specs.map((spec) => `<span>${escapeHtml(spec)}</span>`).join('')}
+                </div>
+            </div>
+            <div class="sx-product-price">
+                <span>${faNum(price)}</span>
+                <small>تومان</small>
+            </div>
+            <span class="sx-product-arrow material-symbols-outlined" aria-hidden="true">chevron_left</span>
+        </a>
+    `;
+}
+
+function panelCardHtml(group) {
+    const { panel, products } = group;
+    const flags = panelFlagCodes(panel, products);
+    return `
+        <section class="sx-panel-card" data-panel-id="${escapeHtml(String(panel.id))}">
+            <header class="sx-panel-head">
+                <div class="sx-panel-icon"><span class="material-symbols-outlined" aria-hidden="true">public</span></div>
+                <div class="sx-panel-copy">
+                    <h2>${escapeHtml(panelTitle(panel))}</h2>
+                    <div class="sx-panel-sub">
+                        ${flags.length ? flagRow(flags, 'w-4 h-3') : ''}
+                        <span>${faNum(products.length)} بسته فعال</span>
+                    </div>
+                </div>
+                <span class="sx-panel-badge">فعال</span>
+            </header>
+            <div class="sx-product-list">
+                ${products.map((product) => productRowHtml(panel, product)).join('')}
+            </div>
+        </section>
+    `;
 }
 
 export async function buy(view) {
-    view.innerHTML = `
-        <div class="relative min-h-[884px] max-w-[390px] mx-auto bg-gradient-to-b from-primary-container/35 via-background to-background px-page-margin pt-gutter-lg pb-28 flex flex-col gap-gutter-lg">
-
-            <!-- Header -->
-            <header class="flex items-center justify-between gap-gutter-sm">
-                <div>
-                    <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">فروشگاه</h1>
-                    <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">خرید از کیف پول، تحویل فوری</p>
-                </div>
-                <a href="#/wallet" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-surface-container border border-outline-variant text-on-surface hover:border-primary/60 transition-colors duration-state-change">
-                    <span class="material-symbols-outlined text-title-sm text-secondary">account_balance_wallet</span>
-                    <span id="storeBalance" data-design-text-token="label-md" class="font-label text-label-md tabular-nums">—</span>
-                </a>
-            </header>
-
-            <!-- Compact 2-column product grid -->
-            <main class="grid grid-cols-2 gap-gutter-sm">
-                <article data-store-product="tunnel3" data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-surface-container border border-primary/50 rounded-xl p-gutter-md flex flex-col justify-between gap-gutter-sm shadow-lg shadow-primary/10">
-                    <div class="flex flex-col gap-gutter-sm">
-                        <div class="flex items-center justify-between gap-gutter-xs">
-                            <div class="w-9 h-9 rounded-lg bg-primary text-on-primary flex items-center justify-center shadow-md shadow-primary/30">
-                                <span class="material-symbols-outlined text-title-md">bolt</span>
-                            </div>
-                            <span class="px-gutter-sm py-0.5 rounded-full bg-primary-container text-on-primary-container font-label text-label-md">پرفروش</span>
-                        </div>
-
-                        <div class="flex flex-col gap-1">
-                            <h2 data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Tunnel</h2>
-                            ${flagRow(['TR', 'DE', 'FR'])}
-                        </div>
-                    </div>
-
-                    <footer class="pt-gutter-sm border-t border-outline-variant flex flex-col gap-gutter-sm">
-                        <div class="flex items-baseline justify-between">
-                            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">از</span>
-                            <span data-store-start data-design-text-token="title-sm" class="font-title text-title-sm text-secondary tabular-nums">۱۸,۰۰۰ تومان</span>
-                        </div>
-                        <a href="#/buy/config?product=tunnel3" data-store-cta class="w-full py-gutter-xs px-gutter-sm rounded-md bg-primary text-on-primary text-center font-label text-label-md shadow-md shadow-primary/30 hover:opacity-95 active:scale-95 transition-transform duration-state-change">پیکربندی و خرید</a>
-                    </footer>
-                </article>
-
-                <article data-store-product="tunnel7" data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-surface-container border border-outline-variant rounded-xl p-gutter-md flex flex-col justify-between gap-gutter-sm">
-                    <div class="flex flex-col gap-gutter-sm">
-                        <div class="flex items-center justify-between gap-gutter-xs">
-                            <div class="w-9 h-9 rounded-lg bg-surface-container-high border border-outline-variant text-secondary flex items-center justify-center">
-                                <span class="material-symbols-outlined text-title-md">public</span>
-                            </div>
-                            <span class="px-gutter-sm py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-label text-label-md">یک‌ماهه</span>
-                        </div>
-
-                        <div class="flex flex-col gap-1">
-                            <h2 data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Tunnel Pro</h2>
-                            ${flagRow(['TR', 'DE', 'FR', 'PL', 'CZ', 'JP'], 'w-3.5 h-2.5')}
-                        </div>
-                    </div>
-
-                    <footer class="pt-gutter-sm border-t border-outline-variant flex flex-col gap-gutter-sm">
-                        <div class="flex items-baseline justify-between">
-                            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">از</span>
-                            <span data-store-start data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface tabular-nums">۵۰,۰۰۰ تومان</span>
-                        </div>
-                        <a href="#/buy/config?product=tunnel7" data-store-cta class="w-full py-gutter-xs px-gutter-sm rounded-md bg-surface-container-high border border-outline-variant text-on-surface text-center font-label text-label-md hover:border-primary/60 active:scale-95 transition-transform duration-state-change">انتخاب بسته</a>
-                    </footer>
-                </article>
-
-                <article data-store-product="mtproto" data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-surface-container border border-outline-variant rounded-xl p-gutter-md flex flex-col justify-between gap-gutter-sm">
-                    <div class="flex flex-col gap-gutter-sm">
-                        <div class="flex items-center justify-between gap-gutter-xs">
-                            <div class="w-9 h-9 rounded-lg bg-secondary-container text-on-secondary-container flex items-center justify-center">
-                                <span class="material-symbols-outlined text-title-md">send</span>
-                            </div>
-                            <span class="px-gutter-sm py-0.5 rounded-full bg-surface-container-high text-on-surface font-label text-label-md">یک‌ماهه</span>
-                        </div>
-
-                        <div class="flex flex-col gap-1">
-                            <h2 data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Mtproto France</h2>
-                            <div class="flex items-center gap-1">
-                                ${flagRow(['FR'])}
-                                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">فرانسه</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <footer class="pt-gutter-sm border-t border-outline-variant flex flex-col gap-gutter-sm">
-                        <div class="flex items-baseline justify-between">
-                            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">از</span>
-                            <span data-store-start data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface tabular-nums">۳۵,۰۰۰ تومان</span>
-                        </div>
-                        <a href="#/buy/config?product=mtproto" data-store-cta class="w-full py-gutter-xs px-gutter-sm rounded-md bg-surface-container-high border border-outline-variant text-on-surface text-center font-label text-label-md hover:border-primary/60 active:scale-95 transition-transform duration-state-change">انتخاب بسته</a>
-                    </footer>
-                </article>
-            </main>
-        </div>
-    `;
-
-    const cached = readCachedBalance();
-    const balanceEl = view.querySelector('#storeBalance');
-
-    // Whole card opens the product; the inner CTA keeps its own link.
-    view.querySelectorAll('[data-store-product]').forEach((card) => {
-        const open = () => {
-            const cta = card.querySelector('[data-store-cta]');
-            if (!cta || cta.getAttribute('aria-disabled') === 'true') return;
-            const target = cta.getAttribute('href') || cta.getAttribute('data-fx-route') || '';
-            if (target) location.hash = target;
-        };
-        card.classList.add('cursor-pointer');
-        card.setAttribute('role', 'link');
-        card.setAttribute('tabindex', '0');
-        card.addEventListener('click', (event) => {
-            if (event.target.closest('[data-store-cta]')) return;
-            open();
-        });
-        card.addEventListener('keydown', (event) => {
-            if (event.key !== 'Enter' && event.key !== ' ') return;
-            event.preventDefault();
-            open();
-        });
-    });
-    if (balanceEl && cached !== null) balanceEl.textContent = `${faNum(cached)} تومان`;
-    const balance = await fetchBalance();
-    if (balanceEl && balance !== null && balance !== undefined) {
-        balanceEl.textContent = `${faNum(balance)} تومان`;
-    } else if (balanceEl && cached === null) {
-        balanceEl.textContent = '۰ تومان';
+    view.innerHTML = storeLoadingHtml(readCachedBalance());
+    let groups;
+    let balance;
+    try {
+        [groups, balance] = await Promise.all([loadStore(), fetchBalance()]);
+    } catch (err) {
+        if (!view.isConnected) return;
+        view.innerHTML = storeErrorHtml(String(err?.message || ''));
+        view.querySelector('#sxStoreRetry')?.addEventListener('click', () => buy(view));
+        return;
     }
-
-    // Live catalog: cheapest available package per product, sold-out cards disabled.
-    await Promise.all(Object.keys(CATALOG).map((id) => resolveProductCatalog(id)));
     if (!view.isConnected) return;
-    Object.keys(CATALOG).forEach((id) => {
-        const card = view.querySelector(`[data-store-product="${id}"]`);
-        if (!card) return;
-        const product = resolvedProductOrFallback(id);
-        const live = product.durations.flatMap((d) => d.packages).filter((pkg) => pkg.serviceId);
-        const priceEl = card.querySelector('[data-store-start]');
-        const cta = card.querySelector('[data-store-cta]');
-        if (!live.length) {
-            if (priceEl) priceEl.textContent = 'ناموجود';
-            card.classList.add('opacity-60');
-            if (cta) {
-                cta.classList.add('pointer-events-none', 'opacity-50');
-                cta.setAttribute('aria-disabled', 'true');
-                cta.setAttribute('tabindex', '-1');
-            }
-            return;
-        }
-        if (priceEl) {
-            const min = Math.min(...live.map((pkg) => Number(pkg.price) || 0));
-            priceEl.textContent = `${faNum(min)} تومان`;
-        }
-    });
-}
 
-export async function storeConfig(view) {
-    const params = parseHashParams();
-    const initialProduct = CATALOG[params.get('product')] ? params.get('product') : 'tunnel3';
-
-    let activeProductId = initialProduct;
-    let activeDurationIdx = 0;
-    let activePkgIdx = 0;
-    let balance = readCachedBalance() ?? 0;
-
-    function loadingHtml() {
-        return `
-            <div class="relative min-h-[884px] max-w-[390px] mx-auto bg-gradient-to-b from-primary-container/30 via-background to-background px-page-margin pt-gutter-lg pb-12 flex flex-col gap-gutter-lg">
-                <header class="flex items-center justify-between gap-gutter-sm">
-                    <a href="#/buy" aria-label="بازگشت به فروشگاه" class="w-10 h-10 rounded-full bg-surface-container border border-outline-variant flex items-center justify-center text-on-surface hover:bg-surface-container-high">
-                        <span class="material-symbols-outlined text-title-md">chevron_right</span>
-                    </a>
-                    <h1 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">پیکربندی اشتراک</h1>
-                    <div class="w-10"></div>
-                </header>
-                <section class="bg-surface-container border border-outline-variant rounded-xl p-gutter-lg flex items-center justify-center">
-                    <span class="font-body text-body-sm text-on-surface-variant">در حال بارگذاری کاتالوگ…</span>
+    if (!groups.length) {
+        view.innerHTML = `
+            <div class="sx-store">
+                ${storeHeaderHtml(balance)}
+                <section class="sx-card sx-empty-card">
+                    <div class="sx-empty-icon"><span class="material-symbols-outlined">inventory_2</span></div>
+                    <h2>هنوز محصولی برای فروش ثبت نشده است</h2>
+                    <p>در حال حاضر هیچ پنل فعالی با محصول قابل خرید وجود ندارد. پس از افزودن پنل و محصول در تنظیمات ربات، محصولات به‌صورت خودکار همین‌جا نمایش داده می‌شوند.</p>
+                    <div class="sx-empty-actions">
+                        <a href="#/wallet" class="sx-btn sx-btn-primary">کیف پول</a>
+                        <a href="#/guide" class="sx-btn sx-btn-secondary">راهنما</a>
+                    </div>
                 </section>
             </div>
         `;
+        return;
     }
 
-    view.innerHTML = loadingHtml();
-
-    const productPromise = resolveProductCatalog(initialProduct);
-    const balancePromise = fetchBalance();
-    const [balanceRes] = await Promise.all([balancePromise, productPromise]);
-    if (balanceRes !== null && balanceRes !== undefined) balance = Number(balanceRes) || 0;
-
     view.innerHTML = `
-        <div class="relative min-h-[884px] max-w-[390px] mx-auto bg-gradient-to-b from-primary-container/30 via-background to-background px-page-margin pt-gutter-lg pb-12 flex flex-col gap-gutter-lg">
-
-            <!-- Contextual Task Header -->
-            <header class="flex items-center justify-between gap-gutter-sm">
-                <a href="#/buy" aria-label="بازگشت به فروشگاه" class="w-10 h-10 rounded-full bg-surface-container border border-outline-variant flex items-center justify-center text-on-surface hover:bg-surface-container-high">
-                    <span class="material-symbols-outlined text-title-md">chevron_right</span>
-                </a>
-                <h1 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">پیکربندی اشتراک</h1>
-                <div class="w-10"></div>
-            </header>
-
-            <!-- Product Selector Pills -->
-            <section aria-label="انتخاب سرویس" class="flex flex-col gap-gutter-sm">
-                <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">سرویس انتخابی</span>
-                <div id="productTabs" class="grid grid-cols-1 gap-gutter-sm"></div>
-            </section>
-
-            <!-- 1. Duration Selection -->
-            <section aria-label="انتخاب مدت زمان" class="flex flex-col gap-gutter-sm">
-                <div class="flex items-center justify-between">
-                    <h2 data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">۱. مدت زمان اشتراک</h2>
-                    <span id="durationNote" data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant"></span>
-                </div>
-                <div id="durationList" role="tablist" class="grid gap-gutter-xs p-1 rounded-md bg-surface-container border border-outline-variant"></div>
-            </section>
-
-            <!-- 2. Traffic Volume Selection -->
-            <section aria-label="انتخاب حجم ترافیک" class="flex flex-col gap-gutter-sm">
-                <div class="flex items-center justify-between">
-                    <h2 data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">۲. حجم ترافیک</h2>
-                    <span id="tierNote" data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant"></span>
-                </div>
-                <div id="trafficGrid" class="grid grid-cols-2 gap-gutter-sm"></div>
-            </section>
-
-            <!-- 3. Order Summary & Balance -->
-            <section aria-label="خلاصه سفارش" class="bg-surface-container border border-outline-variant rounded-xl p-gutter-lg flex flex-col gap-gutter-md">
-                <h2 data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">خلاصه سفارش</h2>
-                <div class="flex flex-col gap-gutter-sm text-body-sm">
-                    <div class="flex items-center justify-between">
-                        <span class="text-on-surface-variant">سرویس</span>
-                        <span id="summaryProduct" class="text-on-surface font-title text-title-sm"></span>
-                    </div>
-                    <div class="flex items-center justify-between">
-                        <span class="text-on-surface-variant">مدت و حجم</span>
-                        <span id="summarySpec" class="text-on-surface tabular-nums"></span>
-                    </div>
-                    <div class="flex items-center justify-between">
-                        <span class="text-on-surface-variant">موجودی کیف پول</span>
-                        <span id="summaryBalance" class="text-secondary tabular-nums"></span>
-                    </div>
-                </div>
-
-                <div class="pt-gutter-sm border-t border-outline-variant flex items-center justify-between">
-                    <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">مبلغ قابل پرداخت</span>
-                    <span id="summaryPrice" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface tabular-nums"></span>
-                </div>
-
-                <!-- Insufficient Balance Warning (shown dynamically when price > balance) -->
-                <div id="insufficientAlert" hidden class="rounded-md bg-error-container text-on-error-container px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-sm">
-                    <span data-design-text-token="body-sm" class="font-body text-body-sm">موجودی کیف پول برای این بسته کافی نیست.</span>
-                    <a href="#/wallet" class="font-label text-label-md underline whitespace-nowrap">شارژ کیف پول</a>
-                </div>
-
-                <div id="unavailableAlert" hidden class="rounded-md bg-warning-container text-on-warning-container px-gutter-md py-gutter-sm font-body text-body-sm">
-                    این بسته در فروشگاه فعال نیست. لطفاً بسته یا مدت دیگری انتخاب کنید.
-                </div>
-
-                <a id="confirmPurchaseBtn" href="#/buy/states" class="w-full py-gutter-md px-gutter-lg rounded-md bg-primary text-on-primary text-center font-label text-label-lg shadow-lg shadow-primary/30 hover:opacity-95 active:scale-95 transition-transform duration-state-change">
-                    <span data-design-text-token="label-lg">تایید و خرید اشتراک</span>
-                </a>
-            </section>
-
+        <div class="sx-store">
+            ${storeHeaderHtml(balance)}
+            <main class="sx-panel-grid" aria-label="پنل‌ها و محصولات فروشگاه">
+                ${groups.map((group) => panelCardHtml(group)).join('')}
+            </main>
         </div>
     `;
+}
 
-    const productTabs = view.querySelector('#productTabs');
-    const durationList = view.querySelector('#durationList');
-    const trafficGrid = view.querySelector('#trafficGrid');
-    const durationNote = view.querySelector('#durationNote');
-    const tierNote = view.querySelector('#tierNote');
-    const summaryProduct = view.querySelector('#summaryProduct');
-    const summarySpec = view.querySelector('#summarySpec');
-    const summaryBalance = view.querySelector('#summaryBalance');
-    const summaryPrice = view.querySelector('#summaryPrice');
-    const insufficientAlert = view.querySelector('#insufficientAlert');
-    const unavailableAlert = view.querySelector('#unavailableAlert');
-    const confirmBtn = view.querySelector('#confirmPurchaseBtn');
+function successHtml(service, product, panel) {
+    const username = String(service?.username || '');
+    const serviceLink = username ? `#/services/${encodeURIComponent(username)}` : '#/services';
+    return `
+        <div class="sx-store">
+            <header class="sx-config-head">
+                <a href="#/buy" class="sx-icon-btn" aria-label="بازگشت به فروشگاه">
+                    <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span>
+                </a>
+                <div class="sx-config-title">
+                    <span class="sx-eyebrow">SenXify Store</span>
+                    <h1>سفارش تکمیل شد</h1>
+                </div>
+            </header>
+            <section class="sx-card sx-success-card">
+                <div class="sx-success-icon"><span class="material-symbols-outlined" aria-hidden="true">check_circle</span></div>
+                <h2>اشتراک با موفقیت فعال شد</h2>
+                <p>${escapeHtml(plainTitle(product?.name) || 'بسته انتخابی')} روی پنل ${escapeHtml(panelTitle(panel))} آماده اتصال است.</p>
+                ${username ? `<div class="sx-success-user">نام کاربری سرویس: <code dir="ltr">${escapeHtml(username)}</code></div>` : ''}
+                <div class="sx-success-actions">
+                    <a href="${serviceLink}" class="sx-btn sx-btn-primary sx-btn-block">مشاهده سرویس و اتصال</a>
+                    <a href="#/buy" class="sx-btn sx-btn-secondary sx-btn-block">خرید اشتراک دیگر</a>
+                    <a href="#/services" class="sx-btn sx-btn-ghost sx-btn-block">سرویس‌های من</a>
+                </div>
+            </section>
+        </div>
+    `;
+}
+
+function configLoadingHtml(balance) {
+    return `
+        <div class="sx-store">
+            <header class="sx-config-head">
+                <a href="#/buy" class="sx-icon-btn" aria-label="بازگشت به فروشگاه">
+                    <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span>
+                </a>
+                <div class="sx-config-title">
+                    <span class="sx-eyebrow">SenXify Store</span>
+                    <h1>تکمیل خرید</h1>
+                </div>
+                <a href="#/wallet" class="sx-wallet-pill" aria-label="موجودی کیف پول">
+                    <span class="material-symbols-outlined" aria-hidden="true">account_balance_wallet</span>
+                    <span class="tabular-nums">${escapeHtml(balance !== null && balance !== undefined ? `${faNum(balance)} تومان` : '—')}</span>
+                </a>
+            </header>
+            <section class="sx-card sx-loading-card">
+                <span class="sx-spinner" aria-hidden="true"></span>
+                <span>در حال بارگذاری اطلاعات فروشگاه…</span>
+            </section>
+        </div>
+    `;
+}
+
+export async function storeConfig(view) {
+    view.innerHTML = configLoadingHtml(readCachedBalance());
+    let groups;
+    let balance;
+    try {
+        [groups, balance] = await Promise.all([loadStore(), fetchBalance()]);
+    } catch (err) {
+        if (!view.isConnected) return;
+        view.innerHTML = storeErrorHtml(String(err?.message || ''));
+        view.querySelector('#sxStoreRetry')?.addEventListener('click', () => storeConfig(view));
+        return;
+    }
+    if (!view.isConnected) return;
+    if (!groups.length) {
+        view.innerHTML = `
+            <div class="sx-store">
+                ${storeHeaderHtml(balance)}
+                <section class="sx-card sx-empty-card">
+                    <div class="sx-empty-icon"><span class="material-symbols-outlined">inventory_2</span></div>
+                    <h2>محصولی برای خرید وجود ندارد</h2>
+                    <p>پنل‌ها و محصولات فعال از تنظیمات ربات خوانده می‌شوند. در حال حاضر محصول قابل خریدی ثبت نشده است.</p>
+                    <a href="#/buy" class="sx-btn sx-btn-secondary">بازگشت به فروشگاه</a>
+                </section>
+            </div>
+        `;
+        return;
+    }
+
+    const params = parseHashParams();
+    const initial = resolveSelection(groups, params);
+    let panel = initial.panel;
+    let product = initial.product;
+    let products = initial.products;
+    let balanceValue = balance !== null && balance !== undefined ? Number(balance) || 0 : 0;
+    let discountInput = '';
+    let discount = null;
+    let discountError = '';
+    let discountBusy = false;
+    let customUsername = '';
+    let errorMessage = '';
+    let busy = false;
+    let operationId = randomOperationId();
+
+    function syncUrl() {
+        try {
+            const next = `#/buy/config?panel=${encodeURIComponent(String(panel.id))}&service=${encodeURIComponent(String(product.id))}`;
+            if (location.hash !== next) history.replaceState(null, '', next);
+        } catch (_) { }
+    }
+
+    function resetSelectionState() {
+        discount = null;
+        discountError = '';
+        errorMessage = '';
+        customUsername = '';
+        operationId = randomOperationId();
+    }
+
+    function discountActive() {
+        return !!(discount && discount.productId === String(product.id) && discount.panelId === String(panel.id));
+    }
+
+    function finalPrice() {
+        return discountActive() ? Number(discount.finalPrice) : Number(product.price) || 0;
+    }
 
     function draw() {
-        const products = Object.values(CATALOG).map((p) => resolvedProductOrFallback(p.id));
-        let product = resolvedProductOrFallback(activeProductId);
-        if (activeDurationIdx >= product.durations.length) activeDurationIdx = 0;
-        const duration = product.durations[activeDurationIdx];
-        if (activePkgIdx >= duration.packages.length) activePkgIdx = 0;
-        const pkg = duration.packages[activePkgIdx];
-        const price = Number(pkg.price) || 0;
-        const insufficient = price > balance;
-        const unavailable = !product.panel?.id || !pkg.serviceId;
+        const activeDiscount = discountActive() ? discount : null;
+        const price = Number(product.price) || 0;
+        const payable = activeDiscount ? Number(activeDiscount.finalPrice) : price;
+        const discountAmount = activeDiscount ? Math.max(0, price - payable) : 0;
+        const shortfall = Math.max(0, payable - balanceValue);
+        const canBuy = !!product && !!panel;
 
-        productTabs.innerHTML = products.map((p) => {
-            const selected = p.id === activeProductId;
-            return `
-                <button type="button" data-product="${p.id}" class="flex items-center justify-between px-gutter-md py-gutter-sm rounded-lg border text-right transition-colors duration-state-change ${selected ? 'bg-surface-container border-primary text-on-surface shadow-lg shadow-primary/20' : 'bg-surface-container border-outline-variant text-on-surface hover:border-primary/50'}">
-                    <span class="font-title text-title-sm inline-flex items-center gap-1.5 flex-wrap">${productTitleHtml(p.name, 'w-3.5 h-2.5')}</span>
-                    <span class="font-body text-body-sm ${selected ? 'text-on-primary-container' : 'text-on-surface-variant'}">${p.subtitle}</span>
-                </button>
-            `;
-        }).join('');
-
-        durationList.className = `grid gap-gutter-xs p-1 rounded-md bg-surface-container border border-outline-variant grid-cols-${product.durations.length}`;
-        durationList.innerHTML = product.durations.map((d, idx) => {
-            const selected = idx === activeDurationIdx;
-            return `
-                <button type="button" role="tab" aria-selected="${selected}" data-dur="${idx}" class="py-gutter-sm px-gutter-xs rounded-sm font-label text-label-md transition-colors duration-state-change ${selected ? 'bg-primary text-on-primary shadow-sm' : 'text-on-surface hover:bg-surface-container-high'}">
-                    ${d.label}
-                </button>
-            `;
-        }).join('');
-
-        durationNote.textContent = product.durations.length === 1 ? 'فقط اشتراک یک‌ماهه ارائه می‌شود' : '';
-        tierNote.textContent = duration.note || '';
-
-        trafficGrid.innerHTML = duration.packages.map((item, idx) => {
-            const selected = idx === activePkgIdx;
-            const gone = !item.serviceId;
-            return `
-                <button type="button" data-pkg="${idx}" class="p-gutter-md rounded-lg border text-right flex flex-col gap-gutter-xs transition-colors duration-state-change ${selected ? 'bg-primary-container border-primary text-on-primary-container shadow-md shadow-primary/20' : 'bg-surface-container border-outline-variant text-on-surface hover:border-primary/50'} ${gone ? 'opacity-60' : ''}">
-                    <div class="flex items-center justify-between">
-                        <span class="font-title text-title-md tabular-nums">${faNum(item.gb)} گیگابایت</span>
-                        ${selected ? '<span class="material-symbols-outlined text-title-sm text-secondary" style="font-variation-settings: \'FILL\' 1;">check_circle</span>' : ''}
+        view.innerHTML = `
+            <div class="sx-store sx-config">
+                <header class="sx-config-head">
+                    <a href="#/buy" class="sx-icon-btn" aria-label="بازگشت به فروشگاه">
+                        <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span>
+                    </a>
+                    <div class="sx-config-title">
+                        <span class="sx-eyebrow">SenXify Store</span>
+                        <h1>تکمیل خرید</h1>
                     </div>
-                    <span class="font-label text-label-md tabular-nums ${selected ? 'text-on-primary-container' : 'text-on-surface-variant'}">${gone ? 'ناموجود' : `${faNum(item.price)} تومان`}</span>
-                </button>
-            `;
-        }).join('');
+                    <a href="#/wallet" class="sx-wallet-pill" aria-label="موجودی کیف پول">
+                        <span class="material-symbols-outlined" aria-hidden="true">account_balance_wallet</span>
+                        <span class="tabular-nums">${faNum(balanceValue)} تومان</span>
+                    </a>
+                </header>
 
-        summaryProduct.innerHTML = `<span class="inline-flex items-center gap-1 flex-wrap">${productTitleHtml(product.name, 'w-3.5 h-2.5')}</span>`;
-        summarySpec.textContent = `${duration.label} • ${faNum(pkg.gb)} گیگابایت`;
-        summaryPrice.textContent = unavailable ? 'ناموجود' : `${faNum(price)} تومان`;
-        summaryBalance.textContent = `${faNum(balance)} تومان`;
-        insufficientAlert.hidden = !insufficient || unavailable;
-        unavailableAlert.hidden = !unavailable;
-        confirmBtn.classList.toggle('opacity-50', unavailable);
-        confirmBtn.classList.toggle('pointer-events-none', unavailable);
-        confirmBtn.textContent = unavailable ? 'این بسته موجود نیست' : 'تایید و خرید اشتراک';
-        if (unavailable) confirmBtn.removeAttribute('href');
-        else confirmBtn.href = `#/buy/states?product=${encodeURIComponent(product.id)}&dur=${activeDurationIdx}&pkg=${activePkgIdx}&state=${insufficient ? 'insufficient' : 'confirm'}`;
+                <section class="sx-card">
+                    <div class="sx-section-head">
+                        <h2>۱. انتخاب پنل</h2>
+                        <span>${faNum(groups.length)} پنل فعال</span>
+                    </div>
+                    <div class="sx-choice-grid">
+                        ${groups.map((group) => {
+                            const selected = String(group.panel.id) === String(panel.id);
+                            const flags = panelFlagCodes(group.panel, group.products);
+                            return `
+                                <button type="button" class="sx-choice ${selected ? 'is-active' : ''}" data-panel-choice="${escapeHtml(String(group.panel.id))}" aria-pressed="${selected}">
+                                    <span class="sx-choice-title">
+                                        ${escapeHtml(panelTitle(group.panel))}
+                                        ${flags.length ? flagRow(flags, 'w-3.5 h-2.5') : ''}
+                                    </span>
+                                    <span class="sx-choice-meta">${faNum(group.products.length)} بسته</span>
+                                </button>
+                            `;
+                        }).join('')}
+                    </div>
+                </section>
 
-        productTabs.querySelectorAll('button').forEach((btn) => {
+                <section class="sx-card">
+                    <div class="sx-section-head">
+                        <h2>۲. انتخاب بسته</h2>
+                        <span>${faNum(products.length)} محصول</span>
+                    </div>
+                    <div class="sx-choice-grid">
+                        ${products.map((item) => {
+                            const selected = String(item.id) === String(product.id);
+                            const specs = productSpecs(item);
+                            return `
+                                <button type="button" class="sx-choice ${selected ? 'is-active' : ''}" data-service-choice="${escapeHtml(String(item.id))}" aria-pressed="${selected}">
+                                    <span class="sx-choice-title">${productTitleHtml(item.name || 'بسته اشتراک', 'w-3.5 h-2.5')}</span>
+                                    <span class="sx-choice-meta">${escapeHtml(specs.join(' • ') || 'بسته اشتراک')}</span>
+                                    <span class="sx-choice-price">${faNum(item.price)} تومان</span>
+                                </button>
+                            `;
+                        }).join('')}
+                    </div>
+                    ${product.description ? `<p class="sx-product-desc">${escapeHtml(String(product.description))}</p>` : ''}
+                </section>
+
+                ${panel.is_username ? `
+                <section class="sx-card">
+                    <div class="sx-section-head">
+                        <h2>نام کاربری دلخواه</h2>
+                        <span>${panel.is_username_required ? 'الزامی' : 'اختیاری'}</span>
+                    </div>
+                    <label class="sx-field-label" for="sxUsernameInput">
+                        ${panel.is_username_required ? 'برای این پنل باید نام کاربری دلخواه وارد کنید.' : 'در صورت تمایل نام کاربری دلخواه وارد کنید؛ در غیر این صورت خودکار ساخته می‌شود.'}
+                    </label>
+                    <input id="sxUsernameInput" class="sx-input" type="text" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="40" placeholder="مثلاً my_service_1" value="${escapeHtml(customUsername)}">
+                </section>` : ''}
+
+                <section class="sx-card">
+                    <div class="sx-section-head">
+                        <h2>کد تخفیف</h2>
+                        <span>اختیاری</span>
+                    </div>
+                    <div class="sx-input-row">
+                        <input id="sxDiscountInput" class="sx-input" type="text" dir="ltr" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="کد تخفیف را وارد کنید" value="${escapeHtml(discountInput)}">
+                        <button type="button" id="sxDiscountBtn" class="sx-btn sx-btn-secondary" ${discountBusy ? 'disabled' : ''}>${discountBusy ? 'در حال بررسی…' : (activeDiscount ? 'تغییر کد' : 'اعمال کد')}</button>
+                    </div>
+                    ${activeDiscount ? `
+                        <div class="sx-alert sx-alert-success">
+                            کد <strong>${escapeHtml(activeDiscount.label || activeDiscount.code)}</strong> اعمال شد؛ مبلغ نهایی ${faNum(payable)} تومان.
+                        </div>` : (discountError ? `
+                        <div class="sx-alert sx-alert-error">${escapeHtml(discountError)}</div>` : '')}
+                </section>
+
+                <section class="sx-card sx-summary">
+                    <h2>خلاصه سفارش</h2>
+                    <div class="sx-summary-row">
+                        <span>پنل</span>
+                        <strong>${escapeHtml(panelTitle(panel))}</strong>
+                    </div>
+                    <div class="sx-summary-row">
+                        <span>بسته</span>
+                        <strong>${escapeHtml(plainTitle(product.name) || 'بسته اشتراک')}</strong>
+                    </div>
+                    <div class="sx-summary-row">
+                        <span>مشخصات</span>
+                        <strong>${escapeHtml(specText(product))}</strong>
+                    </div>
+                    <div class="sx-summary-row">
+                        <span>قیمت بسته</span>
+                        <strong class="tabular-nums">${faNum(price)} تومان</strong>
+                    </div>
+                    ${activeDiscount ? `
+                    <div class="sx-summary-row sx-summary-discount">
+                        <span>تخفیف (${escapeHtml(activeDiscount.label || activeDiscount.code)})</span>
+                        <strong class="tabular-nums">− ${faNum(discountAmount)} تومان</strong>
+                    </div>` : ''}
+                    <div class="sx-summary-row sx-summary-total">
+                        <span>مبلغ قابل پرداخت</span>
+                        <strong class="tabular-nums">${faNum(payable)} تومان</strong>
+                    </div>
+                    <div class="sx-summary-row sx-summary-balance">
+                        <span>موجودی کیف پول</span>
+                        <strong class="tabular-nums">${faNum(balanceValue)} تومان</strong>
+                    </div>
+                    ${shortfall > 0 ? `
+                    <div class="sx-alert sx-alert-warning">
+                        <span>موجودی کیف پول ${faNum(shortfall)} تومان کمتر از مبلغ این سفارش است. اگر پرداخت مستقیم برای این پنل فعال باشد، مبلغ کسری در صفحه پرداخت دریافت می‌شود.</span>
+                        <a href="#/wallet" class="sx-alert-link">افزایش موجودی</a>
+                    </div>` : ''}
+                    ${errorMessage ? `<div class="sx-alert sx-alert-error" role="alert">${escapeHtml(errorMessage)}</div>` : ''}
+                    <button type="button" id="sxPurchaseBtn" class="sx-btn sx-btn-primary sx-btn-block" ${busy || !canBuy ? 'disabled' : ''}>
+                        ${busy ? 'در حال ثبت سفارش…' : `پرداخت و خرید • ${faNum(payable)} تومان`}
+                    </button>
+                </section>
+            </div>
+        `;
+
+        view.querySelectorAll('[data-panel-choice]').forEach((btn) => {
             btn.addEventListener('click', () => {
+                const id = btn.getAttribute('data-panel-choice');
+                const next = groups.find((g) => String(g.panel.id) === id);
+                if (!next || String(next.panel.id) === String(panel.id)) return;
                 hapticImpact('light');
-                activeProductId = btn.dataset.product;
-                activeDurationIdx = activeProductId === 'tunnel3' ? 1 : 0;
-                activePkgIdx = 0;
-                const queued = resolveProductCatalog(activeProductId);
+                panel = next.panel;
+                products = next.products;
+                product = products[0];
+                resetSelectionState();
+                syncUrl();
                 draw();
-                queued.then(() => { if (view.isConnected) draw(); });
             });
         });
 
-        durationList.querySelectorAll('button').forEach((btn) => {
+        view.querySelectorAll('[data-service-choice]').forEach((btn) => {
             btn.addEventListener('click', () => {
+                const id = btn.getAttribute('data-service-choice');
+                const next = products.find((p) => String(p.id) === id);
+                if (!next || String(next.id) === String(product.id)) return;
                 hapticImpact('light');
-                activeDurationIdx = Number(btn.dataset.dur);
-                activePkgIdx = 0;
+                product = next;
+                resetSelectionState();
+                syncUrl();
                 draw();
             });
         });
 
-        trafficGrid.querySelectorAll('button').forEach((btn) => {
-            btn.addEventListener('click', () => {
+        const usernameInput = view.querySelector('#sxUsernameInput');
+        if (usernameInput) {
+            usernameInput.addEventListener('input', () => { customUsername = usernameInput.value; });
+        }
+
+        const discountInputEl = view.querySelector('#sxDiscountInput');
+        if (discountInputEl) {
+            discountInputEl.addEventListener('input', () => { discountInput = discountInputEl.value; });
+        }
+
+        const discountBtn = view.querySelector('#sxDiscountBtn');
+        if (discountBtn) {
+            discountBtn.addEventListener('click', async () => {
+                if (discountBusy) return;
                 hapticImpact('light');
-                activePkgIdx = Number(btn.dataset.pkg);
+                const code = String(discountInput || '').trim();
+                if (!code) {
+                    discount = null;
+                    discountError = 'کد تخفیف را وارد کنید.';
+                    draw();
+                    return;
+                }
+                discountBusy = true;
                 draw();
+                const targetPanelId = String(panel.id);
+                const targetProductId = String(product.id);
+                try {
+                    const res = await call('discount_validate', {
+                        method: 'POST',
+                        body: {
+                            code,
+                            context: 'buy',
+                            product_code: targetProductId,
+                            code_panel: targetPanelId,
+                            base_price: Number(product.price) || 0,
+                        },
+                    });
+                    if (!view.isConnected) return;
+                    const obj = res?.obj || {};
+                    const validatedPrice = Number(obj.final_price);
+                    if (!Number.isFinite(validatedPrice) || validatedPrice < 0) {
+                        throw new Error(String(res?.msg || 'کد تخفیف نامعتبر است.'));
+                    }
+                    discount = {
+                        code: String(obj.code || code),
+                        label: String(obj.label || obj.code || code),
+                        finalPrice: validatedPrice,
+                        message: String(obj.message || ''),
+                        panelId: targetPanelId,
+                        productId: targetProductId,
+                    };
+                    discountInput = String(obj.code || code);
+                    discountError = '';
+                    errorMessage = '';
+                    operationId = randomOperationId();
+                    hapticNotify('success');
+                } catch (err) {
+                    if (!view.isConnected) return;
+                    discount = null;
+                    discountError = String(err?.message || 'کد تخفیف نامعتبر است.');
+                    hapticNotify('error');
+                } finally {
+                    discountBusy = false;
+                    if (view.isConnected) draw();
+                }
             });
-        });
+        }
+
+        const purchaseBtn = view.querySelector('#sxPurchaseBtn');
+        if (purchaseBtn) {
+            purchaseBtn.addEventListener('click', runPurchase);
+        }
+    }
+
+    async function ensureDiscount() {
+        const code = String(discountInput || '').trim();
+        if (!code) {
+            discount = null;
+            return true;
+        }
+        if (discountActive() && String(discount.code).toLowerCase() === code.toLowerCase()) return true;
+        try {
+            const res = await call('discount_validate', {
+                method: 'POST',
+                body: {
+                    code,
+                    context: 'buy',
+                    product_code: String(product.id),
+                    code_panel: String(panel.id),
+                    base_price: Number(product.price) || 0,
+                },
+            });
+            const obj = res?.obj || {};
+            const validatedPrice = Number(obj.final_price);
+            if (!Number.isFinite(validatedPrice) || validatedPrice < 0) {
+                throw new Error(String(res?.msg || 'کد تخفیف نامعتبر است.'));
+            }
+            discount = {
+                code: String(obj.code || code),
+                label: String(obj.label || obj.code || code),
+                finalPrice: validatedPrice,
+                message: String(obj.message || ''),
+                panelId: String(panel.id),
+                productId: String(product.id),
+            };
+            discountInput = String(obj.code || code);
+            discountError = '';
+            return true;
+        } catch (err) {
+            discount = null;
+            discountError = String(err?.message || 'کد تخفیف نامعتبر است.');
+            errorMessage = discountError;
+            hapticNotify('error');
+            return false;
+        }
+    }
+
+    async function runPurchase() {
+        if (busy) return;
+        const btn = view.querySelector('#sxPurchaseBtn');
+        errorMessage = '';
+
+        const username = String(customUsername || '').trim();
+        if (panel.is_username_required && !username) {
+            errorMessage = 'برای این پنل، انتخاب نام کاربری دلخواه ضروری است.';
+            hapticNotify('warning');
+            draw();
+            return;
+        }
+        if (username && !/^[A-Za-z0-9_.-]{3,40}$/.test(username)) {
+            errorMessage = 'نام کاربری معتبر نیست. فقط حروف انگلیسی، عدد، _ . - (۳ تا ۴۰ کاراکتر).';
+            hapticNotify('warning');
+            draw();
+            return;
+        }
+
+        busy = true;
+        if (btn) {
+            btn.disabled = true;
+            btn.textContent = 'در حال ثبت سفارش…';
+        }
+
+        try {
+            const discountOk = await ensureDiscount();
+            if (!discountOk) {
+                busy = false;
+                operationId = randomOperationId();
+                if (view.isConnected) draw();
+                return;
+            }
+
+            const body = {
+                country_id: String(panel.id),
+                service_id: String(product.id),
+                operation_id: operationId,
+            };
+            if (discountActive()) body.discount_code = discount.code;
+            if (username) body.custom_username = username;
+            if (product.fx_enabled && product.fx_quote) body.fx_quote = String(product.fx_quote);
+
+            const res = await call('purchase', { method: 'POST', body });
+            if (!view.isConnected) return;
+            const data = purchaseData(res);
+
+            if (data.requires_payment) {
+                hapticImpact('medium');
+                goToDirectPayment(data);
+                return;
+            }
+
+            if (data.service && data.success !== false) {
+                hapticNotify('success');
+                busy = false;
+                const nextBalance = await fetchBalance();
+                if (nextBalance !== null && nextBalance !== undefined) {
+                    balanceValue = Number(nextBalance) || 0;
+                    cacheBalance(balanceValue);
+                }
+                if (!view.isConnected) return;
+                view.innerHTML = successHtml(data.service, product, panel);
+                return;
+            }
+
+            busy = false;
+            operationId = randomOperationId();
+            errorMessage = String(data.message || res?.msg || 'پاسخ نامعتبر از سرور دریافت شد. لطفاً دوباره تلاش کنید.');
+            hapticNotify('error');
+            if (view.isConnected) draw();
+        } catch (err) {
+            if (!view.isConnected) return;
+            const pay = directBuyData(err?.data) || directBuyData(err);
+            if (pay) {
+                hapticImpact('medium');
+                goToDirectPayment(pay);
+                return;
+            }
+            busy = false;
+            operationId = randomOperationId();
+            const msg = String(err?.message || 'خطا در ثبت سفارش');
+            if (err?.status === 402 || /موجود|کافی|insufficient|Balance/i.test(msg)) {
+                errorMessage = `${msg} — می‌توانید موجودی کیف پول را افزایش دهید یا بسته دیگری انتخاب کنید.`;
+            } else {
+                errorMessage = msg;
+            }
+            hapticNotify('error');
+            if (view.isConnected) draw();
+        } finally {
+            busy = false;
+        }
     }
 
     draw();
 }
 
-function resolveStateSelection(params) {
-    const productId = CATALOG[params.get('product')] ? params.get('product') : 'tunnel3';
-    const product = resolvedProductOrFallback(productId);
-    let durationIdx = 0;
-    const durParam = params.get('dur');
-    if (durParam !== null && durParam !== '') {
-        const asNum = Number(durParam);
-        if (Number.isInteger(asNum) && asNum >= 0 && asNum < product.durations.length) {
-            durationIdx = asNum;
-        } else {
-            const byKey = product.durations.findIndex((d) => d.key === durParam || d.label === durParam);
-            if (byKey >= 0) durationIdx = byKey;
-        }
-    }
-    const duration = product.durations[durationIdx] || product.durations[0];
-    let pkgIdx = 0;
-    const pkgParam = params.get('pkg');
-    if (pkgParam !== null && pkgParam !== '') {
-        const n = Number(pkgParam);
-        if (Number.isInteger(n) && n >= 0 && n < duration.packages.length) pkgIdx = n;
-    }
-    const pkg = duration.packages[pkgIdx] || duration.packages[0];
-    return { productId, product, durationIdx, duration, pkgIdx, pkg };
-}
-
 export async function purchaseStates(view) {
-    const params = parseHashParams();
-    const initialSelection = resolveStateSelection(params);
-    const initialProduct = initialSelection.productId;
-
-    let selection = initialSelection;
-    let balance = readCachedBalance() ?? 0;
-    let activeState = ['confirm', 'insufficient', 'pending', 'success', 'failed'].includes(params.get('state'))
-        ? params.get('state')
-        : 'confirm';
-    let purchasedService = null;
-    let failureMessage = '';
-    let busy = false;
-
-    function showLoading() {
-        view.innerHTML = `
-            <div class="relative min-h-[884px] max-w-[390px] mx-auto bg-gradient-to-b from-primary-container/30 via-background to-background px-page-margin pt-gutter-lg pb-12 flex flex-col gap-gutter-lg">
-                <header class="flex items-center justify-between gap-gutter-sm">
-                    <a href="#/buy" aria-label="بازگشت" class="w-10 h-10 rounded-full bg-surface-container border border-outline-variant flex items-center justify-center text-on-surface hover:bg-surface-container-high">
-                        <span class="material-symbols-outlined text-title-md">chevron_right</span>
-                    </a>
-                    <h1 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">وضعیت سفارش و پرداخت</h1>
-                    <div class="w-10"></div>
-                </header>
-                <section class="bg-surface-container border border-outline-variant rounded-xl p-gutter-lg flex items-center justify-center">
-                    <span class="font-body text-body-sm text-on-surface-variant">در حال بارگذاری سفارش…</span>
-                </section>
-            </div>
-        `;
-    }
-
-    showLoading();
-    const [, balanceRes] = await Promise.all([
-        resolveProductCatalog(initialProduct),
-        fetchBalance(),
-    ]);
-    if (balanceRes !== null && balanceRes !== undefined) balance = Number(balanceRes) || 0;
-    selection = resolveStateSelection(params);
-
-    const configHref = `#/buy/config?product=${encodeURIComponent(selection.productId)}`;
-
-    view.innerHTML = `
-        <div class="relative min-h-[884px] max-w-[390px] mx-auto bg-gradient-to-b from-primary-container/30 via-background to-background px-page-margin pt-gutter-lg pb-12 flex flex-col gap-gutter-lg">
-
-            <!-- Header -->
-            <header class="flex items-center justify-between gap-gutter-sm">
-                <a href="${configHref}" aria-label="بازگشت" class="w-10 h-10 rounded-full bg-surface-container border border-outline-variant flex items-center justify-center text-on-surface hover:bg-surface-container-high">
-                    <span class="material-symbols-outlined text-title-md">chevron_right</span>
-                </a>
-                <h1 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">وضعیت سفارش و پرداخت</h1>
-                <div class="w-10"></div>
-            </header>
-
-            <!-- State Switcher -->
-            <div role="tablist" aria-label="پیش‌نمایش وضعیت‌ها" class="grid grid-cols-5 gap-1 p-1 rounded-md bg-surface-container border border-outline-variant">
-                <button type="button" data-state="confirm" class="st-tab py-2 px-1 rounded-sm bg-primary text-on-primary font-label text-label-md">تایید</button>
-                <button type="button" data-state="insufficient" class="st-tab py-2 px-1 rounded-sm text-on-surface font-label text-label-md">کمبود</button>
-                <button type="button" data-state="pending" class="st-tab py-2 px-1 rounded-sm text-on-surface font-label text-label-md">انتظار</button>
-                <button type="button" data-state="success" class="st-tab py-2 px-1 rounded-sm text-on-surface font-label text-label-md">موفق</button>
-                <button type="button" data-state="failed" class="st-tab py-2 px-1 rounded-sm text-on-surface font-label text-label-md">خطا</button>
-            </div>
-
-            <!-- 1. Purchase Confirmation -->
-            <section id="panel-confirm" class="st-panel bg-surface-container border border-outline-variant rounded-xl p-gutter-xl flex flex-col gap-gutter-lg">
-                <div class="flex flex-col items-center text-center gap-gutter-sm">
-                    <div class="w-14 h-14 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center">
-                        <span class="material-symbols-outlined text-headline-lg">shopping_cart_checkout</span>
-                    </div>
-                    <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">تایید خرید اشتراک</h2>
-                    <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">مبلغ سفارش بلافاصله از موجودی کیف پول کسر می‌شود.</p>
-                </div>
-
-                <div class="bg-surface-container-low border border-outline-variant rounded-lg p-gutter-md flex flex-col gap-gutter-sm text-body-sm">
-                    <div class="flex justify-between"><span class="text-on-surface-variant">سرویس</span><span id="confirmProduct" class="text-on-surface font-title text-title-sm"></span></div>
-                    <div class="flex justify-between"><span class="text-on-surface-variant">بسته</span><span id="confirmSpec" class="text-on-surface tabular-nums"></span></div>
-                    <div class="flex justify-between border-t border-outline-variant pt-gutter-sm"><span class="text-on-surface-variant">مبلغ</span><span id="confirmAmount" class="text-secondary font-title text-title-md tabular-nums"></span></div>
-                </div>
-
-                <div class="flex flex-col gap-gutter-sm">
-                    <button type="button" id="confirmPurchaseAction" data-goto="success" class="w-full py-gutter-md rounded-md bg-primary text-on-primary font-label text-label-lg">پرداخت و فعال‌سازی</button>
-                    <a href="${configHref}" class="w-full py-gutter-sm rounded-md bg-surface-container-high text-on-surface text-center font-label text-label-md">بازگشت</a>
-                </div>
-            </section>
-
-            <!-- 2. Insufficient Wallet Balance -->
-            <section id="panel-insufficient" hidden class="st-panel bg-surface-container border border-warning/50 rounded-xl p-gutter-xl flex flex-col gap-gutter-lg">
-                <div class="flex flex-col items-center text-center gap-gutter-sm">
-                    <div class="w-14 h-14 rounded-full bg-warning-container text-on-warning-container flex items-center justify-center">
-                        <span class="material-symbols-outlined text-headline-lg">account_balance_wallet</span>
-                    </div>
-                    <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">موجودی کیف پول کافی نیست</h2>
-                    <p id="insufficientText" data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant tabular-nums"></p>
-                </div>
-
-                <div class="flex flex-col gap-gutter-sm">
-                    <a id="insufficientTopupLink" href="#/recharge" class="w-full py-gutter-md rounded-md bg-primary text-on-primary text-center font-label text-label-lg">پرداخت و افزایش موجودی</a>
-                    <a href="${configHref}" class="w-full py-gutter-sm rounded-md bg-surface-container-high text-on-surface text-center font-label text-label-md">تغییر بسته</a>
-                </div>
-            </section>
-
-            <!-- 3. Payment Pending -->
-            <section id="panel-pending" hidden class="st-panel bg-surface-container border border-warning/40 rounded-xl p-gutter-xl flex flex-col gap-gutter-lg">
-                <div class="flex flex-col items-center text-center gap-gutter-sm">
-                    <div class="w-14 h-14 rounded-full bg-warning-container text-on-warning-container flex items-center justify-center">
-                        <span class="material-symbols-outlined text-headline-lg">hourglass_top</span>
-                    </div>
-                    <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">در انتظار تایید پرداخت</h2>
-                    <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">تراکنش شما ثبت شده است و پس از تایید خودکار به موجودی اضافه می‌شود.</p>
-                </div>
-                <a href="#/history" class="w-full py-gutter-md rounded-md bg-surface-container-high border border-outline-variant text-on-surface text-center font-label text-label-lg">پیگیری در تاریخچه تراکنش‌ها</a>
-            </section>
-
-            <!-- 4. Payment Successful & Subscription Activated -->
-            <section id="panel-success" hidden class="st-panel bg-surface-container border border-success/50 rounded-xl p-gutter-xl flex flex-col gap-gutter-lg">
-                <div class="flex flex-col items-center text-center gap-gutter-sm">
-                    <div class="w-14 h-14 rounded-full bg-success-container text-on-success-container flex items-center justify-center">
-                        <span class="material-symbols-outlined text-headline-lg" style="font-variation-settings: 'FILL' 1;">check_circle</span>
-                    </div>
-                    <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">اشتراک با موفقیت فعال شد</h2>
-                    <p id="successText" data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant"></p>
-                </div>
-
-                <div class="flex flex-col gap-gutter-sm">
-                    <a id="successServiceLink" href="#/services" class="w-full py-gutter-md rounded-md bg-primary text-on-primary text-center font-label text-label-lg">مشاهده کانفیگ و اتصال</a>
-                    <a href="#/" class="w-full py-gutter-sm rounded-md bg-surface-container-high text-on-surface text-center font-label text-label-md">بازگشت به خانه</a>
-                </div>
-            </section>
-
-            <!-- 5. Payment Failed -->
-            <section id="panel-failed" hidden class="st-panel bg-surface-container border border-error/50 rounded-xl p-gutter-xl flex flex-col gap-gutter-lg">
-                <div class="flex flex-col items-center text-center gap-gutter-sm">
-                    <div class="w-14 h-14 rounded-full bg-error-container text-on-error-container flex items-center justify-center">
-                        <span class="material-symbols-outlined text-headline-lg">cancel</span>
-                    </div>
-                    <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">پرداخت ناموفق بود</h2>
-                    <p id="failedText" data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">تراکنش تکمیل نشد. در صورت کسر وجه، مبلغ به صورت خودکار بازگشت داده می‌شود.</p>
-                </div>
-
-                <div class="flex flex-col gap-gutter-sm">
-                    <button type="button" data-goto="confirm" class="w-full py-gutter-md rounded-md bg-primary text-on-primary font-label text-label-lg">تلاش مجدد</button>
-                    <a href="#/guide" class="w-full py-gutter-sm rounded-md bg-surface-container-high text-on-surface text-center font-label text-label-md">ارتباط با پشتیبانی</a>
-                </div>
-            </section>
-
-        </div>
-    `;
-
-    const tabs = Array.from(view.querySelectorAll('.st-tab'));
-    const panels = Array.from(view.querySelectorAll('.st-panel'));
-    const btn = view.querySelector('#confirmPurchaseAction');
-
-    function refreshSelectionData() {
-        selection = resolveStateSelection(params);
-        const { product, duration, pkg } = selection;
-        const price = Number(pkg.price) || 0;
-        const shortfall = Math.max(0, price - balance);
-        const needed = shortfall > 0 ? shortfall : price;
-        const topupAmount = Math.max(10000, Math.ceil(needed / 1000) * 1000);
-
-        view.querySelector('#confirmProduct').innerHTML = `<span class="inline-flex items-center gap-1 flex-wrap">${productTitleHtml(product.name, 'w-3.5 h-2.5')}</span>`;
-        if (view.querySelector('#confirmProduct').textContent.trim() === '') view.querySelector('#confirmProduct').textContent = '—';
-        view.querySelector('#confirmSpec').textContent = `${duration.label} • ${faNum(pkg.gb)} گیگابایت`;
-        view.querySelector('#confirmAmount').textContent = `${faNum(price)} تومان`;
-        view.querySelector('#insufficientText').textContent = `برای تکمیل این سفارش به ${faNum(needed)} تومان موجودی نیاز دارید.`;
-        view.querySelector('#insufficientTopupLink').href = `#/recharge?amount=${topupAmount}`;
-        view.querySelector('#successText').textContent = `سرویس ${plainTitle(product.name)} ${duration.label} (${faNum(pkg.gb)} گیگابایت) آماده اتصال است.`;
-        view.querySelector('#failedText').textContent = failureMessage || 'تراکنش تکمیل نشد. در صورت کسر وجه، مبلغ به صورت خودکار بازگشت داده می‌شود.';
-        if (purchasedService && purchasedService.username) {
-            const link = view.querySelector('#successServiceLink');
-            link.href = `#/services/${encodeURIComponent(purchasedService.username)}`;
-        }
-    }
-
-    function showState(key) {
-        activeState = key;
-        tabs.forEach((t) => {
-            const active = t.dataset.state === key;
-            t.className = `st-tab py-2 px-1 rounded-sm font-label text-label-md ${active ? 'bg-primary text-on-primary' : 'text-on-surface'}`;
-        });
-        panels.forEach((p) => {
-            p.hidden = p.id !== `panel-${key}`;
-        });
-    }
-
-    refreshSelectionData();
-    showState(activeState);
-
-    tabs.forEach((t) => t.addEventListener('click', () => {
-        hapticImpact('light');
-        showState(t.dataset.state);
-    }));
-
-    view.querySelectorAll('[data-goto]').forEach((b) => {
-        b.addEventListener('click', async () => {
-            if (b.dataset.goto !== 'success') {
-                showState(b.dataset.goto);
-                return;
-            }
-            await runPurchase();
-        });
-    });
-
-    async function runPurchase() {
-        if (busy) return;
-        const { product, pkg, duration } = selection;
-        if (!product.panel?.id || !pkg.serviceId) {
-            failureMessage = 'این بسته در کاتالوگ فعلی فروشگاه پیدا نشد. لطفاً بسته یا سرویس دیگری انتخاب کنید.';
-            purchasedService = null;
-            refreshSelectionData();
-            showState('failed');
-            hapticNotify('error');
-            return;
-        }
-        if (Number(pkg.price) > balance) {
-            refreshSelectionData();
-            showState('insufficient');
-            hapticNotify('warning');
-            return;
-        }
-
-        busy = true;
-        const oldLabel = btn.textContent;
-        btn.disabled = true;
-        btn.textContent = 'در حال ثبت سفارش…';
-        try {
-            const body = {
-                country_id: product.panel.id,
-                service_id: pkg.serviceId,
-                operation_id: randomOperationId(),
-            };
-            const res = await call('purchase', { method: 'POST', body });
-            const payload = purchasePayload(res);
-            const data = (res && res.obj && res.obj.requires_payment) ? res.obj : (res?.requires_payment ? res : payload);
-
-            if (data && data.requires_payment) {
-                hapticImpact('medium');
-                const amountDue = Math.max(1, Math.round(Number(data.amount_due) || 0));
-                const qs = new URLSearchParams();
-                qs.set('amount', String(amountDue));
-                if (data.checkout_id) qs.set('checkout_id', String(data.checkout_id));
-                if (data.username) qs.set('purchase_username', String(data.username));
-                if (data.order_id) qs.set('order_id', String(data.order_id));
-                window.location.hash = `#/recharge?${qs.toString()}`;
-                return;
-            }
-
-            if (data && (data.success || data.service) && data.service) {
-                purchasedService = data.service;
-                failureMessage = '';
-                hapticNotify('success');
-                refreshSelectionData();
-                showState('success');
-                const nextBalance = Math.max(0, balance - Number(pkg.price || 0));
-                balance = nextBalance;
-                cacheBalance(balance);
-                return;
-            }
-
-            failureMessage = 'پاسخ نامعتبر از سرور دریافت شد. لطفاً دوباره تلاش کنید.';
-            hapticNotify('error');
-            refreshSelectionData();
-            showState('failed');
-        } catch (err) {
-            hapticNotify('error');
-            const data = err?.data || {};
-            const obj = data.obj && typeof data.obj === 'object' ? data.obj : {};
-            if (data.requires_payment || obj.requires_payment) {
-                const pay = data.requires_payment ? data : obj;
-                const amountDue = Math.max(1, Math.round(Number(pay.amount_due) || 0));
-                const qs = new URLSearchParams();
-                qs.set('amount', String(amountDue));
-                if (pay.checkout_id) qs.set('checkout_id', String(pay.checkout_id));
-                if (pay.username) qs.set('purchase_username', String(pay.username));
-                if (pay.order_id) qs.set('order_id', String(pay.order_id));
-                window.location.hash = `#/recharge?${qs.toString()}`;
-                return;
-            }
-            const msg = String(err?.message || 'خطا در ثبت سفارش');
-            const isInsufficient = err?.status === 402 || /موجود|کافی|insufficient|Balance/i.test(msg);
-            if (isInsufficient) {
-                failureMessage = '';
-                refreshSelectionData();
-                showState('insufficient');
-                return;
-            }
-            failureMessage = msg;
-            refreshSelectionData();
-            showState('failed');
-        } finally {
-            busy = false;
-            btn.disabled = false;
-            btn.textContent = oldLabel;
-        }
-    }
+    return storeConfig(view);
 }

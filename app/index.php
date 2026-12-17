@@ -33,9 +33,9 @@ $apiUrl = $apiPath;
 $brandAppVersion = trim((string)@file_get_contents(__DIR__ . '/version')) ?: '1.3.5';
 
 
-const FX_DEFAULT_BRAND_NAME = 'faoxima';
+const FX_DEFAULT_BRAND_NAME = 'SenXify';
 $brandName = FX_DEFAULT_BRAND_NAME;
-$brandMark = 'M';
+$brandMark = 'S';
 $brandTitle = '';
 $brandLogoUrl = '';
 $brandLogoState = 'default';
@@ -162,7 +162,7 @@ $jsUrl       = htmlspecialchars($assetPrefix . 'assets/v1.3.5/app.js?v=' . \Faox
     <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate" />
     <meta http-equiv="Pragma" content="no-cache" />
     <meta http-equiv="Expires" content="0" />
-    <title>فاکسیما — Faoxima</title>
+    <title>SenXify — فروشگاه هوشمند</title>
     <base href="<?php echo htmlspecialchars($prefix, ENT_QUOTES); ?>" />
 
 
@@ -410,7 +410,7 @@ $jsUrl       = htmlspecialchars($assetPrefix . 'assets/v1.3.5/app.js?v=' . \Faox
 </script>
 
         <main id="view" class="view" aria-live="polite">
-            <div class="relative min-h-[884px] max-w-[390px] mx-auto bg-gradient-to-b from-primary-container/35 via-background to-background px-page-margin pt-gutter-lg pb-28 flex flex-col gap-gutter-md" role="status" aria-label="در حال بارگذاری">
+            <div class="relative min-h-[884px] mx-auto bg-gradient-to-b from-primary-container/35 via-background to-background px-page-margin pt-gutter-lg pb-28 flex flex-col gap-gutter-md" role="status" aria-label="در حال بارگذاری">
                 <div class="h-16 rounded-xl border border-outline-variant bg-surface-container"></div>
                 <div class="h-40 rounded-xl border border-outline-variant bg-surface-container"></div>
                 <div class="h-24 rounded-xl border border-outline-variant bg-surface-container"></div>

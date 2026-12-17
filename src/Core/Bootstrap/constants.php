@@ -95,7 +95,7 @@ if (!defined('FX_SWAPWALLET_ENDPOINT')) {
 }
 
 if (!defined('RX_SBV_FEE_MIN')) {
-    define('RX_SBV_FEE_MIN', 1);
+    define('RX_SBV_FEE_MIN', 700);
 }
 if (!defined('RX_SBV_FEE_MAX')) {
     define('RX_SBV_FEE_MAX', 999);

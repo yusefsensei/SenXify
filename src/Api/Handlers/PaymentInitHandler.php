@@ -19,6 +19,7 @@ final class PaymentInitHandler extends \Faoxima\Api\Handlers\BaseHandler
     private string $chargeDiscountCode = '';
     private float $chargeDiscountAmount = 0.0;
     private float $chargePriceBeforeDiscount = 0.0;
+    private bool $isCharge = false;
     private ?string $checkoutId = null;
     private bool $sbvDeferPurge = false;
     private ?string $sbvPreparedOrder = null;
@@ -200,6 +201,7 @@ final class PaymentInitHandler extends \Faoxima\Api\Handlers\BaseHandler
                 $this->user['Processing_value_one'] = $purchaseUsername;
                 $this->user['Processing_value_tow'] = 'getconfigafterpay';
             } else {
+                $this->isCharge = true;
                 $chargeCode = \Faoxima\Api\Runtime\Input::string($this->data, 'discount_code');
                 if ($chargeCode !== '') {
                     $dv = \Faoxima\Orders\Discounts\DiscountRules::validateSell(\Faoxima\Api\Runtime\Db::pdo(), $chargeCode, 'charge', '', '', '', $this->user);
@@ -341,7 +343,14 @@ final class PaymentInitHandler extends \Faoxima\Api\Handlers\BaseHandler
         $get = function (string $name) use ($self): string {
             return $self->paySetting($name);
         };
+        $this->isCharge = $this->isChargeInvoice((string) ($active['pr_invoice'] ?? ''));
         $this->handleCardToCard((int) $active['principal_toman'], $get, $active);
+    }
+
+    private function isChargeInvoice(string $invoiceKey): bool
+    {
+        $tag = trim(explode('|', $invoiceKey, 2)[0] ?? '');
+        return $tag === '' || $tag === '0' || $tag === 'none';
     }
 
     private function purgeCardAndGuard(?string $keepInvoiceKey): void
@@ -592,10 +601,14 @@ final class PaymentInitHandler extends \Faoxima\Api\Handlers\BaseHandler
         }
 
         $sbvInvoiceKey = ($this->user['Processing_value_tow'] ?? '') . '|' . ($this->user['Processing_value_one'] ?? '');
+        $principal = $amount;
+        if ($resume === null && $this->isCharge) {
+            $principal = max(1, $amount - 1000);
+        }
         if ($resume !== null) {
             $sbvReuse = $resume;
         } else {
-            $sbvReuse = is_callable([\Faoxima\Payments\Receipts\ReceiptOrders::class, 'findReusable']) ? \Faoxima\Payments\Receipts\ReceiptOrders::findReusable(\Faoxima\Api\Runtime\Db::pdo(), (string) $this->user['id'], $sbvInvoiceKey, $amount) : null;
+            $sbvReuse = is_callable([\Faoxima\Payments\Receipts\ReceiptOrders::class, 'findReusable']) ? \Faoxima\Payments\Receipts\ReceiptOrders::findReusable(\Faoxima\Api\Runtime\Db::pdo(), (string) $this->user['id'], $sbvInvoiceKey, $principal) : null;
             if ($sbvReuse === null && method_exists(\Faoxima\Payments\Receipts\ReceiptRuntime::class, 'rx_sbv_active_payment')) {
                 $sbvActive = \Faoxima\Payments\Receipts\ReceiptOrders::activePayment(\Faoxima\Api\Runtime\Db::pdo(), (string) $this->user['id']);
                 if ($sbvActive !== null) {
@@ -679,16 +692,26 @@ final class PaymentInitHandler extends \Faoxima\Api\Handlers\BaseHandler
             ];
         }
 
-        $rialAmount = $amount * 10;
+        $reportPrice = $amount;
         if ($sbvReuse !== null) {
             $orderId = (string) $sbvReuse['id_order'];
+            if ($this->isCharge) {
+                $reportPrice = (int) $sbvReuse['payable_toman'];
+                try {
+                    \Faoxima\Api\Runtime\Db::pdo()->prepare('UPDATE Payment_report SET price = ? WHERE id_order = ? AND price <> ?')
+                        ->execute([$reportPrice, $orderId, $reportPrice]);
+                } catch (Throwable $e) {
+                    \Faoxima\Api\Runtime\Logger::userFacing('charge report price sync failed', ['err' => $e->getMessage(), 'order' => $orderId]);
+                }
+            }
             if ($resume === null && $this->checkoutId !== null) {
                 \Faoxima\Orders\Checkout\Checkout::attachPayment(\Faoxima\Api\Runtime\Db::pdo(), $this->checkoutId, $orderId, 'cart to cart');
             }
         } else {
             $orderId = bin2hex(random_bytes(5));
+            $sbvPrepared = false;
             if (is_callable([\Faoxima\Payments\Receipts\Settings::class, 'enabled']) && \Faoxima\Payments\Receipts\Settings::enabled(\Faoxima\Api\Runtime\Db::pdo())) {
-                $sbvPrep = \Faoxima\Payments\Receipts\ReceiptOrders::prepare(\Faoxima\Api\Runtime\Db::pdo(), $orderId, (string) $this->user['id'], $amount);
+                $sbvPrep = \Faoxima\Payments\Receipts\ReceiptOrders::prepare(\Faoxima\Api\Runtime\Db::pdo(), $orderId, (string) $this->user['id'], $principal);
                 if (empty($sbvPrep['ok'])) {
                     if (($sbvPrep['reason'] ?? '') === 'active_exists' && is_array($sbvPrep['active'] ?? null)) {
                         $this->failVerifyPending($sbvPrep['active']);
@@ -702,13 +725,32 @@ final class PaymentInitHandler extends \Faoxima\Api\Handlers\BaseHandler
                     \Faoxima\Api\Runtime\Response::serverError(\Faoxima\Telegram\Support\Texts::faoxima_textbot_get('dyn_paymentinit_payment_record_failed', '❌ ثبت درخواست پرداخت ناموفق بود. لطفاً دوباره تلاش کنید.'));
                 }
                 $this->sbvPreparedOrder = $orderId;
+                $sbvPrepared = true;
+                if ($this->isCharge) {
+                    $reportPrice = (int) ($sbvPrep['payment']['payable_toman'] ?? ($principal + RX_SBV_FEE_MIN));
+                }
             }
-            $this->insertPaymentReport('cart to cart', $amount, $orderId);
+            if (!$sbvPrepared && $this->isCharge) {
+                $feeMin = defined('RX_SBV_FEE_MIN') ? RX_SBV_FEE_MIN : 700;
+                $feeMax = defined('RX_SBV_FEE_MAX') ? RX_SBV_FEE_MAX : 999;
+                $reportPrice = $principal + random_int($feeMin, $feeMax);
+            }
+            $this->insertPaymentReport('cart to cart', $reportPrice, $orderId);
         }
         $sbvView = method_exists(\Faoxima\Payments\Receipts\ReceiptRuntime::class, 'rx_sbv_public_view') ? \Faoxima\Payments\Receipts\ReceiptOrders::publicView(\Faoxima\Api\Runtime\Db::pdo(), $orderId) : null;
         if ($sbvView !== null) {
             $rialAmount = (int) $sbvView['payable_rial'];
+        } else {
+            $rialAmount = $reportPrice * 10;
         }
+        $chargeBonusForCredit = $this->isCharge ? $this->chargeBonus : 0;
+        if ($sbvReuse !== null && $this->isCharge) {
+            $existingReport = \Faoxima\Payments\Receipts\ReceiptOrders::paymentReport(\Faoxima\Api\Runtime\Db::pdo(), $orderId);
+            if (is_array($existingReport)) {
+                $chargeBonusForCredit = (int) ($existingReport['charge_bonus'] ?? 0);
+            }
+        }
+        $creditedToman = $reportPrice + $chargeBonusForCredit;
         $sbvMessage = $sbvView !== null ? '🔐 دقیقاً مبلغ قابل پرداخت را واریز کنید؛ پرداخت به‌صورت خودکار بررسی و تأیید می‌شود.' : null;
 
         if ($cardVerifyActive) {
@@ -739,8 +781,9 @@ final class PaymentInitHandler extends \Faoxima\Api\Handlers\BaseHandler
                 'name_card_2'           => is_array($card2) ? (string)$card2['namecard'] : null,
                 'cards'                 => $cardsList,
                 'display_mode'          => $dMode ?? 'random',
-                'amount'                => $amount,
+                'amount'                => $reportPrice,
                 'amount_rial'           => $rialAmount,
+                'credited_toman'        => $creditedToman,
                 'auto_confirm'          => $sbvView !== null,
                 'verify'                => $sbvView,
                 'message'               => \Faoxima\Telegram\Support\Texts::faoxima_textbot_get('dyn_paymentinit_card_verify_active', '🔒 احراز هویت کارت‌به‌کارت فعال است.'),
@@ -759,8 +802,9 @@ final class PaymentInitHandler extends \Faoxima\Api\Handlers\BaseHandler
             'name_card_2'           => is_array($card2) ? (string)$card2['namecard'] : null,
             'cards'                 => $cardsList,
             'display_mode'          => $dMode ?? 'random',
-            'amount'                => $amount,
+            'amount'                => $reportPrice,
             'amount_rial'           => $rialAmount,
+            'credited_toman'        => $creditedToman,
             'card_verify_required'  => false,
             'auto_confirm'          => $sbvView !== null,
             'verify'                => $sbvView,

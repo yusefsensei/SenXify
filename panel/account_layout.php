@@ -49,7 +49,7 @@ unset($adminWebPage);
     </script>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>چیدمان حساب — پنل فاکسیما</title>
+    <title>چیدمان حساب — پنل SenXify</title>
     <link rel="stylesheet" href="css/theme.css?v=toman75">
     <script src="js/theme.js?v=dark62" defer></script>
     <script src="js/account_layout_editor.js?v=colors2" defer></script>
@@ -142,7 +142,7 @@ unset($adminWebPage);
 
 <div class="kb-topbar">
     <div class="kb-topbar__brand">
-        <span class="logo-mark"><img src="logo/faoxima.jpg" alt="faoxima" loading="lazy" width="30" height="30"></span>
+        <span class="logo-mark"><img src="logo/senxify.svg" alt="SenXify" loading="lazy" width="30" height="30"></span>
         <span>چیدمان حساب</span>
     </div>
     <div class="kb-actions">

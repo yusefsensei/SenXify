@@ -134,7 +134,7 @@ unset($adminWebPage);
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>پنل مدیریت ربات فاکسیما</title>
+    <title>پنل مدیریت ربات SenXify</title>
     <link rel="stylesheet" href="css/theme.css?v=labels98">
     <script src="js/theme.js?v=dark62" defer>
 

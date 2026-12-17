@@ -21,6 +21,8 @@ final class Approval
         }
         $outcome = \Faoxima\Payments\Receipts\Recovery::fulfillmentOutcome($runtimePdo, $orderId);
         $special = is_array($outcome) && in_array($outcome['outcome'], ['refunded', 'wallet_credit'], true) ? (string) $outcome['outcome'] : null;
+        $report = \Faoxima\Payments\Receipts\ReceiptOrders::paymentReport($runtimePdo, $orderId);
+        $normalCredit = (int) ($report['price'] ?? $csp['principal_toman']) + (int) ($report['charge_bonus'] ?? 0);
         if ($special !== null) {
             $resolution .= $special === 'refunded' ? '_refund' : '_wallet_credit';
         }
@@ -30,7 +32,7 @@ final class Approval
             'fee_toman' => (int) $csp['fee_toman'],
             'expected_rial' => (int) $csp['payable_rial'],
             'received_rial' => $csp['received_rial'] !== null ? (int) $csp['received_rial'] : null,
-            'credit_toman' => $special !== null ? (int) ($outcome['amount'] ?? 0) : (int) $csp['principal_toman'],
+            'credit_toman' => $special !== null ? (int) ($outcome['amount'] ?? 0) : $normalCredit,
             'outcome' => $resolution,
             'reason' => $reason !== '' ? $reason : null,
         ]);

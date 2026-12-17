@@ -127,7 +127,7 @@ function rowHtml(r) {
 
 export async function history(view) {
     view.innerHTML = `
-        <div class="relative min-h-[884px] max-w-[390px] mx-auto bg-gradient-to-b from-primary-container/30 via-background to-background px-page-margin pt-gutter-lg pb-12 flex flex-col gap-gutter-lg">
+        <div class="relative min-h-[884px] mx-auto bg-gradient-to-b from-primary-container/30 via-background to-background px-page-margin pt-gutter-lg pb-12 flex flex-col gap-gutter-lg">
 
             <header class="flex items-center justify-between gap-gutter-sm">
                 <a href="#/wallet" aria-label="بازگشت به کیف پول" class="w-10 h-10 rounded-full bg-surface-container border border-outline-variant flex items-center justify-center text-on-surface hover:bg-surface-container-high">

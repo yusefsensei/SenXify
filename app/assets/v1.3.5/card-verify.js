@@ -109,14 +109,18 @@ export function verifyAmountHtml(d) {
     const v = d.verify;
     const rial = String(Math.round(Number(v.payable_rial) || 0));
     const canCancel = String(v.state || '') === 'open' && String(v.verify_status || '') === 'waiting';
+    const credited = Number(d.credited_toman || 0);
+    const bonusRow = credited > Number(v.payable_toman || 0)
+        ? `<div class="sbv-breakdown-row"><span>مبلغ شارژ کیف پول (با تخفیف)</span><b>${fmt(credited)} تومان</b></div>`
+        : '';
     return `
         <section class="sbv-box sbv-compact">
             <div class="sbv-heading"><span class="sbv-live-dot"></span><span>تأیید خودکار واریز</span><span class="sbv-expiry" title="زمان باقی‌مانده تا انقضای پرداخت">${icon('clock')} مهلت <b data-sbv-left>—</b></span></div>
             <div class="sbv-payable"><span>دقیقاً این مبلغ را واریز کن</span><strong>${fmt(v.payable_rial)} <small>ریال</small></strong><span class="sbv-toman">${fmt(v.payable_toman)} تومان</span></div>
             <button type="button" class="btn btn-primary btn-block sbv-copy-rial" data-copy="${escapeHtml(rial)}">${icon('copy')} <span>کپی مبلغ به ریال</span></button>
             <p class="sbv-short-notice">${icon('info')} مبلغ را یکجا و دقیق واریز کن؛ واریز کمتر، بیشتر یا چندمرحله‌ای خودکار تأیید نمی‌شود.</p>
-            <details class="sbv-breakdown"><summary>جزئیات مبلغ و کارمزد ${icon('chevronDown')}</summary><div class="sbv-breakdown-row"><span>مبلغ شارژ / سفارش</span><b>${fmt(v.principal_toman)} تومان</b></div><div class="sbv-breakdown-row"><span>کارمزد شناسایی</span><b>${fmt(v.fee_toman)} تومان</b></div><p>کارمزد شناسایی به موجودی یا مبلغ سفارش اضافه نمی‌شود و بازگردانده نمی‌شود.</p><div class="sbv-breakdown-row"><span>مهلت واریز</span><b>تا ساعت ${escapeHtml(v.expires_at_clock || '')}</b></div><div class="sbv-breakdown-row"><span>کد پیگیری</span><b dir="ltr">${escapeHtml(d.order_id || '')}</b></div></details>
-            <p class="sbv-fee-note">شامل ${fmt(v.fee_toman)} تومان کارمزد شناساییِ غیرقابل‌برگشت</p>
+            <details class="sbv-breakdown"><summary>جزئیات مبلغ و کارمزد ${icon('chevronDown')}</summary><div class="sbv-breakdown-row"><span>مبلغ پایه شارژ / سفارش</span><b>${fmt(v.principal_toman)} تومان</b></div><div class="sbv-breakdown-row"><span>کارمزد شناسایی</span><b>${fmt(v.fee_toman)} تومان</b></div>${bonusRow}<p>در شارژ کارت‌به‌کارت، مبلغ قابل واریز (شامل کارمزد شناسایی) و اعتبار تخفیف (در صورت استفاده) به کیف پول اضافه می‌شود؛ در خرید یا تمدید، کارمزد شناسایی جزو مبلغ سفارش نیست.</p><div class="sbv-breakdown-row"><span>مهلت واریز</span><b>تا ساعت ${escapeHtml(v.expires_at_clock || '')}</b></div><div class="sbv-breakdown-row"><span>کد پیگیری</span><b dir="ltr">${escapeHtml(d.order_id || '')}</b></div></details>
+            <p class="sbv-fee-note">شامل ${fmt(v.fee_toman)} تومان کارمزد شناسایی برای تشخیص واریز</p>
             <div class="sbv-bottom"><span data-sbv-status>در انتظار واریز · بررسی خودکار فعال</span>${canCancel ? `<button type="button" class="sbv-cancel-pay" data-order="${escapeHtml(d.order_id || '')}">لغو پرداخت</button>` : ''}</div>
         </section>`;
 }

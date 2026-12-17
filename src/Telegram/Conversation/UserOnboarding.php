@@ -113,7 +113,7 @@ final class UserOnboarding
         }
 
         $rxMiniAppLabel = trim((string)($datatextbot['text_miniapp_button'] ?? ''));
-        if ($rxMiniAppLabel === '') $rxMiniAppLabel = '🚀 Open Mini App';
+        if ($rxMiniAppLabel === '') $rxMiniAppLabel = '🚀 ورود به مینی‌اپ';
         if ($Chat_type === 'private' && empty($callback_query_id)
             && is_string($text) && trim($text) === $rxMiniAppLabel) {
             $rxMiniAppHost = rtrim((string)preg_replace('#^https?://#i', '', trim((string)($domainhosts ?? ''))), '/');

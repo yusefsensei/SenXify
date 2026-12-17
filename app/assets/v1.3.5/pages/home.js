@@ -1,14 +1,14 @@
-import { call } from '../api.js?v=0.0.53';
+﻿import { call } from '../api.js?v=0.0.53';
 import { escapeHtml, toast, copyToClipboard, fmtPrice } from '../utils.js?v=0.0.52';
 import { setUser } from '../state.js';
 import { hapticImpact, showConfirm, getBotUsername } from '../telegram.js?v=0.0.52';
-import { methodLabel } from '../payment-ui.js?v=0.0.76';
-import { cancelVerifyPayment } from '../card-verify.js?v=0.0.6';
-import { walletCardHtml, bindWalletCard, updateWalletCard } from '../v2/wallet-card.js?v=11';
+import { methodLabel } from '../payment-ui.js?v=0.0.77';
+import { cancelVerifyPayment } from '../card-verify.js?v=0.0.8';
+import { walletCardHtml, bindWalletCard, updateWalletCard } from '../v2/wallet-card.js?v=12';
 import { productTitleHtml } from '../v2/flags.js?v=1';
 import { invoiceStats, serviceStatus, fmtFa, fmtDateFa, fmtMysqlDateFa } from '../v2/service-meta.js?v=1';
-import { displayName, initials } from '../v2/profile.js?v=1';
-import { openThemeSheet } from '../v2/theme-sheet.js?v=11';
+import { displayName, initials } from '../v2/profile.js?v=2';
+import { openThemeSheet } from '../v2/theme-sheet.js?v=13';
 
 function shortFaDate(unixSeconds) {
     const sec = Number(unixSeconds);
@@ -34,7 +34,7 @@ export async function home(view) {
     let isAdmin = false;
 
     view.innerHTML = `
-        <div class="relative min-h-[884px] max-w-[390px] mx-auto bg-gradient-to-b from-primary-container/35 via-background to-background px-page-margin pt-gutter-lg pb-28 flex flex-col gap-gutter-lg">
+        <div class="relative min-h-[884px] mx-auto bg-gradient-to-b from-primary-container/35 via-background to-background px-page-margin pt-gutter-lg pb-28 flex flex-col gap-gutter-lg">
 
             <header class="flex items-center justify-between gap-gutter-sm">
                 <div class="flex items-center gap-gutter-md">
@@ -126,7 +126,7 @@ export async function home(view) {
                 </div>
             </section>
 
-            <div id="referralToast" hidden class="fixed bottom-24 inset-x-4 max-w-[358px] mx-auto z-50 bg-surface-container-highest border border-primary/40 rounded-lg px-gutter-md py-gutter-sm flex items-center justify-between shadow-xl">
+            <div id="referralToast" hidden class="fixed bottom-24 inset-x-4 mx-auto z-50 bg-surface-container-highest border border-primary/40 rounded-lg px-gutter-md py-gutter-sm flex items-center justify-between shadow-xl">
                 <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">لینک دعوت کپی شد.</span>
                 <span class="material-symbols-outlined text-title-sm text-secondary">check_circle</span>
             </div>

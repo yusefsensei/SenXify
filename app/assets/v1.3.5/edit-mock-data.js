@@ -44,8 +44,8 @@ const PAYMENT_METHODS = [
 ];
 
 const CARDS = [
-    { number: '6037998812345678', name: 'فروشگاه فاکسیما' },
-    { number: '6219861045678901', name: 'فروشگاه فاکسیما' },
+    { number: '6037998812345678', name: 'فروشگاه SenXify' },
+    { number: '6219861045678901', name: 'فروشگاه SenXify' },
 ];
 
 function serviceInfo(username) {
@@ -169,16 +169,20 @@ const MOCK_RESPONDERS = {
         { id: '4', day: 180, name: '۶ ماهه' },
     ]),
 
-    services: () => ([
-        { id: '11', name: '10 گیگ 30 روزه (اقتصادی)', traffic_gb: 10,  time_days: 30,  price: 45000,  ip_limit: 1, ip_limit_guard_active: true },
-        { id: '12', name: '20 گیگ 30 روزه',           traffic_gb: 20,  time_days: 30,  price: 80000,  ip_limit: 1, ip_limit_guard_active: true },
-        { id: '13', name: '50 گیگ 30 روزه',           traffic_gb: 50,  time_days: 30,  price: 150000, ip_limit: 2, ip_limit_guard_active: true },
-        { id: '14', name: '100 گیگ 30 روزه',          traffic_gb: 100, time_days: 30,  price: 260000, ip_limit: 0, ip_limit_guard_active: false },
-        { id: '15', name: '100 گیگ 60 روزه',          traffic_gb: 100, time_days: 60,  price: 320000, ip_limit: 2, ip_limit_guard_active: true },
-        { id: '16', name: 'نامحدود ماهانه',           traffic_gb: 0,   time_days: 30,  price: 400000, ip_limit: 3, ip_limit_guard_active: true },
-        { id: '17', name: 'نامحدود ۳ ماهه (ویژه)',    traffic_gb: 0,   time_days: 90,  price: 990000, ip_limit: 3, ip_limit_guard_active: true },
-        { id: '18', name: '500 گیگ ۶ ماهه',           traffic_gb: 500, time_days: 180, price: 1250000, ip_limit: 5, ip_limit_guard_active: true },
-    ]),
+    services: (params) => {
+        const all = [
+            { id: '11', name: '10 گیگ 30 روزه (اقتصادی)', traffic_gb: 10,  time_days: 30,  price: 45000,  base_price: 45000,  country_id: '1', description: 'بسته اقتصادی آلمان', ip_limit: 1, ip_limit_guard_active: true },
+            { id: '12', name: '20 گیگ 30 روزه',           traffic_gb: 20,  time_days: 30,  price: 80000,  base_price: 80000,  country_id: '1', description: '', ip_limit: 1, ip_limit_guard_active: true },
+            { id: '13', name: '35 گیگ 30 روزه',           traffic_gb: 35,  time_days: 30,  price: 125000, base_price: 125000, country_id: '1', description: 'بسته پرطرفدار آلمان', ip_limit: 2, ip_limit_guard_active: true },
+            { id: '14', name: '50 گیگ 30 روزه',           traffic_gb: 50,  time_days: 30,  price: 150000, base_price: 150000, country_id: '1', description: '', ip_limit: 2, ip_limit_guard_active: true },
+            { id: '15', name: '100 گیگ 60 روزه',          traffic_gb: 100, time_days: 60,  price: 320000, base_price: 320000, country_id: '2', description: 'بسته هلند', ip_limit: 2, ip_limit_guard_active: true },
+            { id: '16', name: 'نامحدود ماهانه',           traffic_gb: 0,   time_days: 30,  price: 400000, base_price: 400000, country_id: '2', description: '', ip_limit: 3, ip_limit_guard_active: true },
+            { id: '17', name: '35 گیگ 90 روزه',           traffic_gb: 35,  time_days: 90,  price: 340000, base_price: 340000, country_id: '3', description: 'بسته سه ماهه فرانسه', ip_limit: 2, ip_limit_guard_active: true },
+            { id: '18', name: '500 گیگ ۶ ماهه',           traffic_gb: 500, time_days: 180, price: 1250000, base_price: 1250000, country_id: '3', description: '', ip_limit: 5, ip_limit_guard_active: true },
+        ];
+        const countryId = String(params.country_id || '');
+        return countryId ? all.filter((item) => String(item.country_id) === countryId) : all;
+    },
 
     custom_price: (params) => {
         const gb = Number(params.traffic_gb || 0);
@@ -251,9 +255,13 @@ const MOCK_RESPONDERS = {
 
     discount_validate: (params) => {
         const base = Number(params.base_price || 0);
+        const code = String(params.code || '').trim().toUpperCase();
+        const valid = code === 'SENX10';
         return {
-            message: 'کد تخفیف ۱۰٪ اعمال شد',
-            final_price: Math.max(0, Math.round(base * 0.9)),
+            code,
+            label: valid ? code : '',
+            message: valid ? 'کد تخفیف ۱۰٪ اعمال شد' : 'کد تخفیف نامعتبر است.',
+            final_price: valid ? Math.max(0, Math.round(base * 0.9)) : base,
         };
     },
 
@@ -299,8 +307,8 @@ const MOCK_RESPONDERS = {
 
     service_configs: () => ({
         configs: [
-            'vless://demo-uuid-0001@de1.example.com:443?security=tls&type=ws#Faoxima-DE',
-            'vmess://eyJ2IjoiMiIsInBzIjoiRmFveGltYS1OTCIsImFkZCI6Im5sMS5leGFtcGxlLmNvbSJ9',
+            'vless://demo-uuid-0001@de1.example.com:443?security=tls&type=ws#SenXify-DE',
+            'vmess://eyJ2IjoiMiIsInBzIjoiU2VuWGlmeS1OTCIsImFkZCI6Im5sMS5leGFtcGxlLmNvbSJ9',
         ],
     }),
 
@@ -373,8 +381,8 @@ const MOCK_RESPONDERS = {
     // ---- brand / admin settings ----------------------------------------
     brand_info: () => ({
         is_admin: true,
-        name: 'Faoxima',
-        mark: 'M',
+        name: 'SenXify',
+        mark: 'S',
         logo_url: '',
         mode: 'dark',
     }),

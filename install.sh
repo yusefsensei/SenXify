@@ -9,9 +9,9 @@ elif locale -a 2>/dev/null | grep -qi '^C\.UTF-8$'; then
 fi
 
 readonly FAOXIMA_VERSION="1.3.5"
-readonly FAOXIMA_REPO="Mmd-Amir/Faoxima"
+readonly FAOXIMA_REPO="yusefsensei/SenXify"
 readonly FAOXIMA_GITHUB="https://github.com/${FAOXIMA_REPO}"
-readonly FAOXIMA_TELEGRAM="https://t.me/faoxima"
+readonly FAOXIMA_TELEGRAM="https://t.me/yusefsensei"
 
 readonly DEFAULT_PROJECT_DIR="/opt/faoxima"
 _script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -390,7 +390,7 @@ log_warn()   { log_message "WARN"   "$@"; }
 log_error()  { log_message "ERROR"  "$@"; }
 
 init_logging
-log_info "Faoxima installer ${FAOXIMA_VERSION} initialized (PID $$)"
+log_info "SenXify installer ${FAOXIMA_VERSION} initialized (PID $$)"
 
 get_installed_version() {
     local installed_version
@@ -727,6 +727,7 @@ env_set() {
     if [ ! -f "$ENV_FILE" ]; then
         touch "$ENV_FILE" || { ui_err "Failed to create ${ENV_FILE}."; exit 1; }
     fi
+    chmod 600 "$ENV_FILE" 2>/dev/null || true
     if grep -qE "^${key}=" "$ENV_FILE"; then
         sed -i "s|^${key}=.*|${key}=${value}|" "$ENV_FILE" || { ui_err "Failed to update ${key} in ${ENV_FILE}."; exit 1; }
     else
@@ -1089,10 +1090,10 @@ check_ssl_status() {
 
 check_bot_status() {
     if [ -f "$ENV_FILE" ] && [ -f "$COMPOSE_FILE" ]; then
-        ui_ok "Faoxima Bot is installed at ${PROJECT_DIR}"
+        ui_ok "SenXify Bot is installed at ${PROJECT_DIR}"
         check_ssl_status
     else
-        ui_err "Faoxima Bot is not installed"
+        ui_err "SenXify Bot is not installed"
     fi
 }
 
@@ -1793,13 +1794,13 @@ install_bot() {
     [ -z "$install_source" ] && install_source="manual"
 
     if [ "$STAGING_SOURCE_DIR" != "$PROJECT_DIR" ] && [ -f "${STAGING_SOURCE_DIR}/docker-compose.yml" ] && [ ! -f "$COMPOSE_FILE" ]; then
-        ui_action "Relocating Faoxima source from ${STAGING_SOURCE_DIR} to ${PROJECT_DIR}..."
+        ui_action "Relocating SenXify source from ${STAGING_SOURCE_DIR} to ${PROJECT_DIR}..."
         mkdir -p "$PROJECT_DIR" || { ui_err "Failed to create project directory ${PROJECT_DIR}."; exit 1; }
-        cp -a "${STAGING_SOURCE_DIR}/." "${PROJECT_DIR}/" || { ui_err "Failed to copy Faoxima source into ${PROJECT_DIR}."; exit 1; }
+        cp -a "${STAGING_SOURCE_DIR}/." "${PROJECT_DIR}/" || { ui_err "Failed to copy SenXify source into ${PROJECT_DIR}."; exit 1; }
         normalize_source_permissions "$PROJECT_DIR" || { ui_err "Runtime permission normalization failed on ${PROJECT_DIR}."; exit 1; }
         cd "$PROJECT_DIR" || { ui_err "Failed to switch into ${PROJECT_DIR}."; exit 1; }
         rm -rf "$STAGING_SOURCE_DIR" || ui_warn "Failed to remove the staging directory ${STAGING_SOURCE_DIR} — you can delete it manually."
-        ui_ok "Faoxima source relocated to ${PROJECT_DIR}."
+        ui_ok "SenXify source relocated to ${PROJECT_DIR}."
     fi
 
     if [ ! -f "$COMPOSE_FILE" ]; then
@@ -1817,23 +1818,23 @@ install_bot() {
             fi
         fi
 
-        ui_action "Downloading Faoxima source..."
+        ui_action "Downloading SenXify source..."
         local zip_url
         zip_url=$(resolve_zip_url "$version_arg1" "$version_arg2")
 
         mkdir -p "$TMP_DOWNLOAD" || { ui_err "Failed to create temporary directory ${TMP_DOWNLOAD}."; exit 1; }
-        wget -O "${TMP_DOWNLOAD}/bot.zip" "$zip_url" || { ui_err "Failed to download Faoxima from ${zip_url}."; exit 1; }
+        wget -O "${TMP_DOWNLOAD}/bot.zip" "$zip_url" || { ui_err "Failed to download SenXify from ${zip_url}."; exit 1; }
         unzip -q "${TMP_DOWNLOAD}/bot.zip" -d "$TMP_DOWNLOAD" || { ui_err "Failed to extract the downloaded archive."; exit 1; }
 
         local extracted_dir
         extracted_dir=$(find "$TMP_DOWNLOAD" -mindepth 1 -maxdepth 1 -type d | head -1)
-        [ -n "$extracted_dir" ] || { ui_err "Could not locate the extracted Faoxima directory."; exit 1; }
+        [ -n "$extracted_dir" ] || { ui_err "Could not locate the extracted SenXify directory."; exit 1; }
 
         mkdir -p "$PROJECT_DIR" || { ui_err "Failed to create project directory ${PROJECT_DIR}."; exit 1; }
-        cp -a "${extracted_dir}/." "${PROJECT_DIR}/" || { ui_err "Failed to copy Faoxima source into ${PROJECT_DIR}."; exit 1; }
+        cp -a "${extracted_dir}/." "${PROJECT_DIR}/" || { ui_err "Failed to copy SenXify source into ${PROJECT_DIR}."; exit 1; }
         normalize_source_permissions "$PROJECT_DIR" || { ui_err "Runtime permission normalization failed on ${PROJECT_DIR}."; exit 1; }
         rm -rf "$TMP_DOWNLOAD"
-        ui_ok "Faoxima source downloaded to ${PROJECT_DIR}."
+        ui_ok "SenXify source downloaded to ${PROJECT_DIR}."
     fi
 
     if [ ! -f "$COMPOSE_FILE" ]; then
@@ -1932,7 +1933,7 @@ install_bot() {
     done
 
     if ! port_is_free 80 || ! port_is_free 443; then
-        ui_err "Port 80 and/or 443 is still in use — Faoxima requires both to be free (nginx serves the bot on 443, and Let's Encrypt needs port 80 reachable from the internet for certificate issuance)."
+        ui_err "Port 80 and/or 443 is still in use — SenXify requires both to be free (nginx serves the bot on 443, and Let's Encrypt needs port 80 reachable from the internet for certificate issuance)."
         ui_err "Free both ports (stop whatever is using them) and re-run install."
         exit 1
     fi
@@ -2028,7 +2029,7 @@ install_bot() {
     fi
 
     ui_action "Initialising database tables via table.php..."
-    if ! run_table_migrations_until_ready app "" "" "" "$PROJECT_DIR" "Faoxima Bot"; then
+    if ! run_table_migrations_until_ready app "" "" "" "$PROJECT_DIR" "SenXify Bot"; then
         ui_err "Fix the issue above, then re-run install."
         exit 1
     fi
@@ -2042,7 +2043,7 @@ install_bot() {
         "https://api.telegram.org/bot${YOUR_BOT_TOKEN}/setWebhook" || {
         ui_warn "Failed to set webhook — you can retry later via 'Change Domain'."
     }
-    local MESSAGE="✅ Faoxima bot is installed! Send /start to begin."
+    local MESSAGE="✅ SenXify bot is installed! Send /start to begin."
     curl -s -X POST "https://api.telegram.org/bot${YOUR_BOT_TOKEN}/sendMessage" \
         -d chat_id="${YOUR_CHAT_ID}" -d text="${MESSAGE}" || ui_warn "Failed to send the confirmation Telegram message."
 
@@ -2092,7 +2093,7 @@ install_additional_bot() {
     ensure_host_prerequisites || { ui_err "Host prerequisites could not be installed."; return 1; }
 
     if [ ! -f "$ENV_FILE" ] || [ ! -f "$COMPOSE_FILE" ]; then
-        ui_err "Install the main Faoxima Bot first (option 1) before adding additional bots."
+        ui_err "Install the main SenXify Bot first (option 1) before adding additional bots."
         return 1
     fi
     if ! dc ps -q db >/dev/null 2>&1 || [ -z "$(dc ps -q db 2>/dev/null)" ]; then
@@ -2156,20 +2157,20 @@ install_additional_bot() {
             fi
         fi
 
-        ui_action "Downloading Faoxima source for '${botname}'..."
+        ui_action "Downloading SenXify source for '${botname}'..."
         local zip_url
         zip_url=$(resolve_zip_url "$version_arg1" "$version_arg2")
         mkdir -p "$TMP_DOWNLOAD" || { ui_err "Failed to create temporary directory ${TMP_DOWNLOAD}."; return 1; }
-        wget -O "${TMP_DOWNLOAD}/bot.zip" "$zip_url" || { ui_err "Failed to download Faoxima from ${zip_url}."; return 1; }
+        wget -O "${TMP_DOWNLOAD}/bot.zip" "$zip_url" || { ui_err "Failed to download SenXify from ${zip_url}."; return 1; }
         unzip -q "${TMP_DOWNLOAD}/bot.zip" -d "$TMP_DOWNLOAD" || { ui_err "Failed to extract the downloaded archive."; return 1; }
         local extracted_dir
         extracted_dir=$(find "$TMP_DOWNLOAD" -mindepth 1 -maxdepth 1 -type d | head -1)
-        [ -n "$extracted_dir" ] || { ui_err "Could not locate the extracted Faoxima directory."; return 1; }
-        cp -a "${extracted_dir}/." "${bot_dir}/" || { ui_err "Failed to copy Faoxima source into ${bot_dir}."; return 1; }
+        [ -n "$extracted_dir" ] || { ui_err "Could not locate the extracted SenXify directory."; return 1; }
+        cp -a "${extracted_dir}/." "${bot_dir}/" || { ui_err "Failed to copy SenXify source into ${bot_dir}."; return 1; }
         rm -rf "$TMP_DOWNLOAD"
     else
-        ui_action "Copying Faoxima source from the existing local checkout at ${PROJECT_DIR}..."
-        cp -a "${PROJECT_DIR}/." "${bot_dir}/" || { ui_err "Failed to copy Faoxima source into ${bot_dir}."; return 1; }
+        ui_action "Copying SenXify source from the existing local checkout at ${PROJECT_DIR}..."
+        cp -a "${PROJECT_DIR}/." "${bot_dir}/" || { ui_err "Failed to copy SenXify source into ${bot_dir}."; return 1; }
         rm -rf "${bot_dir}/.env" "${bot_dir}/bots" "${bot_dir}/nginx/conf.d" "${bot_dir}"/docker-compose.bot-*.yml
     fi
     normalize_source_permissions "$bot_dir" || { ui_err "Runtime permission normalization failed on ${bot_dir}."; return 1; }
@@ -2296,7 +2297,7 @@ EOF
         -F "secret_token=${secret_token}" \
         "https://api.telegram.org/bot${YOUR_BOT_TOKEN}/setWebhook" || ui_warn "Failed to set webhook."
     curl -s -X POST "https://api.telegram.org/bot${YOUR_BOT_TOKEN}/sendMessage" \
-        -d chat_id="${YOUR_CHAT_ID}" -d text="✅ Faoxima bot '${botname}' is installed! Send /start to begin." \
+        -d chat_id="${YOUR_CHAT_ID}" -d text="✅ SenXify bot '${botname}' is installed! Send /start to begin." \
         >/dev/null 2>&1 || true
 
     clear
@@ -2759,7 +2760,7 @@ install_beta_additional_bot() {
         "${C_DIM}This is not an official release — use it for testing only.${C_RESET}"
 
     if [ ! -f "$ENV_FILE" ] || [ ! -f "$COMPOSE_FILE" ]; then
-        ui_err "Install the main Faoxima Bot first (option 1) before adding additional bots."
+        ui_err "Install the main SenXify Bot first (option 1) before adding additional bots."
         return 1
     fi
 
@@ -3110,7 +3111,7 @@ update_bot() {
     ensure_host_prerequisites || { ui_err "Host prerequisites could not be installed."; exit 1; }
 
     if [ ! -f "$ENV_FILE" ] || [ ! -f "$COMPOSE_FILE" ]; then
-        ui_err "Faoxima Bot is not installed (no .env/docker-compose.yml at ${PROJECT_DIR})."
+        ui_err "SenXify Bot is not installed (no .env/docker-compose.yml at ${PROJECT_DIR})."
         exit 1
     fi
 
@@ -3141,7 +3142,7 @@ update_bot() {
     db_user="$DB_USER"
     db_pass="$DB_PASS"
 
-    if ! update_bot_source "$PROJECT_DIR" "app" "Faoxima Bot" "$mode" "$version_arg1" "$version_arg2" "$zip_path" "$db_name" "$db_user" "$db_pass"; then
+    if ! update_bot_source "$PROJECT_DIR" "app" "SenXify Bot" "$mode" "$version_arg1" "$version_arg2" "$zip_path" "$db_name" "$db_user" "$db_pass"; then
         exit 1
     fi
 
@@ -3188,10 +3189,10 @@ install_beta_bot() {
     db_user="$DB_USER"
     db_pass="$DB_PASS"
 
-    if ! update_bot_source "$PROJECT_DIR" "app" "Faoxima Bot" "github" "-beta" "" "" "$db_name" "$db_user" "$db_pass"; then
+    if ! update_bot_source "$PROJECT_DIR" "app" "SenXify Bot" "github" "-beta" "" "" "$db_name" "$db_user" "$db_pass"; then
         return 1
     fi
-    ui_ok "Faoxima Bot switched to the latest Beta build."
+    ui_ok "SenXify Bot switched to the latest Beta build."
 }
 
 remove_bot() {
@@ -3213,7 +3214,7 @@ remove_bot() {
     fi
 
     local choice
-    printf '\n  %s❯%s Are you sure you want to remove the Faoxima Docker stack? (y/n): ' \
+    printf '\n  %s❯%s Are you sure you want to remove the SenXify Docker stack? (y/n): ' \
         "$C_YELLOW" "$C_RESET"
     read -r choice
     if [[ "$choice" != "y" && "$choice" != "Y" ]]; then
@@ -3224,7 +3225,7 @@ remove_bot() {
     local install_source
     install_source=$(env_get INSTALL_SOURCE)
 
-    log_action "Tearing down the Faoxima Docker stack..."
+    log_action "Tearing down the SenXify Docker stack..."
     dc --profile phpmyadmin down -v || { ui_err "docker compose down -v failed."; exit 1; }
     ui_ok "Containers and volumes (db_data, certs, certbot_webroot) removed."
 
@@ -3235,7 +3236,7 @@ remove_bot() {
 
     if [ "$install_source" = "github" ]; then
         rm -rf "${PROJECT_DIR:?}"/* "${PROJECT_DIR:?}"/.[!.]* 2>/dev/null || true
-        ui_ok "Faoxima Docker stack removed. Source at ${PROJECT_DIR} (downloaded from GitHub) was deleted as well."
+        ui_ok "SenXify Docker stack removed. Source at ${PROJECT_DIR} (downloaded from GitHub) was deleted as well."
     else
         if [ -f "${PROJECT_DIR}/config.php" ]; then
             sed -i -E \
@@ -3250,7 +3251,7 @@ remove_bot() {
                 "${PROJECT_DIR}/config.php" || ui_warn "Failed to reset config.php — a future reinstall may reuse stale database credentials."
             ui_ok "config.php reset so the next install re-templates fresh credentials."
         fi
-        ui_ok "Faoxima Docker stack removed. Source code left in place at ${PROJECT_DIR}."
+        ui_ok "SenXify Docker stack removed. Source code left in place at ${PROJECT_DIR}."
     fi
 }
 
@@ -3897,7 +3898,7 @@ set_max_connections() {
         "${C_DIM}Use 'Optimize Database & Server' for an automatic, server-aware value instead.${C_RESET}"
 
     if [ ! -f "$COMPOSE_FILE" ]; then
-        ui_err "Faoxima Bot is not installed."
+        ui_err "SenXify Bot is not installed."
         return 1
     fi
 
@@ -3981,7 +3982,7 @@ install_redis() {
         "${C_DIM}no persistence, safe to lose on restart.${C_RESET}"
 
     if [ ! -f "$COMPOSE_FILE" ]; then
-        ui_err "Faoxima Bot is not installed."
+        ui_err "SenXify Bot is not installed."
         return 1
     fi
 
@@ -4045,7 +4046,7 @@ optimize_database() {
         "${C_DIM}bot container. Aims to prevent 'Too many connections' and out-of-memory.${C_RESET}"
 
     if [ ! -f "$COMPOSE_FILE" ]; then
-        ui_err "Faoxima Bot is not installed."
+        ui_err "SenXify Bot is not installed."
         return 1
     fi
 
@@ -4127,7 +4128,7 @@ optimize_database() {
         [ "$measured_budget_mb" -lt 0 ] && measured_budget_mb=0
         php_budget_mb="$static_budget_mb"
         [ "$measured_budget_mb" -lt "$php_budget_mb" ] && php_budget_mb="$measured_budget_mb"
-        [ "$meas_mode" = "host" ] && ui_warn "${meas_note}. The budget treats current Faoxima usage as unavailable (more conservative)."
+        [ "$meas_mode" = "host" ] && ui_warn "${meas_note}. The budget treats current SenXify usage as unavailable (more conservative)."
     else
         php_budget_mb=$((static_budget_mb * 3 / 4))
         ui_warn "Resource measurement unavailable: ${meas_note:-unknown error}."
@@ -4200,8 +4201,8 @@ optimize_database() {
         plan_rows+=("Available memory now|${meas_avail_mb}MB (lowest sample)")
     fi
     if [ "$meas_mode" = "full" ]; then
-        plan_rows+=("Faoxima containers now|${fx_total_mb}MB (PHP ${meas_fx_php_mb}, MySQL ${meas_fx_db_mb}, Redis ${meas_fx_redis_mb}, other ${meas_fx_other_mb})" \
-            "External usage|~${ext_mb}MB OS + other apps (incl. ${meas_ext_docker_mb}MB in non-Faoxima containers)")
+        plan_rows+=("SenXify containers now|${fx_total_mb}MB (PHP ${meas_fx_php_mb}, MySQL ${meas_fx_db_mb}, Redis ${meas_fx_redis_mb}, other ${meas_fx_other_mb})" \
+            "External usage|~${ext_mb}MB OS + other apps (incl. ${meas_ext_docker_mb}MB in non-SenXify containers)")
     fi
     if [ "$meas_mode" != "none" ]; then
         plan_rows+=("Reserved headroom|${headroom_mb}MB for load growth")
@@ -4225,7 +4226,7 @@ optimize_database() {
     if [ "$overcommit" -eq 1 ]; then
         local need_mb=$((effective_workers * worker_cost_mb)) confirm_overcommit
         ui_err "Memory shortage: ${app_count} app container(s) × ${min_per_container} PHP-FPM workers needs ~${need_mb}MB, but only ${php_budget_mb}MB is available after reservations (short by ~$((need_mb - php_budget_mb))MB)."
-        ui_err "Applying the minimum would overcommit memory and is NOT safe — it risks out-of-memory kills of Faoxima or other applications. Add RAM, stop other services, or remove bots."
+        ui_err "Applying the minimum would overcommit memory and is NOT safe — it risks out-of-memory kills of SenXify or other applications. Add RAM, stop other services, or remove bots."
         printf '  %s❯%s Apply the minimum anyway (not memory-safe)? (y/N): ' "$C_YELLOW" "$C_RESET"
         read -r confirm_overcommit
         if [[ "${confirm_overcommit,,}" != "y" ]]; then
@@ -4429,7 +4430,7 @@ renew_ssl() {
         "${C_DIM}All bots (main + additional) share one certificate for this domain, so this covers all of them.${C_RESET}"
 
     if [ ! -f "$COMPOSE_FILE" ]; then
-        ui_err "Faoxima Bot is not installed."
+        ui_err "SenXify Bot is not installed."
         return 1
     fi
 
@@ -4485,7 +4486,7 @@ enable_ssl_auto_renew() {
         "${C_DIM}If less than 1 day of validity remains, renewal runs automatically.${C_RESET}"
 
     if [ ! -f "$COMPOSE_FILE" ]; then
-        ui_err "Faoxima Bot is not installed."
+        ui_err "SenXify Bot is not installed."
         return 1
     fi
 
@@ -4515,7 +4516,7 @@ change_domain() {
         "${C_DIM}Issues a new shared SSL cert and updates the webhook for every bot.${C_RESET}"
 
     if [ ! -f "$ENV_FILE" ]; then
-        ui_err "Faoxima Bot is not installed (${ENV_FILE} not found)."
+        ui_err "SenXify Bot is not installed (${ENV_FILE} not found)."
         return 1
     fi
 
@@ -4935,6 +4936,7 @@ file_env_set() {
     escaped_value=${value//\\/\\\\}
     escaped_value=${escaped_value//&/\\&}
     escaped_value=${escaped_value//|/\\|}
+    chmod 600 "$file" 2>/dev/null || true
     if grep -qE "^${key}=" "$file"; then
         sed -i "s|^${key}=.*|${key}=${escaped_value}|" "$file" || return 1
     else
@@ -5272,11 +5274,11 @@ manage_phpmyadmin() {
         "${C_DIM}Disabling only stops its container — database data, volumes, and credentials are kept.${C_RESET}"
 
     if [ ! -f "$COMPOSE_FILE" ] || [ ! -f "$ENV_FILE" ]; then
-        ui_err "Faoxima Bot is not installed."
+        ui_err "SenXify Bot is not installed."
         return 1
     fi
     if ! pma_compose_has_profile; then
-        ui_err "docker-compose.yml does not define the phpmyadmin profile yet — update Faoxima first."
+        ui_err "docker-compose.yml does not define the phpmyadmin profile yet — update SenXify first."
         return 1
     fi
 
@@ -5619,7 +5621,7 @@ menu_db_credentials() {
         "${C_DIM}Changes are applied to MySQL and config.php together, in real time.${C_RESET}"
 
     if [ ! -f "$COMPOSE_FILE" ]; then
-        ui_err "Faoxima Bot is not installed."
+        ui_err "SenXify Bot is not installed."
         return 1
     fi
 
@@ -5776,7 +5778,7 @@ menu_service_management() {
         "${C_DIM}PHP-FPM runs inside the app container — there is no separate PHP-FPM service.${C_RESET}"
 
     if [ ! -f "$COMPOSE_FILE" ]; then
-        ui_err "Faoxima Bot is not installed."
+        ui_err "SenXify Bot is not installed."
         return 1
     fi
 
@@ -6017,10 +6019,10 @@ show_menu() {
 menu_bot() {
     show_logo
     ui_menu_list "Bot" \
-        "${C_WHITE}[1]${C_RESET} Install Faoxima Bot" \
+        "${C_WHITE}[1]${C_RESET} Install SenXify Bot" \
         "${C_YELLOW}[2]${C_RESET} Install Beta" \
-        "${C_WHITE}[3]${C_RESET} Update Faoxima Bot" \
-        "${C_WHITE}[4]${C_RESET} Remove Faoxima Bot" \
+        "${C_WHITE}[3]${C_RESET} Update SenXify Bot" \
+        "${C_WHITE}[4]${C_RESET} Remove SenXify Bot" \
         "${C_RED}[5]${C_RESET} Back to main menu"
 
     local option

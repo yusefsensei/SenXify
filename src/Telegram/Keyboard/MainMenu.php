@@ -48,7 +48,7 @@ final class MainMenu
                 }
             }
             $rxMiniAppLabel = (string)($datatextbot['text_miniapp_button'] ?? '');
-            if (trim($rxMiniAppLabel) === '') $rxMiniAppLabel = '🚀 Open Mini App';
+            if (trim($rxMiniAppLabel) === '') $rxMiniAppLabel = '🚀 ورود به مینی‌اپ';
             $rxMiniAppFound = false;
             $rxMiniAppRows = [];
             foreach ($rows as $rxMiniAppRow) {

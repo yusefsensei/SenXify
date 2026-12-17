@@ -105,7 +105,7 @@ final class ProviderFeaturesAndOwnerAccess
         case 8:
             $currentUrl = trim((string) (\Faoxima\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "urlabangateway", "select")['ValuePay'] ?? ''));
             $textabangateway = "🔗 آدرس درگاه آبان گیت وی را اینجا بفرستید.\n\n";
-            $textabangateway .= "این آدرس و «کلید اتصال» را ربات آبان گیت وی (@Abangw_bot) به شما میدهد: تنظیمات ← اتصال به ربات ها ← اتصال ربات جدید ← فاکسیما آپدیت شده.\n\n";
+            $textabangateway .= "این آدرس و «کلید اتصال» را ربات آبان گیت وی (@Abangw_bot) به شما میدهد: تنظیمات ← اتصال به ربات ها ← اتصال ربات جدید ← SenXify آپدیت شده.\n\n";
             $textabangateway .= "آدرس فعلی: " . ($currentUrl !== '' ? "<code>" . htmlspecialchars($currentUrl, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . "</code>" : "ثبت نشده");
             \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textabangateway, $backadmin, 'HTML');
             \Faoxima\Telegram\Navigation\Steps::step('urlabangateway', $from_id);
@@ -208,8 +208,8 @@ final class ProviderFeaturesAndOwnerAccess
 16 - سرویس‌هایی که هنگام استعلام، پنل‌شان قابل‌دسترس نبود (خطای اتصال) علامت‌گذاری خواهند شد (حذف نهایی پس از ۳۰ روز دیگر، مگر اینکه پنل در همین بازه دوباره در دسترس قرار گیرد)
 17 - سرویس‌هایی که حجم یا زمانشان تمام شده و تمدید نشده‌اند علامت‌گذاری خواهند شد (حذف نهایی پس از ۳۰ روز دیگر از لحظه‌ی تمام‌شدن)
 
-🛡 اگر در عملکرد ربات با باگ یا مشکلی مواجه شدید، از طریق گیت هاب یا گروه فاکسیما اطلاع رسانی کنید
-<a href=\"https://github.com/Mmd-Amir/Faoxima\">لینک گیت هاب</a>";
+🛡 اگر در عملکرد ربات با باگ یا مشکلی مواجه شدید، از طریق کانال توسعه‌دهنده اطلاع رسانی کنید
+<a href=\"https://t.me/yusefsensei\">کانال Yusef Sensei</a>";
             $Response = json_encode([
                 'inline_keyboard' => [
                     [

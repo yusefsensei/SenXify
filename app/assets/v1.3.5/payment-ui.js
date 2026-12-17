@@ -3,7 +3,7 @@ import { escapeHtml, copyToClipboard, toast, blobToDataUrl, rialCopyValue } from
 import { hapticImpact, hapticNotify, isDesktopPlatform } from './telegram.js?v=0.0.52';
 import { icon } from './icons.js?v=0.0.52';
 import { getToken } from './state.js';
-import { isVerifyPayment, verifyAmountHtml, verifyReceiptNoteHtml, wireVerify, showVerifyPending } from './card-verify.js?v=0.0.6';
+import { isVerifyPayment, verifyAmountHtml, verifyReceiptNoteHtml, wireVerify, showVerifyPending } from './card-verify.js?v=0.0.8';
 
 export function iconForMethod(m) {
     const id = String(m.id || '').toLowerCase();
@@ -421,7 +421,7 @@ function renderFulfillmentPending(view, statusObj) {
         <article class="payment-flow gateway-result payment-outcome" data-outcome="warning">
             <header class="card-window-bar">
                 <span class="dots"><span></span><span></span><span></span></span>
-                <span class="window-url">faoxima/payment/pending</span>
+                <span class="window-url">senxify/payment/pending</span>
             </header>
             <div class="card-body" style="text-align:center;padding:22px">
                 <div style="font-size:42px;line-height:1;color:var(--yellow);margin:4px 0 10px">
@@ -447,7 +447,7 @@ function renderGenericSuccess(view, statusObj, opts) {
         <article class="payment-flow gateway-result payment-outcome" data-outcome="success">
             <header class="card-window-bar">
                 <span class="dots"><span></span><span></span><span></span></span>
-                <span class="window-url">faoxima/payment/success</span>
+                <span class="window-url">senxify/payment/success</span>
             </header>
             <div class="card-body" style="text-align:center;padding:22px">
                 <div style="font-size:42px;line-height:1;color:var(--green);margin:4px 0 10px">
@@ -473,7 +473,7 @@ function renderGatewayFail(view, statusObj, opts) {
         <article class="payment-flow gateway-result payment-outcome" data-outcome="danger">
             <header class="card-window-bar">
                 <span class="dots"><span></span><span></span><span></span></span>
-                <span class="window-url">faoxima/payment/fail</span>
+                <span class="window-url">senxify/payment/fail</span>
             </header>
             <div class="card-body" style="text-align:center;padding:22px">
                 <div style="font-size:42px;line-height:1;color:var(--red);margin:4px 0 10px">
@@ -497,7 +497,7 @@ function renderGatewayTimeout(view, opts) {
         <article class="payment-flow gateway-result payment-outcome" data-outcome="warning">
             <header class="card-window-bar">
                 <span class="dots"><span></span><span></span><span></span></span>
-                <span class="window-url">faoxima/payment/timeout</span>
+                <span class="window-url">senxify/payment/timeout</span>
             </header>
             <div class="card-body" style="text-align:center;padding:22px">
                 <div style="font-size:42px;line-height:1;color:var(--yellow);margin:4px 0 10px">

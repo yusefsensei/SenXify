@@ -30,8 +30,8 @@ export function avatarPhotoUrl() {
 export function brandName() {
     try {
         const brand = (window.__APP_CONFIG__ || {}).brand || {};
-        return String(brand.name || 'Faoxima').trim() || 'Faoxima';
+        return String(brand.name || 'SenXify').trim() || 'SenXify';
     } catch (_) {
-        return 'Faoxima';
+        return 'SenXify';
     }
 }

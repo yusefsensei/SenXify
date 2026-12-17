@@ -95,7 +95,7 @@ const CATEGORIES = [
 
 export async function guide(view) {
     view.innerHTML = `
-        <div class="relative min-h-[884px] max-w-[390px] mx-auto bg-gradient-to-b from-primary-container/35 via-background to-background px-page-margin pt-gutter-lg pb-28 flex flex-col gap-gutter-lg">
+        <div class="relative min-h-[884px] mx-auto bg-gradient-to-b from-primary-container/35 via-background to-background px-page-margin pt-gutter-lg pb-28 flex flex-col gap-gutter-lg">
 
             <header class="flex items-center justify-between gap-gutter-sm">
                 <div>
@@ -133,26 +133,26 @@ export async function guide(view) {
                 <div id="faqEmpty" hidden class="bg-surface-container border border-outline-variant rounded-lg p-gutter-lg text-center flex flex-col items-center gap-gutter-sm">
                     <span class="material-symbols-outlined text-headline-md text-on-surface-variant">search_off</span>
                     <h3 class="font-title text-title-sm text-on-surface">پاسخ سوالت پیدا نشد</h3>
-                    <p class="font-body text-body-sm text-on-surface-variant">عبارت دیگری را امتحان کن یا از کانال پشتیبانی بپرس.</p>
+                    <p class="font-body text-body-sm text-on-surface-variant">عبارت دیگری را امتحان کن یا از کانال توسعه‌دهنده بپرس.</p>
                 </div>
             </section>
 
-            <section aria-label="کانال و پشتیبانی ShadowV2ray" class="bg-surface-container border border-primary/40 rounded-xl p-gutter-lg flex items-center justify-between gap-gutter-md">
+            <section aria-label="کانال توسعه‌دهنده SenXify" class="bg-surface-container border border-primary/40 rounded-xl p-gutter-lg flex flex-wrap items-center justify-between gap-gutter-md">
                 <div class="flex items-center gap-gutter-md">
-                    <div class="w-11 h-11 rounded-lg bg-primary text-on-primary flex items-center justify-center">
+                    <div class="w-11 h-11 shrink-0 rounded-lg bg-primary text-on-primary flex items-center justify-center">
                         <span class="material-symbols-outlined text-title-md">campaign</span>
                     </div>
                     <div class="flex flex-col">
-                        <h3 data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">کانال رسمی ShadowV2ray</h3>
-                        <span dir="ltr" data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant text-right">@Shadow_V2rayVpn</span>
+                        <h3 data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">کانال توسعه‌دهنده SenXify</h3>
+                        <span dir="ltr" data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant text-right">@yusefsensei</span>
                     </div>
                 </div>
-                <a href="https://t.me/Shadow_V2rayVpn" target="_blank" rel="noopener noreferrer" class="px-gutter-md py-gutter-sm rounded-md bg-primary text-on-primary font-label text-label-md whitespace-nowrap">
-                    عضویت و پشتیبانی
+                <a href="https://t.me/yusefsensei" target="_blank" rel="noopener noreferrer" class="px-gutter-md py-gutter-sm rounded-md bg-primary text-on-primary font-label text-label-md whitespace-nowrap text-center">
+                    عضویت در کانال
                 </a>
             </section>
 
-            <p class="font-body text-body-sm text-on-surface-variant text-center">پاسخ سوال خود را پیدا نکردید؟ در کانال رسمی پیام بدهید.</p>
+            <p class="font-body text-body-sm text-on-surface-variant text-center">پاسخ سوال خود را پیدا نکردید؟ در کانال توسعه‌دهنده Yusef Sensei پیام بدهید.</p>
 
         </div>
     `;

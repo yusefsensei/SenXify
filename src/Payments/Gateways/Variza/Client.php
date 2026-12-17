@@ -24,7 +24,7 @@ final class Client
         $payload = [
             'amount' => (int) $amount_toman,
             'return_url' => 'https://' . $domainhosts . '/payment/variza_return.php?order=' . $order_id,
-            'title' => 'Faoxima order ' . $order_id,
+            'title' => 'SenXify order ' . $order_id,
             'expires_in' => '1h',
         ];
 

@@ -1,5 +1,5 @@
-import { escapeHtml } from '../utils.js?v=0.0.52';
-import { displayName, telegramUser } from './profile.js?v=1';
+﻿import { escapeHtml } from '../utils.js?v=0.0.52';
+import { displayName, telegramUser } from './profile.js?v=2';
 import { CRYSTAL_DEEP, CRYSTAL_MID, CRYSTAL_NEAR } from './wallet-card-art.js?v=1';
 
 export const CARD_FINISHES = [
@@ -76,7 +76,7 @@ export function walletCardHtml({ finish } = {}) {
                         <span class="wc-chip" aria-hidden="true"></span>
                     </div>
                     <div class="wc-owner">
-                        <span class="wc-owner-brand" dir="ltr">SHADOW V2RAY</span>
+                        <span class="wc-owner-brand" dir="ltr">SENXIFY</span>
                         <span class="wallet-card-name wc-owner-name" dir="auto">${escapeHtml(name)}</span>
                     </div>
                 </div>

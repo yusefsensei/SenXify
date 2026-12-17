@@ -68,11 +68,12 @@
     // --- Fixtures ----------------------------------------------------------
     var GB = 1024 * 1024 * 1024;
 
-    function invoice(id, username, name, status, days, expireIn, totalGb, usedGb, daysLen) {
+    function invoice(id, username, name, status, days, expireIn, totalGb, usedGb, daysLen, panelCode) {
         return {
             id: id,
             username: username,
             name_product: name,
+            source_panel_code: panelCode || '',
             Status: status,
             status: status,
             Service_time: daysLen,
@@ -87,14 +88,14 @@
     }
 
     var invoices = [
-        invoice(91001, 'fx-demo-01', 'Tunnel 3 اروپا', 'active', 8, now + 22 * 86400, 50, 12.4, 30),
-        invoice(91002, 'fx-demo-02', 'Tunnel 7 مولتی‌روت', 'sendedwarn', 27, now + 3 * 86400, 30, 26.8, 30),
-        invoice(91003, 'fx-demo-03', 'Mtproto فرانسه', 'end_of_time', 33, now - 3 * 86400, 10, 9.9, 30)
+        invoice(91001, 'fx-demo-01', 'آلمان 🇩🇪 35 گیگ 1 ماهه', 'active', 8, now + 22 * 86400, 35, 12.4, 30, 'de'),
+        invoice(91002, 'fx-demo-02', 'هلند 🇳🇱 50 گیگ 1 ماهه', 'sendedwarn', 27, now + 3 * 86400, 50, 46.8, 30, 'nl'),
+        invoice(91003, 'fx-demo-03', 'فرانسه 🇫🇷 10 گیگ 1 ماهه', 'end_of_time', 33, now - 3 * 86400, 10, 9.9, 30, 'fr')
     ];
 
     var transactions = [
         { id: 501, direction: 'credit', amount: 200000, balance_after: 2450000, category: 'topup_card', category_label: 'شارژ کارت به کارت', description: null, order_id: 'FX20261215001', created_at: '2026-12-15 10:24:11' },
-        { id: 500, direction: 'debit', amount: 133000, balance_after: 2250000, category: 'purchase', category_label: 'خرید سرویس', description: 'Tunnel 3 اروپا', order_id: 'FX20261214002', created_at: '2026-12-14 18:02:45' },
+        { id: 500, direction: 'debit', amount: 133000, balance_after: 2250000, category: 'purchase', category_label: 'خرید سرویس', description: 'آلمان 🇩🇪 35 گیگ 1 ماهه', order_id: 'FX20261214002', created_at: '2026-12-14 18:02:45' },
         { id: 499, direction: 'credit', amount: 50000, balance_after: 2383000, category: 'refund', category_label: 'بازگشت وجه', description: 'لغو سفارش', order_id: 'FX20261213003', created_at: '2026-12-13 09:11:30' },
         { id: 498, direction: 'credit', amount: 100000, balance_after: 2333000, category: 'affiliate_commission', category_label: 'پورسانت زیرمجموعه', description: null, order_id: null, created_at: '2026-12-12 21:40:02' }
     ];
@@ -103,10 +104,11 @@
         status: 'active',
         username: 'fx-demo-01',
         display_username: 'fx-demo-01',
-        product_name: 'Tunnel 3 اروپا',
+        product_name: 'آلمان 🇩🇪 35 گیگ 1 ماهه',
+        panel_code: 'de',
         is_stock: false,
-        volume_value: 50,
-        total_traffic_gb: 50,
+        volume_value: 35,
+        total_traffic_gb: 35,
         used_traffic_gb: 12.4,
         remaining_traffic_gb: 37.6,
         expiration_time: '2027-01-07',
@@ -134,17 +136,18 @@
         transactions: { items: transactions, total: transactions.length, total_pages: 1, days: 365, page: 1, limit: 50 },
         pending_payments: { pending: [] },
         countries: [
-            { id: 't3', name: 'Tunnel 3 🇹🇷🇩🇪🇫🇷', is_custom: false, is_username: true, is_username_required: false, is_username_random: false, is_note: false },
-            { id: 't7', name: 'Tunnel 7 🇹🇷🇩🇪🇫🇷🇵🇱🇨🇿🇯🇵', is_custom: false, is_username: true, is_username_required: false, is_username_random: false, is_note: false },
-            { id: 'mt', name: 'Mtproto France 🇫🇷 پروکسی', is_custom: false, is_username: true, is_username_required: false, is_username_random: false, is_note: false }
+            { id: 'de', name: 'آلمان 🇩🇪', is_custom: false, is_username: true, is_username_required: false, is_username_random: false, is_note: false },
+            { id: 'nl', name: 'هلند 🇳🇱', is_custom: false, is_username: false, is_username_required: false, is_username_random: false, is_note: false },
+            { id: 'fr', name: 'فرانسه 🇫🇷', is_custom: false, is_username: true, is_username_required: false, is_username_random: false, is_note: false }
         ],
         services: [
-            { id: 'p10d1', name: '10 گیگ / 1 روز', price: 18000, traffic_gb: 10, time_days: 1 },
-            { id: 'p10d30', name: '10 گیگ / 1 ماه', price: 45000, traffic_gb: 10, time_days: 30 },
-            { id: 'p20d30', name: '20 گیگ / 1 ماه', price: 90000, traffic_gb: 20, time_days: 30 },
-            { id: 'p30d30', name: '30 گیگ / 1 ماه', price: 133000, traffic_gb: 30, time_days: 30 },
-            { id: 'p100d60', name: '100 گیگ / 2 ماه', price: 453000, traffic_gb: 100, time_days: 60 },
-            { id: 'p100d90', name: '100 گیگ / 3 ماه', price: 413000, traffic_gb: 100, time_days: 90 }
+            { id: 'de-35-30', name: '35 گیگ 1 ماهه', description: 'پهنای باند پرسرعت آلمان', price: 150000, base_price: 150000, traffic_gb: 35, time_days: 30, country_id: 'de', ip_limit: 1, fx_enabled: false, fx_quote: '' },
+            { id: 'de-50-30', name: '50 گیگ 1 ماهه', description: 'مناسب مصرف روزمره', price: 220000, base_price: 220000, traffic_gb: 50, time_days: 30, country_id: 'de', ip_limit: 2, fx_enabled: false, fx_quote: '' },
+            { id: 'de-35-60', name: '35 گیگ 2 ماهه', description: 'بسته اقتصادی دو ماهه', price: 270000, base_price: 270000, traffic_gb: 35, time_days: 60, country_id: 'de', ip_limit: 1, fx_enabled: false, fx_quote: '' },
+            { id: 'nl-20-30', name: '20 گیگ 1 ماهه', description: 'بسته سبک هلند', price: 90000, base_price: 90000, traffic_gb: 20, time_days: 30, country_id: 'nl', ip_limit: 1, fx_enabled: false, fx_quote: '' },
+            { id: 'nl-50-30', name: '50 گیگ 1 ماهه', description: 'بسته پرطرفدار هلند', price: 210000, base_price: 210000, traffic_gb: 50, time_days: 30, country_id: 'nl', ip_limit: 2, fx_enabled: false, fx_quote: '' },
+            { id: 'fr-10-30', name: '10 گیگ 1 ماهه', description: 'بسته سبک فرانسه', price: 45000, base_price: 45000, traffic_gb: 10, time_days: 30, country_id: 'fr', ip_limit: 1, fx_enabled: false, fx_quote: '' },
+            { id: 'fr-35-90', name: '35 گیگ 3 ماهه', description: 'بسته سه ماهه فرانسه', price: 380000, base_price: 380000, traffic_gb: 35, time_days: 90, country_id: 'fr', ip_limit: 2, fx_enabled: false, fx_quote: '' }
         ],
         service: service,
         service_configs: {
@@ -227,6 +230,43 @@
         }
         if (path.indexOf('/miniapp.php') !== -1) {
             var action = url.searchParams.get('actions') || '';
+            var body = {};
+            if (method !== 'GET') {
+                try { body = JSON.parse(String((init && init.body) || '{}')) || {}; } catch (e) { body = {}; }
+            }
+            if (action === 'services') {
+                var countryId = url.searchParams.get('country_id') || '';
+                var filtered = FIXTURES.services.filter(function (item) {
+                    return !countryId || String(item.country_id) === String(countryId);
+                });
+                return reply(ok(filtered));
+            }
+            if (method !== 'GET' && action === 'discount_validate') {
+                var code = String(body.code || '').trim().toUpperCase();
+                var basePrice = Number(body.base_price || 0);
+                if (code === 'SENX10') {
+                    return reply(ok({
+                        code: code,
+                        label: code,
+                        final_price: Math.max(0, Math.round(basePrice * 0.9)),
+                        message: 'کد تخفیف ۱۰٪ اعمال شد'
+                    }));
+                }
+                return reply({ status: false, msg: 'کد تخفیف نامعتبر است.' });
+            }
+            if (method !== 'GET' && action === 'purchase') {
+                var chosen = FIXTURES.services.filter(function (item) {
+                    return String(item.id) === String(body.service_id || '');
+                })[0];
+                var panel = FIXTURES.countries.filter(function (item) {
+                    return String(item.id) === String(body.country_id || '');
+                })[0];
+                var bought = Object.assign({}, service, {
+                    product_name: chosen ? chosen.name : service.product_name,
+                    panel_code: panel ? panel.id : service.panel_code
+                });
+                return reply(ok({ success: true, service: bought }));
+            }
             if (method !== 'GET' && Object.prototype.hasOwnProperty.call(MUTATIONS, action)) {
                 return reply(ok(MUTATIONS[action]));
             }
@@ -240,6 +280,6 @@
     };
 
     try {
-        console.info('[Faoxima] local design preview: fake Telegram user + fixture API data');
+        console.info('[SenXify] local design preview: fake Telegram user + fixture API data');
     } catch (e) {}
 })();

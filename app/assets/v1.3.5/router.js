@@ -1,14 +1,14 @@
-import { home } from './pages/home.js?v=0.0.86';
-import { services as servicesPage } from './pages/services.js?v=0.0.57';
+﻿import { home } from './pages/home.js?v=0.0.87';
+import { services as servicesPage } from './pages/services.js?v=0.0.58';
 
-import { buy as buyPage, storeConfig as storeConfigPage, purchaseStates as purchaseStatesPage } from './pages/buy.js?v=0.0.86';
+import { buy as buyPage, storeConfig as storeConfigPage, purchaseStates as purchaseStatesPage } from './pages/buy.js?v=0.0.88';
 import { account as accountPage } from './pages/account.js?v=0.0.56';
-import { settings as settingsPage } from './pages/settings.js?v=0.0.54';
-import { recharge as rechargePage } from './pages/recharge.js?v=0.0.84';
+import { settings as settingsPage } from './pages/settings.js?v=0.0.55';
+import { recharge as rechargePage } from './pages/recharge.js?v=0.0.85';
 import { icon } from './icons.js?v=0.0.52';
-import { methodLabel, handleInitResult } from './payment-ui.js?v=0.0.76';
-import { startVerifyTracker } from './card-verify.js?v=0.0.6';
-import { applySavedAccent } from './v2/theme-sheet.js?v=11';
+import { methodLabel, handleInitResult } from './payment-ui.js?v=0.0.77';
+import { startVerifyTracker } from './card-verify.js?v=0.0.8';
+import { applySavedAccent } from './v2/theme-sheet.js?v=13';
 
 applySavedAccent();
 
@@ -118,7 +118,7 @@ async function watchResumePage(view, encodedOrderId) {
             : (paymentStatus === 'expire' ? 'فاکتور منقضی شده است' : 'پرداخت ناموفق بود');
         view.innerHTML = `
             <article class="payment-flow gateway-result payment-outcome" data-outcome="danger">
-                <header class="card-window-bar"><span class="dots"><span></span><span></span><span></span></span><span class="window-url">faoxima/recharge/fail</span></header>
+                <header class="card-window-bar"><span class="dots"><span></span><span></span><span></span></span><span class="window-url">senxify/recharge/fail</span></header>
                 <div class="card-body" style="text-align:center;padding:22px">
                     <div style="font-size:42px;line-height:1;color:var(--red);margin:4px 0 10px">${icon('xCircle', 'class="ico ico-xxl ico-warn"')}</div>
                     <h2 style="margin:6px 0;font-size:18px">${titleText}</h2>
@@ -134,7 +134,7 @@ async function watchResumePage(view, encodedOrderId) {
     if (paymentStatus === 'paid' && !statusObj.is_service_ready && flowStr !== 'direct_buy') {
         view.innerHTML = `
             <article class="payment-flow gateway-result payment-outcome" data-outcome="success">
-                <header class="card-window-bar"><span class="dots"><span></span><span></span><span></span></span><span class="window-url">faoxima/recharge/done</span></header>
+                <header class="card-window-bar"><span class="dots"><span></span><span></span><span></span></span><span class="window-url">senxify/recharge/done</span></header>
                 <div class="card-body" style="text-align:center;padding:22px">
                     <div style="font-size:42px;line-height:1;color:var(--green);margin:4px 0 10px">${icon('checkCircle', 'class="ico ico-xxl ico-success"')}</div>
                     <h2 style="margin:6px 0;font-size:18px">پرداخت با موفقیت تایید شد</h2>
@@ -172,7 +172,7 @@ async function watchResumePage(view, encodedOrderId) {
             const amount = Number(st.amount || 0).toLocaleString('en-US');
             view.innerHTML = `
                 <article class="payment-flow gateway-result payment-outcome" data-outcome="success">
-                    <header class="card-window-bar"><span class="dots"><span></span><span></span><span></span></span><span class="window-url">faoxima/recharge/done</span></header>
+                    <header class="card-window-bar"><span class="dots"><span></span><span></span><span></span></span><span class="window-url">senxify/recharge/done</span></header>
                     <div class="card-body" style="text-align:center;padding:22px">
                         <div style="font-size:42px;line-height:1;color:var(--green);margin:4px 0 10px">${icon('checkCircle', 'class="ico ico-xxl ico-success"')}</div>
                         <h2 style="margin:6px 0;font-size:18px">شارژ کیف پول موفق</h2>
@@ -188,7 +188,7 @@ async function watchResumePage(view, encodedOrderId) {
         onFail: (st) => {
             view.innerHTML = `
                 <article class="payment-flow gateway-result payment-outcome" data-outcome="danger">
-                    <header class="card-window-bar"><span class="dots"><span></span><span></span><span></span></span><span class="window-url">faoxima/recharge/fail</span></header>
+                    <header class="card-window-bar"><span class="dots"><span></span><span></span><span></span></span><span class="window-url">senxify/recharge/fail</span></header>
                     <div class="card-body" style="text-align:center;padding:22px">
                         <div style="font-size:42px;line-height:1;color:var(--red);margin:4px 0 10px">${icon('xCircle', 'class="ico ico-xxl ico-warn"')}</div>
                         <h2 style="margin:6px 0;font-size:18px">پرداخت ناموفق بود</h2>
@@ -213,14 +213,14 @@ function loadServicePage() {
     const ver = (hardR || cfg.version || cfg.cacheBust || Date.now()).toString();
 
 
-    const url = new URL('./pages/service.js?v=0.0.90', import.meta.url);
+    const url = new URL('./pages/service.js?v=0.0.91', import.meta.url);
     url.searchParams.set('v', `${ver}-0.0.78`);
     _serviceModulePromise = import(url.href).catch((err) => {
 
 
         console.warn('[router] dynamic import of service.js with cache-bust failed, retrying plain', err);
         _serviceModulePromise = null;
-        return import('./pages/service.js?v=0.0.90');
+        return import('./pages/service.js?v=0.0.91');
     });
     return _serviceModulePromise;
 }
@@ -308,14 +308,14 @@ async function guidePage(view) {
 let _storeConfigModulePromise = null;
 async function storeConfigRoute(view) {
     if (!_storeConfigModulePromise) {
-        _storeConfigModulePromise = import('./pages/buy.js?v=0.0.84');
+        _storeConfigModulePromise = import('./pages/buy.js?v=0.0.88');
     }
     const mod = await _storeConfigModulePromise;
     return mod.storeConfig(view);
 }
 async function purchaseStatesRoute(view) {
     if (!_storeConfigModulePromise) {
-        _storeConfigModulePromise = import('./pages/buy.js?v=0.0.84');
+        _storeConfigModulePromise = import('./pages/buy.js?v=0.0.88');
     }
     const mod = await _storeConfigModulePromise;
     return mod.purchaseStates(view);

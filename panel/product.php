@@ -58,7 +58,7 @@ if (!empty($nameProduct)) {
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>مدیریت محصولات | ربات فاکسیما</title>
+    <title>مدیریت محصولات | ربات SenXify</title>
     <link rel="stylesheet" href="css/theme.css?v=left94">
     <link rel="stylesheet" href="css/order_modal.css?v=ord1">
     <link rel="stylesheet" href="css/bulk_price.css?v=bp5">

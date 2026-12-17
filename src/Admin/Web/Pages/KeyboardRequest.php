@@ -116,7 +116,7 @@ final class KeyboardRequest
             'text_miniapp_button',
         ];
         if (!isset($textbotMap['text_miniapp_button'])) {
-            $textbotMap['text_miniapp_button'] = '🚀 Open Mini App';
+            $textbotMap['text_miniapp_button'] = '🚀 ورود به مینی‌اپ';
         }
 
         return true;

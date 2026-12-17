@@ -425,11 +425,11 @@ if (isset($pdo) && $pdo instanceof PDO) {
 
         <div class="profile-wrap" id="hdrBellWrap" data-notif-latest="<?php echo (int)$__hdr_notif_latest; ?>" data-tickets-unseen="<?php echo (int)$__hdr_tickets_unseen; ?>">
             <button class="profile-trigger brand-pill" type="button" aria-label="حساب کاربری" style="position:relative;">
-                <span class="logo" title="فاکسیما">
-                    <img src="logo/faoxima.jpg" alt="faoxima" loading="lazy" width="36" height="36">
+                <span class="logo" title="SenXify">
+                    <img src="logo/senxify.svg" alt="SenXify" loading="lazy" width="36" height="36">
                 </span>
                 <span class="profile-info">
-                    <b>faoxima</b>
+                    <b>SenXify</b>
                     <small class="hdr-account-name"><?php echo $__user; ?></small>
                 </span>
                 <?php echo \Faoxima\Admin\Web\Support\Icons::icon('chevron-down', 'svg-icon svg-xs'); ?>
@@ -530,8 +530,8 @@ if (isset($pdo) && $pdo instanceof PDO) {
 
     <div class="sidebar-version" style="padding:14px 16px; border-top:1px solid var(--border-soft); display:flex; align-items:center;">
         <span class="version-pill">
-            <span class="logo" title="فاکسیما">
-                <img src="logo/faoxima.jpg" alt="faoxima" loading="lazy" width="34" height="34">
+            <span class="logo" title="SenXify">
+                <img src="logo/senxify.svg" alt="SenXify" loading="lazy" width="34" height="34">
             </span>
             <span class="version-pill__label">Version</span>
             <span class="version-pill__num"><?php echo htmlspecialchars($__panelVersionRaw, ENT_QUOTES, 'UTF-8'); ?></span>

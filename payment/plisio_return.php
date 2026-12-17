@@ -177,7 +177,7 @@ h1 {
     </button>
 
     <div class="brand-bar">
-        Faoxima · Plisio gateway
+        SenXify · Plisio gateway
     </div>
 </div>
 </body>

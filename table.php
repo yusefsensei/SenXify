@@ -1767,11 +1767,26 @@ try {
 💰دقیقا مبلغی را که در بالا ذکر شده واریز نمایید تا بصورت آنی تایید شود.
 ‼️امکان برداشت وجه از کیف پول نیست.
 🔝لزومی به ارسال رسید نیست، اما در صورتی که بعد از گذشت مدتی واریز شما تایید نشد، عکس رسید خود را ارسال کنید.";
+    $rxUiTextRefresh = [
+        'text_start' => [
+            'سلام خوش آمدید',
+            "👋 خوش آمدید!\n\nاز منوی زیر می‌توانید سرویس بخرید، سرویس‌های خود را مدیریت کنید و کیف پولتان را شارژ کنید.\n\n✨ خرید و مدیریت سریع‌تر با مینی‌اپ",
+        ],
+        'text_Purchased_services' => ['🛍 سرویس های من', '📦 سرویس‌های من'],
+        'text_support' => ['☎️ پشتیبانی', '🎧 پشتیبانی'],
+        'text_Tariff_list' => ['💵 تعرفه اشتراک ها', '💵 تعرفه‌ها'],
+        'accountwallet' => ['🏦 کیف پول + شارژ', '👛 کیف پول'],
+        'text_miniapp_button' => ['🚀 Open Mini App', '🚀 ورود به مینی‌اپ'],
+        'miniapp_suggest_1' => [
+            "کاربر گرامی، برای خرید، تمدید و مدیریت سرویس‌های خود لطفاً از مینی‌اپ اختصاصی ربات استفاده کنید.\n\n✨ مزایای استفاده از مینی‌اپ:\n• رابط کاربری مدرن و بسیار ساده\n• سرعت بسیار بالا در خرید و تحویل سرویس\n• مدیریت کامل و لحظه‌ای اکانت‌ها\n• پرداخت امن و آسان\n\n👇 جهت ورود روی دکمه زیر کلیک کنید:",
+            "✨ خرید، تمدید و مدیریت سرویس‌ها در مینی‌اپ اختصاصی ربات، سریع‌تر و ساده‌تر است.\n\n👇 برای ورود روی دکمه زیر بزنید:",
+        ],
+    ];
     $insertQueries = [
-        ['text_start', 'سلام خوش آمدید'],
+        ['text_start', $rxUiTextRefresh['text_start'][1]],
         ['text_usertest', '🔑 اکانت تست'],
-        ['text_Purchased_services', '🛍 سرویس های من'],
-        ['text_support', '☎️ پشتیبانی'],
+        ['text_Purchased_services', $rxUiTextRefresh['text_Purchased_services'][1]],
+        ['text_support', $rxUiTextRefresh['text_support'][1]],
         ['text_help', '📚 آموزش'],
         ['text_bot_off', '❌ ربات خاموش است، لطفا دقایقی دیگر مراجعه کنید'],
         ['text_roll', $text_roll],
@@ -1781,14 +1796,14 @@ try {
         ['text_Add_Balance', '💰 افزایش موجودی'],
         ['text_channel', $text_channel],
         ['text_Discount', '🎁 کد هدیه'],
-        ['text_Tariff_list', '💵 تعرفه اشتراک ها'],
+        ['text_Tariff_list', $rxUiTextRefresh['text_Tariff_list'][1]],
         ['text_dec_Tariff_list', 'تنظیم نشده است'],
         ['text_Account_op', '🎛 حساب کاربری'],
         ['text_affiliates', '👥 زیر مجموعه گیری'],
         ['text_pishinvoice', $text_invoice],
         ['text_account_info', $text_account_info],
         ['text_service_detail', $text_service_detail],
-        ['accountwallet', '🏦 کیف پول + شارژ'],
+        ['accountwallet', $rxUiTextRefresh['accountwallet'][1]],
         ['carttocart', '💳 کارت به کارت'],
         ['textnowpayment', '💵 پرداخت ارزی 1'],
         ['textnowpaymenttron', '💵 واریز رمزارز ترون'],
@@ -1823,8 +1838,8 @@ try {
         ['text_request_agent_dec', '📌 توضیحات خود را برای ثبت درخواست نمایندگی ارسال نمایید.'],
         ['text_extend', '♻️ تمدید سرویس'],
         ['text_wgdashboard', $text_wgdashboard],
-        ['text_miniapp_button', '🚀 Open Mini App'],
-        ['miniapp_suggest_1', "کاربر گرامی، برای خرید، تمدید و مدیریت سرویس‌های خود لطفاً از مینی‌اپ اختصاصی ربات استفاده کنید.\n\n✨ مزایای استفاده از مینی‌اپ:\n• رابط کاربری مدرن و بسیار ساده\n• سرعت بسیار بالا در خرید و تحویل سرویس\n• مدیریت کامل و لحظه‌ای اکانت‌ها\n• پرداخت امن و آسان\n\n👇 جهت ورود روی دکمه زیر کلیک کنید:"],
+        ['text_miniapp_button', $rxUiTextRefresh['text_miniapp_button'][1]],
+        ['miniapp_suggest_1', $rxUiTextRefresh['miniapp_suggest_1'][1]],
         ['dyn_errors_verification_failed', '❌ خطایی در تایید انجام شده است لطفا مراحل پرداخت را مجددا انجام دهید'],
         ['dyn_errors_restart_process', '❌ مراحل خرید را مجددا از اول انجام دهید'],
         ['dyn_errors_concurrency_insufficient_stock', '❌ موجودی کافی نیست (تلاش هم‌زمان شناسایی شد). یک بار دیگر تلاش کنید.'],
@@ -2219,6 +2234,12 @@ try {
             $rxCronWarningOldEsc = $connect->real_escape_string($rxCronWarningPair[0]);
             $rxCronWarningNewEsc = $connect->real_escape_string($rxCronWarningPair[1]);
             $connect->query("UPDATE textbot SET text = '$rxCronWarningNewEsc' WHERE id_text = '$rxCronWarningKeyEsc' AND text = '$rxCronWarningOldEsc'");
+        }
+        foreach ($rxUiTextRefresh as $rxUiTextKey => $rxUiTextPair) {
+            $rxUiTextKeyEsc = $connect->real_escape_string($rxUiTextKey);
+            $rxUiTextOldEsc = $connect->real_escape_string($rxUiTextPair[0]);
+            $rxUiTextNewEsc = $connect->real_escape_string($rxUiTextPair[1]);
+            $connect->query("UPDATE textbot SET text = '$rxUiTextNewEsc' WHERE id_text = '$rxUiTextKeyEsc' AND text = '$rxUiTextOldEsc'");
         }
     }
     if (!$table_exists) {

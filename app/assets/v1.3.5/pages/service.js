@@ -30,13 +30,14 @@ const FLAG_NAMES = {
     '🇮🇳': 'هند',
 };
 
-function productSlug(info) {
-    const raw = [info?.product_name, info?.username, info?.panel_type].filter(Boolean).join(' ').toLowerCase();
-    if (raw.includes('mtproto')) return 'mtproto';
-    if (/tunnel\s*7|tunnel7/.test(raw)) return 'tunnel7';
-    const flags = String(info?.product_name || '').match(/[\u{1F1E6}-\u{1F1FF}]{2}/gu);
-    if (/tunnel/.test(raw) && flags && flags.length >= 7) return 'tunnel7';
-    return 'tunnel3';
+function renewHref(info) {
+    const qs = new URLSearchParams();
+    const panel = String(info?.panel_code || info?.source_panel_code || '').trim();
+    const productName = String(info?.product_name || info?.name_product || '').trim();
+    if (panel) qs.set('panel', panel);
+    if (productName) qs.set('product_name', productName);
+    const query = qs.toString();
+    return query ? `#/buy/config?${query}` : '#/buy';
 }
 
 function statusInfo(info) {
@@ -126,7 +127,7 @@ export async function service(view, usernameParam) {
     function layoutHtml(state) {
         if (state === 'loading') {
             return `
-                <div class="relative min-h-[884px] max-w-[390px] mx-auto bg-gradient-to-b from-primary-container/30 via-background to-background px-page-margin pt-gutter-lg pb-12 flex flex-col gap-gutter-lg">
+                <div class="relative min-h-[884px] mx-auto bg-gradient-to-b from-primary-container/30 via-background to-background px-page-margin pt-gutter-lg pb-12 flex flex-col gap-gutter-lg">
                     <header class="flex items-center justify-between gap-gutter-sm">
                         <a href="#/services" aria-label="بازگشت به سرویس‌ها" class="w-10 h-10 rounded-full bg-surface-container border border-outline-variant flex items-center justify-center text-on-surface hover:bg-surface-container-high">
                             <span class="material-symbols-outlined text-title-md">chevron_right</span>
@@ -142,7 +143,7 @@ export async function service(view, usernameParam) {
         }
         if (state === 'error') {
             return `
-                <div class="relative min-h-[884px] max-w-[390px] mx-auto bg-gradient-to-b from-primary-container/30 via-background to-background px-page-margin pt-gutter-lg pb-12 flex flex-col gap-gutter-lg">
+                <div class="relative min-h-[884px] mx-auto bg-gradient-to-b from-primary-container/30 via-background to-background px-page-margin pt-gutter-lg pb-12 flex flex-col gap-gutter-lg">
                     <header class="flex items-center justify-between gap-gutter-sm">
                         <a href="#/services" aria-label="بازگشت به سرویس‌ها" class="w-10 h-10 rounded-full bg-surface-container border border-outline-variant flex items-center justify-center text-on-surface hover:bg-surface-container-high">
                             <span class="material-symbols-outlined text-title-md">chevron_right</span>
@@ -203,10 +204,10 @@ export async function service(view, usernameParam) {
             ? `${numFmt(remainGb)} از ${numFmt(totalRaw)} گیگابایت`
             : (inv.is_stock ? 'نمایش مصرف در دسترس نیست' : 'نامحدود');
         const previewText = previewFull || subUrl || 'کانفیگی برای نمایش وجود ندارد';
-        const slug = productSlug(inv);
+        const renewLink = renewHref(inv);
 
         view.innerHTML = `
-            <div class="relative min-h-[884px] max-w-[390px] mx-auto bg-gradient-to-b from-primary-container/30 via-background to-background px-page-margin pt-gutter-lg pb-12 flex flex-col gap-gutter-lg">
+            <div class="relative min-h-[884px] mx-auto bg-gradient-to-b from-primary-container/30 via-background to-background px-page-margin pt-gutter-lg pb-12 flex flex-col gap-gutter-lg">
 
                 <header class="flex items-center justify-between gap-gutter-sm">
                     <a href="#/services" aria-label="بازگشت به سرویس‌ها" class="w-10 h-10 rounded-full bg-surface-container border border-outline-variant flex items-center justify-center text-on-surface hover:bg-surface-container-high">
@@ -293,7 +294,7 @@ export async function service(view, usernameParam) {
                     </div>
                 </section>
 
-                <a href="#/buy/config?product=${encodeURIComponent(slug)}" class="w-full py-gutter-md px-gutter-lg rounded-md bg-primary text-on-primary text-center font-label text-label-lg shadow-lg shadow-primary/30 hover:opacity-95 active:scale-95 transition-transform duration-state-change">
+                <a href="${renewLink}" class="w-full py-gutter-md px-gutter-lg rounded-md bg-primary text-on-primary text-center font-label text-label-lg shadow-lg shadow-primary/30 hover:opacity-95 active:scale-95 transition-transform duration-state-change">
                     <span data-design-text-token="label-lg">تمدید اشتراک</span>
                 </a>
 

@@ -9,16 +9,14 @@ function normalizeStatus(raw) {
     return String(raw ?? '').trim().toLowerCase();
 }
 
-function productSlug(it) {
-    const raw = [it?.name_product, it?.description, it?.Service_location, it?.location, it?.panel_name]
-        .filter((v) => typeof v === 'string' && v.trim() !== '')
-        .join(' ')
-        .toLowerCase();
-    if (raw.includes('mtproto')) return 'mtproto';
-    if (/tunnel\s*7|tunnel7|7\s*(?:tunnel|location|locations|لوکیشن)/.test(raw)) return 'tunnel7';
-    const flags = raw.match(/[\u{1F1E6}-\u{1F1FF}]{2}/gu);
-    if (/tunnel/.test(raw) && flags && flags.length >= 7) return 'tunnel7';
-    return 'tunnel3';
+function renewHref(it) {
+    const qs = new URLSearchParams();
+    const panel = String(it?.source_panel_code || '').trim();
+    const productName = String(it?.name_product || it?.product_name || '').trim();
+    if (panel) qs.set('panel', panel);
+    if (productName) qs.set('product_name', productName);
+    const query = qs.toString();
+    return query ? `#/buy/config?${query}` : '#/buy';
 }
 
 function classify(it) {
@@ -75,9 +73,8 @@ function activeCardHtml(it, expiring) {
     const remainText = total === null
         ? 'نامحدود'
         : `${fmtFa(remain, 1)} از ${fmtFa(total, 1)} گیگابایت`;
-    const product = productSlug(it);
     const hrefDetail = `#/services/${escapeHtml(encodeURIComponent(username))}`;
-    const hrefRenew = `#/buy/config?product=${product}`;
+    const hrefRenew = renewHref(it);
 
     if (expiring) {
         return `
@@ -185,7 +182,6 @@ function expiredCardHtml(it, kind) {
     const badgeClass = kind.volumeExpired
         ? 'bg-warning-container text-on-warning-container'
         : 'bg-error-container text-on-error-container';
-    const product = productSlug(it);
 
     return `
         <article data-status="expired" class="service-card bg-surface-container border border-outline-variant rounded-xl p-gutter-lg flex flex-col gap-gutter-md opacity-85">
@@ -202,7 +198,7 @@ function expiredCardHtml(it, kind) {
                 <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full ${badgeClass} font-label text-label-md">منقضی شده</span>
             </header>
             <footer class="flex items-center justify-end">
-                <a href="#/buy/config?product=${product}" class="w-full py-gutter-sm px-gutter-md rounded-md bg-surface-container-high border border-outline-variant text-on-surface text-center font-label text-label-md hover:border-primary/60">خرید مجدد این بسته</a>
+                <a href="${renewHref(it)}" class="w-full py-gutter-sm px-gutter-md rounded-md bg-surface-container-high border border-outline-variant text-on-surface text-center font-label text-label-md hover:border-primary/60">خرید مجدد این بسته</a>
             </footer>
         </article>
     `;
@@ -259,7 +255,7 @@ export async function services(view) {
     let disposed = false;
 
     view.innerHTML = `
-        <div class="relative min-h-[884px] max-w-[390px] mx-auto bg-gradient-to-b from-primary-container/35 via-background to-background px-page-margin pt-gutter-lg pb-28 flex flex-col gap-gutter-lg">
+        <div class="relative min-h-[884px] mx-auto bg-gradient-to-b from-primary-container/35 via-background to-background px-page-margin pt-gutter-lg pb-28 flex flex-col gap-gutter-lg">
             <header class="flex items-center justify-between gap-gutter-sm">
                 <div>
                     <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">سرویس‌های من</h1>

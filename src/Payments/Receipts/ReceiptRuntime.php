@@ -397,12 +397,13 @@ final class ReceiptRuntime
             return;
         }
         $cashback = $withCashback ? self::rx_sbv_cashback($report) : 0;
+        $normalCredit = (int) ($report['price'] ?? $csp['principal_toman']) + (int) ($report['charge_bonus'] ?? 0);
         self::rx_sbv_audit($orderId, $csp['deposit_id'] !== null ? (int) $csp['deposit_id'] : null, $actor, $isAuto ? 'auto_approve' : 'admin_approve', [
             'principal_toman' => (int) $csp['principal_toman'],
             'fee_toman' => (int) $csp['fee_toman'],
             'expected_rial' => (int) $csp['payable_rial'],
             'received_rial' => $csp['received_rial'] !== null ? (int) $csp['received_rial'] : null,
-            'credit_toman' => $special !== null ? (int) ($outcome['amount'] ?? 0) : (int) $csp['principal_toman'],
+            'credit_toman' => $special !== null ? (int) ($outcome['amount'] ?? 0) : $normalCredit,
             'outcome' => $resolution,
             'reason' => $reason,
         ]);

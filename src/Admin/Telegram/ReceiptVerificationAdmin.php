@@ -113,7 +113,7 @@ final class ReceiptVerificationAdmin
         }
         $text .= "⏳ مهلت هر پرداخت: " . \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_lifetime_minutes() . " دقیقه (حداقل " . RX_SBV_LIFETIME_MIN_MINUTES . ")\n"
             . "📤 ارسال رسید: " . intdiv(RX_SBV_RECEIPT_DELAY, 60) . " دقیقه پس از ایجاد پرداخت\n"
-            . "🏷 کارمزد شناسایی: " . RX_SBV_FEE_MIN . " تا " . RX_SBV_FEE_MAX . " تومان (جزو شارژ/سفارش نیست)\n"
+            . "🏷 کارمزد شناسایی: " . RX_SBV_FEE_MIN . " تا " . RX_SBV_FEE_MAX . " تومان (در شارژ کارت‌به‌کارت همراه مبلغ واریز به کیف پول اضافه می‌شود)\n"
             . "🔍 محدوده پیشنهاد پرداخت: ±" . number_format(\Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_suggestion_range_toman()) . " تومان\n"
             . "♻️ استفاده مجدد از یک مبلغ: حداقل " . intdiv(RX_SBV_REUSE_COOLDOWN, 3600) . " ساعت پس از بسته‌شدن پرداخت\n"
             . "📥 واریزهای نیازمند بررسی: " . (int) $queue['total'] . "\n\n"
@@ -426,7 +426,7 @@ final class ReceiptVerificationAdmin
             'no_eligible_payment' => 'هیچ درخواست پرداخت ForApp واجد شرایطی برای این کاربر پیدا نشد.',
             'selection_changed' => 'فهرست یا وضعیت پرداخت‌ها تغییر کرده است؛ لطفاً دوباره انتخاب کنید.',
             'received_required' => 'ابتدا مبلغ دریافتی را ثبت یا واریز را متصل کنید.',
-            'nothing_to_credit' => 'مبلغ دریافتی پس از کسر کارمزد شناسایی مثبت نیست.',
+            'nothing_to_credit' => 'مبلغ دریافتی برای شارژ کیف پول باید مثبت باشد.',
             'purchase_receipts_pending' => 'ابتدا رسیدهای خرید یا تمدید این کاربر را بررسی کنید.',
             'deposit_not_found' => 'واریز یافت نشد.',
             'deposit_linked' => 'این واریز به سفارش یا پرداخت متصل است و حذف آن مجاز نیست.',

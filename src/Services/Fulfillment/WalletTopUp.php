@@ -57,15 +57,17 @@ final class WalletTopUp
         if ($__chargeDiscountCode !== '' && !$__chargeDiscountAlreadyConsumed && class_exists('Faoxima\Orders\Discounts\DiscountRules')) {
             \Faoxima\Core\Database\Db::update("Payment_report", "discount_consumed", "1", "id_order", $Payment_report['id_order']);
             \Faoxima\Orders\Discounts\DiscountRules::markSellUsed($pdo, $__chargeDiscountCode, $Balance_id);
+            $__priceBefore = (float)($Payment_report['price_before_discount'] ?? 0);
+            $__discountAmt = (float)($Payment_report['discount_amount'] ?? 0);
             \Faoxima\Orders\Discounts\DiscountRules::logOrderDiscount($pdo, [
                 'id_user' => $Payment_report['id_user'],
                 'code' => $__chargeDiscountCode,
                 'kind' => 'sell',
                 'value_type' => null,
                 'value_raw' => null,
-                'price_before' => (float)($Payment_report['price_before_discount'] ?? 0),
-                'discount_amount' => (float)($Payment_report['discount_amount'] ?? 0),
-                'price_after' => $__paidAmount,
+                'price_before' => $__priceBefore,
+                'discount_amount' => $__discountAmt,
+                'price_after' => ($__priceBefore > 0 && $__discountAmt > 0) ? max(0, $__priceBefore - $__discountAmt) : $__paidAmount,
                 'section' => 'charge',
             ]);
         }

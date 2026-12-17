@@ -11,7 +11,7 @@ final class BrandHandler extends \Faoxima\Api\Handlers\BaseHandler
 
     public $mode = 'info';
 
-    private const DEFAULT_NAME = 'faoxima';
+    private const DEFAULT_NAME = 'SenXify';
     public function handle(): void
     {
         switch ($this->mode) {
@@ -49,7 +49,7 @@ final class BrandHandler extends \Faoxima\Api\Handlers\BaseHandler
         $mode = strtolower(trim(self::readSetting('brand_mode', 'dark')));
 
         if ($name === '') $name = self::DEFAULT_NAME;
-        if ($mark === '') $mark = 'M';
+        if ($mark === '') $mark = 'S';
         if (!preg_match('/^#[0-9a-fA-F]{6}$/', $accent)) $accent = '#7c5cff';
         if ($mode !== 'dark' && $mode !== 'light') $mode = 'dark';
         if (!in_array($state, ['default', 'custom', 'initials'], true)) $state = 'default';
