@@ -169,7 +169,7 @@ async function watchResumePage(view, encodedOrderId) {
         timeoutSec: (methodStr === 'cubepay' || methodStr === 'variza' || methodStr === 'tetraminator') ? 3600 : (methodStr === 'atlaspay' ? 1200 : (methodStr === 'tonpay' ? 86400 : (methodStr === 'rialit' ? 1800 : 1800))),
         pollEverySec: 5,
         onSuccess: (st) => {
-            const amount = Number(st.amount || 0).toLocaleString('en-US');
+            const amount = Number(st.credited_toman || st.amount || 0).toLocaleString('en-US');
             view.innerHTML = `
                 <article class="payment-flow gateway-result payment-outcome" data-outcome="success">
                     <header class="card-window-bar"><span class="dots"><span></span><span></span><span></span></span><span class="window-url">senxify/recharge/done</span></header>

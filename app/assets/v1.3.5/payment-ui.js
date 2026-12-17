@@ -442,7 +442,7 @@ function renderFulfillmentPending(view, statusObj) {
 }
 
 function renderGenericSuccess(view, statusObj, opts) {
-    const amount = Number(statusObj.amount || 0).toLocaleString('en-US');
+    const amount = Number(statusObj.credited_toman || statusObj.amount || 0).toLocaleString('en-US');
     view.innerHTML = `
         <article class="payment-flow gateway-result payment-outcome" data-outcome="success">
             <header class="card-window-bar">

@@ -177,7 +177,7 @@ final class Recovery
                 $c = $pdo->prepare("SELECT amount FROM wallet_ledger WHERE fulfillment_key = ? LIMIT 1");
                 $c->execute(['ckcredit:' . $orderId]);
                 $amt = $c->fetchColumn();
-                return ['outcome' => 'wallet_credit', 'amount' => $amt === false ? (int) ($pr['price'] ?? 0) : (int) $amt];
+                return ['outcome' => 'wallet_credit', 'amount' => $amt === false ? ((int) ($pr['price'] ?? 0) + (int) ($pr['charge_bonus'] ?? 0)) : (int) $amt];
             }
         } catch (Throwable $e) {
         }

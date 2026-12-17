@@ -110,8 +110,8 @@ export function verifyAmountHtml(d) {
     const rial = String(Math.round(Number(v.payable_rial) || 0));
     const canCancel = String(v.state || '') === 'open' && String(v.verify_status || '') === 'waiting';
     const credited = Number(d.credited_toman || 0);
-    const bonusRow = credited > Number(v.payable_toman || 0)
-        ? `<div class="sbv-breakdown-row"><span>مبلغ شارژ کیف پول (با تخفیف)</span><b>${fmt(credited)} تومان</b></div>`
+    const bonusRow = credited > 0 && credited !== Number(v.payable_toman || 0)
+        ? `<div class="sbv-breakdown-row"><span>مبلغ شارژ کیف پول</span><b>${fmt(credited)} تومان</b></div>`
         : '';
     return `
         <section class="sbv-box sbv-compact">
@@ -119,7 +119,7 @@ export function verifyAmountHtml(d) {
             <div class="sbv-payable"><span>دقیقاً این مبلغ را واریز کن</span><strong>${fmt(v.payable_rial)} <small>ریال</small></strong><span class="sbv-toman">${fmt(v.payable_toman)} تومان</span></div>
             <button type="button" class="btn btn-primary btn-block sbv-copy-rial" data-copy="${escapeHtml(rial)}">${icon('copy')} <span>کپی مبلغ به ریال</span></button>
             <p class="sbv-short-notice">${icon('info')} مبلغ را یکجا و دقیق واریز کن؛ واریز کمتر، بیشتر یا چندمرحله‌ای خودکار تأیید نمی‌شود.</p>
-            <details class="sbv-breakdown"><summary>جزئیات مبلغ و کارمزد ${icon('chevronDown')}</summary><div class="sbv-breakdown-row"><span>مبلغ پایه شارژ / سفارش</span><b>${fmt(v.principal_toman)} تومان</b></div><div class="sbv-breakdown-row"><span>کارمزد شناسایی</span><b>${fmt(v.fee_toman)} تومان</b></div>${bonusRow}<p>در شارژ کارت‌به‌کارت، مبلغ قابل واریز (شامل کارمزد شناسایی) و اعتبار تخفیف (در صورت استفاده) به کیف پول اضافه می‌شود؛ در خرید یا تمدید، کارمزد شناسایی جزو مبلغ سفارش نیست.</p><div class="sbv-breakdown-row"><span>مهلت واریز</span><b>تا ساعت ${escapeHtml(v.expires_at_clock || '')}</b></div><div class="sbv-breakdown-row"><span>کد پیگیری</span><b dir="ltr">${escapeHtml(d.order_id || '')}</b></div></details>
+            <details class="sbv-breakdown"><summary>جزئیات مبلغ و کارمزد ${icon('chevronDown')}</summary><div class="sbv-breakdown-row"><span>مبلغ پایه شارژ / سفارش</span><b>${fmt(v.principal_toman)} تومان</b></div><div class="sbv-breakdown-row"><span>کارمزد شناسایی</span><b>${fmt(v.fee_toman)} تومان</b></div>${bonusRow}<p>در شارژ کارت‌به‌کارت، مبلغ شارژ انتخابی شما به کیف پول اضافه می‌شود و مبلغ قابل واریز فقط برای شناسایی واریز است؛ در خرید یا تمدید، کارمزد شناسایی جزو مبلغ سفارش نیست.</p><div class="sbv-breakdown-row"><span>مهلت واریز</span><b>تا ساعت ${escapeHtml(v.expires_at_clock || '')}</b></div><div class="sbv-breakdown-row"><span>کد پیگیری</span><b dir="ltr">${escapeHtml(d.order_id || '')}</b></div></details>
             <p class="sbv-fee-note">شامل ${fmt(v.fee_toman)} تومان کارمزد شناسایی برای تشخیص واریز</p>
             <div class="sbv-bottom"><span data-sbv-status>در انتظار واریز · بررسی خودکار فعال</span>${canCancel ? `<button type="button" class="sbv-cancel-pay" data-order="${escapeHtml(d.order_id || '')}">لغو پرداخت</button>` : ''}</div>
         </section>`;
@@ -240,7 +240,7 @@ function createTracker(view, orderId, opts, ui) {
             stop();
             hapticNotify('success');
             const text = ev.flow === 'recharge'
-                ? `واریز شما تأیید شد و مبلغ ${fmt(obj.amount)} تومان به کیف پول شما اضافه شد.`
+                ? `واریز شما تأیید شد و مبلغ ${fmt(obj.credited_toman || obj.amount)} تومان به کیف پول شما اضافه شد.`
                 : 'واریز شما تأیید شد و درخواست شما انجام شد.';
             show(resultCard('checkCircle', 'ico-success', 'پرداخت تأیید شد', text, orderId, [
                 { href: ev.flow === 'recharge' ? successHref : (opts.successHref || '#/services'), label: ev.flow === 'recharge' ? successLabel : (opts.successLabel || 'سرویس‌های من') },

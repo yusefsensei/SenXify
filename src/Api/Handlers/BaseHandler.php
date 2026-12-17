@@ -204,7 +204,8 @@ abstract class BaseHandler
 
     protected function openCheckout(string $operation, string $opKey, string $target, int $finalPrice, array $meta = []): array
     {
-        $ck = method_exists(\Faoxima\Orders\Checkout\CheckoutRuntime::class, 'rx_ck_open') ? \Faoxima\Orders\Checkout\Checkout::open(\Faoxima\Api\Runtime\Db::pdo(), [
+        $pdo = \Faoxima\Api\Runtime\Db::pdo();
+        $ck = method_exists(\Faoxima\Orders\Checkout\CheckoutRuntime::class, 'rx_ck_open') ? \Faoxima\Orders\Checkout\Checkout::open($pdo, [
             'id_user'     => (string) $this->user['id'],
             'operation'   => $operation,
             'op_key'      => $opKey,
@@ -216,15 +217,30 @@ abstract class BaseHandler
         if ($ck === null) {
             \Faoxima\Api\Runtime\Response::serverError(\Faoxima\Telegram\Support\Texts::faoxima_textbot_get('dyn_ck_failed', '❌ خطایی در آماده‌سازی پرداخت رخ داد. لطفاً دوباره تلاش کنید.'));
         }
-        $preview = \Faoxima\Orders\Checkout\Checkout::preview(\Faoxima\Api\Runtime\Db::pdo(), $ck);
-        if (!$preview['can_use_wallet']) {
-            $conf = \Faoxima\Orders\Checkout\Checkout::confirm(\Faoxima\Api\Runtime\Db::pdo(), (string) $ck['checkout_id'], $this->user['id'], 'none', 0, $finalPrice);
-            if (empty($conf['ok'])) {
-                \Faoxima\Api\Runtime\Response::serverError(\Faoxima\Telegram\Support\Texts::faoxima_textbot_get('dyn_ck_failed', '❌ خطایی در آماده‌سازی پرداخت رخ داد. لطفاً دوباره تلاش کنید.'));
+        $preview = \Faoxima\Orders\Checkout\Checkout::preview($pdo, $ck);
+        for ($attempt = 0; $attempt < 3; $attempt++) {
+            if (!$preview['can_use_wallet']) {
+                $conf = \Faoxima\Orders\Checkout\Checkout::confirm($pdo, (string) $ck['checkout_id'], $this->user['id'], 'none', 0, $finalPrice);
+                if (!empty($conf['ok'])) {
+                    $confirmed = $conf['checkout'] ?? $ck;
+                    return ['checkout' => $confirmed, 'preview' => \Faoxima\Orders\Checkout\Checkout::preview($pdo, $confirmed), 'choice_required' => false];
+                }
+                break;
             }
-            return ['checkout' => $conf['checkout'], 'preview' => $preview, 'choice_required' => false];
+            $expectedWallet = (int) $preview['use_wallet']['wallet_amount'];
+            $expectedExternal = (int) $preview['use_wallet']['external_amount'];
+            $conf = \Faoxima\Orders\Checkout\Checkout::confirm($pdo, (string) $ck['checkout_id'], $this->user['id'], 'use', $expectedWallet, $expectedExternal);
+            if (!empty($conf['ok'])) {
+                $confirmed = $conf['checkout'] ?? $ck;
+                return ['checkout' => $confirmed, 'preview' => \Faoxima\Orders\Checkout\Checkout::preview($pdo, $confirmed), 'choice_required' => false];
+            }
+            if ((string) ($conf['code'] ?? '') !== 'refresh_required' || !is_array($conf['checkout'] ?? null)) {
+                break;
+            }
+            $ck = $conf['checkout'];
+            $preview = \Faoxima\Orders\Checkout\Checkout::preview($pdo, $ck);
         }
-        return ['checkout' => $ck, 'preview' => $preview, 'choice_required' => true];
+        \Faoxima\Api\Runtime\Response::serverError(\Faoxima\Telegram\Support\Texts::faoxima_textbot_get('dyn_ck_failed', '❌ خطایی در آماده‌سازی پرداخت رخ داد. لطفاً دوباره تلاش کنید.'));
     }
 
     protected function checkoutResponseFields(array $opened): array

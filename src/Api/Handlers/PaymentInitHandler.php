@@ -20,6 +20,7 @@ final class PaymentInitHandler extends \Faoxima\Api\Handlers\BaseHandler
     private float $chargeDiscountAmount = 0.0;
     private float $chargePriceBeforeDiscount = 0.0;
     private bool $isCharge = false;
+    private int $chargeSelectedAmount = 0;
     private ?string $checkoutId = null;
     private bool $sbvDeferPurge = false;
     private ?string $sbvPreparedOrder = null;
@@ -202,6 +203,7 @@ final class PaymentInitHandler extends \Faoxima\Api\Handlers\BaseHandler
                 $this->user['Processing_value_tow'] = 'getconfigafterpay';
             } else {
                 $this->isCharge = true;
+                $this->chargeSelectedAmount = $amount;
                 $chargeCode = \Faoxima\Api\Runtime\Input::string($this->data, 'discount_code');
                 if ($chargeCode !== '') {
                     $dv = \Faoxima\Orders\Discounts\DiscountRules::validateSell(\Faoxima\Api\Runtime\Db::pdo(), $chargeCode, 'charge', '', '', '', $this->user);
@@ -575,6 +577,53 @@ final class PaymentInitHandler extends \Faoxima\Api\Handlers\BaseHandler
     }
 
 
+    private function resolveCardChargeCredit(int $reportPrice, ?array $existingReport, ?array $csp): int
+    {
+        if ($this->chargeSelectedAmount > 0) {
+            return $this->chargeSelectedAmount;
+        }
+        if (is_array($existingReport)) {
+            $discountCode = trim((string) ($existingReport['discount_code'] ?? ''));
+            $priceBefore = (int) round((float) ($existingReport['price_before_discount'] ?? 0));
+            if ($discountCode !== '' && $priceBefore > 0) {
+                return $priceBefore;
+            }
+            if (array_key_exists('charge_bonus', $existingReport) && $existingReport['charge_bonus'] !== null && $existingReport['charge_bonus'] !== '') {
+                return $reportPrice + (int) $existingReport['charge_bonus'];
+            }
+        }
+        $principal = is_array($csp) ? (int) ($csp['principal_toman'] ?? 0) : 0;
+        if ($principal > 1) {
+            return $principal + 1000;
+        }
+        return $reportPrice;
+    }
+
+    private function syncCardChargeReport(string $orderId, int $reportPrice, int $credit, bool $syncDiscount): void
+    {
+        $exactBonus = (string) ($credit - $reportPrice);
+        try {
+            $pdo = \Faoxima\Api\Runtime\Db::pdo();
+            if ($syncDiscount) {
+                $hasDiscount = $this->chargeDiscountCode !== '';
+                $pdo->prepare('UPDATE Payment_report SET price = ?, charge_bonus = ?, discount_code = ?, discount_amount = ?, price_before_discount = ?, discount_consumed = NULL WHERE id_order = ?')
+                    ->execute([
+                        $reportPrice,
+                        $exactBonus,
+                        $hasDiscount ? $this->chargeDiscountCode : null,
+                        $hasDiscount ? (string) $this->chargeDiscountAmount : null,
+                        $hasDiscount ? (string) $this->chargePriceBeforeDiscount : null,
+                        $orderId,
+                    ]);
+            } else {
+                $pdo->prepare('UPDATE Payment_report SET price = ?, charge_bonus = ? WHERE id_order = ?')
+                    ->execute([$reportPrice, $exactBonus, $orderId]);
+            }
+        } catch (Throwable $e) {
+            \Faoxima\Api\Runtime\Logger::userFacing('charge report sync failed', ['err' => $e->getMessage(), 'order' => $orderId]);
+        }
+    }
+
     private function handleCardToCard(int $amount, callable $get, ?array $resume = null): void
     {
         $s = is_array($this->setting) ? $this->setting : [];
@@ -693,16 +742,14 @@ final class PaymentInitHandler extends \Faoxima\Api\Handlers\BaseHandler
         }
 
         $reportPrice = $amount;
+        $cardChargeCredit = null;
         if ($sbvReuse !== null) {
             $orderId = (string) $sbvReuse['id_order'];
             if ($this->isCharge) {
                 $reportPrice = (int) $sbvReuse['payable_toman'];
-                try {
-                    \Faoxima\Api\Runtime\Db::pdo()->prepare('UPDATE Payment_report SET price = ? WHERE id_order = ? AND price <> ?')
-                        ->execute([$reportPrice, $orderId, $reportPrice]);
-                } catch (Throwable $e) {
-                    \Faoxima\Api\Runtime\Logger::userFacing('charge report price sync failed', ['err' => $e->getMessage(), 'order' => $orderId]);
-                }
+                $existingReport = \Faoxima\Payments\Receipts\ReceiptOrders::paymentReport(\Faoxima\Api\Runtime\Db::pdo(), $orderId);
+                $cardChargeCredit = $this->resolveCardChargeCredit($reportPrice, $existingReport, $sbvReuse);
+                $this->syncCardChargeReport($orderId, $reportPrice, $cardChargeCredit, $resume === null);
             }
             if ($resume === null && $this->checkoutId !== null) {
                 \Faoxima\Orders\Checkout\Checkout::attachPayment(\Faoxima\Api\Runtime\Db::pdo(), $this->checkoutId, $orderId, 'cart to cart');
@@ -735,7 +782,11 @@ final class PaymentInitHandler extends \Faoxima\Api\Handlers\BaseHandler
                 $feeMax = defined('RX_SBV_FEE_MAX') ? RX_SBV_FEE_MAX : 999;
                 $reportPrice = $principal + random_int($feeMin, $feeMax);
             }
-            $this->insertPaymentReport('cart to cart', $reportPrice, $orderId);
+            if ($this->isCharge) {
+                $cardChargeCredit = $this->resolveCardChargeCredit($reportPrice, null, null);
+            }
+            $chargeBonusOverride = $cardChargeCredit !== null ? $cardChargeCredit - $reportPrice : null;
+            $this->insertPaymentReport('cart to cart', $reportPrice, $orderId, null, $chargeBonusOverride);
         }
         $sbvView = method_exists(\Faoxima\Payments\Receipts\ReceiptRuntime::class, 'rx_sbv_public_view') ? \Faoxima\Payments\Receipts\ReceiptOrders::publicView(\Faoxima\Api\Runtime\Db::pdo(), $orderId) : null;
         if ($sbvView !== null) {
@@ -743,14 +794,9 @@ final class PaymentInitHandler extends \Faoxima\Api\Handlers\BaseHandler
         } else {
             $rialAmount = $reportPrice * 10;
         }
-        $chargeBonusForCredit = $this->isCharge ? $this->chargeBonus : 0;
-        if ($sbvReuse !== null && $this->isCharge) {
-            $existingReport = \Faoxima\Payments\Receipts\ReceiptOrders::paymentReport(\Faoxima\Api\Runtime\Db::pdo(), $orderId);
-            if (is_array($existingReport)) {
-                $chargeBonusForCredit = (int) ($existingReport['charge_bonus'] ?? 0);
-            }
-        }
-        $creditedToman = $reportPrice + $chargeBonusForCredit;
+        $creditedToman = $this->isCharge && $cardChargeCredit !== null
+            ? $cardChargeCredit
+            : ($reportPrice + ($this->isCharge ? (int) $this->chargeBonus : 0));
         $sbvMessage = $sbvView !== null ? '🔐 دقیقاً مبلغ قابل پرداخت را واریز کنید؛ پرداخت به‌صورت خودکار بررسی و تأیید می‌شود.' : null;
 
         if ($cardVerifyActive) {
@@ -1620,7 +1666,7 @@ final class PaymentInitHandler extends \Faoxima\Api\Handlers\BaseHandler
         \Faoxima\Core\Database\Db::update('Payment_report', 'dec_not_confirmed', $reason, 'id_order', $orderId);
     }
 
-    private function insertPaymentReport(string $method, int $amount, string $orderId, ?string $extId = null): void
+    private function insertPaymentReport(string $method, int $amount, string $orderId, ?string $extId = null, ?int $chargeBonusOverride = null): void
     {
         $invoice = ($this->user['Processing_value_tow'] ?? '') . '|' . ($this->user['Processing_value_one'] ?? '');
         $now = date('Y/m/d H:i:s');
@@ -1642,10 +1688,10 @@ final class PaymentInitHandler extends \Faoxima\Api\Handlers\BaseHandler
             $vals[] = ':ext';
             $params[':ext'] = $extId;
         }
-        if ($this->chargeBonus > 0) {
+        if ($chargeBonusOverride !== null || $this->chargeBonus > 0) {
             $cols[] = 'charge_bonus';
             $vals[] = ':cb';
-            $params[':cb'] = $this->chargeBonus;
+            $params[':cb'] = $chargeBonusOverride !== null ? (string) $chargeBonusOverride : $this->chargeBonus;
         }
         if ($this->chargeDiscountCode !== '') {
             $cols[] = 'discount_code';

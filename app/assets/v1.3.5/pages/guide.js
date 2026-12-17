@@ -158,7 +158,7 @@ export async function guide(view) {
                         <span class="material-symbols-outlined text-title-md">campaign</span>
                     </div>
                     <div class="flex flex-col">
-                        <h3 data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface"><span class="block">کانال توسعه‌دهنده</span><span class="block">Yusef Sensei</span></h3>
+                        <h3 data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Developer Channel</h3>
                         <span dir="ltr" data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant text-right">@yusefsensei</span>
                     </div>
                 </div>

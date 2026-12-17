@@ -59,11 +59,12 @@ function isVerifyData(data) {
 export async function recharge(view) {
     const params = parseHashParams();
     const amountParam = Math.round(Number(params.get('amount')) || 0);
-    let baseAmount = amountParam >= MIN_TOPUP ? amountParam : 100000;
     const checkoutId = String(params.get('checkout_id') || '');
     const purchaseUsername = String(params.get('purchase_username') || params.get('username') || '');
     const renewUsername = String(params.get('renew_username') || '');
     const resumeOrderId = String(params.get('order_id') || '');
+    const isCheckout = !!(checkoutId || purchaseUsername || renewUsername);
+    let baseAmount = amountParam > 0 && (isCheckout || amountParam >= MIN_TOPUP) ? amountParam : 100000;
 
     const state = {
         methods: [],
@@ -271,6 +272,8 @@ export async function recharge(view) {
             if (mod && typeof mod.renderCryptoOffline === 'function') {
                 mod.renderCryptoOffline(view, {
                     amount: baseAmount,
+                    checkoutId,
+                    purchaseUsername: purchaseUsername || null,
                     onBack: () => recharge(view),
                 });
                 return;
@@ -287,7 +290,7 @@ export async function recharge(view) {
         state.verify = verify;
         const payableToman = Number(verify ? verify.payable_toman : (data.amount || baseAmount)) || 0;
         const payableRial = Number(verify ? verify.payable_rial : (data.amount_rial || payableToman * 10)) || 0;
-        const creditedToman = Number(baseAmount) || payableToman;
+        const creditedToman = Number(data.credited_toman || baseAmount) || payableToman;
         const cards = (Array.isArray(data.cards) && data.cards.length ? data.cards : [{
             number: data.card_number,
             last4: data.card_number_last4,
@@ -635,7 +638,7 @@ export async function recharge(view) {
         stopTimers();
         hapticNotify('success');
         const flow = String(statusObj.flow || (purchaseUsername ? 'direct_buy' : 'recharge'));
-        const amount = Number(state.currentData?.credited_toman || statusObj.amount || (state.verify ? state.verify.payable_toman : 0)) || 0;
+        const amount = Number(state.currentData?.credited_toman || statusObj.credited_toman || statusObj.amount || (state.verify ? state.verify.payable_toman : 0)) || 0;
         const $message = view.querySelector('#confirmedMessage');
         const $primary = view.querySelector('#confirmedPrimaryLink');
         const $secondary = view.querySelector('#confirmedSecondaryLink');

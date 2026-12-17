@@ -210,6 +210,7 @@ final class PaymentStatusHandler extends \Faoxima\Api\Handlers\BaseHandler
             'reason'           => $reasonFa,
             'method'           => (string)($report['Payment_Method'] ?? ''),
             'amount'           => (int)($report['price'] ?? 0),
+            'credited_toman'   => (int)($report['price'] ?? 0) + (int)($report['charge_bonus'] ?? 0),
             'created_at'       => $createdAt,
             'expires_at'       => $expiresAt,
             'hash_at'          => $hashAt > 0 ? $hashAt : null,
