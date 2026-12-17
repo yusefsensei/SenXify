@@ -287,7 +287,7 @@ export async function recharge(view) {
         state.verify = verify;
         const payableToman = Number(verify ? verify.payable_toman : (data.amount || baseAmount)) || 0;
         const payableRial = Number(verify ? verify.payable_rial : (data.amount_rial || payableToman * 10)) || 0;
-        const creditedToman = Number(data.credited_toman || (verify ? verify.payable_toman : (data.amount || baseAmount))) || payableToman;
+        const creditedToman = Number(baseAmount) || payableToman;
         const cards = (Array.isArray(data.cards) && data.cards.length ? data.cards : [{
             number: data.card_number,
             last4: data.card_number_last4,
@@ -752,7 +752,7 @@ export async function recharge(view) {
             if (checkoutId) body.checkout_id = checkoutId;
             if (purchaseUsername) body.purchase_username = purchaseUsername;
             if (renewUsername) body.renew_username = renewUsername;
-            if (resumeOrderId && normalizeMethodId(method.id) === 'carttocart') body.resume_order_id = resumeOrderId;
+            if (resumeOrderId && !checkoutId && !purchaseUsername && !renewUsername && normalizeMethodId(method.id) === 'carttocart') body.resume_order_id = resumeOrderId;
             const res = await call('payment_init', { method: 'POST', body });
             const obj = res?.obj || {};
             handleInit(obj, method);

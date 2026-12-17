@@ -207,7 +207,6 @@ function goToDirectPayment(pay) {
     qs.set('amount', String(amountDue));
     if (pay?.checkout_id) qs.set('checkout_id', String(pay.checkout_id));
     if (pay?.username) qs.set('purchase_username', String(pay.username));
-    if (pay?.order_id) qs.set('order_id', String(pay.order_id));
     window.location.hash = `#/recharge?${qs.toString()}`;
 }
 
