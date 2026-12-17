@@ -410,7 +410,7 @@ $jsUrl       = htmlspecialchars($assetPrefix . 'assets/v1.3.5/app.js?v=' . \Faox
 </script>
 
         <main id="view" class="view" aria-live="polite">
-            <div class="relative min-h-[884px] mx-auto bg-gradient-to-b from-primary-container/35 via-background to-background px-page-margin pt-gutter-lg pb-28 flex flex-col gap-gutter-md" role="status" aria-label="در حال بارگذاری">
+            <div class="relative min-h-[884px] max-w-[525px] mx-auto bg-gradient-to-b from-primary-container/35 via-background to-background px-page-margin pt-gutter-lg pb-28 flex flex-col gap-gutter-md" role="status" aria-label="در حال بارگذاری">
                 <div class="h-16 rounded-xl border border-outline-variant bg-surface-container"></div>
                 <div class="h-40 rounded-xl border border-outline-variant bg-surface-container"></div>
                 <div class="h-24 rounded-xl border border-outline-variant bg-surface-container"></div>

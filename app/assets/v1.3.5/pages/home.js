@@ -34,7 +34,7 @@ export async function home(view) {
     let isAdmin = false;
 
     view.innerHTML = `
-        <div class="relative min-h-[884px] mx-auto bg-gradient-to-b from-primary-container/35 via-background to-background px-page-margin pt-gutter-lg pb-28 flex flex-col gap-gutter-lg">
+        <div class="relative min-h-[884px] max-w-[525px] mx-auto bg-gradient-to-b from-primary-container/35 via-background to-background px-page-margin pt-gutter-lg pb-28 flex flex-col gap-gutter-lg">
 
             <header class="flex items-center justify-between gap-gutter-sm">
                 <div class="flex items-center gap-gutter-md">
@@ -126,7 +126,7 @@ export async function home(view) {
                 </div>
             </section>
 
-            <div id="referralToast" hidden class="fixed bottom-24 inset-x-4 mx-auto z-50 bg-surface-container-highest border border-primary/40 rounded-lg px-gutter-md py-gutter-sm flex items-center justify-between shadow-xl">
+            <div id="referralToast" hidden class="fixed bottom-24 inset-x-4 max-w-[493px] mx-auto z-50 bg-surface-container-highest border border-primary/40 rounded-lg px-gutter-md py-gutter-sm flex items-center justify-between shadow-xl">
                 <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">لینک دعوت کپی شد.</span>
                 <span class="material-symbols-outlined text-title-sm text-secondary">check_circle</span>
             </div>

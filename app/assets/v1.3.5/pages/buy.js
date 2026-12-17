@@ -1,8 +1,8 @@
 import { call } from '../api.js?v=0.0.53';
-import { escapeHtml, toast } from '../utils.js?v=0.0.52';
+import { escapeHtml } from '../utils.js?v=0.0.52';
 import { hapticImpact, hapticNotify } from '../telegram.js?v=0.0.52';
 import { fmtFa } from '../v2/service-meta.js?v=1';
-import { flagCodes, flagRow, productTitleHtml, plainTitle } from '../v2/flags.js?v=1';
+import { flagCodes, flagRow, plainTitle } from '../v2/flags.js?v=1';
 
 function faNum(value) {
     return fmtFa(Number(value) || 0, 0);
@@ -85,6 +85,16 @@ function specText(product) {
     return productSpecs(product).join(' • ') || 'بسته اشتراک';
 }
 
+function summarySpecText(product) {
+    const parts = [];
+    const duration = durationLabel(product?.time_days);
+    if (duration) parts.push(duration);
+    if (product?.traffic_gb !== undefined && product?.traffic_gb !== null) parts.push(trafficLabel(product.traffic_gb));
+    const ipLimit = Number(product?.ip_limit) || 0;
+    if (ipLimit > 0) parts.push(`${faNum(ipLimit)} کاربر هم‌زمان`);
+    return parts.join(' • ') || specText(product);
+}
+
 function panelFlagCodes(panel, products) {
     const codes = [];
     const names = [panel?.name, ...(Array.isArray(products) ? products.map((p) => p?.name) : [])];
@@ -100,6 +110,34 @@ function panelFlagCodes(panel, products) {
 
 function panelTitle(panel) {
     return plainTitle(panel?.name) || String(panel?.id || 'پنل');
+}
+
+function minPrice(products) {
+    const prices = (Array.isArray(products) ? products : [])
+        .map((product) => Number(product?.price))
+        .filter((price) => Number.isFinite(price) && price >= 0);
+    return prices.length ? Math.min(...prices) : 0;
+}
+
+function durationGroups(products) {
+    const groups = new Map();
+    (Array.isArray(products) ? products : []).forEach((product) => {
+        const days = Number(product?.time_days) || 0;
+        if (!groups.has(days)) {
+            groups.set(days, {
+                days,
+                label: durationLabel(days) || 'بسته',
+                items: [],
+            });
+        }
+        groups.get(days).items.push(product);
+    });
+    return Array.from(groups.values()).sort((a, b) => a.days - b.days);
+}
+
+function selectedTitleHtml(panel, product) {
+    const flags = panelFlagCodes(panel, [product]);
+    return `<span class="inline-flex items-center gap-1 flex-wrap">${escapeHtml(plainTitle(product?.name) || 'بسته اشتراک')}${flags.length ? flagRow(flags, 'w-3.5 h-2.5') : ''}</span>`;
 }
 
 async function loadStore() {
@@ -173,212 +211,284 @@ function goToDirectPayment(pay) {
     window.location.hash = `#/recharge?${qs.toString()}`;
 }
 
+async function validateDiscountCode(code, panelId, productId, basePrice) {
+    const res = await call('discount_validate', {
+        method: 'POST',
+        body: {
+            code,
+            context: 'buy',
+            product_code: String(productId),
+            code_panel: String(panelId),
+            base_price: Number(basePrice) || 0,
+        },
+    });
+    const obj = res?.obj || {};
+    const validatedPrice = Number(obj.final_price);
+    if (!Number.isFinite(validatedPrice) || validatedPrice < 0) {
+        throw new Error(String(res?.msg || 'کد تخفیف نامعتبر است.'));
+    }
+    return {
+        code: String(obj.code || code),
+        label: String(obj.label || obj.code || code),
+        finalPrice: validatedPrice,
+        message: String(obj.message || ''),
+        panelId: String(panelId),
+        productId: String(productId),
+    };
+}
+
 function storeHeaderHtml(balance) {
     const balanceText = balance !== null && balance !== undefined ? `${faNum(balance)} تومان` : '—';
     return `
-        <header class="sx-store-head">
-            <div class="sx-store-title">
-                <span class="sx-eyebrow"><span class="material-symbols-outlined" aria-hidden="true">storefront</span> SenXify Store</span>
-                <h1>فروشگاه</h1>
-                <p>پنل‌ها و بسته‌های فعال، با مشخصات و قیمت واقعی</p>
+        <header class="flex items-center justify-between gap-gutter-sm">
+            <div>
+                <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">فروشگاه</h1>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">خرید از کیف پول، تحویل فوری</p>
             </div>
-            <a href="#/wallet" class="sx-wallet-pill" aria-label="موجودی کیف پول">
-                <span class="material-symbols-outlined" aria-hidden="true">account_balance_wallet</span>
-                <span id="storeBalance" class="tabular-nums">${escapeHtml(balanceText)}</span>
+            <a href="#/wallet" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-surface-container border border-outline-variant text-on-surface hover:border-primary/60 transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-title-sm text-secondary">account_balance_wallet</span>
+                <span id="storeBalance" data-design-text-token="label-md" class="font-label text-label-md tabular-nums">${escapeHtml(balanceText)}</span>
             </a>
         </header>
     `;
 }
 
-function storeLoadingHtml(balance) {
+function storePageHtml(inner) {
     return `
-        <div class="sx-store">
-            ${storeHeaderHtml(balance)}
-            <section class="sx-card sx-loading-card">
-                <span class="sx-spinner" aria-hidden="true"></span>
-                <span>در حال دریافت پنل‌ها و محصولات فروشگاه…</span>
-            </section>
+        <div class="relative min-h-[884px] max-w-[525px] mx-auto bg-gradient-to-b from-primary-container/35 via-background to-background px-page-margin pt-gutter-lg pb-28 flex flex-col gap-gutter-lg">
+            ${inner}
         </div>
     `;
 }
 
-function storeErrorHtml(message) {
+function configHeaderHtml() {
     return `
-        <div class="sx-store">
-            ${storeHeaderHtml(readCachedBalance())}
-            <section class="sx-card sx-empty-card">
-                <div class="sx-empty-icon"><span class="material-symbols-outlined">cloud_off</span></div>
-                <h2>دریافت فروشگاه ممکن نشد</h2>
-                <p>${escapeHtml(message || 'اتصال به سرور برقرار نشد. لطفاً دوباره تلاش کنید.')}</p>
-                <button type="button" id="sxStoreRetry" class="sx-btn sx-btn-primary">تلاش مجدد</button>
-            </section>
+        <header class="flex items-center justify-between gap-gutter-sm">
+            <a href="#/buy" aria-label="بازگشت به فروشگاه" class="w-10 h-10 rounded-full bg-surface-container border border-outline-variant flex items-center justify-center text-on-surface hover:bg-surface-container-high">
+                <span class="material-symbols-outlined text-title-md">chevron_right</span>
+            </a>
+            <h1 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">پیکربندی اشتراک</h1>
+            <div class="w-10"></div>
+        </header>
+    `;
+}
+
+function configPageHtml(inner) {
+    return `
+        <div class="relative min-h-[884px] max-w-[525px] mx-auto bg-gradient-to-b from-primary-container/30 via-background to-background px-page-margin pt-gutter-lg pb-12 flex flex-col gap-gutter-lg">
+            ${inner}
         </div>
     `;
 }
 
-function productRowHtml(panel, product) {
-    const price = Number(product?.price) || 0;
-    const specs = productSpecs(product);
+function loadingCardHtml(text) {
     return `
-        <a class="sx-product-row" href="#/buy/config?panel=${encodeURIComponent(String(panel.id))}&service=${encodeURIComponent(String(product.id))}">
-            <div class="sx-product-main">
-                <div class="sx-product-name">${productTitleHtml(product.name || 'بسته اشتراک', 'w-3.5 h-2.5')}</div>
-                <div class="sx-product-meta">
-                    ${specs.map((spec) => `<span>${escapeHtml(spec)}</span>`).join('')}
-                </div>
-            </div>
-            <div class="sx-product-price">
-                <span>${faNum(price)}</span>
-                <small>تومان</small>
-            </div>
-            <span class="sx-product-arrow material-symbols-outlined" aria-hidden="true">chevron_left</span>
-        </a>
+        <section class="bg-surface-container border border-outline-variant rounded-xl p-gutter-lg flex items-center justify-center">
+            <span class="font-body text-body-sm text-on-surface-variant">${escapeHtml(text)}</span>
+        </section>
     `;
 }
 
-function panelCardHtml(group) {
-    const { panel, products } = group;
-    const flags = panelFlagCodes(panel, products);
+function errorCardHtml(title, message, retryId) {
     return `
-        <section class="sx-panel-card" data-panel-id="${escapeHtml(String(panel.id))}">
-            <header class="sx-panel-head">
-                <div class="sx-panel-icon"><span class="material-symbols-outlined" aria-hidden="true">public</span></div>
-                <div class="sx-panel-copy">
-                    <h2>${escapeHtml(panelTitle(panel))}</h2>
-                    <div class="sx-panel-sub">
-                        ${flags.length ? flagRow(flags, 'w-4 h-3') : ''}
-                        <span>${faNum(products.length)} بسته فعال</span>
-                    </div>
-                </div>
-                <span class="sx-panel-badge">فعال</span>
-            </header>
-            <div class="sx-product-list">
-                ${products.map((product) => productRowHtml(panel, product)).join('')}
+        <section class="bg-surface-container border border-outline-variant rounded-xl p-gutter-lg flex flex-col items-center gap-gutter-md text-center">
+            <span class="material-symbols-outlined text-headline-md text-on-surface-variant">cloud_off</span>
+            <h2 class="font-title text-title-sm text-on-surface">${escapeHtml(title)}</h2>
+            <p class="font-body text-body-sm text-on-surface-variant">${escapeHtml(message)}</p>
+            <button type="button" id="${escapeHtml(retryId)}" class="w-full py-gutter-md rounded-md bg-primary text-on-primary font-label text-label-lg">تلاش مجدد</button>
+        </section>
+    `;
+}
+
+function emptyStoreCardHtml() {
+    return `
+        <section class="bg-surface-container border border-outline-variant rounded-xl p-gutter-lg flex flex-col items-center gap-gutter-md text-center">
+            <span class="material-symbols-outlined text-headline-md text-on-surface-variant">inventory_2</span>
+            <h2 class="font-title text-title-sm text-on-surface">هنوز محصولی برای فروش ثبت نشده است</h2>
+            <p class="font-body text-body-sm text-on-surface-variant">در حال حاضر هیچ پنل فعالی با محصول قابل خرید وجود ندارد. پس از افزودن پنل و محصول در تنظیمات ربات، محصولات به‌صورت خودکار همین‌جا نمایش داده می‌شوند.</p>
+            <div class="w-full flex flex-col gap-gutter-sm">
+                <a href="#/wallet" class="w-full py-gutter-md rounded-md bg-primary text-on-primary text-center font-label text-label-lg">کیف پول</a>
+                <a href="#/guide" class="w-full py-gutter-sm rounded-md bg-surface-container-high border border-outline-variant text-on-surface text-center font-label text-label-md">راهنما</a>
             </div>
         </section>
     `;
 }
 
+function emptyConfigCardHtml() {
+    return `
+        <section class="bg-surface-container border border-outline-variant rounded-xl p-gutter-lg flex flex-col items-center gap-gutter-md text-center">
+            <span class="material-symbols-outlined text-headline-md text-on-surface-variant">inventory_2</span>
+            <h2 class="font-title text-title-sm text-on-surface">محصولی برای خرید وجود ندارد</h2>
+            <p class="font-body text-body-sm text-on-surface-variant">پنل‌ها و محصولات فعال از تنظیمات ربات خوانده می‌شوند. در حال حاضر محصول قابل خریدی ثبت نشده است.</p>
+            <a href="#/buy" class="w-full py-gutter-sm rounded-md bg-surface-container-high border border-outline-variant text-on-surface text-center font-label text-label-md">بازگشت به فروشگاه</a>
+        </section>
+    `;
+}
+
+function storeCardHtml(group, index) {
+    const { panel, products } = group;
+    const flags = panelFlagCodes(panel, products);
+    const featured = index === 0;
+    const badge = featured ? 'پرفروش' : `${faNum(products.length)} بسته`;
+    const badgeClass = featured
+        ? 'px-gutter-sm py-0.5 rounded-full bg-primary-container text-on-primary-container font-label text-label-md'
+        : 'px-gutter-sm py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-label text-label-md';
+    const iconBoxClass = featured
+        ? 'w-9 h-9 rounded-lg bg-primary text-on-primary flex items-center justify-center shadow-md shadow-primary/30'
+        : (index === 2
+            ? 'w-9 h-9 rounded-lg bg-secondary-container text-on-secondary-container flex items-center justify-center'
+            : 'w-9 h-9 rounded-lg bg-surface-container-high border border-outline-variant text-secondary flex items-center justify-center');
+    const icon = featured ? 'bolt' : (index === 2 ? 'send' : 'public');
+    const cardClass = featured
+        ? 'bg-surface-container border border-primary/50 rounded-xl p-gutter-md flex flex-col justify-between gap-gutter-sm shadow-lg shadow-primary/10'
+        : 'bg-surface-container border border-outline-variant rounded-xl p-gutter-md flex flex-col justify-between gap-gutter-sm';
+    const ctaClass = featured
+        ? 'w-full py-gutter-xs px-gutter-sm rounded-md bg-primary text-on-primary text-center font-label text-label-md shadow-md shadow-primary/30 hover:opacity-95 active:scale-95 transition-transform duration-state-change'
+        : 'w-full py-gutter-xs px-gutter-sm rounded-md bg-surface-container-high border border-outline-variant text-on-surface text-center font-label text-label-md hover:border-primary/60 active:scale-95 transition-transform duration-state-change';
+    const href = `#/buy/config?panel=${encodeURIComponent(String(panel.id))}`;
+
+    return `
+        <article data-store-product="${escapeHtml(String(panel.id))}" data-component-id="card-action" data-component-type="card" data-component-variant="action" class="${cardClass}">
+            <div class="flex flex-col gap-gutter-sm">
+                <div class="flex items-center justify-between gap-gutter-xs">
+                    <div class="${iconBoxClass}">
+                        <span class="material-symbols-outlined text-title-md">${icon}</span>
+                    </div>
+                    <span class="${badgeClass}">${escapeHtml(badge)}</span>
+                </div>
+
+                <div class="flex flex-col gap-1">
+                    <h2 data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">${escapeHtml(panelTitle(panel))}</h2>
+                    ${flags.length ? flagRow(flags) : ''}
+                </div>
+            </div>
+
+            <footer class="pt-gutter-sm border-t border-outline-variant flex flex-col gap-gutter-sm">
+                <div class="flex items-baseline justify-between">
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">از</span>
+                    <span data-store-start data-design-text-token="title-sm" class="font-title text-title-sm ${featured ? 'text-secondary' : 'text-on-surface'} tabular-nums">${faNum(minPrice(products))} تومان</span>
+                </div>
+                <a href="${href}" data-store-cta class="${ctaClass}">${featured ? 'پیکربندی و خرید' : 'انتخاب بسته'}</a>
+            </footer>
+        </article>
+    `;
+}
+
 export async function buy(view) {
-    view.innerHTML = storeLoadingHtml(readCachedBalance());
+    view.innerHTML = storePageHtml(`
+        ${storeHeaderHtml(readCachedBalance())}
+        ${loadingCardHtml('در حال دریافت پنل‌ها و محصولات فروشگاه…')}
+    `);
+
     let groups;
     let balance;
     try {
         [groups, balance] = await Promise.all([loadStore(), fetchBalance()]);
     } catch (err) {
         if (!view.isConnected) return;
-        view.innerHTML = storeErrorHtml(String(err?.message || ''));
+        view.innerHTML = storePageHtml(`
+            ${storeHeaderHtml(readCachedBalance())}
+            ${errorCardHtml('دریافت فروشگاه ممکن نشد', String(err?.message || 'اتصال به سرور برقرار نشد. لطفاً دوباره تلاش کنید.'), 'sxStoreRetry')}
+        `);
         view.querySelector('#sxStoreRetry')?.addEventListener('click', () => buy(view));
         return;
     }
     if (!view.isConnected) return;
 
     if (!groups.length) {
-        view.innerHTML = `
-            <div class="sx-store">
-                ${storeHeaderHtml(balance)}
-                <section class="sx-card sx-empty-card">
-                    <div class="sx-empty-icon"><span class="material-symbols-outlined">inventory_2</span></div>
-                    <h2>هنوز محصولی برای فروش ثبت نشده است</h2>
-                    <p>در حال حاضر هیچ پنل فعالی با محصول قابل خرید وجود ندارد. پس از افزودن پنل و محصول در تنظیمات ربات، محصولات به‌صورت خودکار همین‌جا نمایش داده می‌شوند.</p>
-                    <div class="sx-empty-actions">
-                        <a href="#/wallet" class="sx-btn sx-btn-primary">کیف پول</a>
-                        <a href="#/guide" class="sx-btn sx-btn-secondary">راهنما</a>
-                    </div>
-                </section>
-            </div>
-        `;
+        view.innerHTML = storePageHtml(`
+            ${storeHeaderHtml(balance)}
+            ${emptyStoreCardHtml()}
+        `);
         return;
     }
 
-    view.innerHTML = `
-        <div class="sx-store">
-            ${storeHeaderHtml(balance)}
-            <main class="sx-panel-grid" aria-label="پنل‌ها و محصولات فروشگاه">
-                ${groups.map((group) => panelCardHtml(group)).join('')}
-            </main>
-        </div>
-    `;
+    view.innerHTML = storePageHtml(`
+        ${storeHeaderHtml(balance)}
+        <main class="grid grid-cols-2 gap-gutter-sm" aria-label="پنل‌ها و محصولات فروشگاه">
+            ${groups.map((group, index) => storeCardHtml(group, index)).join('')}
+        </main>
+    `);
+
+    // Whole card opens the panel; the inner CTA keeps its own link.
+    view.querySelectorAll('[data-store-product]').forEach((card) => {
+        const open = () => {
+            const cta = card.querySelector('[data-store-cta]');
+            if (!cta || cta.getAttribute('aria-disabled') === 'true') return;
+            const target = cta.getAttribute('href') || cta.getAttribute('data-fx-route') || '';
+            if (target) location.hash = target;
+        };
+        card.classList.add('cursor-pointer');
+        card.setAttribute('role', 'link');
+        card.setAttribute('tabindex', '0');
+        card.addEventListener('click', (event) => {
+            if (event.target.closest('[data-store-cta]')) return;
+            open();
+        });
+        card.addEventListener('keydown', (event) => {
+            if (event.key !== 'Enter' && event.key !== ' ') return;
+            event.preventDefault();
+            open();
+        });
+    });
 }
 
 function successHtml(service, product, panel) {
     const username = String(service?.username || '');
     const serviceLink = username ? `#/services/${encodeURIComponent(username)}` : '#/services';
-    return `
-        <div class="sx-store">
-            <header class="sx-config-head">
-                <a href="#/buy" class="sx-icon-btn" aria-label="بازگشت به فروشگاه">
-                    <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span>
-                </a>
-                <div class="sx-config-title">
-                    <span class="sx-eyebrow">SenXify Store</span>
-                    <h1>سفارش تکمیل شد</h1>
-                </div>
-            </header>
-            <section class="sx-card sx-success-card">
-                <div class="sx-success-icon"><span class="material-symbols-outlined" aria-hidden="true">check_circle</span></div>
-                <h2>اشتراک با موفقیت فعال شد</h2>
-                <p>${escapeHtml(plainTitle(product?.name) || 'بسته انتخابی')} روی پنل ${escapeHtml(panelTitle(panel))} آماده اتصال است.</p>
-                ${username ? `<div class="sx-success-user">نام کاربری سرویس: <code dir="ltr">${escapeHtml(username)}</code></div>` : ''}
-                <div class="sx-success-actions">
-                    <a href="${serviceLink}" class="sx-btn sx-btn-primary sx-btn-block">مشاهده سرویس و اتصال</a>
-                    <a href="#/buy" class="sx-btn sx-btn-secondary sx-btn-block">خرید اشتراک دیگر</a>
-                    <a href="#/services" class="sx-btn sx-btn-ghost sx-btn-block">سرویس‌های من</a>
-                </div>
-            </section>
-        </div>
-    `;
-}
+    return configPageHtml(`
+        <header class="flex items-center justify-between gap-gutter-sm">
+            <a href="#/buy" aria-label="بازگشت به فروشگاه" class="w-10 h-10 rounded-full bg-surface-container border border-outline-variant flex items-center justify-center text-on-surface hover:bg-surface-container-high">
+                <span class="material-symbols-outlined text-title-md">chevron_right</span>
+            </a>
+            <h1 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">سفارش تکمیل شد</h1>
+            <div class="w-10"></div>
+        </header>
 
-function configLoadingHtml(balance) {
-    return `
-        <div class="sx-store">
-            <header class="sx-config-head">
-                <a href="#/buy" class="sx-icon-btn" aria-label="بازگشت به فروشگاه">
-                    <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span>
-                </a>
-                <div class="sx-config-title">
-                    <span class="sx-eyebrow">SenXify Store</span>
-                    <h1>تکمیل خرید</h1>
+        <section class="bg-surface-container border border-success/50 rounded-xl p-gutter-xl flex flex-col gap-gutter-lg">
+            <div class="flex flex-col items-center text-center gap-gutter-sm">
+                <div class="w-14 h-14 rounded-full bg-success-container text-on-success-container flex items-center justify-center">
+                    <span class="material-symbols-outlined text-headline-lg" style="font-variation-settings: 'FILL' 1;">check_circle</span>
                 </div>
-                <a href="#/wallet" class="sx-wallet-pill" aria-label="موجودی کیف پول">
-                    <span class="material-symbols-outlined" aria-hidden="true">account_balance_wallet</span>
-                    <span class="tabular-nums">${escapeHtml(balance !== null && balance !== undefined ? `${faNum(balance)} تومان` : '—')}</span>
-                </a>
-            </header>
-            <section class="sx-card sx-loading-card">
-                <span class="sx-spinner" aria-hidden="true"></span>
-                <span>در حال بارگذاری اطلاعات فروشگاه…</span>
-            </section>
-        </div>
-    `;
+                <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">اشتراک با موفقیت فعال شد</h2>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">${escapeHtml(plainTitle(product?.name) || 'بسته انتخابی')} روی پنل ${escapeHtml(panelTitle(panel))} آماده اتصال است.</p>
+                ${username ? `<div class="w-full bg-surface-container-low border border-outline-variant rounded-lg p-gutter-md font-body text-body-sm text-on-surface-variant">نام کاربری سرویس: <code dir="ltr" class="text-on-surface">${escapeHtml(username)}</code></div>` : ''}
+            </div>
+
+            <div class="flex flex-col gap-gutter-sm">
+                <a href="${serviceLink}" class="w-full py-gutter-md rounded-md bg-primary text-on-primary text-center font-label text-label-lg shadow-lg shadow-primary/30 hover:opacity-95 active:scale-95 transition-transform duration-state-change">مشاهده کانفیگ و اتصال</a>
+                <a href="#/buy" class="w-full py-gutter-sm rounded-md bg-surface-container-high text-on-surface text-center font-label text-label-md">خرید اشتراک دیگر</a>
+                <a href="#/services" class="w-full py-gutter-sm rounded-md bg-surface-container-high border border-outline-variant text-on-surface text-center font-label text-label-md">سرویس‌های من</a>
+            </div>
+        </section>
+    `);
 }
 
 export async function storeConfig(view) {
-    view.innerHTML = configLoadingHtml(readCachedBalance());
+    view.innerHTML = configPageHtml(`
+        ${configHeaderHtml()}
+        ${loadingCardHtml('در حال بارگذاری کاتالوگ…')}
+    `);
+
     let groups;
     let balance;
     try {
         [groups, balance] = await Promise.all([loadStore(), fetchBalance()]);
     } catch (err) {
         if (!view.isConnected) return;
-        view.innerHTML = storeErrorHtml(String(err?.message || ''));
+        view.innerHTML = configPageHtml(`
+            ${configHeaderHtml()}
+            ${errorCardHtml('دریافت فروشگاه ممکن نشد', String(err?.message || 'اتصال به سرور برقرار نشد. لطفاً دوباره تلاش کنید.'), 'sxStoreRetry')}
+        `);
         view.querySelector('#sxStoreRetry')?.addEventListener('click', () => storeConfig(view));
         return;
     }
     if (!view.isConnected) return;
     if (!groups.length) {
-        view.innerHTML = `
-            <div class="sx-store">
-                ${storeHeaderHtml(balance)}
-                <section class="sx-card sx-empty-card">
-                    <div class="sx-empty-icon"><span class="material-symbols-outlined">inventory_2</span></div>
-                    <h2>محصولی برای خرید وجود ندارد</h2>
-                    <p>پنل‌ها و محصولات فعال از تنظیمات ربات خوانده می‌شوند. در حال حاضر محصول قابل خریدی ثبت نشده است.</p>
-                    <a href="#/buy" class="sx-btn sx-btn-secondary">بازگشت به فروشگاه</a>
-                </section>
-            </div>
-        `;
+        view.innerHTML = configPageHtml(`
+            ${configHeaderHtml()}
+            ${emptyConfigCardHtml()}
+        `);
         return;
     }
 
@@ -387,6 +497,7 @@ export async function storeConfig(view) {
     let panel = initial.panel;
     let product = initial.product;
     let products = initial.products;
+    let activeDays = Number(product?.time_days) || 0;
     let balanceValue = balance !== null && balance !== undefined ? Number(balance) || 0 : 0;
     let discountInput = '';
     let discount = null;
@@ -416,148 +527,166 @@ export async function storeConfig(view) {
         return !!(discount && discount.productId === String(product.id) && discount.panelId === String(panel.id));
     }
 
-    function finalPrice() {
-        return discountActive() ? Number(discount.finalPrice) : Number(product.price) || 0;
-    }
-
     function draw() {
+        const durations = durationGroups(products);
+        let duration = durations.find((item) => item.days === activeDays) || durations[0];
+        if (!duration) return;
+        if (activeDays !== duration.days) activeDays = duration.days;
+        const durationProducts = duration.items;
+        if (!durationProducts.some((item) => String(item.id) === String(product.id))) {
+            product = durationProducts[0];
+        }
+
         const activeDiscount = discountActive() ? discount : null;
         const price = Number(product.price) || 0;
         const payable = activeDiscount ? Number(activeDiscount.finalPrice) : price;
         const discountAmount = activeDiscount ? Math.max(0, price - payable) : 0;
         const shortfall = Math.max(0, payable - balanceValue);
         const canBuy = !!product && !!panel;
+        const durationCols = durations.length <= 5 ? durations.length : 3;
+        const durationNote = durations.length === 1
+            ? (duration.label === 'یک‌ماهه' ? 'فقط اشتراک یک‌ماهه ارائه می‌شود' : `فقط ${duration.label} ارائه می‌شود`)
+            : '';
 
-        view.innerHTML = `
-            <div class="sx-store sx-config">
-                <header class="sx-config-head">
-                    <a href="#/buy" class="sx-icon-btn" aria-label="بازگشت به فروشگاه">
-                        <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span>
-                    </a>
-                    <div class="sx-config-title">
-                        <span class="sx-eyebrow">SenXify Store</span>
-                        <h1>تکمیل خرید</h1>
-                    </div>
-                    <a href="#/wallet" class="sx-wallet-pill" aria-label="موجودی کیف پول">
-                        <span class="material-symbols-outlined" aria-hidden="true">account_balance_wallet</span>
-                        <span class="tabular-nums">${faNum(balanceValue)} تومان</span>
-                    </a>
-                </header>
+        view.innerHTML = configPageHtml(`
+            ${configHeaderHtml()}
 
-                <section class="sx-card">
-                    <div class="sx-section-head">
-                        <h2>۱. انتخاب پنل</h2>
-                        <span>${faNum(groups.length)} پنل فعال</span>
-                    </div>
-                    <div class="sx-choice-grid">
-                        ${groups.map((group) => {
-                            const selected = String(group.panel.id) === String(panel.id);
-                            const flags = panelFlagCodes(group.panel, group.products);
-                            return `
-                                <button type="button" class="sx-choice ${selected ? 'is-active' : ''}" data-panel-choice="${escapeHtml(String(group.panel.id))}" aria-pressed="${selected}">
-                                    <span class="sx-choice-title">
-                                        ${escapeHtml(panelTitle(group.panel))}
-                                        ${flags.length ? flagRow(flags, 'w-3.5 h-2.5') : ''}
-                                    </span>
-                                    <span class="sx-choice-meta">${faNum(group.products.length)} بسته</span>
-                                </button>
-                            `;
-                        }).join('')}
-                    </div>
-                </section>
+            <!-- Product Selector Pills -->
+            <section aria-label="انتخاب سرویس" class="flex flex-col gap-gutter-sm">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">سرویس انتخابی</span>
+                <div id="productTabs" class="grid grid-cols-1 gap-gutter-sm">
+                    ${groups.map((group) => {
+                        const selected = String(group.panel.id) === String(panel.id);
+                        const flags = panelFlagCodes(group.panel, group.products);
+                        return `
+                            <button type="button" data-panel-choice="${escapeHtml(String(group.panel.id))}" aria-pressed="${selected}" class="flex items-center justify-between px-gutter-md py-gutter-sm rounded-lg border text-right transition-colors duration-state-change ${selected ? 'bg-surface-container border-primary text-on-surface shadow-lg shadow-primary/20' : 'bg-surface-container border-outline-variant text-on-surface hover:border-primary/50'}">
+                                <span class="font-title text-title-sm inline-flex items-center gap-1 flex-wrap">${escapeHtml(panelTitle(group.panel))}${flags.length ? flagRow(flags, 'w-3.5 h-2.5') : ''}</span>
+                                <span class="font-body text-body-sm ${selected ? 'text-on-primary-container' : 'text-on-surface-variant'}">${faNum(group.products.length)} بسته</span>
+                            </button>
+                        `;
+                    }).join('')}
+                </div>
+            </section>
 
-                <section class="sx-card">
-                    <div class="sx-section-head">
-                        <h2>۲. انتخاب بسته</h2>
-                        <span>${faNum(products.length)} محصول</span>
-                    </div>
-                    <div class="sx-choice-grid">
-                        ${products.map((item) => {
-                            const selected = String(item.id) === String(product.id);
-                            const specs = productSpecs(item);
-                            return `
-                                <button type="button" class="sx-choice ${selected ? 'is-active' : ''}" data-service-choice="${escapeHtml(String(item.id))}" aria-pressed="${selected}">
-                                    <span class="sx-choice-title">${productTitleHtml(item.name || 'بسته اشتراک', 'w-3.5 h-2.5')}</span>
-                                    <span class="sx-choice-meta">${escapeHtml(specs.join(' • ') || 'بسته اشتراک')}</span>
-                                    <span class="sx-choice-price">${faNum(item.price)} تومان</span>
-                                </button>
-                            `;
-                        }).join('')}
-                    </div>
-                    ${product.description ? `<p class="sx-product-desc">${escapeHtml(String(product.description))}</p>` : ''}
-                </section>
+            <!-- 1. Duration Selection -->
+            <section aria-label="انتخاب مدت زمان" class="flex flex-col gap-gutter-sm">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                    <h2 data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">۱. مدت زمان اشتراک</h2>
+                    <span id="durationNote" data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">${escapeHtml(durationNote)}</span>
+                </div>
+                <div id="durationList" role="tablist" class="grid gap-gutter-xs p-1 rounded-md bg-surface-container border border-outline-variant grid-cols-${durationCols}">
+                    ${durations.map((item) => {
+                        const selected = item.days === activeDays;
+                        return `
+                            <button type="button" role="tab" aria-selected="${selected}" data-duration="${item.days}" class="py-gutter-sm px-gutter-xs rounded-sm font-label text-label-md transition-colors duration-state-change ${selected ? 'bg-primary text-on-primary shadow-sm' : 'text-on-surface hover:bg-surface-container-high'}">
+                                ${escapeHtml(item.label)}
+                            </button>
+                        `;
+                    }).join('')}
+                </div>
+            </section>
 
-                ${panel.is_username ? `
-                <section class="sx-card">
-                    <div class="sx-section-head">
-                        <h2>نام کاربری دلخواه</h2>
-                        <span>${panel.is_username_required ? 'الزامی' : 'اختیاری'}</span>
-                    </div>
-                    <label class="sx-field-label" for="sxUsernameInput">
-                        ${panel.is_username_required ? 'برای این پنل باید نام کاربری دلخواه وارد کنید.' : 'در صورت تمایل نام کاربری دلخواه وارد کنید؛ در غیر این صورت خودکار ساخته می‌شود.'}
-                    </label>
-                    <input id="sxUsernameInput" class="sx-input" type="text" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="40" placeholder="مثلاً my_service_1" value="${escapeHtml(customUsername)}">
-                </section>` : ''}
+            <!-- 2. Traffic Volume Selection -->
+            <section aria-label="انتخاب حجم ترافیک" class="flex flex-col gap-gutter-sm">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                    <h2 data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">۲. حجم ترافیک</h2>
+                    <span id="tierNote" data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant"></span>
+                </div>
+                <div id="trafficGrid" class="grid grid-cols-2 gap-gutter-sm">
+                    ${durationProducts.map((item) => {
+                        const selected = String(item.id) === String(product.id);
+                        const itemPrice = Number(item.price) || 0;
+                        const itemTraffic = item?.traffic_gb !== undefined && item?.traffic_gb !== null
+                            ? (Number(item.traffic_gb) > 0 ? `${faNum(item.traffic_gb)} گیگابایت` : 'حجم نامحدود')
+                            : (plainTitle(item.name) || 'بسته اشتراک');
+                        return `
+                            <button type="button" data-product-choice="${escapeHtml(String(item.id))}" aria-pressed="${selected}" class="p-gutter-md rounded-lg border text-right flex flex-col gap-gutter-xs transition-colors duration-state-change ${selected ? 'bg-primary-container border-primary text-on-primary-container shadow-md shadow-primary/20' : 'bg-surface-container border-outline-variant text-on-surface hover:border-primary/50'}">
+                                <div class="flex items-center justify-between gap-gutter-xs">
+                                    <span class="font-title text-title-md tabular-nums">${escapeHtml(itemTraffic)}</span>
+                                    ${selected ? '<span class="material-symbols-outlined text-title-sm text-secondary" style="font-variation-settings: \'FILL\' 1;">check_circle</span>' : ''}
+                                </div>
+                                <span class="font-label text-label-md tabular-nums ${selected ? 'text-on-primary-container' : 'text-on-surface-variant'}">${faNum(itemPrice)} تومان</span>
+                            </button>
+                        `;
+                    }).join('')}
+                </div>
+            </section>
 
-                <section class="sx-card">
-                    <div class="sx-section-head">
-                        <h2>کد تخفیف</h2>
-                        <span>اختیاری</span>
+            ${panel.is_username ? `
+            <!-- Custom Username -->
+            <section aria-label="نام کاربری دلخواه" class="bg-surface-container border border-outline-variant rounded-xl p-gutter-lg flex flex-col gap-gutter-sm">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                    <h2 data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">نام کاربری دلخواه</h2>
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">${panel.is_username_required ? 'الزامی' : 'اختیاری'}</span>
+                </div>
+                <label class="font-body text-body-sm text-on-surface-variant" for="sxUsernameInput">
+                    ${panel.is_username_required ? 'برای این پنل باید نام کاربری دلخواه وارد کنید.' : 'در صورت تمایل نام کاربری دلخواه وارد کنید؛ در غیر این صورت خودکار ساخته می‌شود.'}
+                </label>
+                <input id="sxUsernameInput" class="w-full h-12 px-gutter-md rounded-lg bg-surface-container border border-outline-variant text-on-surface placeholder:text-on-surface-variant/60 focus:border-primary focus:ring-1 focus:ring-primary font-body text-body-md" type="text" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="40" placeholder="مثلاً my_service_1" value="${escapeHtml(customUsername)}">
+            </section>` : ''}
+
+            <!-- Discount Code -->
+            <section aria-label="کد تخفیف" class="bg-surface-container border border-outline-variant rounded-xl p-gutter-lg flex flex-col gap-gutter-sm">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                    <h2 data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">کد تخفیف</h2>
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">اختیاری</span>
+                </div>
+                <div class="flex items-center gap-gutter-sm">
+                    <input id="sxDiscountInput" class="flex-1 h-12 px-gutter-md rounded-lg bg-surface-container border border-outline-variant text-on-surface placeholder:text-on-surface-variant/60 focus:border-primary focus:ring-1 focus:ring-primary font-body text-body-md" style="min-width:0" type="text" dir="ltr" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="کد تخفیف را وارد کنید" value="${escapeHtml(discountInput)}">
+                    <button type="button" id="sxDiscountBtn" class="shrink-0 px-gutter-md py-gutter-sm rounded-md bg-surface-container-high border border-outline-variant text-on-surface font-label text-label-md hover:border-primary/60 ${discountBusy ? 'opacity-50' : ''}" ${discountBusy ? 'disabled' : ''}>${discountBusy ? 'در حال بررسی…' : (activeDiscount ? 'تغییر کد' : 'اعمال کد')}</button>
+                </div>
+                ${activeDiscount ? `
+                    <div class="rounded-md bg-success-container text-on-success-container px-gutter-md py-gutter-sm font-body text-body-sm">
+                        کد <strong>${escapeHtml(activeDiscount.label || activeDiscount.code)}</strong> اعمال شد؛ مبلغ نهایی ${faNum(payable)} تومان.
+                    </div>` : (discountError ? `
+                    <div class="rounded-md bg-error-container text-on-error-container px-gutter-md py-gutter-sm font-body text-body-sm">${escapeHtml(discountError)}</div>` : '')}
+            </section>
+
+            <!-- 3. Order Summary & Balance -->
+            <section aria-label="خلاصه سفارش" class="bg-surface-container border border-outline-variant rounded-xl p-gutter-lg flex flex-col gap-gutter-md">
+                <h2 data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">خلاصه سفارش</h2>
+                <div class="flex flex-col gap-gutter-sm text-body-sm">
+                    <div class="flex items-center justify-between gap-gutter-sm">
+                        <span class="text-on-surface-variant">سرویس</span>
+                        <span id="summaryProduct" class="text-on-surface font-title text-title-sm">${selectedTitleHtml(panel, product)}</span>
                     </div>
-                    <div class="sx-input-row">
-                        <input id="sxDiscountInput" class="sx-input" type="text" dir="ltr" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="کد تخفیف را وارد کنید" value="${escapeHtml(discountInput)}">
-                        <button type="button" id="sxDiscountBtn" class="sx-btn sx-btn-secondary" ${discountBusy ? 'disabled' : ''}>${discountBusy ? 'در حال بررسی…' : (activeDiscount ? 'تغییر کد' : 'اعمال کد')}</button>
+                    <div class="flex items-center justify-between gap-gutter-sm">
+                        <span class="text-on-surface-variant">مدت و حجم</span>
+                        <span id="summarySpec" class="text-on-surface tabular-nums">${escapeHtml(summarySpecText(product))}</span>
                     </div>
                     ${activeDiscount ? `
-                        <div class="sx-alert sx-alert-success">
-                            کد <strong>${escapeHtml(activeDiscount.label || activeDiscount.code)}</strong> اعمال شد؛ مبلغ نهایی ${faNum(payable)} تومان.
-                        </div>` : (discountError ? `
-                        <div class="sx-alert sx-alert-error">${escapeHtml(discountError)}</div>` : '')}
-                </section>
+                    <div class="flex items-center justify-between gap-gutter-sm">
+                        <span class="text-on-surface-variant">تخفیف (${escapeHtml(activeDiscount.label || activeDiscount.code)})</span>
+                        <span class="text-secondary tabular-nums">− ${faNum(discountAmount)} تومان</span>
+                    </div>` : ''}
+                    <div class="flex items-center justify-between gap-gutter-sm">
+                        <span class="text-on-surface-variant">موجودی کیف پول</span>
+                        <span id="summaryBalance" class="text-secondary tabular-nums">${faNum(balanceValue)} تومان</span>
+                    </div>
+                </div>
 
-                <section class="sx-card sx-summary">
-                    <h2>خلاصه سفارش</h2>
-                    <div class="sx-summary-row">
-                        <span>پنل</span>
-                        <strong>${escapeHtml(panelTitle(panel))}</strong>
-                    </div>
-                    <div class="sx-summary-row">
-                        <span>بسته</span>
-                        <strong>${escapeHtml(plainTitle(product.name) || 'بسته اشتراک')}</strong>
-                    </div>
-                    <div class="sx-summary-row">
-                        <span>مشخصات</span>
-                        <strong>${escapeHtml(specText(product))}</strong>
-                    </div>
-                    <div class="sx-summary-row">
-                        <span>قیمت بسته</span>
-                        <strong class="tabular-nums">${faNum(price)} تومان</strong>
-                    </div>
-                    ${activeDiscount ? `
-                    <div class="sx-summary-row sx-summary-discount">
-                        <span>تخفیف (${escapeHtml(activeDiscount.label || activeDiscount.code)})</span>
-                        <strong class="tabular-nums">− ${faNum(discountAmount)} تومان</strong>
-                    </div>` : ''}
-                    <div class="sx-summary-row sx-summary-total">
-                        <span>مبلغ قابل پرداخت</span>
-                        <strong class="tabular-nums">${faNum(payable)} تومان</strong>
-                    </div>
-                    <div class="sx-summary-row sx-summary-balance">
-                        <span>موجودی کیف پول</span>
-                        <strong class="tabular-nums">${faNum(balanceValue)} تومان</strong>
-                    </div>
-                    ${shortfall > 0 ? `
-                    <div class="sx-alert sx-alert-warning">
-                        <span>موجودی کیف پول ${faNum(shortfall)} تومان کمتر از مبلغ این سفارش است. اگر پرداخت مستقیم برای این پنل فعال باشد، مبلغ کسری در صفحه پرداخت دریافت می‌شود.</span>
-                        <a href="#/wallet" class="sx-alert-link">افزایش موجودی</a>
-                    </div>` : ''}
-                    ${errorMessage ? `<div class="sx-alert sx-alert-error" role="alert">${escapeHtml(errorMessage)}</div>` : ''}
-                    <button type="button" id="sxPurchaseBtn" class="sx-btn sx-btn-primary sx-btn-block" ${busy || !canBuy ? 'disabled' : ''}>
-                        ${busy ? 'در حال ثبت سفارش…' : `پرداخت و خرید • ${faNum(payable)} تومان`}
-                    </button>
-                </section>
-            </div>
-        `;
+                <div class="pt-gutter-sm border-t border-outline-variant flex items-center justify-between gap-gutter-sm">
+                    <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">مبلغ قابل پرداخت</span>
+                    <span id="summaryPrice" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface tabular-nums">${faNum(payable)} تومان</span>
+                </div>
+
+                <!-- Insufficient Balance Warning (shown dynamically when price > balance) -->
+                <div id="insufficientAlert" ${shortfall > 0 ? '' : 'hidden'} class="rounded-md bg-error-container text-on-error-container px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-sm">
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm">موجودی کیف پول برای این بسته کافی نیست.</span>
+                    <a href="#/wallet" class="font-label text-label-md underline whitespace-nowrap">شارژ کیف پول</a>
+                </div>
+
+                <div id="unavailableAlert" hidden class="rounded-md bg-warning-container text-on-warning-container px-gutter-md py-gutter-sm font-body text-body-sm">
+                    این بسته در فروشگاه فعال نیست. لطفاً بسته یا مدت دیگری انتخاب کنید.
+                </div>
+
+                ${errorMessage ? `<div id="purchaseError" role="alert" class="rounded-md bg-error-container text-on-error-container px-gutter-md py-gutter-sm font-body text-body-sm">${escapeHtml(errorMessage)}</div>` : ''}
+
+                <button type="button" id="sxPurchaseBtn" class="w-full py-gutter-md px-gutter-lg rounded-md bg-primary text-on-primary text-center font-label text-label-lg shadow-lg shadow-primary/30 hover:opacity-95 active:scale-95 transition-transform duration-state-change ${busy || !canBuy ? 'opacity-50 pointer-events-none' : ''}" ${busy || !canBuy ? 'disabled' : ''}>
+                    <span data-design-text-token="label-lg">${busy ? 'در حال ثبت سفارش…' : 'تایید و خرید اشتراک'}</span>
+                </button>
+            </section>
+        `);
 
         view.querySelectorAll('[data-panel-choice]').forEach((btn) => {
             btn.addEventListener('click', () => {
@@ -568,19 +697,35 @@ export async function storeConfig(view) {
                 panel = next.panel;
                 products = next.products;
                 product = products[0];
+                activeDays = Number(product?.time_days) || 0;
                 resetSelectionState();
                 syncUrl();
                 draw();
             });
         });
 
-        view.querySelectorAll('[data-service-choice]').forEach((btn) => {
+        view.querySelectorAll('[data-duration]').forEach((btn) => {
             btn.addEventListener('click', () => {
-                const id = btn.getAttribute('data-service-choice');
+                const days = Number(btn.getAttribute('data-duration'));
+                const nextDuration = durationGroups(products).find((item) => item.days === days);
+                if (!nextDuration || days === activeDays) return;
+                hapticImpact('light');
+                activeDays = days;
+                product = nextDuration.items[0];
+                resetSelectionState();
+                syncUrl();
+                draw();
+            });
+        });
+
+        view.querySelectorAll('[data-product-choice]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const id = btn.getAttribute('data-product-choice');
                 const next = products.find((p) => String(p.id) === id);
                 if (!next || String(next.id) === String(product.id)) return;
                 hapticImpact('light');
                 product = next;
+                activeDays = Number(product?.time_days) || 0;
                 resetSelectionState();
                 syncUrl();
                 draw();
@@ -614,31 +759,10 @@ export async function storeConfig(view) {
                 const targetPanelId = String(panel.id);
                 const targetProductId = String(product.id);
                 try {
-                    const res = await call('discount_validate', {
-                        method: 'POST',
-                        body: {
-                            code,
-                            context: 'buy',
-                            product_code: targetProductId,
-                            code_panel: targetPanelId,
-                            base_price: Number(product.price) || 0,
-                        },
-                    });
+                    const validated = await validateDiscountCode(code, targetPanelId, targetProductId, product.price);
                     if (!view.isConnected) return;
-                    const obj = res?.obj || {};
-                    const validatedPrice = Number(obj.final_price);
-                    if (!Number.isFinite(validatedPrice) || validatedPrice < 0) {
-                        throw new Error(String(res?.msg || 'کد تخفیف نامعتبر است.'));
-                    }
-                    discount = {
-                        code: String(obj.code || code),
-                        label: String(obj.label || obj.code || code),
-                        finalPrice: validatedPrice,
-                        message: String(obj.message || ''),
-                        panelId: targetPanelId,
-                        productId: targetProductId,
-                    };
-                    discountInput = String(obj.code || code);
+                    discount = validated;
+                    discountInput = validated.code;
                     discountError = '';
                     errorMessage = '';
                     operationId = randomOperationId();
@@ -669,30 +793,9 @@ export async function storeConfig(view) {
         }
         if (discountActive() && String(discount.code).toLowerCase() === code.toLowerCase()) return true;
         try {
-            const res = await call('discount_validate', {
-                method: 'POST',
-                body: {
-                    code,
-                    context: 'buy',
-                    product_code: String(product.id),
-                    code_panel: String(panel.id),
-                    base_price: Number(product.price) || 0,
-                },
-            });
-            const obj = res?.obj || {};
-            const validatedPrice = Number(obj.final_price);
-            if (!Number.isFinite(validatedPrice) || validatedPrice < 0) {
-                throw new Error(String(res?.msg || 'کد تخفیف نامعتبر است.'));
-            }
-            discount = {
-                code: String(obj.code || code),
-                label: String(obj.label || obj.code || code),
-                finalPrice: validatedPrice,
-                message: String(obj.message || ''),
-                panelId: String(panel.id),
-                productId: String(product.id),
-            };
-            discountInput = String(obj.code || code);
+            const validated = await validateDiscountCode(code, String(panel.id), String(product.id), product.price);
+            discount = validated;
+            discountInput = validated.code;
             discountError = '';
             return true;
         } catch (err) {
@@ -706,7 +809,6 @@ export async function storeConfig(view) {
 
     async function runPurchase() {
         if (busy) return;
-        const btn = view.querySelector('#sxPurchaseBtn');
         errorMessage = '';
 
         const username = String(customUsername || '').trim();
@@ -724,10 +826,7 @@ export async function storeConfig(view) {
         }
 
         busy = true;
-        if (btn) {
-            btn.disabled = true;
-            btn.textContent = 'در حال ثبت سفارش…';
-        }
+        draw();
 
         try {
             const discountOk = await ensureDiscount();

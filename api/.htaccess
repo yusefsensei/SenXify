@@ -1,4 +1,4 @@
-# Faoxima Mini App – API directory protections
+# SenXify Mini App – API directory protections
 # Blocks direct browser access to internal libraries while letting the
 # public entry points (miniapp.php, verify.php, etc.) work normally.
 

@@ -1,6 +1,12 @@
 {
     "name": "pro/project",
     "type": "project",
+    "license": "GPL-3.0-only",
+    "authors": [
+        {
+            "name": "Yusef Sensei"
+        }
+    ],
     "require": {
         "php": "^8.2",
         "endroid/qr-code": "^6.0",

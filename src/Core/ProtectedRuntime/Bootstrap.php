@@ -37,7 +37,14 @@ final class Bootstrap
         self::loadIntoGlobals(__DIR__ . '/_meta.php');
         self::loadIntoGlobals(__DIR__ . '/_vx.php');
         self::loadIntoGlobals(__DIR__ . '/_render.php');
-        $text_panel_admin_login_template = _fx_about();
+        // Keep /panel branding under SenXify while leaving the protected payload files untouched.
+        $text_panel_admin_login_template = "💎 | Version Bot: 1.3.5\n"
+            . "📌 | Version Mini App: 1.3.5\n"
+            . "<blockquote>🔹 | این ربات کاملاً رایگان است توسط Yusef Sensei (SenXify) توسعه داده شده است</blockquote>\n\n"
+            . "<blockquote>🔹 | هرگونه فروش یا دریافت وجه بابت این ربات تخلف محسوب می‌شود.</blockquote>\n\n"
+            . "<blockquote>🔹 | در صورت مشاهده فروش یا دریافت وجه، لطفاً وجه خود را پیگیری کرده و بازپس‌گیری نمایید.</blockquote>\n\n"
+            . "<blockquote>🐞 | اگر در عملکرد ربات با باگ یا مشکلی مواجه شدید، از طریق گیت هاب یا کانال Yusef Sensei اطلاع رسانی کنید</blockquote>\n\n"
+            . '<blockquote><a href="https://github.com/yusefsensei/SenXify">لینک گیت هاب SenXify</a></blockquote>';
     }
 
     /** require_once a protected file and publish the variables it defines as globals (what a file-scope require does). */

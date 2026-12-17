@@ -403,11 +403,11 @@
   #app .w-full {
     width: 100%;
   }
-  #app .max-w-\[358px\] {
-    max-width: none;
+  #app .max-w-\[493px\] {
+    max-width: 493px;
   }
-  #app .max-w-\[390px\] {
-    max-width: none;
+  #app .max-w-\[525px\] {
+    max-width: 525px;
   }
   #app .flex-1 {
     flex: 1;
@@ -1576,7 +1576,7 @@ body[dir="rtl"] { direction: rtl; }
   z-index: 40;
   display: block;
   width: auto;
-  max-width: none;
+  max-width: 493px;
   margin: 0 auto;
   padding: 6px;
   border: 1px solid var(--color-outline-variant);

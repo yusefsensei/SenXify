@@ -1022,7 +1022,7 @@ img, svg { display: block; max-width: 100%; }
 .toast-host {
     position: fixed;
     inset-inline: 16px;
-    max-width: none;
+    max-width: 493px;
     margin-inline: auto;
     /* Clears the floating pill .tabbar (~72px tall, floating 12px above the viewport
        edge — see .tabbar in the "liquid glass" section below) with a clear gap above it,
@@ -1633,7 +1633,7 @@ html, body, button, input, select, textarea,
     grid-template-columns: repeat(2, 1fr);
     gap: 8px;
     margin-top: 10px;
-    max-width: none;
+    max-width: 525px;
 }
 /* Mobile only: an odd trailing tile spans both columns so it sits centered on its own row
    instead of stranded alone in the first column. Scoped out of the wide layout below,
@@ -2327,7 +2327,7 @@ body{
    over the page; the blur itself provides the modal separation. */
 #action-panel-host:has(.ico-success)::before{ content:""; position:fixed; inset:0; background:transparent; }
 #action-panel-host:has(.ico-success) > *{
-  margin-top:0; width:100%; max-width:440px; max-height:84vh; overflow:auto; -webkit-overflow-scrolling:touch;
+  margin-top:0; width:100%; max-width:525px; max-height:84vh; overflow:auto; -webkit-overflow-scrolling:touch;
   /* Match the tabbar's *effective* glass exactly — this build overrides #app > nav.tabbar
      to 35% surface + blur(8px) (see the editor-override block near the end of this file),
      not the default 22%/28px material. A moderate 8px blur keeps shapes behind the panel
@@ -2500,7 +2500,7 @@ input, textarea, [contenteditable="true"], .selectable, .selectable *{ -webkit-u
 
 .notice-banner{
   position:fixed; top:calc(var(--tg-safe-area-top) + 12px); inset-inline:12px; z-index:1300;
-  max-width:480px; margin:0 auto; padding:16px; border-radius:var(--r-lg);
+  max-width:525px; margin:0 auto; padding:16px; border-radius:var(--r-lg);
   border:1px solid color-mix(in oklab, var(--border-strong) 70%, transparent);
   display:flex; gap:12px; align-items:flex-start;
   /* Same "liquid glass" treatment as .tabbar/.toast/.notice-recent-panel — identical
@@ -2529,7 +2529,7 @@ input, textarea, [contenteditable="true"], .selectable, .selectable *{ -webkit-u
   background:rgba(4,4,10,0.55);
 }
 .notice-recent-panel{
-  width:100%; max-width:480px; max-height:min(70vh, 560px); display:flex; flex-direction:column;
+  width:100%; max-width:525px; max-height:min(70vh, 560px); display:flex; flex-direction:column;
   border-radius:var(--r-lg); border:1px solid color-mix(in oklab, var(--border-strong) 70%, transparent);
   overflow:hidden;
   /* Same "liquid glass" treatment as .tabbar/.toast — identical opacity/blur/saturate/

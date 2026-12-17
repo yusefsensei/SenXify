@@ -145,10 +145,14 @@ final class NameCascades
             foreach ($rows as $row) {
                 $current = (string) $row['Location'];
                 $next = self::rxLocationCsvReplaceToken($current, $oldName, $newName, $equals);
-                if ($next === $current || $next === '') {
+                if ($next === $current) {
                     continue;
                 }
-                $run("UPDATE product SET Location = ? WHERE id = ?", [$next, $row['id']]);
+                if ($next === '') {
+                    $run("DELETE FROM product WHERE id = ?", [$row['id']]);
+                } else {
+                    $run("UPDATE product SET Location = ? WHERE id = ?", [$next, $row['id']]);
+                }
             }
             if ($ownsTransaction) {
                 $pdo->commit();

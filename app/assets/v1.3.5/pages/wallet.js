@@ -17,7 +17,7 @@ function faNum(value) {
 
 export async function wallet(view) {
     view.innerHTML = `
-        <div class="relative min-h-[884px] mx-auto bg-gradient-to-b from-primary-container/35 via-background to-background px-page-margin pt-gutter-lg pb-28 flex flex-col gap-gutter-lg">
+        <div class="relative min-h-[884px] max-w-[525px] mx-auto bg-gradient-to-b from-primary-container/35 via-background to-background px-page-margin pt-gutter-lg pb-28 flex flex-col gap-gutter-lg">
 
             <header class="flex items-center justify-between gap-gutter-sm">
                 <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">کیف پول</h1>
@@ -38,12 +38,12 @@ export async function wallet(view) {
                 <h2 data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">مبلغ شارژ</h2>
 
                 <div class="grid grid-cols-3 gap-gutter-sm">
+                    <button type="button" data-amt="50000" class="amt-chip py-gutter-sm px-gutter-xs rounded-md bg-surface-container-high border border-outline-variant text-on-surface font-label text-label-md tabular-nums">۵۰ هزار</button>
+                    <button type="button" data-amt="75000" class="amt-chip py-gutter-sm px-gutter-xs rounded-md bg-surface-container-high border border-outline-variant text-on-surface font-label text-label-md tabular-nums">۷۵ هزار</button>
                     <button type="button" data-amt="100000" class="amt-chip py-gutter-sm px-gutter-xs rounded-md bg-surface-container-high border border-outline-variant text-on-surface font-label text-label-md tabular-nums">۱۰۰ هزار</button>
+                    <button type="button" data-amt="150000" class="amt-chip py-gutter-sm px-gutter-xs rounded-md bg-surface-container-high border border-outline-variant text-on-surface font-label text-label-md tabular-nums">۱۵۰ هزار</button>
                     <button type="button" data-amt="200000" class="amt-chip py-gutter-sm px-gutter-xs rounded-md bg-primary-container border border-primary text-on-primary-container font-label text-label-md tabular-nums">۲۰۰ هزار</button>
-                    <button type="button" data-amt="300000" class="amt-chip py-gutter-sm px-gutter-xs rounded-md bg-surface-container-high border border-outline-variant text-on-surface font-label text-label-md tabular-nums">۳۰۰ هزار</button>
-                    <button type="button" data-amt="500000" class="amt-chip py-gutter-sm px-gutter-xs rounded-md bg-surface-container-high border border-outline-variant text-on-surface font-label text-label-md tabular-nums">۵۰۰ هزار</button>
-                    <button type="button" data-amt="1000000" class="amt-chip py-gutter-sm px-gutter-xs rounded-md bg-surface-container-high border border-outline-variant text-on-surface font-label text-label-md tabular-nums">۱ میلیون</button>
-                    <button type="button" data-amt="2000000" class="amt-chip py-gutter-sm px-gutter-xs rounded-md bg-surface-container-high border border-outline-variant text-on-surface font-label text-label-md tabular-nums">۲ میلیون</button>
+                    <button type="button" data-amt="250000" class="amt-chip py-gutter-sm px-gutter-xs rounded-md bg-surface-container-high border border-outline-variant text-on-surface font-label text-label-md tabular-nums">۲۵۰ هزار</button>
                 </div>
 
                 <label class="flex flex-col gap-gutter-xs">

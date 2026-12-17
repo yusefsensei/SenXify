@@ -378,7 +378,7 @@ final class BackupRuntime
             'parse_mode' => 'HTML',
             'message_thread_id' => $threadId,
             'document' => new CURLFile($filePath),
-            'caption' => "📦 خروجی دیتابیس ربات SenXify\n\nپشتیبانی و اطلاع‌رسانی: کانال توسعه‌دهنده Yusef Sensei\n⭐ https://t.me/yusefsensei",
+            'caption' => "📦 خروجی دیتابیس ربات SenXify\n\nاطلاع‌رسانی: کانال توسعه‌دهنده Yusef Sensei\n⭐ https://t.me/yusefsensei",
             '_rx_curl_timeout' => 30,
             '_rx_no_network_retry' => true,
         ]);

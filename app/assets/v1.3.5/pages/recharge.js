@@ -846,7 +846,7 @@ export async function recharge(view) {
         stopTimers();
         const links = actions.map((action) => `<a href="${escapeHtml(action.href)}" class="w-full py-${action.primary ? 'gutter-md' : 'gutter-sm'} rounded-md ${action.primary ? 'bg-primary text-on-primary' : 'bg-surface-container-high text-on-surface'} text-center font-label ${action.primary ? 'text-label-lg' : 'text-label-md'}">${escapeHtml(action.label)}</a>`).join('');
         view.innerHTML = `
-            <div class="relative min-h-[884px] mx-auto bg-gradient-to-b from-primary-container/30 via-background to-background px-page-margin pt-gutter-lg pb-12 flex flex-col gap-gutter-lg">
+            <div class="relative min-h-[884px] max-w-[525px] mx-auto bg-gradient-to-b from-primary-container/30 via-background to-background px-page-margin pt-gutter-lg pb-12 flex flex-col gap-gutter-lg">
                 <header class="flex items-center justify-between gap-gutter-sm">
                     <div class="flex items-center gap-gutter-sm">
                         <a href="#/wallet" aria-label="بازگشت" class="w-10 h-10 rounded-full bg-surface-container border border-outline-variant flex items-center justify-center text-on-surface hover:bg-surface-container-high transition-colors duration-state-change">
@@ -1089,7 +1089,7 @@ export async function recharge(view) {
 
 function shellHtml() {
     return `
-        <div class="relative min-h-[884px] mx-auto bg-gradient-to-b from-primary-container/30 via-background to-background px-page-margin pt-gutter-lg pb-12 flex flex-col gap-gutter-md">
+        <div class="relative min-h-[884px] max-w-[525px] mx-auto bg-gradient-to-b from-primary-container/30 via-background to-background px-page-margin pt-gutter-lg pb-12 flex flex-col gap-gutter-md">
 
             <header class="flex items-center justify-between gap-gutter-sm">
                 <div class="flex items-center gap-gutter-sm">
@@ -1169,7 +1169,7 @@ function shellHtml() {
                 <a href="#/wallet" class="w-full py-gutter-md rounded-md bg-primary text-on-primary text-center font-label text-label-lg">ثبت درخواست شارژ جدید</a>
             </section>
 
-            <div id="copyToast" hidden class="fixed bottom-6 inset-x-4 mx-auto z-50 bg-surface-container-highest border border-primary/50 rounded-lg px-gutter-md py-gutter-sm flex items-center justify-between shadow-xl">
+            <div id="copyToast" hidden class="fixed bottom-6 inset-x-4 max-w-[493px] mx-auto z-50 bg-surface-container-highest border border-primary/50 rounded-lg px-gutter-md py-gutter-sm flex items-center justify-between shadow-xl">
                 <span id="copyToastText" class="font-body text-body-sm text-on-surface">کپی شد.</span>
                 <span class="material-symbols-outlined text-title-sm text-secondary">check_circle</span>
             </div>

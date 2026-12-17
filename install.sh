@@ -3104,7 +3104,7 @@ update_bot_source() {
 
 update_bot() {
     show_logo
-    ui_panel "UPDATE FAOXIMA BOT" "$C_BOLD$C_BLUE" "$C_BLUE" \
+    ui_panel "UPDATE SENXIFY BOT" "$C_BOLD$C_BLUE" "$C_BLUE" \
         "${C_WHITE}Update from the latest GitHub release, or from a manually-provided ZIP.${C_RESET}" \
         "${C_DIM}Latest config.php code is installed while existing credentials and .env values are preserved.${C_RESET}"
 
@@ -3159,7 +3159,7 @@ update_bot() {
 
 install_beta_bot() {
     show_logo
-    ui_panel "INSTALL BETA — FAOXIMA BOT" "$C_BOLD$C_YELLOW" "$C_YELLOW" \
+    ui_panel "INSTALL BETA — SENXIFY BOT" "$C_BOLD$C_YELLOW" "$C_YELLOW" \
         "${C_WHITE}Installs (or switches to) the latest main-branch build.${C_RESET}" \
         "${C_DIM}This is not an official release — use it for testing only.${C_RESET}"
 
@@ -3197,7 +3197,7 @@ install_beta_bot() {
 
 remove_bot() {
     show_logo
-    ui_panel "REMOVE FAOXIMA BOT" "$C_BOLD$C_RED" "$C_RED" \
+    ui_panel "REMOVE SENXIFY BOT" "$C_BOLD$C_RED" "$C_RED" \
         "${C_WHITE}This tears down the Docker stack (containers + db/cert volumes).${C_RESET}" \
         "${C_DIM}If the source was downloaded from GitHub, ${PROJECT_DIR} is deleted too.${C_RESET}" \
         "${C_DIM}If it was uploaded manually, the source is kept and only config.php is reset.${C_RESET}"

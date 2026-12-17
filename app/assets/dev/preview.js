@@ -1,6 +1,8 @@
 /**
  * Local design preview fixtures. Loaded only by dev-preview.php from loopback.
- * Fake Telegram identity + browser-side API answers. No backend calls are made.
+ * Fake Telegram identity + browser-side API answers for non-Store screens.
+ * Store actions (countries, services, discount_validate, purchase) always go
+ * to the real API when dev-preview.php provides signed init data.
  */
 (function () {
     'use strict';
@@ -13,8 +15,13 @@
         username: 'devuser',
         language_code: 'fa'
     };
-    var initData = 'user=' + encodeURIComponent(JSON.stringify(user)) +
-        '&auth_date=' + now + '&hash=fxdevpreview';
+    var devPreview = window.__SENXIFY_DEV_PREVIEW__ || null;
+    if (devPreview && devPreview.initData) {
+        if (devPreview.user) user = devPreview.user;
+    }
+    var initData = (devPreview && devPreview.initData) ? String(devPreview.initData)
+        : 'user=' + encodeURIComponent(JSON.stringify(user)) +
+            '&auth_date=' + now + '&hash=fxdevpreview';
 
     // --- Telegram identity -------------------------------------------------
     function noop() {}
@@ -135,20 +142,6 @@
         invoices: { items: invoices, total: invoices.length, total_pages: 1, page: 1, limit: 10 },
         transactions: { items: transactions, total: transactions.length, total_pages: 1, days: 365, page: 1, limit: 50 },
         pending_payments: { pending: [] },
-        countries: [
-            { id: 'de', name: 'آلمان 🇩🇪', is_custom: false, is_username: true, is_username_required: false, is_username_random: false, is_note: false },
-            { id: 'nl', name: 'هلند 🇳🇱', is_custom: false, is_username: false, is_username_required: false, is_username_random: false, is_note: false },
-            { id: 'fr', name: 'فرانسه 🇫🇷', is_custom: false, is_username: true, is_username_required: false, is_username_random: false, is_note: false }
-        ],
-        services: [
-            { id: 'de-35-30', name: '35 گیگ 1 ماهه', description: 'پهنای باند پرسرعت آلمان', price: 150000, base_price: 150000, traffic_gb: 35, time_days: 30, country_id: 'de', ip_limit: 1, fx_enabled: false, fx_quote: '' },
-            { id: 'de-50-30', name: '50 گیگ 1 ماهه', description: 'مناسب مصرف روزمره', price: 220000, base_price: 220000, traffic_gb: 50, time_days: 30, country_id: 'de', ip_limit: 2, fx_enabled: false, fx_quote: '' },
-            { id: 'de-35-60', name: '35 گیگ 2 ماهه', description: 'بسته اقتصادی دو ماهه', price: 270000, base_price: 270000, traffic_gb: 35, time_days: 60, country_id: 'de', ip_limit: 1, fx_enabled: false, fx_quote: '' },
-            { id: 'nl-20-30', name: '20 گیگ 1 ماهه', description: 'بسته سبک هلند', price: 90000, base_price: 90000, traffic_gb: 20, time_days: 30, country_id: 'nl', ip_limit: 1, fx_enabled: false, fx_quote: '' },
-            { id: 'nl-50-30', name: '50 گیگ 1 ماهه', description: 'بسته پرطرفدار هلند', price: 210000, base_price: 210000, traffic_gb: 50, time_days: 30, country_id: 'nl', ip_limit: 2, fx_enabled: false, fx_quote: '' },
-            { id: 'fr-10-30', name: '10 گیگ 1 ماهه', description: 'بسته سبک فرانسه', price: 45000, base_price: 45000, traffic_gb: 10, time_days: 30, country_id: 'fr', ip_limit: 1, fx_enabled: false, fx_quote: '' },
-            { id: 'fr-35-90', name: '35 گیگ 3 ماهه', description: 'بسته سه ماهه فرانسه', price: 380000, base_price: 380000, traffic_gb: 35, time_days: 90, country_id: 'fr', ip_limit: 2, fx_enabled: false, fx_quote: '' }
-        ],
         service: service,
         service_configs: {
             username: 'fx-demo-01',
@@ -185,9 +178,10 @@
     // Successful local stand-ins for actions that open a new screen.
     var MUTATIONS = {
         payment_init: FIXTURES.payment_init,
-        purchase: { success: true, service: service },
         payment_receipt: {}
     };
+
+    var STORE_ACTIONS = ['countries', 'services', 'discount_validate', 'purchase'];
 
     // --- API interception --------------------------------------------------
     var realFetch = typeof window.fetch === 'function' ? window.fetch.bind(window) : null;
@@ -223,6 +217,9 @@
         var method = String((init && init.method) || (input && input.method) || 'GET').toUpperCase();
 
         if (path.indexOf('/verify.php') !== -1) {
+            if (devPreview && devPreview.initData && realFetch) {
+                return realFetch(input, init);
+            }
             return reply({ status: true, token: 'fxdevtoken', msg: '' });
         }
         if (path.indexOf('/clientlog.php') !== -1) {
@@ -234,38 +231,24 @@
             if (method !== 'GET') {
                 try { body = JSON.parse(String((init && init.body) || '{}')) || {}; } catch (e) { body = {}; }
             }
-            if (action === 'services') {
-                var countryId = url.searchParams.get('country_id') || '';
-                var filtered = FIXTURES.services.filter(function (item) {
-                    return !countryId || String(item.country_id) === String(countryId);
-                });
-                return reply(ok(filtered));
-            }
-            if (method !== 'GET' && action === 'discount_validate') {
-                var code = String(body.code || '').trim().toUpperCase();
-                var basePrice = Number(body.base_price || 0);
-                if (code === 'SENX10') {
-                    return reply(ok({
-                        code: code,
-                        label: code,
-                        final_price: Math.max(0, Math.round(basePrice * 0.9)),
-                        message: 'کد تخفیف ۱۰٪ اعمال شد'
-                    }));
+            if (STORE_ACTIONS.indexOf(action) !== -1) {
+                if (devPreview && devPreview.initData && realFetch) {
+                    return realFetch(input, init);
                 }
-                return reply({ status: false, msg: 'کد تخفیف نامعتبر است.' });
-            }
-            if (method !== 'GET' && action === 'purchase') {
-                var chosen = FIXTURES.services.filter(function (item) {
-                    return String(item.id) === String(body.service_id || '');
-                })[0];
-                var panel = FIXTURES.countries.filter(function (item) {
-                    return String(item.id) === String(body.country_id || '');
-                })[0];
-                var bought = Object.assign({}, service, {
-                    product_name: chosen ? chosen.name : service.product_name,
-                    panel_code: panel ? panel.id : service.panel_code
+                return reply({
+                    status: false,
+                    msg: 'پیش‌نمایش محلی به پایگاه داده متصل نیست. پنل‌ها و محصولات از تنظیمات ربات خوانده می‌شوند.',
+                    obj: []
                 });
-                return reply(ok({ success: true, service: bought }));
+            }
+            if (method !== 'GET' && action === 'payment_init') {
+                var requested = Math.max(0, Math.round(Number(body.amount) || 0));
+                var init = Object.assign({}, FIXTURES.payment_init, {
+                    amount: requested || FIXTURES.payment_init.amount,
+                    credited_toman: requested || FIXTURES.payment_init.amount
+                });
+                FIXTURES.payment_status.amount = init.amount;
+                return reply(ok(init));
             }
             if (method !== 'GET' && Object.prototype.hasOwnProperty.call(MUTATIONS, action)) {
                 return reply(ok(MUTATIONS[action]));

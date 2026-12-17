@@ -255,7 +255,7 @@ export async function services(view) {
     let disposed = false;
 
     view.innerHTML = `
-        <div class="relative min-h-[884px] mx-auto bg-gradient-to-b from-primary-container/35 via-background to-background px-page-margin pt-gutter-lg pb-28 flex flex-col gap-gutter-lg">
+        <div class="relative min-h-[884px] max-w-[525px] mx-auto bg-gradient-to-b from-primary-container/35 via-background to-background px-page-margin pt-gutter-lg pb-28 flex flex-col gap-gutter-lg">
             <header class="flex items-center justify-between gap-gutter-sm">
                 <div>
                     <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">سرویس‌های من</h1>
