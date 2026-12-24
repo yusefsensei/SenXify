@@ -652,7 +652,7 @@ $nameconfig";
                 $keyboardsetting['inline_keyboard'][] = [$_rx_back_btn];
                 $keyboardsetting = json_encode($keyboardsetting);
                 $subLastUserAgent = trim((string)($DataUserOut['sub_last_user_agent'] ?? ''));
-                $subClientLine = $subLastUserAgent !== '' && strcasecmp($subLastUserAgent, 'Faoxima-Mini/1.0') !== 0
+                $subClientLine = $subLastUserAgent !== '' && strcasecmp($subLastUserAgent, 'SenXify-Mini/1.1') !== 0 && strcasecmp($subLastUserAgent, 'Faoxima-Mini/1.0') !== 0
                     ? \Faoxima\Telegram\Support\MessageTemplates::get('service_info_client_line', ['client' => $subLastUserAgent])
                     : '';
                 if ($DataUserOut['sub_updated_at'] !== null) {

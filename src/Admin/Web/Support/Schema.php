@@ -88,8 +88,8 @@ final class Schema
                 wallet_address VARCHAR(255) NOT NULL DEFAULT '',
                 label VARCHAR(255) DEFAULT NULL,
                 enabled TINYINT(1) NOT NULL DEFAULT 0,
-                min_irt BIGINT NOT NULL DEFAULT 20000,
-                max_irt BIGINT NOT NULL DEFAULT 100000000,
+                min_irt BIGINT NOT NULL DEFAULT 1000,
+                max_irt BIGINT NOT NULL DEFAULT 1000000,
                 cashback_percent DECIMAL(6,2) NOT NULL DEFAULT 0,
                 rate_irt_override DECIMAL(20,4) DEFAULT NULL,
                 verification_mode ENUM('automated','manual') NOT NULL DEFAULT 'automated',
@@ -143,7 +143,7 @@ final class Schema
             );
             foreach ([
                 ['statusextra',         'offextra'],
-                ['statusdirectpabuy',   'ondirectbuy'],
+                ['statusdirectpabuy',   'offdirectbuy'],
                 ['statustimeextra',     'ontimeextraa'],
                 ['statusdisorder',      'offdisorder'],
                 ['statuschangeservice', 'onstatus'],
@@ -163,6 +163,38 @@ final class Schema
         }
     }
 
+
+    try {
+        if (self::faoxima_schema_table_exists($pdo, 'shopSetting') && self::faoxima_schema_table_exists($pdo, 'PaySetting')) {
+            $migStmt = $pdo->prepare("SELECT value FROM shopSetting WHERE Namevalue = 'senxify_wallet_limits_v110' LIMIT 1");
+            $migStmt->execute();
+            if ((string)$migStmt->fetchColumn() !== '1') {
+                $minStmt = $pdo->prepare("SELECT ValuePay FROM PaySetting WHERE NamePay = 'minbalance' LIMIT 1");
+                $minStmt->execute();
+                $minRaw = trim((string)$minStmt->fetchColumn());
+                $minDec = $minRaw !== '' ? json_decode($minRaw, true) : null;
+                if (is_array($minDec)) {
+                    $changedMin = false;
+                    foreach (['f', 'n', 'n2'] as $ak) {
+                        if (!isset($minDec[$ak]) || in_array((int)$minDec[$ak], [10000, 20000], true)) {
+                            $minDec[$ak] = '1000';
+                            $changedMin = true;
+                        }
+                    }
+                    if ($changedMin) {
+                        $pdo->prepare("UPDATE PaySetting SET ValuePay = ? WHERE NamePay = 'minbalance'")->execute([json_encode($minDec)]);
+                    }
+                } elseif ($minRaw === '' || in_array((int)$minRaw, [10000, 20000], true)) {
+                    $pdo->prepare("UPDATE PaySetting SET ValuePay = ? WHERE NamePay = 'minbalance'")->execute([json_encode(['f' => '1000', 'n' => '1000', 'n2' => '1000'])]);
+                }
+                $pdo->exec("UPDATE PaySetting SET ValuePay = '1000' WHERE NamePay IN ('minbalancecart','minbalancestar','minbalanceplisio','minbalancedigitaltron','minbalanceiranpay2','minbalancepaynotverify','minbalanceperfect','minbalancezarinpal','minbalanceiranpay','minbalancenowpayment','minbalancetonpay','minbalancecubepay','minbalanceblupal','minbalancevariza','minbalanceabangateway') AND CAST(ValuePay AS UNSIGNED) IN (10000, 20000)");
+                $pdo->exec("UPDATE shopSetting SET value = 'offdirectbuy' WHERE Namevalue = 'statusdirectpabuy'");
+                $pdo->prepare("INSERT INTO shopSetting (Namevalue, value) VALUES ('senxify_wallet_limits_v110', '1') ON DUPLICATE KEY UPDATE value = '1'")->execute();
+            }
+        }
+    } catch (\Throwable $e) {
+        error_log('[schema] senxify_wallet_limits_v110: ' . $e->getMessage());
+    }
 
     $_SESSION['__faoxima_schema_ok'] = true;
 }

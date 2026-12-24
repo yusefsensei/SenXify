@@ -164,7 +164,7 @@ unset($adminWebPage);
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>رنگ‌بندی دکمه‌ها — پنل SenXify</title>
-    <link rel="stylesheet" href="css/theme.css?v=toman75">
+    <link rel="stylesheet" href="css/theme.css?v=sx110">
     <script src="js/theme.js?v=dark62" defer></script>
     <style>
         body { padding-top:0 !important; --skb-top-h:58px; }

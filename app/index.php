@@ -30,7 +30,7 @@ $apiPath = $rootForApi === '/' ? '/api' : $rootForApi . '/api';
 
 $apiUrl = $apiPath;
 
-$brandAppVersion = trim((string)@file_get_contents(__DIR__ . '/version')) ?: '1.3.5';
+$brandAppVersion = trim((string)@file_get_contents(__DIR__ . '/version')) ?: '1.1.0';
 
 
 const FX_DEFAULT_BRAND_NAME = 'SenXify';
@@ -150,7 +150,7 @@ $v2CssUrl    = htmlspecialchars($assetPrefix . 'assets/v2/app.css?v=' . \Faoxima
 $stitchCssUrl = htmlspecialchars($assetPrefix . 'assets/v2/stitch.css?v=' . \Faoxima\Api\Runtime\AppShell::fx_asset_v(__DIR__ . '/assets/v2/stitch.css', $versionSafe, $hardR), ENT_QUOTES);
 
 
-$jsUrl       = htmlspecialchars($assetPrefix . 'assets/v1.3.5/app.js?v=' . \Faoxima\Api\Runtime\AppShell::fx_asset_v(__DIR__ . '/assets/v1.3.5/app.js', $versionSafe, $hardR), ENT_QUOTES);
+$jsUrl       = htmlspecialchars($assetPrefix . 'assets/v1.1.0/app.js?v=' . \Faoxima\Api\Runtime\AppShell::fx_asset_v(__DIR__ . '/assets/v1.1.0/app.js', $versionSafe, $hardR), ENT_QUOTES);
 ?>
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
@@ -162,7 +162,7 @@ $jsUrl       = htmlspecialchars($assetPrefix . 'assets/v1.3.5/app.js?v=' . \Faox
     <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate" />
     <meta http-equiv="Pragma" content="no-cache" />
     <meta http-equiv="Expires" content="0" />
-    <title>SenXify — فروشگاه هوشمند</title>
+    <title>SenXify | فروشگاه هوشمند</title>
     <base href="<?php echo htmlspecialchars($prefix, ENT_QUOTES); ?>" />
 
 

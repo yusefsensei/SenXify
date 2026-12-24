@@ -95,7 +95,7 @@ export async function account(view) {
             </div>
             <div class="wallet-hero-amount">${escapeHtml(fmtPrice(info.balance))}</div>
             <div class="wallet-hero-actions account-wallet-actions">
-                <a href="#/recharge" class="wallet-hero-btn-primary">
+                <a href="#/wallet" class="wallet-hero-btn-primary">
                     ${icon('plus', 'class="ico"')}
                     <span>شارژ کیف پول</span>
                 </a>

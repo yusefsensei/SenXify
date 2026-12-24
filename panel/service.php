@@ -41,7 +41,7 @@ unset($adminWebPage);
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>خدمات انجام شده | ربات SenXify</title>
-    <link rel="stylesheet" href="css/theme.css?v=filterdrawer111">
+    <link rel="stylesheet" href="css/theme.css?v=sx110">
 <script src="js/theme.js?v=dark62" defer>
 
 </script>

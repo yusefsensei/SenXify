@@ -85,7 +85,7 @@ unset($adminWebPage);
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>کدهای تخفیف | پنل SenXify</title>
-    <link rel="stylesheet" href="css/theme.css?v=tickets105">
+    <link rel="stylesheet" href="css/theme.css?v=sx110">
     <script src="js/money-input.js?v=fx1" defer></script>
     <script src="js/theme.js?v=dark62" defer>
 
@@ -375,7 +375,7 @@ unset($adminWebPage);
             <div class="form-row">
                 <div class="form-group">
                     <label class="form-label">کد تخفیف</label>
-                    <input type="text" name="codeDiscount" class="form-control" style="direction:ltr; font-family:'JetBrains Mono', monospace;" placeholder="FAOXIMA20" required>
+                    <input type="text" name="codeDiscount" class="form-control" style="direction:ltr; font-family:'JetBrains Mono', monospace;" placeholder="SENXIFY20" required>
                 </div>
                 <div class="form-group">
                     <label class="form-label">نوع تخفیف</label>

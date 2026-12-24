@@ -2353,7 +2353,7 @@ try {
 try {
     $result = $connect->query("SHOW TABLES LIKE 'PaySetting'");
     $table_exists = ($result->num_rows > 0);
-    $main = 20000;
+    $main = 1000;
     $max = 1000000;
     $settings = [
         ['Cartstatus', 'oncard'],
@@ -2366,7 +2366,7 @@ try {
         ['api_nowpayment', '0'],
         ['nowpaymentstatus', 'offnowpayment'],
         ['digistatus', 'offdigi'],
-        ['minbalance', '20000'],
+        ['minbalance', '1000'],
         ['maxbalance', '1000000'],
         ['marchent_tronseller', '0'],
         ['walletaddress', ''],
@@ -2856,7 +2856,7 @@ try {
         $connect->query("INSERT INTO shopSetting (Namevalue,value) VALUES ('customtimepricef','4000')");
         $connect->query("INSERT INTO shopSetting (Namevalue,value) VALUES ('customtimepricen','4000')");
         $connect->query("INSERT INTO shopSetting (Namevalue,value) VALUES ('customtimepricen2','4000')");
-        $connect->query("INSERT INTO shopSetting (Namevalue,value) VALUES ('statusdirectpabuy','ondirectbuy')");
+        $connect->query("INSERT INTO shopSetting (Namevalue,value) VALUES ('statusdirectpabuy','offdirectbuy')");
         $connect->query("INSERT INTO shopSetting (Namevalue,value) VALUES ('minbalancebuybulk','0')");
         $connect->query("INSERT INTO shopSetting (Namevalue,value) VALUES ('statustimeextra','ontimeextraa')");
         $connect->query("INSERT INTO shopSetting (Namevalue,value) VALUES ('statusdisorder','offdisorder')");
@@ -2873,7 +2873,7 @@ try {
         $connect->query("INSERT IGNORE INTO shopSetting (Namevalue,value) VALUES ('customvolmen','4000')");
         $connect->query("INSERT IGNORE INTO shopSetting (Namevalue,value) VALUES ('customvolmen2','4000')");
         $connect->query("INSERT IGNORE INTO shopSetting (Namevalue,value) VALUES ('statusextra','offextra')");
-        $connect->query("INSERT IGNORE INTO shopSetting (Namevalue,value) VALUES ('statusdirectpabuy','ondirectbuy')");
+        $connect->query("INSERT IGNORE INTO shopSetting (Namevalue,value) VALUES ('statusdirectpabuy','offdirectbuy')");
         $connect->query("INSERT IGNORE INTO shopSetting (Namevalue,value) VALUES ('minbalancebuybulk','0')");
         $connect->query("INSERT IGNORE INTO shopSetting (Namevalue,value) VALUES ('statustimeextra','ontimeextraa')");
         $connect->query("INSERT IGNORE INTO shopSetting (Namevalue,value) VALUES ('customtimepricef','4000')");
@@ -3390,12 +3390,47 @@ try {
             "n2" => "1000000",
         ));
         $valuemain = json_encode(array(
-            "f" => "20000",
-            "n" => "20000",
-            "n2" => "20000",
+            "f" => "1000",
+            "n" => "1000",
+            "n2" => "1000",
         ));
         \Faoxima\Core\Database\Db::update("PaySetting", "ValuePay", $value, "NamePay", "maxbalance");
         \Faoxima\Core\Database\Db::update("PaySetting", "ValuePay", $valuemain, "NamePay", "minbalance");
+    }
+    // One-time safe migration for SenXify v1.1.0: lower legacy 20,000 min top-up to 1,000 and prefer wallet top-up over partial direct-buy.
+    $sxMigRow = \Faoxima\Core\Database\Db::select("shopSetting", "value", "Namevalue", "senxify_wallet_limits_v110", "select");
+    if (!is_array($sxMigRow) || ($sxMigRow['value'] ?? '') !== '1') {
+        $minPayRow = \Faoxima\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "minbalance", "select");
+        $minRaw = is_array($minPayRow) ? trim((string)($minPayRow['ValuePay'] ?? '')) : '';
+        $minDec = $minRaw !== '' ? json_decode($minRaw, true) : null;
+        if (is_array($minDec)) {
+            $changedMin = false;
+            foreach (['f', 'n', 'n2'] as $ak) {
+                if (!isset($minDec[$ak]) || (int)$minDec[$ak] === 20000 || (int)$minDec[$ak] === 10000) {
+                    $minDec[$ak] = '1000';
+                    $changedMin = true;
+                }
+            }
+            if ($changedMin) {
+                \Faoxima\Core\Database\Db::update("PaySetting", "ValuePay", json_encode($minDec), "NamePay", "minbalance");
+            }
+        } elseif ($minRaw === '' || (int)$minRaw === 20000 || (int)$minRaw === 10000) {
+            \Faoxima\Core\Database\Db::update("PaySetting", "ValuePay", json_encode(['f' => '1000', 'n' => '1000', 'n2' => '1000']), "NamePay", "minbalance");
+        }
+        $legacyMinKeys = [
+            'minbalancecart', 'minbalancestar', 'minbalanceplisio', 'minbalancedigitaltron',
+            'minbalanceiranpay2', 'minbalancepaynotverify', 'minbalanceperfect', 'minbalancezarinpal',
+            'minbalanceiranpay', 'minbalancenowpayment', 'minbalancetonpay', 'minbalancecubepay',
+            'minbalanceblupal', 'minbalancevariza', 'minbalanceabangateway',
+        ];
+        foreach ($legacyMinKeys as $mk) {
+            $rowMk = \Faoxima\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", $mk, "select");
+            if (is_array($rowMk) && in_array((int)($rowMk['ValuePay'] ?? 0), [10000, 20000], true)) {
+                \Faoxima\Core\Database\Db::update("PaySetting", "ValuePay", '1000', "NamePay", $mk);
+            }
+        }
+        \Faoxima\Core\Database\Db::update("shopSetting", "value", "offdirectbuy", "Namevalue", "statusdirectpabuy");
+        $connect->query("INSERT INTO shopSetting (Namevalue,value) VALUES ('senxify_wallet_limits_v110','1') ON DUPLICATE KEY UPDATE value='1'");
     }
     $connect->query("ALTER TABLE `invoice` CHANGE `Volume` `Volume` VARCHAR(200)");
     $connect->query("ALTER TABLE `invoice` CHANGE `price_product` `price_product` VARCHAR(200)");

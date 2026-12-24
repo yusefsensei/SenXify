@@ -167,6 +167,10 @@ export async function guide(view) {
                 </a>
             </section>
 
+            <footer class="flex items-center justify-center pt-gutter-xs">
+                <span class="sx-version-pill font-mono text-mono-sm text-on-surface-variant" dir="ltr">SenXify v${escapeHtml(String((window.__APP_CONFIG__ || {}).version || '1.1.0').replace(/^v/i, ''))}</span>
+            </footer>
+
         </div>
     `;
 

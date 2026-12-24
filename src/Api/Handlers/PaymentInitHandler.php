@@ -565,7 +565,7 @@ final class PaymentInitHandler extends \Faoxima\Api\Handlers\BaseHandler
         $minJson = $get('minbalance');
         $maxJson = $get('maxbalance');
         $min = $minMethod > 0 ? $minMethod : (int) $this->jsonAgentValue($minJson, $agent, 1000);
-        $max = $maxMethod > 0 ? $maxMethod : (int) $this->jsonAgentValue($maxJson, $agent, 100000000);
+        $max = $maxMethod > 0 ? $maxMethod : (int) $this->jsonAgentValue($maxJson, $agent, 1000000);
         if ($method === 'rialit') {
             $min = max(50000, (int) $min);
             $max = (int) $max > 0 ? min(10000000, (int) $max) : 10000000;

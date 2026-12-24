@@ -195,83 +195,17 @@ final class ServiceRenewConfirmHandler extends \Faoxima\Api\Handlers\BaseHandler
         $walletState = is_callable([\Faoxima\Orders\Checkout\Checkout::class, 'available']) ? \Faoxima\Orders\Checkout\Checkout::available(\Faoxima\Api\Runtime\Db::pdo(), $this->user['id']) : ['balance' => (int) $balance, 'available' => (int) $balance];
         $shortfall = $finalPrice - (float) $walletState['available'];
         if ($shortfall > 0 && $agent !== 'n2') {
-            $directBuyEnabled = \Faoxima\Services\Panels\PanelFeatures::panel_feature_enabled($panel, 'directbuy');
-            if (!$directBuyEnabled) {
-                \Faoxima\Api\Runtime\Response::fail(402, \Faoxima\Telegram\Support\Texts::faoxima_textbot_get('dyn_renewconfirm_insufficient_balance', '❌ موجودی کیف پول شما کافی نیست. لطفاً ابتدا کیف پول را شارژ کنید.'));
-            }
-
-
-            $orderId = bin2hex(random_bytes(4));
-
-            $idOrder = bin2hex(random_bytes(2));
-            $soCode = \Faoxima\Services\Renewal\Plans::renewalNormalizeProductCode((string)$product['code_product']);
-
-            $oldDataLimit = '';
-            $oldExpire = '';
-            try {
-                $mp = new ManagePanel();
-                $remote = $mp->DataUser($invoice['Service_location'], $invoice['username']);
-                if (is_array($remote)) {
-                    $oldDataLimit = (string)($remote['data_limit'] ?? '');
-                    $oldExpire    = (string)($remote['expire'] ?? '');
-                }
-            } catch (Throwable $e) {
-            }
-
-            $soValue = json_encode([
-                'volumebuy'    => (int)$product['Volume_constraint'],
-                'Service_time' => (int)$product['Service_time'],
-                'oldvolume'    => $oldDataLimit,
-                'oldtime'      => $oldExpire,
-                'code_product' => $soCode,
-                'id_order'     => $idOrder,
-                'reservation'  => $reservation,
-            ], JSON_UNESCAPED_UNICODE);
-            $soValue = \Faoxima\Orders\Pricing\ExchangePricing::fxValueWithSnapshot($soValue, $fxSnapshot);
-
-            try {
-                $pdo = \Faoxima\Api\Runtime\Db::pdo();
-                $stmt = $pdo->prepare(
-                    "INSERT IGNORE INTO service_other
-                        (id_user, username, value, type, time, price, output, status)
-                     VALUES (:u, :n, :v, 'extend_user', :t, :p, '', 'unpaid')"
-                );
-                $stmt->execute([
-                    ':u' => $this->user['id'],
-                    ':n' => $invoice['username'],
-                    ':v' => $soValue,
-                    ':t' => date('Y/m/d H:i:s'),
-                    ':p' => (int)round((float)$product['price_product']),
-                ]);
-            } catch (Throwable $e) {
-                \Faoxima\Api\Runtime\Response::fail(500, \Faoxima\Telegram\Support\Texts::faoxima_textbot_get('dyn_renewconfirm_request_save_failed', '❌ خطا در ثبت درخواست تمدید. لطفاً دوباره تلاش کنید.'));
-            }
-
-            $opened = $this->openCheckout('getextenduser', 'getextenduser|' . $invoice['username'] . '%' . $idOrder, (string) $invoice['username'], (int) $finalPrice, ['id_order' => $idOrder]);
-            $amountDue = (int) $opened['checkout']['external_amount'];
-
-            \Faoxima\Core\Database\Db::update('user', 'Processing_value',      $amountDue,                                'id', $this->user['id']);
-            \Faoxima\Core\Database\Db::update('user', 'Processing_value_one',  $invoice['username'] . '%' . $idOrder,     'id', $this->user['id']);
-            \Faoxima\Core\Database\Db::update('user', 'Processing_value_tow',  'getextenduser',                           'id', $this->user['id']);
-            \Faoxima\Core\Database\Db::update('user', 'Processing_value_four', '',                                        'id', $this->user['id']);
-
-
-            \Faoxima\Api\Runtime\Response::ok(array_merge($this->checkoutResponseFields($opened), [
-                'kind'        => 'requires_payment',
-                'amount_due'  => $amountDue,
-                'balance'     => $balance,
-                'price'       => $finalPrice,
-                'username'    => (string)$invoice['username'],
-                'order_id'    => $orderId,
-                'product'     => [
-                    'name'        => (string)$product['name_product'],
-                    'code'        => (string)$product['code_product'],
-                    'volume_gb'   => (int)$product['Volume_constraint'],
-                    'time_days'   => (int)$product['Service_time'],
-                    'price'       => $finalPrice,
-                ],
-                'message'     => \Faoxima\Telegram\Support\Texts::faoxima_textbot_get('dyn_renewconfirm_insufficient_balance_pay_shortfall', 'موجودی کیف پول کافی نیست. لطفاً مبلغ کسری را پرداخت کنید.'),
-            ]));
+            \Faoxima\Api\Runtime\Response::fail(
+                402,
+                \Faoxima\Telegram\Support\Texts::faoxima_textbot_get('dyn_renewconfirm_insufficient_balance', '❌ موجودی کیف پول شما کافی نیست. لطفاً ابتدا از بخش کیف پول موجودی خود را افزایش دهید.'),
+                [
+                    'code'      => 'insufficient_balance',
+                    'redirect'  => 'wallet',
+                    'shortfall' => (int) ceil($shortfall),
+                    'balance'   => (float) $walletState['available'],
+                    'price'     => (float) $finalPrice,
+                ]
+            );
             return;
         }
 

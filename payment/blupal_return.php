@@ -32,15 +32,15 @@ $botUrl = $botUsername !== '' ? ('https://t.me/' . $botUsername) : '#';
 }
 
 :root {
-    --bg: #1B1B1D;
-    --card-bg: #242426;
-    --border: #35353a;
-    --text: #f2f2f4;
-    --text-muted: #a3a3ab;
+    --bg: #09080f;
+    --card-bg: rgba(20, 17, 32, 0.76);
+    --border: rgba(255, 255, 255, 0.12);
+    --text: #f4f2fa;
+    --text-muted: #a69ec0;
     --purple: #7c3aed;
-    --purple-hover: #6d28d9;
-    --success: #22c55e;
-    --success-bg: rgba(34, 197, 94, 0.12);
+    --purple-hover: #8b5cf6;
+    --success: #34d399;
+    --success-bg: rgba(52, 211, 153, 0.14);
 }
 
 * { box-sizing: border-box; }
@@ -51,7 +51,10 @@ html, body {
 }
 
 body {
-    background: var(--bg);
+    background:
+        radial-gradient(90% 48% at 88% -6%, rgba(124, 58, 237, 0.24) 0%, transparent 64%),
+        radial-gradient(70% 44% at 12% 96%, rgba(52, 211, 153, 0.10) 0%, transparent 66%),
+        var(--bg);
     color: var(--text);
     font-family: 'Vazirmatn', 'Tahoma', sans-serif;
     display: flex;
@@ -62,13 +65,20 @@ body {
 
 .card {
     width: 100%;
-    max-width: 420px;
-    background: var(--card-bg);
+    max-width: 430px;
+    background:
+        linear-gradient(162deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 40%, rgba(6, 5, 14, 0.22) 100%),
+        var(--card-bg);
     border: 1px solid var(--border);
-    border-radius: 20px;
-    padding: 32px 24px;
+    border-radius: 22px;
+    padding: 34px 26px 26px;
     text-align: center;
-    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    backdrop-filter: blur(22px) saturate(160%);
+    -webkit-backdrop-filter: blur(22px) saturate(160%);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.18),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.34),
+        0 28px 64px -20px rgba(0, 0, 0, 0.92);
 }
 
 .icon-badge {
@@ -77,14 +87,16 @@ body {
     margin: 0 auto 20px;
     border-radius: 50%;
     background: var(--success-bg);
+    border: 1px solid rgba(52, 211, 153, 0.36);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 12px 28px -12px rgba(52, 211, 153, 0.45);
     display: flex;
     align-items: center;
     justify-content: center;
 }
 
 .icon-badge svg {
-    width: 36px;
-    height: 36px;
+    width: 34px;
+    height: 34px;
     stroke: var(--success);
 }
 
@@ -92,7 +104,7 @@ h1 {
     font-size: 19px;
     font-weight: 700;
     margin: 0 0 10px;
-    color: var(--success);
+    color: var(--text);
 }
 
 p {
@@ -108,21 +120,26 @@ p {
     justify-content: center;
     gap: 8px;
     width: 100%;
-    padding: 14px 18px;
-    background: var(--purple);
+    min-height: 46px;
+    padding: 12px 18px;
+    background: linear-gradient(180deg, #8b5cf6 0%, var(--purple) 52%, #6d28d9 100%);
     color: #fff;
     text-decoration: none;
     font-family: inherit;
     font-size: 15px;
-    font-weight: 500;
-    border-radius: 12px;
-    border: none;
+    font-weight: 600;
+    border-radius: 13px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 14px 28px -12px rgba(124, 58, 237, 0.72);
     cursor: pointer;
-    transition: background 0.15s ease;
+    transition: transform 0.15s ease, filter 0.15s ease;
 }
 
-.btn:hover, .btn:focus {
-    background: var(--purple-hover);
+.btn:hover, .btn:focus-visible {
+    filter: brightness(1.08);
+    transform: translateY(-1px);
+    outline: 2px solid var(--purple-hover);
+    outline-offset: 2px;
 }
 
 .hint {

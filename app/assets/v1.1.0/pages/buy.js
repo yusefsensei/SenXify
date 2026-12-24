@@ -190,24 +190,13 @@ function purchaseData(res) {
     return { ...envelope, ...obj };
 }
 
-function directBuyData(value) {
-    if (!value || typeof value !== 'object') return null;
-    if (value.requires_payment) return value;
-    if (value.data && typeof value.data === 'object') {
-        if (value.data.requires_payment) return value.data;
-        if (value.data.obj && typeof value.data.obj === 'object' && value.data.obj.requires_payment) return value.data.obj;
+function walletRedirectHref(shortfall) {
+    const need = Math.ceil(Number(shortfall) || 0);
+    if (need >= 1000) {
+        const clamped = Math.min(1000000, Math.max(1000, need));
+        return `#/wallet?amount=${clamped}&need=${need}`;
     }
-    if (value.obj && typeof value.obj === 'object' && value.obj.requires_payment) return value.obj;
-    return null;
-}
-
-function goToDirectPayment(pay) {
-    const amountDue = Math.max(1, Math.round(Number(pay?.amount_due) || 0));
-    const qs = new URLSearchParams();
-    qs.set('amount', String(amountDue));
-    if (pay?.checkout_id) qs.set('checkout_id', String(pay.checkout_id));
-    if (pay?.username) qs.set('purchase_username', String(pay.username));
-    window.location.hash = `#/recharge?${qs.toString()}`;
+    return '#/wallet';
 }
 
 async function validateDiscountCode(code, panelId, productId, basePrice) {
@@ -670,9 +659,8 @@ export async function storeConfig(view) {
                 </div>
 
                 <!-- Insufficient Balance Warning (shown dynamically when price > balance) -->
-                <div id="insufficientAlert" ${shortfall > 0 ? '' : 'hidden'} class="rounded-md bg-error-container text-on-error-container px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-sm">
-                    <span data-design-text-token="body-sm" class="font-body text-body-sm">موجودی کیف پول برای این بسته کافی نیست.</span>
-                    <a href="#/wallet" class="font-label text-label-md underline whitespace-nowrap">شارژ کیف پول</a>
+                <div id="insufficientAlert" ${shortfall > 0 ? '' : 'hidden'} class="sx-alert-insufficient rounded-md bg-error-container text-on-error-container px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-sm">
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm">موجودی کیف پول کافی نیست (کمبود: <strong class="tabular-nums">${faNum(shortfall)} تومان</strong>). برای خرید، ابتدا کیف پول را شارژ کنید.</span>
                 </div>
 
                 <div id="unavailableAlert" hidden class="rounded-md bg-warning-container text-on-warning-container px-gutter-md py-gutter-sm font-body text-body-sm">
@@ -681,9 +669,16 @@ export async function storeConfig(view) {
 
                 ${errorMessage ? `<div id="purchaseError" role="alert" class="rounded-md bg-error-container text-on-error-container px-gutter-md py-gutter-sm font-body text-body-sm">${escapeHtml(errorMessage)}</div>` : ''}
 
+                ${shortfall > 0 ? `
+                <a id="sxPurchaseBtn" data-wallet-redirect="1" href="${walletRedirectHref(shortfall)}" class="sx-cta-wallet w-full py-gutter-md px-gutter-lg rounded-md bg-primary text-on-primary text-center font-label text-label-lg shadow-lg shadow-primary/30 hover:opacity-95 active:scale-95 transition-transform duration-state-change inline-flex items-center justify-center gap-gutter-sm">
+                    <span class="material-symbols-outlined text-title-md" aria-hidden="true">account_balance_wallet</span>
+                    <span data-design-text-token="label-lg">موجودی کم است · شارژ کیف پول</span>
+                </a>
+                ` : `
                 <button type="button" id="sxPurchaseBtn" class="w-full py-gutter-md px-gutter-lg rounded-md bg-primary text-on-primary text-center font-label text-label-lg shadow-lg shadow-primary/30 hover:opacity-95 active:scale-95 transition-transform duration-state-change ${busy || !canBuy ? 'opacity-50 pointer-events-none' : ''}" ${busy || !canBuy ? 'disabled' : ''}>
                     <span data-design-text-token="label-lg">${busy ? 'در حال ثبت سفارش…' : 'تایید و خرید اشتراک'}</span>
                 </button>
+                `}
             </section>
         `);
 
@@ -779,7 +774,7 @@ export async function storeConfig(view) {
         }
 
         const purchaseBtn = view.querySelector('#sxPurchaseBtn');
-        if (purchaseBtn) {
+        if (purchaseBtn && purchaseBtn.getAttribute('data-wallet-redirect') !== '1') {
             purchaseBtn.addEventListener('click', runPurchase);
         }
     }
@@ -836,6 +831,15 @@ export async function storeConfig(view) {
                 return;
             }
 
+            const finalPayable = discountActive() ? Number(discount.finalPrice) : (Number(product.price) || 0);
+            if (finalPayable > balanceValue) {
+                busy = false;
+                operationId = randomOperationId();
+                hapticNotify('warning');
+                window.location.hash = walletRedirectHref(finalPayable - balanceValue);
+                return;
+            }
+
             const body = {
                 country_id: String(panel.id),
                 service_id: String(product.id),
@@ -849,9 +853,17 @@ export async function storeConfig(view) {
             if (!view.isConnected) return;
             const data = purchaseData(res);
 
-            if (data.requires_payment) {
-                hapticImpact('medium');
-                goToDirectPayment(data);
+            if (data.requires_payment || data.code === 'insufficient_balance' || data.redirect === 'wallet') {
+                busy = false;
+                operationId = randomOperationId();
+                hapticNotify('warning');
+                const refreshed = await fetchBalance();
+                if (refreshed !== null && refreshed !== undefined) {
+                    balanceValue = Number(refreshed) || 0;
+                    cacheBalance(balanceValue);
+                }
+                const needAmount = Number(data.shortfall || data.amount_due || Math.max(0, finalPayable - balanceValue));
+                window.location.hash = walletRedirectHref(needAmount);
                 return;
             }
 
@@ -875,20 +887,23 @@ export async function storeConfig(view) {
             if (view.isConnected) draw();
         } catch (err) {
             if (!view.isConnected) return;
-            const pay = directBuyData(err?.data) || directBuyData(err);
-            if (pay) {
-                hapticImpact('medium');
-                goToDirectPayment(pay);
-                return;
-            }
             busy = false;
             operationId = randomOperationId();
+            const errObj = (err && err.data && typeof err.data === 'object') ? (err.data.obj || err.data) : null;
             const msg = String(err?.message || 'خطا در ثبت سفارش');
-            if (err?.status === 402 || /موجود|کافی|insufficient|Balance/i.test(msg)) {
-                errorMessage = `${msg} — می‌توانید موجودی کیف پول را افزایش دهید یا بسته دیگری انتخاب کنید.`;
-            } else {
-                errorMessage = msg;
+            if (err?.status === 402 || errObj?.code === 'insufficient_balance' || errObj?.redirect === 'wallet' || errObj?.requires_payment || /موجود|کافی|insufficient|Balance/i.test(msg)) {
+                const refreshed = await fetchBalance();
+                if (refreshed !== null && refreshed !== undefined) {
+                    balanceValue = Number(refreshed) || 0;
+                    cacheBalance(balanceValue);
+                }
+                const currentPayable = discountActive() ? Number(discount.finalPrice) : (Number(product.price) || 0);
+                const needAmount = Number(errObj?.shortfall || errObj?.amount_due || Math.max(0, currentPayable - balanceValue));
+                hapticNotify('warning');
+                window.location.hash = walletRedirectHref(needAmount);
+                return;
             }
+            errorMessage = msg;
             hapticNotify('error');
             if (view.isConnected) draw();
         } finally {

@@ -34,7 +34,7 @@ unset($adminWebPage);
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="robots" content="noindex,nofollow">
     <title>تنظیمات ارسال فایل توسط ربات | پنل SenXify</title>
-    <link rel="stylesheet" href="css/theme.css?v=toman75">
+    <link rel="stylesheet" href="css/theme.css?v=sx110">
     <link rel="stylesheet" href="css/admin-extra.css?v=flat39">
     <link rel="stylesheet" href="css/filenaming.css?v=fn6">
     <script src="js/theme.js?v=dark62" defer></script>

@@ -161,31 +161,17 @@ final class ServiceExtraHandler extends \Faoxima\Api\Handlers\BaseHandler
         $walletState = is_callable([\Faoxima\Orders\Checkout\Checkout::class, 'available']) ? \Faoxima\Orders\Checkout\Checkout::available(\Faoxima\Api\Runtime\Db::pdo(), $this->user['id']) : ['balance' => (int) $balance, 'available' => (int) $balance];
         $shortfall = $finalPrice - (float) $walletState['available'];
         if ($shortfall > 0 && $agent !== 'n2') {
-            $directBuy = \Faoxima\Services\Panels\PanelFeatures::panel_feature_enabled($invoice['Service_location'], 'directbuy') ? 'ondirectbuy' : 'offdirectbuy';
-            if ($directBuy !== 'ondirectbuy') {
-                \Faoxima\Api\Runtime\Response::fail(402, \Faoxima\Telegram\Support\Texts::faoxima_textbot_get('dyn_renewconfirm_insufficient_balance', '❌ موجودی کیف پول شما کافی نیست. لطفاً ابتدا کیف پول را شارژ کنید.'));
-            }
-
-            $orderId = bin2hex(random_bytes(4));
-
-            $extendStateTow = $kind === 'time' ? 'getextratimeuser' : 'getextravolumeuser';
-            $opened = $this->openCheckout($extendStateTow, $extendStateTow . '|' . $invoice['username'] . '%' . $amount, (string) $invoice['username'], (int) $finalPrice, ['extra_kind' => $kind, 'extra_amount' => $amount]);
-            $amountDue = (int) $opened['checkout']['external_amount'];
-            \Faoxima\Core\Database\Db::update('user', 'Processing_value',     $amountDue,                              'id', $this->user['id']);
-            \Faoxima\Core\Database\Db::update('user', 'Processing_value_one', $invoice['username'] . '%' . $amount, 'id', $this->user['id']);
-            \Faoxima\Core\Database\Db::update('user', 'Processing_value_tow', $extendStateTow,                       'id', $this->user['id']);
-
-            \Faoxima\Api\Runtime\Response::ok(array_merge($this->checkoutResponseFields($opened), [
-                'kind'        => 'requires_payment',
-                'amount_due'  => $amountDue,
-                'balance'     => $balance,
-                'price'       => $finalPrice,
-                'username'    => (string)$invoice['username'],
-                'order_id'    => $orderId,
-                'extra_kind'  => $kind,
-                'extra_amount'=> $amount,
-                'message'     => \Faoxima\Telegram\Support\Texts::faoxima_textbot_get('dyn_renewconfirm_insufficient_balance_pay_shortfall', 'موجودی کیف پول کافی نیست. لطفاً مبلغ کسری را پرداخت کنید.'),
-            ]));
+            \Faoxima\Api\Runtime\Response::fail(
+                402,
+                \Faoxima\Telegram\Support\Texts::faoxima_textbot_get('dyn_renewconfirm_insufficient_balance', '❌ موجودی کیف پول شما کافی نیست. لطفاً ابتدا از بخش کیف پول موجودی خود را افزایش دهید.'),
+                [
+                    'code'      => 'insufficient_balance',
+                    'redirect'  => 'wallet',
+                    'shortfall' => (int) ceil($shortfall),
+                    'balance'   => (float) $walletState['available'],
+                    'price'     => (float) $finalPrice,
+                ]
+            );
             return;
         }
 

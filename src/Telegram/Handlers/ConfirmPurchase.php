@@ -248,31 +248,34 @@ final class ConfirmPurchase
                 \Faoxima\Telegram\Support\ServiceProductIdentity::recordPurchase($randomString, $info_product, $fxBuySnapshot);
             }
             if ($priceproduct > \Faoxima\Orders\Checkout\Checkout::availableForUser($user) && $user['agent'] != "n2" && intval($priceproduct) != 0) {
-                $marzbandirectpay = \Faoxima\Services\Panels\PanelFeatures::panel_feature_enabled($marzban_list_get, 'directbuy') ? "ondirectbuy" : "offdirectbuy";
-                if ($marzbandirectpay == "offdirectbuy") {
-                    $minbalance = number_format(json_decode(\Faoxima\Core\Database\Db::select("PaySetting", "*", "NamePay", "minbalance", "select")['ValuePay'], true)[$user['agent']]);
-                    $maxbalance = number_format(json_decode(\Faoxima\Core\Database\Db::select("PaySetting", "*", "NamePay", "maxbalance", "select")['ValuePay'], true)[$user['agent']]);
-                    $bakinfos = json_encode([
-                        'inline_keyboard' => [
-                            [
-                                ['text' => $textbotlang['users']['stateus']['backinfo'], 'callback_data' => "account", '_rxcolor' => 'navigation:account_back', '_rxsk' => 'backinfo', '_rxkeep' => true],
-                            ]
-                        ]
-                    ]);
-                    Editmessagetext($from_id, $message_id, sprintf($textbotlang['users']['Balance']['insufficientbalance'], $minbalance, $maxbalance), $bakinfos, 'HTML');
-                    \Faoxima\Telegram\Navigation\Steps::step('getprice', $from_id);
-                } else {
-                    \Faoxima\Orders\Checkout\CheckoutRuntime::rx_ck_bot_begin($user, [
-                        'operation' => 'getconfigafterpay',
-                        'op_key' => "getconfigafterpay|{$username_ac}",
-                        'target' => $username_ac,
-                        'final_price' => $priceproduct,
-                        'message_id' => $message_id,
-                        'one' => $username_ac,
-                        'tow' => 'getconfigafterpay',
-                        'four' => $datain == "confirmandgetserviceDiscount" ? "dis_{$partsdic[0]}" : '',
-                    ]);
+                if ($invoiceInserted) {
+                    try {
+                        $delStmt = $connect->prepare("DELETE FROM invoice WHERE id_invoice = ? AND id_user = ? AND Status = 'unpaid'");
+                        $delStmt->bind_param("ss", $randomString, $from_id);
+                        $delStmt->execute();
+                        $delStmt->close();
+                    } catch (\Throwable $__delErr) {}
                 }
+                $minRow = \Faoxima\Core\Database\Db::select("PaySetting", "*", "NamePay", "minbalance", "select");
+                $maxRow = \Faoxima\Core\Database\Db::select("PaySetting", "*", "NamePay", "maxbalance", "select");
+                $minMap = is_array($minRow) ? json_decode((string)($minRow['ValuePay'] ?? ''), true) : null;
+                $maxMap = is_array($maxRow) ? json_decode((string)($maxRow['ValuePay'] ?? ''), true) : null;
+                $minVal = is_array($minMap) ? (int)($minMap[$user['agent']] ?? $minMap['f'] ?? 1000) : (is_numeric($minRow['ValuePay'] ?? null) ? (int)$minRow['ValuePay'] : 1000);
+                $maxVal = is_array($maxMap) ? (int)($maxMap[$user['agent']] ?? $maxMap['f'] ?? 1000000) : (is_numeric($maxRow['ValuePay'] ?? null) ? (int)$maxRow['ValuePay'] : 1000000);
+                $minbalance = number_format(max(1000, $minVal));
+                $maxbalance = number_format(max($minVal, $maxVal));
+                $bakinfos = json_encode([
+                    'inline_keyboard' => [
+                        [
+                            ['text' => '💰 افزایش موجودی کیف پول', 'callback_data' => "Add_Balance"],
+                        ],
+                        [
+                            ['text' => $textbotlang['users']['stateus']['backinfo'], 'callback_data' => "account", '_rxcolor' => 'navigation:account_back', '_rxsk' => 'backinfo', '_rxkeep' => true],
+                        ]
+                    ]
+                ]);
+                Editmessagetext($from_id, $message_id, sprintf($textbotlang['users']['Balance']['insufficientbalance'], $minbalance, $maxbalance), $bakinfos, 'HTML');
+                \Faoxima\Telegram\Navigation\Steps::step('getprice', $from_id);
                 return;
             }
             if (intval($user['maxbuyagent']) != 0 and $user['agent'] == "n2") {

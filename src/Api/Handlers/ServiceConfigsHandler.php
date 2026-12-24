@@ -121,7 +121,7 @@ final class ServiceConfigsHandler extends \Faoxima\Api\Handlers\BaseHandler
             CURLOPT_FOLLOWLOCATION => true,
             CURLOPT_TIMEOUT        => (int) $timeoutInfo['timeout'],
             CURLOPT_CONNECTTIMEOUT => (int) $timeoutInfo['connect_timeout'],
-            CURLOPT_USERAGENT      => 'Faoxima-Mini/1.0',
+            CURLOPT_USERAGENT      => 'SenXify-Mini/1.1',
             CURLOPT_HTTPHEADER     => ['Accept: */*'],
         ] + $tlsOptions);
         $body = curl_exec($ch);

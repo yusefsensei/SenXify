@@ -21,6 +21,33 @@ document.addEventListener('dragstart', (event) => {
     if (target) event.preventDefault();
 }, true);
 
+(function bindGlassSpecular() {
+    try {
+        if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    } catch (_) { return; }
+    const SEL = '[data-store-product], a.bg-surface-container, button.bg-surface-container, .guide-cat, .v2-quick, .v2-service-card, .account-metric, .account-shortcut';
+    let raf = 0;
+    let lastEl = null;
+    let lastX = 0;
+    let lastY = 0;
+    document.addEventListener('pointermove', (ev) => {
+        const el = ev.target instanceof Element ? ev.target.closest(SEL) : null;
+        if (!el) return;
+        lastEl = el;
+        lastX = ev.clientX;
+        lastY = ev.clientY;
+        if (raf) return;
+        raf = requestAnimationFrame(() => {
+            raf = 0;
+            if (!lastEl || !lastEl.isConnected) return;
+            const r = lastEl.getBoundingClientRect();
+            lastEl.style.setProperty('--sx-mx', `${Math.round(lastX - r.left)}px`);
+            lastEl.style.setProperty('--sx-my', `${Math.round(lastY - r.top)}px`);
+        });
+    }, { passive: true });
+})();
+
 try { loadSavedTheme(); } catch (_) {  }
 
 function postLog(level, msg, where, stack, extra) {

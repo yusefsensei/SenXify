@@ -15,7 +15,28 @@ function faNum(value) {
     return Math.max(0, Math.round(Number(value) || 0)).toLocaleString('fa-IR');
 }
 
+const MIN_TOPUP = 1000;
+const MAX_TOPUP = 1000000;
+
+function parseWalletHashParams() {
+    const raw = String((typeof location !== 'undefined' && location.hash) || '');
+    const idx = raw.indexOf('?');
+    return new URLSearchParams(idx >= 0 ? raw.slice(idx + 1) : '');
+}
+
 export async function wallet(view) {
+    const params = parseWalletHashParams();
+    const rawAmountParam = Math.round(Number(params.get('amount')) || 0);
+    const rawNeedParam = Math.round(Number(params.get('need')) || 0);
+    const hasSuggested = rawAmountParam >= MIN_TOPUP && rawAmountParam <= MAX_TOPUP;
+    const initialAmount = hasSuggested ? rawAmountParam : 200000;
+    const needNoticeHtml = rawNeedParam > 0
+        ? `<div id="walletShortfallHint" class="sx-glass-notice rounded-lg bg-primary-container/60 border border-primary/40 px-gutter-md py-gutter-sm flex items-start gap-gutter-sm">
+                <span class="material-symbols-outlined text-title-sm text-secondary shrink-0" aria-hidden="true">info</span>
+                <p class="font-body text-body-sm text-on-surface leading-6">برای تکمیل خرید حداقل <strong class="tabular-nums">${faNum(rawNeedParam)} تومان</strong> کسری دارید. مبلغ دلخواه خود را (بین ۱,۰۰۰ تا ۱,۰۰۰,۰۰۰ تومان) انتخاب و شارژ کنید.</p>
+           </div>`
+        : '';
+
     view.innerHTML = `
         <div class="relative min-h-[884px] max-w-[525px] mx-auto bg-gradient-to-b from-primary-container/35 via-background to-background px-page-margin pt-gutter-lg pb-28 flex flex-col gap-gutter-lg">
 
@@ -35,7 +56,12 @@ export async function wallet(view) {
             </section>
 
             <section aria-label="افزایش موجودی" class="bg-surface-container border border-outline-variant rounded-xl p-gutter-lg flex flex-col gap-gutter-md">
-                <h2 data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">مبلغ شارژ</h2>
+                <div class="flex items-center justify-between gap-gutter-sm">
+                    <h2 data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">مبلغ شارژ</h2>
+                    <span class="font-body text-body-sm text-on-surface-variant tabular-nums">۱,۰۰۰ تا ۱,۰۰۰,۰۰۰ تومان</span>
+                </div>
+
+                ${needNoticeHtml}
 
                 <div class="grid grid-cols-3 gap-gutter-sm">
                     <button type="button" data-amt="50000" class="amt-chip py-gutter-sm px-gutter-xs rounded-md bg-surface-container-high border border-outline-variant text-on-surface font-label text-label-md tabular-nums">۵۰ هزار</button>
@@ -48,23 +74,23 @@ export async function wallet(view) {
 
                 <label class="flex flex-col gap-gutter-xs">
                     <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">مبلغ دلخواه (تومان)</span>
-                    <input id="customAmountInput" type="number" inputmode="numeric" value="200000" min="10000" placeholder="مثلاً ۲۵۰,۰۰۰ تومان" class="w-full h-12 px-gutter-md rounded-md bg-surface-container-low border border-outline-variant text-on-surface placeholder:text-on-surface-variant/60 focus:border-primary focus:ring-1 focus:ring-primary font-body text-body-md tabular-nums">
+                    <input id="customAmountInput" type="number" inputmode="numeric" value="${initialAmount}" min="${MIN_TOPUP}" max="${MAX_TOPUP}" placeholder="مثلاً ۲۵۰,۰۰۰ تومان" class="w-full h-12 px-gutter-md rounded-md bg-surface-container-low border border-outline-variant text-on-surface placeholder:text-on-surface-variant/60 focus:border-primary focus:ring-1 focus:ring-primary font-body text-body-md tabular-nums">
                 </label>
 
                 <div id="amountError" hidden class="rounded-md bg-error-container text-on-error-container px-gutter-md py-gutter-xs font-body text-body-sm">
-                    حداقل مبلغ مجاز برای شارژ کیف پول ۱۰,۰۰۰ تومان است.
+                    مبلغ مجاز برای شارژ کیف پول بین ۱,۰۰۰ تا ۱,۰۰۰,۰۰۰ تومان است.
                 </div>
 
                 <div class="pt-gutter-sm border-t border-outline-variant flex items-center justify-between">
                     <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">مبلغ نهایی شارژ</span>
-                    <span id="finalTopupAmount" data-design-text-token="title-md" class="font-title text-title-md text-secondary tabular-nums">۲۰۰,۰۰۰ تومان</span>
+                    <span id="finalTopupAmount" data-design-text-token="title-md" class="font-title text-title-md text-secondary tabular-nums">${faNum(initialAmount)} تومان</span>
                 </div>
 
                 <button id="topupSubmitBtn" type="button" class="w-full py-gutter-md px-gutter-lg rounded-md bg-primary text-on-primary font-label text-label-lg shadow-lg shadow-primary/30 hover:opacity-95 active:scale-95 transition-transform duration-state-change">
                     <span data-design-text-token="label-lg">افزایش موجودی</span>
                 </button>
 
-                <p class="font-body text-body-sm text-on-surface-variant text-center leading-6">پرداخت به‌صورت کارت‌به‌کارت است. پس از ثبت درخواست، مبلغ دقیق و شماره کارت مقصد نمایش داده می‌شود.</p>
+                <p class="font-body text-body-sm text-on-surface-variant text-center leading-6">پس از ثبت درخواست، روش پرداخت و اطلاعات واریز نمایش داده می‌شود و موجودی کیف پول افزایش می‌یابد.</p>
             </section>
 
         </div>
@@ -88,10 +114,20 @@ export async function wallet(view) {
         });
     }
 
+    function validateAmountError(num) {
+        if (num < MIN_TOPUP) return `حداقل مبلغ مجاز برای شارژ کیف پول ${faNum(MIN_TOPUP)} تومان است.`;
+        if (num > MAX_TOPUP) return `حداکثر مبلغ مجاز برای شارژ کیف پول ${faNum(MAX_TOPUP)} تومان است.`;
+        return '';
+    }
+
     function updateAmount(raw, keepChipSelection = false) {
         const num = Math.max(0, Math.floor(Number(raw) || 0));
         if (finalEl) finalEl.textContent = `${faNum(num)} تومان`;
-        if (errEl) errEl.hidden = num >= 10000;
+        const errMsg = validateAmountError(num);
+        if (errEl) {
+            errEl.textContent = errMsg;
+            errEl.hidden = !errMsg;
+        }
         if (!keepChipSelection) paintChips(num);
         return num;
     }
@@ -112,13 +148,16 @@ export async function wallet(view) {
         if (input.value !== '' && Number(input.value) < 0) input.value = '0';
     });
 
-    paintChips(200000);
+    paintChips(initialAmount);
 
     submitBtn?.addEventListener('click', () => {
-        const raw = input ? input.value : '200000';
+        const raw = input ? input.value : String(initialAmount);
         const amount = Number(raw);
-        if (!Number.isFinite(amount) || !Number.isInteger(amount) || amount < 10000) {
-            if (errEl) errEl.hidden = false;
+        if (!Number.isFinite(amount) || !Number.isInteger(amount) || amount < MIN_TOPUP || amount > MAX_TOPUP) {
+            if (errEl) {
+                errEl.textContent = validateAmountError(Number.isFinite(amount) ? Math.floor(amount) : 0) || 'مبلغ مجاز برای شارژ کیف پول بین ۱,۰۰۰ تا ۱,۰۰۰,۰۰۰ تومان است.';
+                errEl.hidden = false;
+            }
             input?.focus();
             return;
         }

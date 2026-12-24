@@ -40,7 +40,7 @@ export async function home(view) {
                 <div class="flex items-center gap-gutter-md">
                     <div class="relative">
                         <div class="w-11 h-11 rounded-full bg-primary-container border border-primary/50 flex items-center justify-center text-on-primary-container font-headline text-title-md">
-                            ${escapeHtml(initials() || 'F')}
+                            ${escapeHtml(initials() || 'S')}
                         </div>
                         <span class="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-success border-2 border-background" aria-label="آنلاین"></span>
                     </div>

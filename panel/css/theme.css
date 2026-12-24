@@ -8227,3 +8227,350 @@ select.fx-select-native {
     #main-content .wrapper.fx-page-list.fx-filter-drawer .fx-status-filter__pills { flex-wrap: wrap; }
     #main-content .wrapper.fx-page-list.fx-filter-drawer > .card.fx-date-filter { border-radius: 0 0 15px 15px; }
 }
+
+/* ==========================================================================
+   SenXify v1.1.0 | Web Admin Panel Optical Obsidian Glass Layer
+   Preserves all layouts, grids, sidebars, accent presets, and light/dark modes
+   while elevating every surface with layered glass depth and tactile clarity.
+   ========================================================================== */
+
+:root,
+[data-theme="dark"] {
+    --bg-body:        #0b0a12;
+    --bg-grad-top:    #0d0b16;
+    --bg-grad-bot:    #09080f;
+    --surface-1:      rgba(22, 19, 34, 0.72);
+    --surface-2:      rgba(17, 15, 27, 0.78);
+    --surface-3:      rgba(31, 27, 48, 0.74);
+    --border-soft:    rgba(255, 255, 255, 0.085);
+    --border-mid:     rgba(255, 255, 255, 0.14);
+    --border-strong:  rgba(255, 255, 255, 0.22);
+    --text-main:      #f4f2fa;
+    --text-muted:     #a8a2bf;
+    --text-dim:       #847da1;
+    --glass-tint-1:   rgba(255, 255, 255, 0.055);
+    --glass-tint-2:   rgba(255, 255, 255, 0.03);
+    --glass-tint-3:   rgba(255, 255, 255, 0.08);
+    --glass-sheen:    rgba(255, 255, 255, 0.075);
+    --glass-edge:     inset 0 1px 0 rgba(255, 255, 255, 0.13), inset 0 -1px 0 rgba(0, 0, 0, 0.34);
+    --glass-border:   rgba(255, 255, 255, 0.105);
+    --shadow-1:       0 16px 38px -24px rgba(0, 0, 0, 0.92), 0 2px 8px -2px rgba(0, 0, 0, 0.45);
+    --shadow-2:       0 26px 56px -18px rgba(0, 0, 0, 0.94), 0 4px 14px -4px rgba(0, 0, 0, 0.52);
+    --sx-panel-glass: linear-gradient(
+        162deg,
+        rgba(255, 255, 255, 0.068) 0%,
+        rgba(255, 255, 255, 0.018) 38%,
+        rgba(6, 5, 14, 0.24) 100%
+    ), rgba(20, 17, 32, 0.72);
+    --sx-panel-chrome: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.045) 0%,
+        rgba(255, 255, 255, 0.01) 100%
+    ), rgba(13, 11, 22, 0.80);
+    --sx-panel-overlay: linear-gradient(
+        168deg,
+        rgba(255, 255, 255, 0.085) 0%,
+        rgba(255, 255, 255, 0.02) 44%,
+        rgba(8, 6, 16, 0.22) 100%
+    ), rgba(19, 16, 31, 0.90);
+}
+
+[data-theme="light"] {
+    --bg-body:        #f2f5fa;
+    --bg-grad-top:    #f6f8fc;
+    --bg-grad-bot:    #eaeff7;
+    --surface-1:      rgba(255, 255, 255, 0.86);
+    --surface-2:      rgba(246, 248, 252, 0.90);
+    --surface-3:      rgba(235, 240, 247, 0.88);
+    --border-soft:    rgba(15, 23, 42, 0.09);
+    --border-mid:     rgba(15, 23, 42, 0.15);
+    --border-strong:  rgba(15, 23, 42, 0.25);
+    --text-main:      #0f172a;
+    --text-muted:     #475569;
+    --text-dim:       #64748b;
+    --accent-ink:     #5b21b6;
+    --glass-sheen:    rgba(255, 255, 255, 0.96);
+    --glass-edge:     inset 0 1px 0 rgba(255, 255, 255, 0.98), inset 0 -1px 0 rgba(15, 23, 42, 0.04);
+    --glass-border:   rgba(15, 23, 42, 0.095);
+    --shadow-1:       0 12px 30px -20px rgba(15, 23, 42, 0.18), 0 2px 6px -1px rgba(15, 23, 42, 0.06);
+    --shadow-2:       0 24px 48px -18px rgba(15, 23, 42, 0.20), 0 4px 12px -4px rgba(15, 23, 42, 0.08);
+    --sx-panel-glass: linear-gradient(165deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.82) 100%);
+    --sx-panel-chrome: rgba(255, 255, 255, 0.88);
+    --sx-panel-overlay: rgba(255, 255, 255, 0.96);
+}
+
+[data-theme="light"] .sidebar-menu a.active {
+    color: var(--accent-ink) !important;
+    background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 6%, transparent), color-mix(in srgb, var(--accent) 16%, transparent)) !important;
+    border-color: color-mix(in srgb, var(--accent) 34%, transparent) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85) !important;
+}
+[data-theme="light"] .sidebar-menu a.active i,
+[data-theme="light"] .sidebar-menu a.active .svg-icon {
+    color: var(--accent-ink) !important;
+}
+[data-theme="light"] .stat-card:hover,
+[data-theme="light"] .panel-card:hover {
+    box-shadow:
+        var(--glass-edge),
+        0 18px 34px -18px rgba(15, 23, 42, 0.22),
+        0 6px 18px -12px color-mix(in srgb, var(--accent) 28%, transparent) !important;
+}
+[data-theme="light"] .table tbody tr:hover {
+    background: color-mix(in srgb, var(--accent) 6%, rgba(15, 23, 42, 0.02)) !important;
+}
+
+/* Layered obsidian atmospheric canvas */
+[data-theme="dark"] body,
+:root:not([data-theme="light"]) body {
+    background:
+        radial-gradient(62% 48% at 92% -4%, color-mix(in srgb, var(--accent) 18%, transparent) 0%, transparent 66%),
+        radial-gradient(48% 42% at 6% 96%, color-mix(in srgb, var(--accent) 10%, rgba(59, 130, 246, 0.08)) 0%, transparent 68%),
+        linear-gradient(180deg, #0d0b15 0%, #09080f 100%) !important;
+    background-attachment: fixed !important;
+    caret-color: var(--accent);
+}
+[data-theme="light"] body {
+    background:
+        radial-gradient(58% 44% at 92% -4%, color-mix(in srgb, var(--accent) 9%, transparent) 0%, transparent 66%),
+        radial-gradient(48% 42% at 6% 96%, rgba(14, 165, 233, 0.06) 0%, transparent 68%),
+        linear-gradient(180deg, #f5f7fc 0%, #ecf0f7 100%) !important;
+    background-attachment: fixed !important;
+}
+
+/* Sticky frosted glass header & translucent navigation sidebar */
+.app-header,
+[data-theme="dark"] .app-header {
+    background: var(--sx-panel-chrome) !important;
+    border-bottom: 1px solid var(--glass-border) !important;
+    backdrop-filter: blur(20px) saturate(160%);
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+    box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.04), 0 8px 26px -18px rgba(0, 0, 0, 0.75) !important;
+}
+.app-sidebar,
+[data-theme="dark"] .app-sidebar {
+    background: var(--sx-panel-chrome) !important;
+    border-left: 1px solid var(--glass-border) !important;
+    backdrop-filter: blur(20px) saturate(155%);
+    -webkit-backdrop-filter: blur(20px) saturate(155%);
+}
+.sidebar-menu a {
+    transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease, transform 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.sidebar-menu a.active {
+    background: linear-gradient(90deg, transparent, var(--accent-soft)) !important;
+    border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1) !important;
+}
+
+/* Elevated Optical Glass Cards, KPI Tiles, Panels, and Drawers */
+.stat-card,
+.panel,
+.card,
+.panel-card,
+.cfg-filterbar,
+#main-content .wrapper.fx-page-list.fx-filter-drawer {
+    background: var(--sx-panel-glass) !important;
+    border: 1px solid var(--glass-border) !important;
+    box-shadow: var(--glass-edge), var(--shadow-1) !important;
+    backdrop-filter: blur(18px) saturate(145%);
+    -webkit-backdrop-filter: blur(18px) saturate(145%);
+    transition: border-color 180ms ease, box-shadow 220ms ease, transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.stat-card:hover,
+.panel-card:hover {
+    border-color: color-mix(in srgb, var(--accent) 44%, var(--border-mid)) !important;
+    box-shadow:
+        var(--glass-edge),
+        0 20px 44px -24px rgba(0, 0, 0, 0.94),
+        0 6px 20px -12px color-mix(in srgb, var(--accent) 32%, transparent) !important;
+    transform: translateY(-1.5px);
+}
+.stat-card__icon {
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 6px 14px -10px rgba(0, 0, 0, 0.65);
+    border: 1px solid color-mix(in srgb, var(--accent) 26%, var(--border-soft));
+}
+
+/* Frosted Glass Modals, Popovers, Dropdowns & Menus */
+.modal-box,
+.hdr-search__dd,
+.hdr-dd,
+.profile-menu,
+.submenu-panel,
+.fx-select-popup {
+    background: var(--sx-panel-overlay) !important;
+    border: 1px solid var(--border-mid) !important;
+    box-shadow: var(--glass-edge), var(--shadow-2) !important;
+    backdrop-filter: blur(24px) saturate(165%);
+    -webkit-backdrop-filter: blur(24px) saturate(165%);
+}
+
+/* Tactile Beveled Primary Buttons */
+.btn-primary {
+    color: var(--accent-fg, #ffffff) !important;
+    background-image: linear-gradient(
+        180deg,
+        color-mix(in srgb, var(--accent) 84%, white) 0%,
+        var(--accent) 48%,
+        color-mix(in srgb, var(--accent) 82%, black) 100%
+    ) !important;
+    border: 1px solid color-mix(in srgb, var(--accent) 60%, rgba(255, 255, 255, 0.3)) !important;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.28),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.22),
+        0 12px 24px -12px color-mix(in srgb, var(--accent) 72%, transparent) !important;
+    transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1), filter 150ms ease, box-shadow 180ms ease;
+}
+.btn-primary:hover {
+    filter: brightness(1.07);
+    transform: translateY(-1px);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.36),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.22),
+        0 16px 30px -12px color-mix(in srgb, var(--accent) 85%, transparent) !important;
+}
+.btn-primary:active {
+    transform: translateY(0) scale(0.98);
+    filter: brightness(0.98);
+}
+
+/* Recessed Glass Inputs & Search Bar */
+.form-control,
+.hdr-search input,
+.setting-row input[type="number"],
+.setting-row input[type="text"] {
+    background: rgba(10, 9, 18, 0.56) !important;
+    border: 1px solid var(--border-mid) !important;
+    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.26);
+    transition: border-color 160ms ease, box-shadow 180ms ease, background-color 160ms ease;
+}
+[data-theme="light"] .form-control,
+[data-theme="light"] .hdr-search input,
+[data-theme="light"] .setting-row input[type="number"],
+[data-theme="light"] .setting-row input[type="text"] {
+    background: rgba(241, 245, 251, 0.85) !important;
+    box-shadow: inset 0 1px 3px rgba(15, 23, 42, 0.06);
+}
+.form-control:focus,
+.hdr-search input:focus {
+    border-color: var(--accent) !important;
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.16), 0 0 0 3px var(--accent-ring) !important;
+}
+.input-icon-wrap {
+    background: rgba(10, 9, 18, 0.56) !important;
+    border: 1px solid var(--border-mid) !important;
+    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.26);
+    transition: border-color 160ms ease, box-shadow 180ms ease;
+}
+[data-theme="light"] .input-icon-wrap {
+    background: rgba(241, 245, 251, 0.85) !important;
+    box-shadow: inset 0 1px 3px rgba(15, 23, 42, 0.06);
+}
+.input-icon-wrap:focus-within {
+    border-color: var(--accent) !important;
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.16), 0 0 0 3px var(--accent-ring) !important;
+}
+.input-icon-wrap .form-control,
+.input-icon-wrap .form-control:focus,
+[data-theme="light"] .input-icon-wrap .form-control,
+[data-theme="light"] .input-icon-wrap .form-control:focus {
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    outline: none !important;
+}
+
+/* Glass Brand Pill & Version Badge */
+.profile-trigger.brand-pill {
+    background: var(--sx-panel-glass) !important;
+    border: 1px solid var(--glass-border) !important;
+    box-shadow: var(--glass-edge), 0 8px 20px -14px rgba(0, 0, 0, 0.7) !important;
+}
+.profile-trigger.brand-pill .logo,
+.version-pill .logo {
+    background: #0b0912 !important;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+}
+.profile-trigger.brand-pill .logo img,
+.version-pill .logo img {
+    transform: scale(1.04) !important;
+}
+
+/* Login & Access Denied Glass Cards */
+.login-card,
+[data-theme="dark"] .login-card,
+.ip-card,
+[data-theme="dark"] .ip-card {
+    background:
+        radial-gradient(120% 85% at 88% -10%, color-mix(in srgb, var(--accent) 22%, transparent) 0%, transparent 62%),
+        var(--sx-panel-overlay) !important;
+    border: 1px solid color-mix(in srgb, var(--accent) 26%, var(--border-mid)) !important;
+    border-radius: 22px !important;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.18),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.36),
+        0 32px 72px -22px rgba(0, 0, 0, 0.94),
+        0 8px 28px -14px color-mix(in srgb, var(--accent) 36%, transparent) !important;
+    backdrop-filter: blur(24px) saturate(165%);
+    -webkit-backdrop-filter: blur(24px) saturate(165%);
+}
+.sx-login-brand {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 24px 28px 18px;
+    border-bottom: 1px solid var(--border-soft);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.045), transparent);
+}
+.sx-login-brand__mark {
+    width: 44px;
+    height: 44px;
+    border-radius: 13px;
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+    background: #0b0912;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 10px 24px -10px color-mix(in srgb, var(--accent) 70%, transparent);
+    flex-shrink: 0;
+}
+.sx-login-brand__mark img {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+.sx-login-brand__copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    text-align: right;
+    gap: 2px;
+}
+.sx-login-brand__title {
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--text-main);
+    letter-spacing: -0.01em;
+}
+.sx-login-brand__sub {
+    font-size: 11.5px;
+    color: var(--text-muted);
+}
+
+/* Tables: crisp glass row highlights */
+.table tbody tr {
+    transition: background-color 140ms ease;
+}
+.table tbody tr:hover {
+    background: color-mix(in srgb, var(--accent) 8%, rgba(255, 255, 255, 0.02)) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .stat-card:hover,
+    .panel-card:hover,
+    .btn-primary:hover,
+    .btn-primary:active {
+        transform: none !important;
+    }
+}

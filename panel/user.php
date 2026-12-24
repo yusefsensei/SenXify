@@ -46,7 +46,7 @@ unset($adminWebPage);
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>مدیریت کاربر <?php echo htmlspecialchars($user['username'], ENT_QUOTES, 'UTF-8'); ?></title>
-    <link rel="stylesheet" href="css/theme.css?v=identity104">
+    <link rel="stylesheet" href="css/theme.css?v=sx110">
 <script src="js/money-input.js?v=fx1" defer></script>
 <script src="js/theme.js?v=dark62" defer>
 

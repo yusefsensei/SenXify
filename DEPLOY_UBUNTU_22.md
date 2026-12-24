@@ -497,7 +497,7 @@ https://<DOMAIN>/faoxima/panel/
 
 ## ۱۴. به‌روزرسانی پروژه
 
-> هشدار مهم: این پروژه شامل تغییرات ظاهری سفارشی در `app/index.php`، `app/assets/v2` و فایل‌های `app/assets/v1.3.5` است. آپدیت از سورس رسمی GitHub می‌تواند این فایل‌ها را بازنویسی کند. برای آپدیت، از ZIP سورس سفارشی خودتان استفاده کنید، نه نسخهٔ رسمی.
+> هشدار مهم: این پروژه شامل تغییرات ظاهری سفارشی در `app/index.php`، `app/assets/v2` و فایل‌های `app/assets/v1.1.0` است. آپدیت از سورس رسمی GitHub می‌تواند این فایل‌ها را بازنویسی کند. برای آپدیت، از ZIP سورس سفارشی خودتان استفاده کنید، نه نسخهٔ رسمی.
 
 قبل از آپدیت، بکاپ بگیرید (بخش ۱۵) و فایل‌های سفارشی را جدا نگه دارید:
 
@@ -505,9 +505,9 @@ https://<DOMAIN>/faoxima/panel/
 tar -czf /root/faoxima-custom-ui-$(date +%F).tar.gz -C /opt/faoxima \
   app/index.php \
   app/assets/v2 \
-  app/assets/v1.3.5/router.js \
-  app/assets/v1.3.5/pages \
-  app/assets/v1.3.5/v2
+  app/assets/v1.1.0/router.js \
+  app/assets/v1.1.0/pages \
+  app/assets/v1.1.0/v2
 ```
 
 سپس:

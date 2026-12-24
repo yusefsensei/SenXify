@@ -5,7 +5,8 @@ import { startUrlGatewayFlow, startTonpayCustomFlow, startAtlaspayCustomFlow, st
 import { cancelVerifyPayment } from '../card-verify.js?v=0.0.8';
 import { getToken } from '../state.js';
 
-const MIN_TOPUP = 10000;
+const MIN_TOPUP = 1000;
+const MAX_TOPUP = 1000000;
 const POLL_MS = 6000;
 
 function faNum(value) {
@@ -64,7 +65,7 @@ export async function recharge(view) {
     const renewUsername = String(params.get('renew_username') || '');
     const resumeOrderId = String(params.get('order_id') || '');
     const isCheckout = !!(checkoutId || purchaseUsername || renewUsername);
-    let baseAmount = amountParam > 0 && (isCheckout || amountParam >= MIN_TOPUP) ? amountParam : 100000;
+    let baseAmount = amountParam > 0 && (isCheckout || (amountParam >= MIN_TOPUP && amountParam <= MAX_TOPUP)) ? amountParam : 100000;
 
     const state = {
         methods: [],

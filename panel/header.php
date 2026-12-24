@@ -17,7 +17,7 @@ if (session_status() === PHP_SESSION_NONE) {
 // Panel version (read from the project root `version` file). Displayed in the
 // sidebar footer on every page. Always shown with a leading "v".
 $__panelVersionRaw = trim((string)@file_get_contents(__DIR__ . '/../version'));
-if ($__panelVersionRaw === '') $__panelVersionRaw = '1.3.5';
+if ($__panelVersionRaw === '') $__panelVersionRaw = '1.1.0';
 $__panelVersion = (stripos($__panelVersionRaw, 'v') === 0) ? $__panelVersionRaw : ('v' . $__panelVersionRaw);
 
 if (isset($_SESSION["user"])) {
@@ -144,16 +144,18 @@ if (isset($pdo) && $pdo instanceof PDO) {
     background: var(--surface-2);
     border: 1px solid var(--border-soft);
     border-radius: var(--radius-md);
-    box-shadow: var(--shadow-1);
+    box-shadow: var(--shadow-1), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(14px) saturate(155%);
+    -webkit-backdrop-filter: blur(14px) saturate(155%);
     height: 38px;
 }
 [data-theme="dark"] .profile-trigger.brand-pill,
 :root:not([data-theme="light"]) .profile-trigger.brand-pill {
-    box-shadow: none;
+    box-shadow: 0 8px 20px rgba(3, 5, 14, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.1);
 }
 .profile-trigger.brand-pill:hover,
 .profile-wrap.open .profile-trigger.brand-pill {
-    background: var(--surface-2);
+    background: var(--surface-3);
     border-color: var(--border-mid);
 }
 .profile-trigger.brand-pill .logo {
@@ -162,18 +164,18 @@ if (isset($pdo) && $pdo instanceof PDO) {
     display: grid; place-items: center;
     overflow: hidden;
     flex-shrink: 0;
-    background: #fff;
+    background: transparent;
     margin: 0;
-    box-shadow: var(--shadow-1);
+    box-shadow: 0 2px 8px rgba(109, 40, 217, 0.25);
 }
 [data-theme="dark"] .profile-trigger.brand-pill .logo,
 :root:not([data-theme="light"]) .profile-trigger.brand-pill .logo {
-    box-shadow: none;
+    box-shadow: 0 2px 10px rgba(109, 40, 217, 0.35);
 }
 .profile-trigger.brand-pill .logo img {
     width: 100%; height: 100%;
-    object-fit: contain; object-position: center;
-    transform: scale(1.2);
+    object-fit: cover; object-position: center;
+    transform: none;
     display: block;
 }
 .profile-trigger.brand-pill .profile-info {
@@ -193,12 +195,12 @@ if (isset($pdo) && $pdo instanceof PDO) {
 [data-theme="dark"] .version-pill,
 :root:not([data-theme="light"]) .version-pill { box-shadow: none; }
 .version-pill .logo {
-    width: 20px; height: 20px;
-    border-radius: var(--radius-xs);
+    width: 22px; height: 22px;
+    border-radius: 6px;
     display: grid; place-items: center;
     overflow: hidden;
     flex-shrink: 0;
-    background: #fff;
+    background: transparent;
     margin: 0;
     box-shadow: none;
 }
@@ -206,8 +208,8 @@ if (isset($pdo) && $pdo instanceof PDO) {
 :root:not([data-theme="light"]) .version-pill .logo { box-shadow: none; }
 .version-pill .logo img {
     width: 100%; height: 100%;
-    object-fit: contain; object-position: center;
-    transform: scale(1.2);
+    object-fit: cover; object-position: center;
+    transform: none;
     display: block;
 }
 .version-pill__label {
@@ -534,7 +536,7 @@ if (isset($pdo) && $pdo instanceof PDO) {
                 <img src="logo/senxify.svg" alt="SenXify" loading="lazy" width="34" height="34">
             </span>
             <span class="version-pill__label">Version</span>
-            <span class="version-pill__num"><?php echo htmlspecialchars($__panelVersionRaw, ENT_QUOTES, 'UTF-8'); ?></span>
+            <span class="version-pill__num"><?php echo htmlspecialchars($__panelVersion, ENT_QUOTES, 'UTF-8'); ?></span>
         </span>
     </div>
 </aside>

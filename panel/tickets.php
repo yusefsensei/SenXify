@@ -103,7 +103,7 @@ unset($adminWebPage);
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>تیکت‌ها | ربات SenXify</title>
-    <link rel="stylesheet" href="css/theme.css?v=filterdrawer111">
+    <link rel="stylesheet" href="css/theme.css?v=sx110">
     <script src="js/theme.js?v=dark62" defer></script>
     <style>
         .tk-chat { display:flex; flex-direction:column; gap:12px; max-height:60vh; overflow-y:auto; padding:6px 2px; }

@@ -40,7 +40,7 @@ final class PanelFeatures
         foreach (self::panel_feature_keys() as $featureKey) {
             $out[$featureKey] = "0";
         }
-        foreach (['categorygeneral', 'configbtn', 'directbuy'] as $featureKey) {
+        foreach (['categorygeneral', 'configbtn'] as $featureKey) {
             $out[$featureKey] = "1";
         }
         return json_encode($out, JSON_UNESCAPED_UNICODE);

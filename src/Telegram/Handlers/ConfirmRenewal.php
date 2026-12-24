@@ -170,56 +170,27 @@ final class ConfirmRenewal
                 }
             }
             if (\Faoxima\Orders\Checkout\Checkout::availableForUser($user) < $pricelastextend && $user['agent'] != "n2" && intval($pricelastextend) != 0) {
-                $marzbandirectpay = \Faoxima\Services\Panels\PanelFeatures::panel_feature_enabled($nameloc['Service_location'], 'directbuy') ? "ondirectbuy" : "offdirectbuy";
-                if ($marzbandirectpay == "offdirectbuy") {
-                    $minbalance = json_decode(\Faoxima\Core\Database\Db::select("PaySetting", "*", "NamePay", "minbalance", "select")['ValuePay'], true)[$user['agent']];
-                    $maxbalance = json_decode(\Faoxima\Core\Database\Db::select("PaySetting", "*", "NamePay", "maxbalance", "select")['ValuePay'], true)[$user['agent']];
-                    $minbalance = number_format($minbalance);
-                    $maxbalance = number_format($maxbalance);
-                    $bakinfos = json_encode([
-                        'inline_keyboard' => [
-                            [
-                                ['text' => $textbotlang['users']['stateus']['backinfo'], 'callback_data' => "account", '_rxcolor' => 'navigation:account_back', '_rxsk' => 'backinfo', '_rxkeep' => true],
-                            ]
+                $minRow = \Faoxima\Core\Database\Db::select("PaySetting", "*", "NamePay", "minbalance", "select");
+                $maxRow = \Faoxima\Core\Database\Db::select("PaySetting", "*", "NamePay", "maxbalance", "select");
+                $minMap = is_array($minRow) ? json_decode((string)($minRow['ValuePay'] ?? ''), true) : null;
+                $maxMap = is_array($maxRow) ? json_decode((string)($maxRow['ValuePay'] ?? ''), true) : null;
+                $minVal = is_array($minMap) ? (int)($minMap[$user['agent']] ?? $minMap['f'] ?? 1000) : (is_numeric($minRow['ValuePay'] ?? null) ? (int)$minRow['ValuePay'] : 1000);
+                $maxVal = is_array($maxMap) ? (int)($maxMap[$user['agent']] ?? $maxMap['f'] ?? 1000000) : (is_numeric($maxRow['ValuePay'] ?? null) ? (int)$maxRow['ValuePay'] : 1000000);
+                $minbalance = number_format(max(1000, $minVal));
+                $maxbalance = number_format(max($minVal, $maxVal));
+                $bakinfos = json_encode([
+                    'inline_keyboard' => [
+                        [
+                            ['text' => '💰 افزایش موجودی کیف پول', 'callback_data' => "Add_Balance"],
+                        ],
+                        [
+                            ['text' => $textbotlang['users']['stateus']['backinfo'], 'callback_data' => "account", '_rxcolor' => 'navigation:account_back', '_rxsk' => 'backinfo', '_rxkeep' => true],
                         ]
-                    ]);
-                    Editmessagetext($from_id, $message_id, sprintf($textbotlang['users']['Balance']['insufficientbalance'], $minbalance, $maxbalance), $bakinfos, 'HTML');
-                    \Faoxima\Telegram\Navigation\Steps::step('getprice', $from_id);
-                    return;
-                } else {
-                    $stmt = $connect->prepare("INSERT IGNORE INTO service_other (id_user, username,value,type,time,price,output,status) VALUES (?, ?,?, ?, ?,?,?,?)");
-                    $dateacc = date('Y/m/d H:i:s');
-                    $value = json_encode(array(
-                        "volumebuy" => $prodcut['Volume_constraint'],
-                        "Service_time" => $prodcut['Service_time'],
-                        "oldvolume" => $DataUserOut['data_limit'],
-                        "oldtime" => $DataUserOut['expire'],
-                        'code_product' => \Faoxima\Services\Renewal\Plans::renewalNormalizeProductCode($prodcut['code_product']),
-                        'id_order' => $randomString,
-                        'reservation' => $rxReservationSelection
-                    ));
-                    $value = \Faoxima\Orders\Pricing\ExchangePricing::fxValueWithSnapshot($value, $fxRenewSnapshot);
-                    $value = \Faoxima\Telegram\Support\ServiceProductIdentity::linkRenewal($value, (string) $nameloc['id_invoice'], $prodcut);
-                    $type = "extend_user";
-                    $status = "unpaid";
-                    $extend = '';
-                    $stmt->bind_param("ssssssss", $from_id, $nameloc['username'], $value, $type, $dateacc, $prodcut['price_product'], $extend, $status);
-                    $stmt->execute();
-                    $stmt->close();
-                    \Faoxima\Core\Database\Db::update("user", "Processing_value_one", "{$nameloc['username']}%$randomString", "id", $from_id);
-                    \Faoxima\Core\Database\Db::update("user", "Processing_value_tow", "getextenduser", "id", $from_id);
-                    \Faoxima\Orders\Checkout\CheckoutRuntime::rx_ck_bot_begin($user, [
-                        'operation' => 'getextenduser',
-                        'op_key' => "getextenduser|{$nameloc['username']}%$randomString",
-                        'target' => (string) $nameloc['username'],
-                        'final_price' => $pricelastextend,
-                        'message_id' => $message_id,
-                        'one' => "{$nameloc['username']}%$randomString",
-                        'tow' => 'getextenduser',
-                        'four' => '',
-                    ]);
-                    return;
-                }
+                    ]
+                ]);
+                Editmessagetext($from_id, $message_id, sprintf($textbotlang['users']['Balance']['insufficientbalance'], $minbalance, $maxbalance), $bakinfos, 'HTML');
+                \Faoxima\Telegram\Navigation\Steps::step('getprice', $from_id);
+                return;
             }
             $rxExtendDiscountRow = false;
             if ($datain == "confirmserdiscount") {

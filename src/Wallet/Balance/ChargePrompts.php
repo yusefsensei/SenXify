@@ -20,8 +20,14 @@ final class ChargePrompts
     {
         global $textbotlang, $datatextbot, $setting;
 
-        $minbalance = number_format(json_decode(\Faoxima\Core\Database\Db::select("PaySetting", "*", "NamePay", "minbalance", "select")['ValuePay'], true)[$user['agent']]);
-        $maxbalance = number_format(json_decode(\Faoxima\Core\Database\Db::select("PaySetting", "*", "NamePay", "maxbalance", "select")['ValuePay'], true)[$user['agent']]);
+        $minRow = \Faoxima\Core\Database\Db::select("PaySetting", "*", "NamePay", "minbalance", "select");
+        $maxRow = \Faoxima\Core\Database\Db::select("PaySetting", "*", "NamePay", "maxbalance", "select");
+        $minMap = is_array($minRow) ? json_decode((string)($minRow['ValuePay'] ?? ''), true) : null;
+        $maxMap = is_array($maxRow) ? json_decode((string)($maxRow['ValuePay'] ?? ''), true) : null;
+        $minVal = is_array($minMap) ? (int)($minMap[$user['agent']] ?? $minMap['f'] ?? 1000) : (is_numeric($minRow['ValuePay'] ?? null) ? (int)$minRow['ValuePay'] : 1000);
+        $maxVal = is_array($maxMap) ? (int)($maxMap[$user['agent']] ?? $maxMap['f'] ?? 1000000) : (is_numeric($maxRow['ValuePay'] ?? null) ? (int)$maxRow['ValuePay'] : 1000000);
+        $minbalance = number_format(max(1000, $minVal));
+        $maxbalance = number_format(max($minVal, $maxVal));
         $_rx_acc_styles = [];
         if (!empty($setting['keyboard_styles_all'])) {
             $_rx_all_kbs = json_decode($setting['keyboard_styles_all'], true);
@@ -54,8 +60,14 @@ final class ChargePrompts
             return false;
         }
 
-        $minbalance = json_decode(\Faoxima\Core\Database\Db::select("PaySetting", "*", "NamePay", "minbalance", "select")['ValuePay'], true)[$user['agent']];
-        $maxbalance = json_decode(\Faoxima\Core\Database\Db::select("PaySetting", "*", "NamePay", "maxbalance", "select")['ValuePay'], true)[$user['agent']];
+        $minRow = \Faoxima\Core\Database\Db::select("PaySetting", "*", "NamePay", "minbalance", "select");
+        $maxRow = \Faoxima\Core\Database\Db::select("PaySetting", "*", "NamePay", "maxbalance", "select");
+        $minMap = is_array($minRow) ? json_decode((string)($minRow['ValuePay'] ?? ''), true) : null;
+        $maxMap = is_array($maxRow) ? json_decode((string)($maxRow['ValuePay'] ?? ''), true) : null;
+        $minbalance = is_array($minMap) ? (int)($minMap[$user['agent']] ?? $minMap['f'] ?? 1000) : (is_numeric($minRow['ValuePay'] ?? null) ? (int)$minRow['ValuePay'] : 1000);
+        $maxbalance = is_array($maxMap) ? (int)($maxMap[$user['agent']] ?? $maxMap['f'] ?? 1000000) : (is_numeric($maxRow['ValuePay'] ?? null) ? (int)$maxRow['ValuePay'] : 1000000);
+        if ($minbalance <= 0) $minbalance = 1000;
+        if ($maxbalance < $minbalance) $maxbalance = 1000000;
         if ($amount > $maxbalance or $amount < $minbalance) {
             $minbalanceFmt = number_format($minbalance);
             $maxbalanceFmt = number_format($maxbalance);

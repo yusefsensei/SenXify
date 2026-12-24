@@ -45,8 +45,8 @@ final class PaymentMethodsHandler extends \Faoxima\Api\Handlers\BaseHandler
 
         $minBalanceJson = $get('minbalance');
         $maxBalanceJson = $get('maxbalance');
-        $minBalance = $this->jsonAgentValue($minBalanceJson, $agent, 0);
-        $maxBalance = $this->jsonAgentValue($maxBalanceJson, $agent, 10000000);
+        $minBalance = $this->jsonAgentValue($minBalanceJson, $agent, 1000);
+        $maxBalance = $this->jsonAgentValue($maxBalanceJson, $agent, 1000000);
 
 
         $perMethodKeys = [

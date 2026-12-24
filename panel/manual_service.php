@@ -105,7 +105,7 @@ unset($adminWebPage);
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>فروش دستی | پنل SenXify</title>
-    <link rel="stylesheet" href="css/theme.css?v=toman75">
+    <link rel="stylesheet" href="css/theme.css?v=sx110">
     <link rel="stylesheet" href="css/admin-extra.css?v=flat39">
     <link rel="stylesheet" href="css/components.css?v=flat33">
     <script src="js/theme.js?v=dark62" defer></script>

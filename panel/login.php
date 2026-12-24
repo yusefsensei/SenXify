@@ -60,7 +60,7 @@ if (\Faoxima\Admin\Web\Pages\LoginRequest::handle(
 unset($adminWebPage);
 ?>
 <!DOCTYPE html>
-<html lang="fa" dir="rtl" data-theme="dark" data-color="blue">
+<html lang="fa" dir="rtl" data-theme="dark" data-color="purple">
 <head>
     <script>
     (function(){try{document.documentElement.setAttribute('data-theme','dark'); localStorage.setItem('faoxima_theme','dark');
@@ -70,13 +70,8 @@ unset($adminWebPage);
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>ورود به پنل مدیریت | SenXify</title>
-    <link rel="stylesheet" href="css/theme.css?v=toman75">
+    <link rel="stylesheet" href="css/theme.css?v=sx110">
     <link rel="stylesheet" href="css/ads.css?v=adtheme112">
-    <style>
-        [data-theme="dark"] .login-page .login-card {
-            background: radial-gradient(ellipse at 0% 0%, var(--accent-soft), transparent 65%), var(--surface-1);
-        }
-    </style>
 <script src="js/theme.js?v=dark62" defer>
 
 </script>
@@ -93,13 +88,19 @@ unset($adminWebPage);
 <?php else: ?>
 
     <div class="login-card">
-        <div class="login-terminal-bar">
-            <span class="terminal__lights"><i></i><i></i><i></i></span>
+        <div class="sx-login-brand">
+            <span class="sx-login-brand__mark">
+                <img src="logo/senxify.svg" alt="SenXify" width="44" height="44">
+            </span>
+            <div class="sx-login-brand__copy">
+                <span class="sx-login-brand__title">SenXify Admin</span>
+                <span class="sx-login-brand__sub">پنل مدیریت سرویس و فروشگاه</span>
+            </div>
         </div>
 
         <div class="login-body">
-            <h2>پنل مدیریت SenXify</h2>
-            <p>برای ادامه، اطلاعات حساب خود را وارد کنید.</p>
+            <h2>خوش آمدید</h2>
+            <p>برای ادامه، اطلاعات حساب مدیریت خود را وارد کنید.</p>
 
             <?php if (!empty($texterrr)): ?>
                 <div class="alert alert-error">
@@ -156,7 +157,7 @@ unset($adminWebPage);
             <p class="text-muted" style="text-align:center; font-size:11px; margin-top:14px; direction:ltr; font-family:'JetBrains Mono',monospace;">
                 <?php
                     $__loginVer = trim((string)@file_get_contents(__DIR__ . '/../version'));
-                    if ($__loginVer === '') $__loginVer = '1.3.5';
+                    if ($__loginVer === '') $__loginVer = '1.1.0';
                     echo 'v' . htmlspecialchars(ltrim($__loginVer, 'vV'), ENT_QUOTES, 'UTF-8');
                 ?>
             </p>

@@ -237,102 +237,19 @@ final class PurchaseHandler extends \Faoxima\Api\Handlers\BaseHandler
         $walletState = is_callable([\Faoxima\Orders\Checkout\Checkout::class, 'available']) ? \Faoxima\Orders\Checkout\Checkout::available(\Faoxima\Api\Runtime\Db::pdo(), $this->user['id']) : ['balance' => (int) $this->user['Balance'], 'available' => (int) $this->user['Balance']];
         $shortfall = (float)$product['price_product'] - (float)$walletState['available'];
         if ($shortfall > 0.0) {
-            $directBuyEnabled = \Faoxima\Services\Panels\PanelFeatures::panel_feature_enabled($panel, 'directbuy');
-
-            if (!$directBuyEnabled) {
-                \Faoxima\Api\Runtime\Response::fail(402, \Faoxima\Telegram\Support\Texts::faoxima_textbot_get('dyn_purchase_balance_below_price', 'موجودی کمتر از قیمت محصول است'));
-            }
-
-
-            try {
-                \Faoxima\Api\Runtime\Db::execute(
-                    "INSERT INTO invoice
-                        (id_user, id_invoice, username, time_sell, Service_location, name_product,
-                         price_product, Volume, Service_time, Status, note, refral, notifctions, ip_limit, hwid_limit,
-                         symbolic_limit_enabled, symbolic_limit_users, discount_code, discount_amount, price_before_discount)
-                     VALUES (:id_user, :id_invoice, :username, :time_sell, :location, :name_product,
-                             :price, :volume, :service_time, :status, :note, :refral, :notifs, :ip_limit, :hwid_limit,
-                             :symbolic_limit_enabled, :symbolic_limit_users, :discount_code, :discount_amount, :price_before_discount)",
-                    [
-                        ':id_user'      => $this->user['id'],
-                        ':id_invoice'   => $orderId,
-                        ':username'     => $usernameAc,
-                        ':time_sell'    => time(),
-                        ':location'     => $panel['name_panel'],
-                        ':name_product' => $product['name_product'],
-                        ':price'        => $product['price_product'],
-                        ':volume'       => $product['Volume_constraint'],
-                        ':service_time' => $serviceTime,
-                        ':status'       => 'unpaid',
-                        ':note'         => $customNote,
-                        ':refral'       => $this->user['affiliates'],
-                        ':notifs'       => $notifications,
-                        ':ip_limit'     => (string)(int)($product['ip_limit'] ?? 0),
-                        ':hwid_limit'   => (string)(int)($product['hwid_limit'] ?? 0),
-                        ':symbolic_limit_enabled' => (string)($product['symbolic_limit_enabled'] ?? '0'),
-                        ':symbolic_limit_users'   => (string)(int)($product['symbolic_limit_users'] ?? 0),
-                        ':discount_code' => $discountCode !== '' ? $discountCode : null,
-                        ':discount_amount' => $discPriceBefore !== null ? (string)$discAmount : '0',
-                        ':price_before_discount' => $discPriceBefore !== null ? (string)$discPriceBefore : null,
-                    ]
-                );
-            } catch (Throwable $e) {
-                if ($e instanceof PDOException && (string)$e->getCode() === '23000') {
-                    \Faoxima\Api\Runtime\Response::fail(409, \Faoxima\Telegram\Support\Texts::faoxima_textbot_get('dyn_purchase_username_already_taken', 'این نام کاربری قبلاً ثبت شده است، لطفاً دوباره تلاش کنید.'));
-                }
-                \Faoxima\Api\Runtime\Logger::exception($e, 'Unpaid invoice insert failed', ['user_id' => $this->user['id']]);
-                \Faoxima\Api\Runtime\Response::serverError(\Faoxima\Telegram\Support\Texts::faoxima_textbot_get('dyn_purchase_invoice_save_failed', 'خطا در ذخیره فاکتور'));
-            }
-            \Faoxima\Orders\Pricing\ExchangePricing::fxStoreInvoiceSnapshot($orderId, $fxSnapshot);
-
-            $opened = $this->openCheckout('getconfigafterpay', 'getconfigafterpay|' . $usernameAc, (string) $usernameAc, (int) round((float) $product['price_product']), ['order_id' => $orderId]);
-            $amountDue = (int) $opened['checkout']['external_amount'];
-
-            \Faoxima\Api\Runtime\Logger::debug('Direct-buy initiated', [
-                'user_id'    => $this->user['id'],
-                'order_id'   => $orderId,
-                'username'   => $usernameAc,
-                'amount_due' => $amountDue,
-                'price'      => $product['price_product'],
-                'balance'    => $this->user['Balance'],
-                'checkout_id' => $opened['checkout']['checkout_id'],
-            ]);
-
-            $payload = array_merge($this->checkoutResponseFields($opened), [
-                'success'          => true,
-                'status'           => true,
-                'message'          => \Faoxima\Telegram\Support\Texts::faoxima_textbot_get('dyn_purchase_insufficient_balance_pay_shortfall', 'موجودی کافی نیست — لطفاً مبلغ کسری را پرداخت کنید'),
-                'requires_payment' => true,
-                'amount_due'       => $amountDue,
-                'balance'          => (float)$this->user['Balance'],
-                'available_balance' => (float)$walletState['available'],
-                'price'            => (float)$product['price_product'],
-                'username'         => $usernameAc,
-                'username_requested' => $requestedUsernameAc,
-                'username_was_changed' => $usernameWasRenamed,
-                'order_id'         => $orderId,
-                'product'          => [
-                    'name'       => (string)$product['name_product'],
-                    'traffic_gb' => (int)$product['Volume_constraint'],
-                    'time_days'  => $serviceTime,
-                ],
-                'panel'            => [
-                    'id'   => (string)$panel['code_panel'],
-                    'name' => (string)$panel['name_panel'],
-                ],
-            ]);
-            if (method_exists(\Faoxima\Api\Runtime\MiniApp::class, '__miniapp_emit')) {
-                \Faoxima\Api\Runtime\MiniApp::__miniapp_emit(200, $payload);
-            } else {
-                while (ob_get_level() > 0) { @ob_end_clean(); }
-                if (!headers_sent()) {
-                    http_response_code(200);
-                    header('Content-Type: application/json; charset=utf-8');
-                }
-                echo json_encode($payload, JSON_UNESCAPED_UNICODE);
-                $GLOBALS['__miniapp_response_sent'] = true;
-            }
-            exit;
+            \Faoxima\Api\Runtime\Response::fail(
+                402,
+                \Faoxima\Telegram\Support\Texts::faoxima_textbot_get('dyn_purchase_balance_below_price', 'موجودی کیف پول شما کافی نیست. لطفاً ابتدا از بخش کیف پول موجودی خود را افزایش دهید.'),
+                [
+                    'code'              => 'insufficient_balance',
+                    'redirect'          => 'wallet',
+                    'shortfall'         => (int) ceil($shortfall),
+                    'balance'           => (float) $this->user['Balance'],
+                    'available_balance' => (float) $walletState['available'],
+                    'price'             => (float) $product['price_product'],
+                ]
+            );
+            return;
         }
 
 

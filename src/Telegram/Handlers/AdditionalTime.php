@@ -206,42 +206,27 @@ final class AdditionalTime
             }
             $fxTimeQty = $fxTimeVerify['qty'];
             if (\Faoxima\Orders\Checkout\Checkout::availableForUser($user) < $__timeCharge && $user['agent'] != "n2") {
-                $marzbandirectpay = \Faoxima\Services\Panels\PanelFeatures::panel_feature_enabled($marzban_list_get, 'directbuy') ? "ondirectbuy" : "offdirectbuy";
-                if ($marzbandirectpay == "offdirectbuy") {
-                    $minbalance = number_format(json_decode(\Faoxima\Core\Database\Db::select("PaySetting", "*", "NamePay", "minbalance", "select")['ValuePay'], true)[$user['agent']]);
-                    $maxbalance = number_format(json_decode(\Faoxima\Core\Database\Db::select("PaySetting", "*", "NamePay", "maxbalance", "select")['ValuePay'], true)[$user['agent']]);
-                    $bakinfos = json_encode([
-                        'inline_keyboard' => [
-                            [
-                                ['text' => $textbotlang['users']['stateus']['backinfo'], 'callback_data' => "account", '_rxcolor' => 'navigation:account_back', '_rxsk' => 'backinfo', '_rxkeep' => true],
-                            ]
+                $minRow = \Faoxima\Core\Database\Db::select("PaySetting", "*", "NamePay", "minbalance", "select");
+                $maxRow = \Faoxima\Core\Database\Db::select("PaySetting", "*", "NamePay", "maxbalance", "select");
+                $minMap = json_decode((string)($minRow['ValuePay'] ?? ''), true);
+                $maxMap = json_decode((string)($maxRow['ValuePay'] ?? ''), true);
+                $minVal = is_array($minMap) && isset($minMap[$user['agent']]) && (int)$minMap[$user['agent']] > 0 ? (int)$minMap[$user['agent']] : 1000;
+                $maxVal = is_array($maxMap) && isset($maxMap[$user['agent']]) && (int)$maxMap[$user['agent']] > 0 ? (int)$maxMap[$user['agent']] : 1000000;
+                $minbalance = number_format($minVal);
+                $maxbalance = number_format($maxVal);
+                $bakinfos = json_encode([
+                    'inline_keyboard' => [
+                        [
+                            ['text' => '💰 افزایش موجودی کیف پول', 'callback_data' => "Add_Balance", '_rxcolor' => 'balance:topup', '_rxkeep' => true],
+                        ],
+                        [
+                            ['text' => $textbotlang['users']['stateus']['backinfo'], 'callback_data' => "account", '_rxcolor' => 'navigation:account_back', '_rxsk' => 'backinfo', '_rxkeep' => true],
                         ]
-                    ]);
-                    Editmessagetext($from_id, $message_id, sprintf($textbotlang['users']['Balance']['insufficientbalance'], $minbalance, $maxbalance), $bakinfos, 'HTML');
-                    \Faoxima\Telegram\Navigation\Steps::step('getprice', $from_id);
-                    return;
-                } else {
-                    $valuetime = $fxTimeQty ?? $tmieextra / $extratimepricevalue;
-                    if (intval($user['pricediscount']) != 0) {
-                        $result = ($__timeCharge * $user['pricediscount']) / 100;
-                        $pricelasttime = $__timeCharge - $result;
-                        sendmessage($from_id, sprintf($textbotlang['users']['Discount']['discountapplied'], $user['pricediscount']), null, 'HTML');
-                    }
-                    $pricelasttime = \Faoxima\Orders\Pricing\ExchangePricing::fxFinalizeAmount($pricelasttime, $marzban_list_get, 'extra_time');
-                    if (intval($pricelasttime) != 0) {
-                        \Faoxima\Orders\Checkout\CheckoutRuntime::rx_ck_bot_begin($user, [
-                            'operation' => 'getextratimeuser',
-                            'op_key' => "getextratimeuser|{$nameloc['username']}%{$valuetime}",
-                            'target' => (string) $nameloc['username'],
-                            'final_price' => $pricelasttime,
-                            'message_id' => $message_id,
-                            'one' => "{$nameloc['username']}%{$valuetime}",
-                            'tow' => 'getextratimeuser',
-                            'four' => $__timeDiscountCode !== '' ? "dtime|" . $__timeDiscountCode . "|" . $tmieextra : '',
-                        ]);
-                        return;
-                    }
-                }
+                    ]
+                ]);
+                Editmessagetext($from_id, $message_id, sprintf($textbotlang['users']['Balance']['insufficientbalance'], $minbalance, $maxbalance), $bakinfos, 'HTML');
+                \Faoxima\Telegram\Navigation\Steps::step('getprice', $from_id);
+                return;
             }
             deletemessage($from_id, $message_id);
             if (intval($user['pricediscount']) != 0 and intval($pricelasttime) != 0) {

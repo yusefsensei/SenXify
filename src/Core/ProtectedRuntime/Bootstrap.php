@@ -38,8 +38,8 @@ final class Bootstrap
         self::loadIntoGlobals(__DIR__ . '/_vx.php');
         self::loadIntoGlobals(__DIR__ . '/_render.php');
         // Keep /panel branding under SenXify while leaving the protected payload files untouched.
-        $text_panel_admin_login_template = "💎 | Version Bot: 1.3.5\n"
-            . "📌 | Version Mini App: 1.3.5\n"
+        $text_panel_admin_login_template = "💎 | Version Bot: v1.1.0\n"
+            . "📌 | Version Mini App: v1.1.0\n"
             . "<blockquote>🔹 | این ربات کاملاً رایگان است توسط Yusef Sensei (SenXify) توسعه داده شده است</blockquote>\n\n"
             . "<blockquote>🔹 | هرگونه فروش یا دریافت وجه بابت این ربات تخلف محسوب می‌شود.</blockquote>\n\n"
             . "<blockquote>🔹 | در صورت مشاهده فروش یا دریافت وجه، لطفاً وجه خود را پیگیری کرده و بازپس‌گیری نمایید.</blockquote>\n\n"
