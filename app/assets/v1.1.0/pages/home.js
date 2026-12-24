@@ -36,28 +36,28 @@ export async function home(view) {
     view.innerHTML = `
         <div class="relative min-h-[884px] max-w-[525px] mx-auto bg-gradient-to-b from-primary-container/35 via-background to-background px-page-margin pt-gutter-lg pb-28 flex flex-col gap-gutter-lg">
 
-            <header class="flex items-center justify-between gap-gutter-sm">
+            <header class="sx-home-header flex items-center justify-between gap-gutter-sm">
                 <div class="flex items-center gap-gutter-md">
-                    <div class="relative">
-                        <div class="w-11 h-11 rounded-full bg-primary-container border border-primary/50 flex items-center justify-center text-on-primary-container font-headline text-title-md">
+                    <div class="relative sx-avatar-wrap">
+                        <div class="sx-avatar-orb w-11 h-11 rounded-full bg-primary-container border border-primary/50 flex items-center justify-center text-on-primary-container font-headline text-title-md">
                             ${escapeHtml(initials() || 'S')}
                         </div>
-                        <span class="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-success border-2 border-background" aria-label="آنلاین"></span>
+                        <span class="sx-live-dot absolute bottom-0 right-0 w-3 h-3 rounded-full bg-success border-2 border-background" aria-label="آنلاین"></span>
                     </div>
                     <div class="flex flex-col">
                         <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">سلام، خوش آمدی</span>
                         <div class="flex items-center gap-gutter-xs">
                             <h1 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">${escapeHtml(displayName())}</h1>
-                            <span id="home-member-badge" class="px-gutter-sm py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-label text-label-md">…</span>
+                            <span id="home-member-badge" class="sx-member-pill px-gutter-sm py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-label text-label-md">…</span>
                         </div>
                     </div>
                 </div>
 
                 <div class="flex items-center gap-gutter-sm">
-                    <button type="button" id="home-theme-btn" aria-label="تغییر ظاهر برنامه" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface-container border border-outline-variant text-on-surface hover:bg-surface-container-high active:scale-95 transition-transform duration-state-change">
+                    <button type="button" id="home-theme-btn" aria-label="تغییر ظاهر برنامه" class="sx-icon-orb inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface-container border border-outline-variant text-on-surface hover:bg-surface-container-high active:scale-95 transition-transform duration-state-change">
                         <span class="material-symbols-outlined text-title-md" aria-hidden="true">palette</span>
                     </button>
-                    <a href="#/guide" aria-label="پشتیبانی" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface-container border border-outline-variant text-on-surface hover:bg-surface-container-high active:scale-95 transition-transform duration-state-change">
+                    <a href="#/guide" aria-label="پشتیبانی" class="sx-icon-orb inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface-container border border-outline-variant text-on-surface hover:bg-surface-container-high active:scale-95 transition-transform duration-state-change">
                         <span class="material-symbols-outlined text-title-md" aria-hidden="true">support_agent</span>
                     </a>
                 </div>
@@ -96,20 +96,20 @@ export async function home(view) {
             <section aria-label="دسترسی سریع" class="flex flex-col gap-gutter-sm">
                 <h2 data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">دسترسی سریع</h2>
                 <div class="grid grid-cols-3 gap-gutter-sm">
-                    <a href="#/buy" class="bg-surface-container border border-outline-variant hover:border-primary/60 rounded-lg p-gutter-md flex flex-col items-center justify-center gap-gutter-sm text-center transition-colors duration-state-change">
-                        <div class="w-10 h-10 rounded-md bg-primary-container text-on-primary-container flex items-center justify-center">
+                    <a href="#/buy" class="sx-quick-tile sx-quick-buy bg-surface-container border border-outline-variant hover:border-primary/60 rounded-lg p-gutter-md flex flex-col items-center justify-center gap-gutter-sm text-center transition-colors duration-state-change">
+                        <div class="sx-tile-medallion w-10 h-10 rounded-md bg-primary-container text-on-primary-container flex items-center justify-center">
                             <span class="material-symbols-outlined text-title-md">shopping_bag</span>
                         </div>
                         <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">خرید اشتراک</span>
                     </a>
-                    <a href="#/services" class="bg-surface-container border border-outline-variant hover:border-primary/60 rounded-lg p-gutter-md flex flex-col items-center justify-center gap-gutter-sm text-center transition-colors duration-state-change">
-                        <div class="w-10 h-10 rounded-md bg-surface-container-high text-secondary flex items-center justify-center">
+                    <a href="#/services" class="sx-quick-tile sx-quick-services bg-surface-container border border-outline-variant hover:border-primary/60 rounded-lg p-gutter-md flex flex-col items-center justify-center gap-gutter-sm text-center transition-colors duration-state-change">
+                        <div class="sx-tile-medallion w-10 h-10 rounded-md bg-surface-container-high text-secondary flex items-center justify-center">
                             <span class="material-symbols-outlined text-title-md">dns</span>
                         </div>
                         <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">سرویس‌های من</span>
                     </a>
-                    <a href="#/guide" class="bg-surface-container border border-outline-variant hover:border-primary/60 rounded-lg p-gutter-md flex flex-col items-center justify-center gap-gutter-sm text-center transition-colors duration-state-change">
-                        <div class="w-10 h-10 rounded-md bg-surface-container-high text-secondary flex items-center justify-center">
+                    <a href="#/guide" class="sx-quick-tile sx-quick-guide bg-surface-container border border-outline-variant hover:border-primary/60 rounded-lg p-gutter-md flex flex-col items-center justify-center gap-gutter-sm text-center transition-colors duration-state-change">
+                        <div class="sx-tile-medallion w-10 h-10 rounded-md bg-surface-container-high text-secondary flex items-center justify-center">
                             <span class="material-symbols-outlined text-title-md">menu_book</span>
                         </div>
                         <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">راهنمای اتصال</span>
@@ -276,10 +276,10 @@ function renderActiveService(it) {
     const href = username ? `#/services/${encodeURIComponent(username)}` : '#/services';
 
     return `
-        <a href="${href}" class="bg-surface-container border border-outline-variant hover:border-primary/60 rounded-lg p-gutter-lg flex flex-col gap-gutter-md transition-colors duration-state-change">
+        <a href="${href}" class="sx-active-card bg-surface-container border border-outline-variant hover:border-primary/60 rounded-lg p-gutter-lg flex flex-col gap-gutter-md transition-colors duration-state-change">
             <header class="flex items-center justify-between gap-gutter-sm">
                 <div class="flex items-center gap-gutter-md">
-                    <div class="w-10 h-10 rounded-md bg-primary-container text-on-primary-container flex items-center justify-center">
+                    <div class="sx-service-orb w-10 h-10 rounded-md bg-primary-container text-on-primary-container flex items-center justify-center">
                         <span class="material-symbols-outlined text-title-md">bolt</span>
                     </div>
                     <div class="flex flex-col">
@@ -287,8 +287,8 @@ function renderActiveService(it) {
                         <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant tabular-nums">${escapeHtml(subtitle)}</p>
                     </div>
                 </div>
-                <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full ${tone} font-label text-label-md">
-                    <span class="w-1.5 h-1.5 rounded-full ${dotTone}"></span>
+                <span class="sx-status-pill inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full ${tone} font-label text-label-md">
+                    <span class="sx-status-dot w-1.5 h-1.5 rounded-full ${dotTone}"></span>
                     ${escapeHtml(badgeLabel)}
                 </span>
             </header>
@@ -298,8 +298,8 @@ function renderActiveService(it) {
                     <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">حجم باقی‌مانده</span>
                     <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface tabular-nums">${escapeHtml(remain)}</span>
                 </div>
-                <div class="w-full h-2 rounded-full bg-surface-container-highest overflow-hidden">
-                    <div class="h-full rounded-full ${barTone}" style="width:${faPercent(remainPct)}"></div>
+                <div class="sx-plasma-track w-full h-2 rounded-full bg-surface-container-highest overflow-hidden">
+                    <div class="sx-plasma-fill h-full rounded-full ${barTone}" style="width:${faPercent(remainPct)}"></div>
                 </div>
             </div>
         </a>

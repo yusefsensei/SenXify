@@ -11,7 +11,7 @@ export const CARD_FINISHES = [
 ];
 
 export const FINISH_KEY = 'faoxima.card.finish';
-const DEFAULT_FINISH = 'ruby';
+const DEFAULT_FINISH = 'amethyst';
 
 export function getCardFinish() {
     try {
@@ -27,12 +27,29 @@ export function setCardFinish(id) {
     return id;
 }
 
-const V_LOGO = `
-    <svg class="wc-vlogo" viewBox="0 0 64 54" aria-hidden="true" focusable="false">
-        <path class="wc-v-base" d="M3 3h17l12 34L44 3h17L40 51H24Z"/>
-        <path class="wc-v-light" d="M3 3h17l6 17-5 14L3 3Z"/>
-        <path class="wc-v-shade" d="M44 3h17L40 51l-8-14Z"/>
-        <path class="wc-v-glint" d="M4.5 5.5h14l1.4 4H6.2Z"/>
+const SX_LOGO = `
+    <svg class="wc-vlogo" viewBox="0 0 64 52" aria-hidden="true" focusable="false">
+        <defs>
+            <linearGradient id="sxCardFoil" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.98"/>
+                <stop offset="48%" stop-color="var(--wc-foil-a, #f5f3ff)"/>
+                <stop offset="100%" stop-color="var(--wc-accent, #c4b5fd)"/>
+            </linearGradient>
+            <linearGradient id="sxSlashFoil" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#ffffff"/>
+                <stop offset="100%" stop-color="var(--wc-foil-b, #ddd6fe)" stop-opacity="0.82"/>
+            </linearGradient>
+        </defs>
+        <path class="wc-sx-s" fill="url(#sxCardFoil)" d="M24.2 5C14.8 5 8.4 9.6 8.4 16.9c0 6.8 5.2 9.7 13.5 11.5 5.9 1.3 8.1 2.4 8.1 5 0 2.8-2.9 4.5-7.4 4.5-5 0-8.8-1.8-11.8-4.7L4.4 39.8C8.6 44.6 14.9 47.6 23.6 47.6c10.1 0 16.9-5 16.9-12.7 0-7.1-5.4-10.2-14-12.1-5.6-1.2-7.8-2.3-7.8-4.6 0-2.3 2.5-3.9 6.6-3.9 4.1 0 7.4 1.4 10.2 3.9l6.4-6.2C37.2 7.5 31.3 5 24.2 5Z"/>
+        <path class="wc-sx-slash" fill="url(#sxSlashFoil)" d="M47.8 9.2h9.4L44.8 45.8h-9.4L47.8 9.2Z"/>
+        <path class="wc-v-glint" d="M14.5 9.8c3.2-1.7 7.1-2.5 11.1-2.3l-1.3 2.2c-3.4-.1-6.5.5-9 1.9l-.8-1.8Z"/>
+    </svg>`;
+
+const NFC_WAVE = `
+    <svg class="wc-nfc" viewBox="0 0 20 20" fill="none" aria-hidden="true" focusable="false">
+        <path d="M6.8 6.4a5.2 5.2 0 0 1 0 7.2" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" opacity="0.55"/>
+        <path d="M10.1 4.1a8.5 8.5 0 0 1 0 11.8" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" opacity="0.72"/>
+        <path d="M13.4 2a11.6 11.6 0 0 1 0 16" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" opacity="0.9"/>
     </svg>`;
 
 function balanceHtml(value) {
@@ -47,7 +64,7 @@ function cardDepthHtml() {
 
 export function walletCardHtml({ finish } = {}) {
     const active = CARD_FINISHES.some((f) => f.id === finish) ? finish : getCardFinish();
-    const label = CARD_FINISHES.find((f) => f.id === active)?.label || 'یاقوت سرخ';
+    const label = CARD_FINISHES.find((f) => f.id === active)?.label || 'آمتیست';
     const name = displayName();
     const id = String(telegramUser()?.id || '');
     const last4 = id ? id.slice(-4).padStart(4, '0') : '3585';
@@ -65,6 +82,7 @@ export function walletCardHtml({ finish } = {}) {
                 ${CRYSTAL_DEEP}
                 ${CRYSTAL_MID}
                 ${CRYSTAL_NEAR}
+                <div class="wc-holo"></div>
                 <div class="wc-vignette"></div>
                 <div class="wc-sheen"></div>
                 <div class="wc-rim"></div>
@@ -72,8 +90,11 @@ export function walletCardHtml({ finish } = {}) {
             <div class="wc-ui">
                 <div class="wc-top">
                     <div class="wc-mark">
-                        <span class="wc-vmark">${V_LOGO}</span>
-                        <span class="wc-chip" aria-hidden="true"></span>
+                        <span class="wc-vmark">${SX_LOGO}</span>
+                        <div class="wc-chip-row">
+                            <span class="wc-chip" aria-hidden="true"></span>
+                            ${NFC_WAVE}
+                        </div>
                     </div>
                     <div class="wc-owner">
                         <span class="wc-owner-brand" dir="ltr">SENXIFY</span>
@@ -86,8 +107,8 @@ export function walletCardHtml({ finish } = {}) {
                         <span class="wallet-card-balance wc-balance">${balanceHtml(balance)}</span>
                     </div>
                     <div class="wc-last4-wrap">
-                        <span class="wallet-card-last4 wallet-card-code wc-last4" dir="ltr">${escapeHtml(last4)} ****</span>
-                        <span class="wc-vmark wc-vmark-sm">${V_LOGO}</span>
+                        <span class="wallet-card-last4 wallet-card-code wc-last4" dir="ltr">${escapeHtml(last4)} ••••</span>
+                        <span class="wc-vmark wc-vmark-sm">${SX_LOGO}</span>
                     </div>
                 </div>
             </div>

@@ -21,12 +21,30 @@ document.addEventListener('dragstart', (event) => {
     if (target) event.preventDefault();
 }, true);
 
+(function mountSpatialAtmosphere() {
+    try {
+        if (document.getElementById('sx-atmosphere')) return;
+        const stage = document.createElement('div');
+        stage.id = 'sx-atmosphere';
+        stage.className = 'sx-atmosphere';
+        stage.setAttribute('aria-hidden', 'true');
+        stage.innerHTML =
+            '<span class="sx-beam"></span>' +
+            '<span class="sx-orb sx-orb-1"></span>' +
+            '<span class="sx-orb sx-orb-2"></span>' +
+            '<span class="sx-orb sx-orb-3"></span>' +
+            '<span class="sx-horizon"></span>' +
+            '<span class="sx-grain"></span>';
+        document.body.prepend(stage);
+    } catch (_) { }
+})();
+
 (function bindGlassSpecular() {
     try {
         if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
         if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     } catch (_) { return; }
-    const SEL = '[data-store-product], a.bg-surface-container, button.bg-surface-container, .guide-cat, .v2-quick, .v2-service-card, .account-metric, .account-shortcut';
+    const SEL = '[data-store-product], a.bg-surface-container, button.bg-surface-container, section.bg-surface-container, article.bg-surface-container, .service-card, .tx-row, .guide-cat, .faq-item, .v2-quick, .v2-service-card, .account-metric, .account-shortcut';
     let raf = 0;
     let lastEl = null;
     let lastX = 0;

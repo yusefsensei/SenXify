@@ -2049,130 +2049,421 @@ html[data-fx-accent="sunset"] {
 }
 
 /* ==========================================================================
-   SenXify v1.1.0 | Optical Obsidian Glass System
-   Elevates surfaces, controls, depth, and tactile feedback across all pages
-   and all 5 themes while preserving existing layout & component placement.
+   SenXify v1.1.0 | Liquid Obsidian Ultra Glass System
+   Volumetric aurora light stage, holographic 3D SenXify hardware wallet card,
+   multi-layered liquid crystal surfaces, iOS-grade floating dock, and tactile
+   60fps spring choreography across all 5 themes (dark & light) with 100%
+   layout preservation.
    ========================================================================== */
 
 :root {
-  --sx-canvas-a: color-mix(in srgb, var(--color-primary) 26%, transparent);
-  --sx-canvas-b: color-mix(in srgb, var(--color-secondary) 14%, transparent);
-  --sx-glass-bg: linear-gradient(
-    162deg,
-    rgba(255, 255, 255, 0.075) 0%,
-    rgba(255, 255, 255, 0.022) 38%,
-    rgba(6, 5, 14, 0.22) 100%
-  ), color-mix(in srgb, var(--color-surface-container) 70%, rgba(12, 10, 24, 0.58));
-  --sx-glass-bg-high: linear-gradient(
-    162deg,
-    rgba(255, 255, 255, 0.105) 0%,
-    rgba(255, 255, 255, 0.032) 45%,
-    rgba(8, 6, 18, 0.18) 100%
-  ), color-mix(in srgb, var(--color-surface-container-high) 72%, rgba(20, 16, 34, 0.56));
-  --sx-glass-well: color-mix(in srgb, var(--color-background) 62%, rgba(10, 8, 20, 0.72));
-  --sx-glass-border: rgba(255, 255, 255, 0.115);
-  --sx-glass-border-hover: color-mix(in srgb, var(--color-primary) 48%, rgba(255, 255, 255, 0.24));
+  --sx-orb-a: color-mix(in srgb, var(--color-primary) 52%, #5b21b6);
+  --sx-orb-b: color-mix(in srgb, var(--color-secondary) 44%, #38bdf8);
+  --sx-orb-c: color-mix(in srgb, var(--color-primary) 38%, #ec4899);
+  --sx-glass-bg:
+    linear-gradient(
+      152deg,
+      rgba(255, 255, 255, 0.125) 0%,
+      rgba(255, 255, 255, 0.032) 34%,
+      rgba(12, 9, 24, 0.16) 72%,
+      rgba(255, 255, 255, 0.035) 100%
+    ),
+    color-mix(in srgb, var(--color-surface-container) 44%, rgba(12, 10, 24, 0.44));
+  --sx-glass-bg-high:
+    linear-gradient(
+      155deg,
+      rgba(255, 255, 255, 0.16) 0%,
+      rgba(255, 255, 255, 0.045) 42%,
+      rgba(12, 9, 24, 0.18) 100%
+    ),
+    color-mix(in srgb, var(--color-surface-container-high) 52%, rgba(20, 16, 36, 0.46));
+  --sx-glass-well: color-mix(in srgb, var(--color-background) 56%, rgba(8, 6, 18, 0.64));
+  --sx-glass-border: rgba(255, 255, 255, 0.145);
+  --sx-glass-border-hover: color-mix(in srgb, var(--color-secondary) 58%, rgba(255, 255, 255, 0.34));
   --sx-glass-rim:
-    inset 0 1px 0 rgba(255, 255, 255, 0.15),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.36);
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.42),
+    inset 0 0 26px color-mix(in srgb, var(--color-primary) 8%, transparent);
   --sx-glass-shadow:
-    0 16px 38px -22px rgba(0, 0, 0, 0.92),
-    0 3px 10px -3px rgba(0, 0, 0, 0.45);
+    0 24px 48px -22px rgba(0, 0, 0, 0.92),
+    0 4px 14px -4px rgba(0, 0, 0, 0.52);
   --sx-glass-shadow-hover:
-    0 22px 44px -20px rgba(0, 0, 0, 0.96),
-    0 6px 20px -10px color-mix(in srgb, var(--color-primary) 34%, transparent);
-  --sx-dock-bg: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.095) 0%,
-    rgba(255, 255, 255, 0.025) 100%
-  ), color-mix(in srgb, var(--color-surface-container) 74%, rgba(8, 7, 18, 0.76));
-  --sx-specular: rgba(255, 255, 255, 0.14);
+    0 28px 54px -20px rgba(0, 0, 0, 0.96),
+    0 10px 28px -10px color-mix(in srgb, var(--color-primary) 46%, transparent);
+  --sx-dock-bg:
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.14) 0%,
+      rgba(255, 255, 255, 0.04) 48%,
+      rgba(8, 6, 18, 0.24) 100%
+    ),
+    color-mix(in srgb, var(--color-surface-container) 54%, rgba(10, 8, 22, 0.64));
+  --sx-specular: rgba(255, 255, 255, 0.2);
+  --sx-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --sx-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html[data-fx-accent="aqua"] {
+  --sx-orb-a: #06b6d4;
+  --sx-orb-b: #3b82f6;
+  --sx-orb-c: #22d3ee;
+}
+html[data-fx-accent="emerald"] {
+  --sx-orb-a: #10b981;
+  --sx-orb-b: #06b6d4;
+  --sx-orb-c: #34d399;
+}
+html[data-fx-accent="sunset"] {
+  --sx-orb-a: #f97316;
+  --sx-orb-b: #ec4899;
+  --sx-orb-c: #f59e0b;
 }
 
 html[data-fx-accent="white"] {
-  --sx-canvas-a: rgba(99, 102, 241, 0.08);
-  --sx-canvas-b: rgba(14, 165, 233, 0.07);
+  --sx-orb-a: rgba(124, 58, 237, 0.24);
+  --sx-orb-b: rgba(14, 165, 233, 0.22);
+  --sx-orb-c: rgba(236, 72, 153, 0.14);
   --sx-glass-bg: linear-gradient(
-    165deg,
-    rgba(255, 255, 255, 0.92) 0%,
-    rgba(255, 255, 255, 0.74) 100%
+    155deg,
+    rgba(255, 255, 255, 0.82) 0%,
+    rgba(255, 255, 255, 0.56) 100%
   );
   --sx-glass-bg-high: linear-gradient(
-    165deg,
-    rgba(255, 255, 255, 0.86) 0%,
-    rgba(236, 240, 248, 0.78) 100%
+    155deg,
+    rgba(255, 255, 255, 0.88) 0%,
+    rgba(238, 242, 250, 0.68) 100%
   );
-  --sx-glass-well: rgba(239, 243, 249, 0.82);
-  --sx-glass-border: rgba(15, 23, 42, 0.09);
+  --sx-glass-well: rgba(232, 238, 248, 0.72);
+  --sx-glass-border: rgba(15, 23, 42, 0.095);
   --sx-glass-border-hover: rgba(15, 23, 42, 0.24);
   --sx-glass-rim:
-    inset 0 1px 0 rgba(255, 255, 255, 0.98),
-    inset 0 -1px 0 rgba(15, 23, 42, 0.04);
+    inset 0 1.25px 0 rgba(255, 255, 255, 0.98),
+    inset 0 -1px 0 rgba(15, 23, 42, 0.045),
+    inset 0 0 20px rgba(255, 255, 255, 0.45);
   --sx-glass-shadow:
-    0 14px 32px -20px rgba(15, 23, 42, 0.22),
-    0 2px 6px -1px rgba(15, 23, 42, 0.07);
+    0 18px 38px -20px rgba(15, 23, 42, 0.22),
+    0 3px 10px -2px rgba(15, 23, 42, 0.07);
   --sx-glass-shadow-hover:
-    0 18px 38px -18px rgba(15, 23, 42, 0.28),
-    0 4px 12px -4px rgba(15, 23, 42, 0.10);
+    0 24px 44px -18px rgba(15, 23, 42, 0.28),
+    0 6px 16px -4px rgba(15, 23, 42, 0.11);
   --sx-dock-bg: linear-gradient(
     180deg,
-    rgba(255, 255, 255, 0.92) 0%,
-    rgba(245, 247, 251, 0.82) 100%
+    rgba(255, 255, 255, 0.86) 0%,
+    rgba(244, 247, 253, 0.72) 100%
   );
-  --sx-specular: rgba(255, 255, 255, 0.75);
+  --sx-specular: rgba(99, 102, 241, 0.11);
 }
 
-/* Layered atmospheric canvas so glass surfaces refract real tonal depth */
+/* ---------- 1. Living Volumetric Aurora Stage (behind frosted glass) ---------- */
+@keyframes sx-orb-drift-1 {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50%      { transform: translate3d(-28px, 34px, 0) scale(1.12); }
+}
+@keyframes sx-orb-drift-2 {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50%      { transform: translate3d(34px, -28px, 0) scale(1.1); }
+}
+@keyframes sx-orb-drift-3 {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50%      { transform: translate3d(-22px, -32px, 0) scale(1.08); }
+}
+@keyframes sx-btn-gleam {
+  0%        { transform: translateX(-140%) skewX(-24deg); opacity: 0; }
+  12%       { opacity: 0.75; }
+  36%       { transform: translateX(240%) skewX(-24deg); opacity: 0; }
+  100%      { transform: translateX(240%) skewX(-24deg); opacity: 0; }
+}
+@keyframes sx-card-idle-gleam {
+  0%        { transform: translateX(-55%) translateY(-10%) rotate(12deg); opacity: 0.2; }
+  22%       { opacity: 0.62; }
+  44%       { transform: translateX(65%) translateY(10%) rotate(12deg); opacity: 0.2; }
+  100%      { transform: translateX(65%) translateY(10%) rotate(12deg); opacity: 0.2; }
+}
+@keyframes sx-radar-pulse {
+  0%   { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.72); }
+  70%  { box-shadow: 0 0 0 7px rgba(52, 211, 153, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
+}
+@keyframes sx-plasma-flow {
+  0%   { background-position: 0% 50%; }
+  100% { background-position: 200% 50%; }
+}
+
+.sx-atmosphere {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  contain: strict;
+}
+.sx-atmosphere .sx-beam {
+  position: absolute;
+  top: -18%;
+  left: 50%;
+  width: min(640px, 145vw);
+  height: 52vh;
+  transform: translateX(-50%);
+  background: conic-gradient(
+    from 180deg at 50% 0%,
+    transparent 125deg,
+    color-mix(in srgb, var(--sx-orb-a) 36%, transparent) 162deg,
+    color-mix(in srgb, var(--sx-orb-b) 28%, transparent) 196deg,
+    transparent 235deg
+  );
+  filter: blur(42px);
+  opacity: 0.85;
+}
+.sx-atmosphere .sx-orb {
+  position: absolute;
+  border-radius: 999px;
+  filter: blur(68px);
+  will-change: transform;
+}
+.sx-atmosphere .sx-orb-1 {
+  top: -90px;
+  right: -70px;
+  width: 340px;
+  height: 340px;
+  background: radial-gradient(circle, var(--sx-orb-a) 0%, transparent 70%);
+  opacity: 0.62;
+  animation: sx-orb-drift-1 17s ease-in-out infinite;
+}
+.sx-atmosphere .sx-orb-2 {
+  top: 28%;
+  left: -110px;
+  width: 310px;
+  height: 310px;
+  background: radial-gradient(circle, var(--sx-orb-b) 0%, transparent 72%);
+  opacity: 0.42;
+  animation: sx-orb-drift-2 22s ease-in-out infinite;
+}
+.sx-atmosphere .sx-orb-3 {
+  bottom: -80px;
+  right: -40px;
+  width: 320px;
+  height: 320px;
+  background: radial-gradient(circle, var(--sx-orb-c) 0%, transparent 72%);
+  opacity: 0.44;
+  animation: sx-orb-drift-3 26s ease-in-out infinite;
+}
+.sx-atmosphere .sx-horizon {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 440px;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.16) 1px, transparent 1px);
+  background-size: 22px 22px;
+  opacity: 0.36;
+  -webkit-mask-image: radial-gradient(ellipse 90% 72% at 50% 8%, #000 10%, transparent 76%);
+  mask-image: radial-gradient(ellipse 90% 72% at 50% 8%, #000 10%, transparent 76%);
+}
+.sx-atmosphere .sx-grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.036;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  mix-blend-mode: overlay;
+}
+html[data-fx-accent="white"] .sx-atmosphere .sx-orb-1 { opacity: 0.9; }
+html[data-fx-accent="white"] .sx-atmosphere .sx-orb-2 { opacity: 0.85; }
+html[data-fx-accent="white"] .sx-atmosphere .sx-orb-3 { opacity: 0.72; }
+html[data-fx-accent="white"] .sx-atmosphere .sx-horizon {
+  background-image: radial-gradient(rgba(15, 23, 42, 0.14) 1px, transparent 1px);
+  opacity: 0.32;
+}
+html[data-fx-accent="white"] .sx-atmosphere .sx-grain { opacity: 0.02; }
+
 body {
-  background:
-    radial-gradient(105% 42% at 88% -4%, var(--sx-canvas-a) 0%, transparent 66%),
-    radial-gradient(85% 38% at 10% 34%, var(--sx-canvas-b) 0%, transparent 68%),
-    radial-gradient(95% 45% at 72% 92%, color-mix(in srgb, var(--color-primary) 13%, transparent) 0%, transparent 70%),
-    var(--color-background, #09080f) !important;
+  background: linear-gradient(180deg, #0b0915 0%, #07060d 55%, #0a0814 100%) !important;
   background-attachment: fixed !important;
   caret-color: var(--color-primary);
 }
-
 html[data-fx-accent="white"] body {
-  background:
-    radial-gradient(100% 42% at 85% -6%, rgba(124, 58, 237, 0.08) 0%, transparent 66%),
-    radial-gradient(90% 40% at 12% 38%, rgba(6, 182, 212, 0.07) 0%, transparent 68%),
-    linear-gradient(180deg, #f3f5fa 0%, #eaedf5 52%, #f4f6fb 100%) !important;
+  background: linear-gradient(180deg, #f0f4fc 0%, #e7edf8 52%, #f2f5fb 100%) !important;
   background-attachment: fixed !important;
 }
-
-/* Allow the deep ambient canvas to breathe smoothly behind glass cards */
+#app.app-shell {
+  position: relative;
+  z-index: 1;
+}
 #app .view > div[class*="bg-gradient-to-b"] {
-  background-image: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--color-primary) 12%, transparent) 0%,
-    transparent 34%,
-    transparent 100%
-  ) !important;
+  background-image: none !important;
   background-color: transparent !important;
 }
 
-/* Refined browser chrome details */
+/* Scrollbar & cursor baseline */
 html {
   scrollbar-width: thin;
-  scrollbar-color: color-mix(in srgb, var(--color-primary) 35%, var(--color-outline-variant)) transparent;
+  scrollbar-color: color-mix(in srgb, var(--color-primary) 42%, transparent) transparent;
 }
-::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar { width: 5px; height: 5px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb {
-  background: color-mix(in srgb, var(--color-primary) 34%, var(--color-outline-variant));
+  background: color-mix(in srgb, var(--color-primary) 40%, rgba(255, 255, 255, 0.16));
   border-radius: 999px;
 }
-
-/* Cursor & native affordance baseline (R-39) */
 #app :where(a[href], button:not(:disabled), summary, select, label[for], [role="button"], [role="tab"], [role="link"]) {
   cursor: pointer;
 }
-#app :where(button:disabled, [aria-disabled="true"]) {
-  cursor: not-allowed;
+#app :where(button:disabled, [aria-disabled="true"]) { cursor: not-allowed; }
+
+/* ---------- 2. Flagship 3D SenXify Titanium-Crystal Wallet Card ---------- */
+#app .wallet-card-3d {
+  --wc-radius: clamp(18px, 4.8vw, 22px);
+}
+#app .wallet-card-3d .wc-shadow {
+  inset: 16% 6% -12% 6%;
+  background:
+    radial-gradient(ellipse at 50% 56%, color-mix(in srgb, var(--wc-accent) 46%, rgba(0, 0, 0, 0.94)) 0%, rgba(0, 0, 0, 0.6) 46%, transparent 74%);
+  filter: blur(22px);
+  opacity: 0.95;
+}
+html[data-fx-accent="white"] #app .wallet-card-3d .wc-shadow {
+  background:
+    radial-gradient(ellipse at 50% 56%, color-mix(in srgb, var(--wc-base-1) 52%, rgba(15, 23, 42, 0.55)) 0%, transparent 74%);
+  opacity: 0.68;
+}
+#app .wallet-card-3d .wc-face {
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.52);
+}
+#app .wallet-card-3d .wc-holo {
+  position: absolute;
+  inset: -18%;
+  z-index: 4;
+  pointer-events: none;
+  mix-blend-mode: color-dodge;
+  opacity: 0.42;
+  background:
+    radial-gradient(
+      62% 52% at calc(50% + var(--px, 0) * 34%) calc(42% + var(--py, 0) * 28%),
+      rgba(255, 255, 255, 0.45) 0%,
+      color-mix(in srgb, var(--wc-accent) 55%, #38bdf8) 28%,
+      color-mix(in srgb, var(--wc-accent-2) 38%, #f472b6) 52%,
+      transparent 72%
+    );
+  transition: opacity 220ms ease;
+}
+#app .wallet-card-3d.is-live .wc-holo { opacity: 0.72; }
+#app .wallet-card-3d .wc-sheen {
+  background: linear-gradient(
+    114deg,
+    transparent 30%,
+    rgba(255, 255, 255, 0.08) 38%,
+    rgba(255, 255, 255, 0.34) 44%,
+    rgba(255, 255, 255, 0.06) 50%,
+    transparent 58%
+  );
+  transform: translate3d(calc(var(--px, 0) * 28%), calc(var(--py, 0) * 18%), 0);
+  animation: sx-card-idle-gleam 8.5s ease-in-out infinite;
+}
+#app .wallet-card-3d.is-live .wc-sheen {
+  animation: none;
+  opacity: 0.82;
+}
+#app .wallet-card-3d .wc-rim {
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.65),
+    inset 0 -1.5px 0 rgba(0, 0, 0, 0.62),
+    inset 1.2px 0 0 rgba(255, 255, 255, 0.24),
+    inset -1.2px 0 0 rgba(0, 0, 0, 0.4),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.16),
+    inset 0 14px 24px -14px rgba(255, 255, 255, 0.42);
+}
+#app .wc-chip-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+#app .wc-nfc {
+  width: clamp(14px, 4vw, 17px);
+  height: clamp(14px, 4vw, 17px);
+  color: rgba(255, 255, 255, 0.8);
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.45));
+}
+#app .wc-vmark {
+  filter:
+    drop-shadow(0 2px 3px rgba(0, 0, 0, 0.55))
+    drop-shadow(0 0 12px color-mix(in srgb, var(--wc-accent) 65%, rgba(255, 255, 255, 0.35)));
+}
+#app .wc-owner {
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  padding-top: 0;
+}
+#app .wc-owner-brand {
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  font-size: clamp(7px, 1.9vw, 8.5px);
+  letter-spacing: 0.22em;
+  color: rgba(255, 255, 255, 0.94);
+}
+#app .wc-balance {
+  font-size: clamp(19px, 5.6vw, 25px);
+  letter-spacing: -0.02em;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.65), 0 0 20px color-mix(in srgb, var(--wc-accent) 45%, transparent);
+}
+#app .wc-balance-label {
+  font-size: clamp(8.5px, 2.3vw, 10px);
+  color: rgba(255, 255, 255, 0.78);
 }
 
-/* Optical Glass Cards & Containers */
+/* ---------- 3. Home Floating Glass Header, Avatar Ring & Live Beacon ---------- */
+#app .sx-home-header {
+  padding: 10px 12px;
+  border-radius: 22px;
+  background: var(--sx-glass-bg);
+  border: 1px solid var(--sx-glass-border);
+  box-shadow: var(--sx-glass-rim), 0 14px 32px -18px rgba(0, 0, 0, 0.78);
+  backdrop-filter: blur(26px) saturate(200%);
+  -webkit-backdrop-filter: blur(26px) saturate(200%);
+}
+html[data-fx-accent="white"] #app .sx-home-header {
+  box-shadow: var(--sx-glass-rim), 0 12px 26px -16px rgba(15, 23, 42, 0.16);
+}
+#app .sx-avatar-orb {
+  background:
+    radial-gradient(110% 110% at 25% 15%, rgba(255, 255, 255, 0.35), transparent 55%),
+    linear-gradient(145deg, var(--color-primary), color-mix(in srgb, var(--color-secondary) 55%, #1e1b4b)) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.36) !important;
+  color: #ffffff !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    0 8px 20px -6px color-mix(in srgb, var(--color-primary) 75%, transparent);
+}
+#app .sx-live-dot {
+  animation: sx-radar-pulse 2.4s ease-out infinite;
+}
+#app .sx-member-pill {
+  border: 1px solid color-mix(in srgb, var(--color-success) 38%, var(--sx-glass-border));
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+#app .sx-icon-orb,
+#app header :is(a.rounded-full.bg-surface-container, button.rounded-full.bg-surface-container) {
+  background: var(--sx-glass-bg-high) !important;
+  border: 1px solid var(--sx-glass-border) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.26),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.28),
+    0 10px 22px -12px rgba(0, 0, 0, 0.78) !important;
+  backdrop-filter: blur(18px) saturate(185%);
+  -webkit-backdrop-filter: blur(18px) saturate(185%);
+  transition: transform 200ms var(--sx-spring), border-color 180ms ease, box-shadow 200ms ease;
+}
+#app .sx-icon-orb:hover,
+#app header :is(a.rounded-full.bg-surface-container, button.rounded-full.bg-surface-container):hover {
+  border-color: var(--sx-glass-border-hover) !important;
+  transform: translateY(-1.5px) scale(1.04);
+}
+
+/* ---------- 4. Multi-Layered Liquid Crystal Glass Cards ---------- */
 #app :is(
   section.bg-surface-container,
   article.bg-surface-container,
@@ -2199,56 +2490,98 @@ html {
   .watch-card
 ) {
   position: relative;
+  isolation: isolate;
   background: var(--sx-glass-bg) !important;
-  border-color: var(--sx-glass-border) !important;
+  border: 1px solid var(--sx-glass-border) !important;
   box-shadow: var(--sx-glass-rim), var(--sx-glass-shadow);
-  backdrop-filter: blur(18px) saturate(150%);
-  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  backdrop-filter: blur(28px) saturate(210%);
+  -webkit-backdrop-filter: blur(28px) saturate(210%);
   transition:
-    transform 190ms cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 180ms ease,
-    box-shadow 220ms ease,
-    background-color 180ms ease;
+    transform 220ms var(--sx-spring),
+    border-color 200ms ease,
+    box-shadow 240ms ease,
+    background-color 200ms ease;
 }
 
-/* Accent-highlighted / featured glass cards */
+/* Crisp top-edge prismatic light catchline on key liquid-glass containers */
+#app :is(
+  section.bg-surface-container,
+  article.bg-surface-container,
+  .sx-active-card,
+  .service-card,
+  .pay-ticket,
+  .account-profile,
+  .account-details
+)::before {
+  content: "";
+  position: absolute;
+  inset: 0 14% auto 14%;
+  height: 1px;
+  pointer-events: none;
+  z-index: 2;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.36) 30%,
+    color-mix(in srgb, var(--color-secondary) 72%, white) 50%,
+    rgba(255, 255, 255, 0.36) 70%,
+    transparent 100%
+  );
+  opacity: 0.78;
+}
+html[data-fx-accent="white"] #app :is(
+  section.bg-surface-container,
+  article.bg-surface-container,
+  .sx-active-card,
+  .service-card,
+  .pay-ticket,
+  .account-profile,
+  .account-details
+)::before {
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 1) 50%, transparent 100%);
+  opacity: 0.95;
+}
+
+/* Featured / Primary-accent glass cards */
 #app :is(section, article, div, a, button)[class*="border-primary"].bg-surface-container {
   background:
-    radial-gradient(125% 95% at 96% 0%, color-mix(in srgb, var(--color-primary) 22%, transparent), transparent 62%),
+    radial-gradient(125% 95% at 96% 0%, color-mix(in srgb, var(--color-primary) 28%, transparent), transparent 60%),
     var(--sx-glass-bg) !important;
-  border-color: color-mix(in srgb, var(--color-primary) 52%, rgba(255, 255, 255, 0.18)) !important;
+  border-color: color-mix(in srgb, var(--color-primary) 58%, rgba(255, 255, 255, 0.24)) !important;
   box-shadow:
-    inset 0 1px 0 color-mix(in srgb, var(--color-secondary) 38%, rgba(255, 255, 255, 0.22)),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.35),
-    0 18px 40px -22px color-mix(in srgb, var(--color-primary) 55%, rgba(0, 0, 0, 0.9)),
-    0 3px 10px -3px rgba(0, 0, 0, 0.4) !important;
+    inset 0 1px 0 color-mix(in srgb, var(--color-secondary) 55%, rgba(255, 255, 255, 0.35)),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.38),
+    0 22px 44px -20px color-mix(in srgb, var(--color-primary) 64%, rgba(0, 0, 0, 0.92)),
+    0 4px 12px -4px rgba(0, 0, 0, 0.45) !important;
 }
 
-/* Semantic border cards (success / warning / error glass frames) */
+/* Semantic glass cards */
 #app :is(section, article)[class*="border-success"].bg-surface-container {
   background:
-    radial-gradient(110% 80% at 50% 0%, color-mix(in srgb, var(--color-success) 20%, transparent), transparent 64%),
+    radial-gradient(110% 85% at 50% 0%, color-mix(in srgb, var(--color-success) 24%, transparent), transparent 64%),
     var(--sx-glass-bg) !important;
-  border-color: color-mix(in srgb, var(--color-success) 48%, rgba(255, 255, 255, 0.14)) !important;
+  border-color: color-mix(in srgb, var(--color-success) 52%, rgba(255, 255, 255, 0.18)) !important;
 }
 #app :is(section, article)[class*="border-warning"].bg-surface-container {
   background:
-    radial-gradient(110% 80% at 90% 0%, color-mix(in srgb, var(--color-warning) 20%, transparent), transparent 64%),
+    radial-gradient(110% 85% at 90% 0%, color-mix(in srgb, var(--color-warning) 24%, transparent), transparent 64%),
     var(--sx-glass-bg) !important;
-  border-color: color-mix(in srgb, var(--color-warning) 50%, rgba(255, 255, 255, 0.14)) !important;
+  border-color: color-mix(in srgb, var(--color-warning) 54%, rgba(255, 255, 255, 0.18)) !important;
 }
 #app :is(section, article)[class*="border-error"].bg-surface-container {
   background:
-    radial-gradient(110% 80% at 50% 0%, color-mix(in srgb, var(--color-error) 18%, transparent), transparent 64%),
+    radial-gradient(110% 85% at 50% 0%, color-mix(in srgb, var(--color-error) 22%, transparent), transparent 64%),
     var(--sx-glass-bg) !important;
-  border-color: color-mix(in srgb, var(--color-error) 48%, rgba(255, 255, 255, 0.14)) !important;
+  border-color: color-mix(in srgb, var(--color-error) 52%, rgba(255, 255, 255, 0.18)) !important;
 }
 
-/* Interactive Glass Cards: tactile hover lift + live pointer specular sheen */
+/* Overflow clipping & real-time pointer prism spotlight */
 #app :is(
   [data-store-product],
   a.bg-surface-container,
   button.bg-surface-container,
+  section.bg-surface-container,
+  article.bg-surface-container,
   .service-card,
   .tx-row,
   .guide-cat,
@@ -2266,7 +2599,12 @@ html {
     [data-store-product],
     a.bg-surface-container,
     button.bg-surface-container,
+    section.bg-surface-container,
+    article.bg-surface-container,
+    .service-card,
+    .tx-row,
     .guide-cat,
+    .faq-item,
     .v2-quick,
     .v2-service-card,
     .account-metric,
@@ -2278,11 +2616,11 @@ html {
     border-radius: inherit;
     pointer-events: none;
     opacity: 0;
-    transition: opacity 220ms ease;
+    transition: opacity 240ms ease;
     background: radial-gradient(
-      240px circle at var(--sx-mx, 50%) var(--sx-my, 0%),
+      260px circle at var(--sx-mx, 50%) var(--sx-my, 0%),
       var(--sx-specular),
-      transparent 65%
+      transparent 66%
     );
   }
   #app :is(
@@ -2297,16 +2635,21 @@ html {
   ):hover {
     border-color: var(--sx-glass-border-hover) !important;
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.24),
-      inset 0 -1px 0 rgba(0, 0, 0, 0.34),
+      inset 0 1px 0 rgba(255, 255, 255, 0.34),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.36),
       var(--sx-glass-shadow-hover);
-    transform: translateY(-1.5px);
+    transform: translateY(-2.5px);
   }
   #app :is(
     [data-store-product],
     a.bg-surface-container,
     button.bg-surface-container,
+    section.bg-surface-container,
+    article.bg-surface-container,
+    .service-card,
+    .tx-row,
     .guide-cat,
+    .faq-item,
     .v2-quick,
     .v2-service-card,
     .account-metric,
@@ -2321,216 +2664,388 @@ html {
   }
 }
 
-/* Header Circular Glass Action Buttons & Pills */
-#app header :is(a.rounded-full.bg-surface-container, button.rounded-full.bg-surface-container) {
-  background: var(--sx-glass-bg-high) !important;
-  border-color: var(--sx-glass-border) !important;
+/* ---------- 5. Chromatic Quick-Action Medallions & Active Service Telemetry ---------- */
+#app .sx-quick-tile {
+  border-radius: 18px !important;
+  padding-block: 14px !important;
+}
+#app .sx-tile-medallion {
+  width: 44px !important;
+  height: 44px !important;
+  border-radius: 14px !important;
+  border: 1px solid rgba(255, 255, 255, 0.22);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.16),
-    0 8px 20px -12px rgba(0, 0, 0, 0.72);
-  backdrop-filter: blur(14px) saturate(145%);
-  -webkit-backdrop-filter: blur(14px) saturate(145%);
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    0 10px 22px -10px rgba(0, 0, 0, 0.72);
+  transition: transform 220ms var(--sx-spring), box-shadow 220ms ease;
 }
-
-/* Tactile Primary Glass Buttons (CTAs) */
-#app :is(button.bg-primary, a.bg-primary, .btn-primary):not(.filter-tab):not(.tx-tab):not(.pay-tab):not([role="tab"]) {
-  position: relative;
-  background-image: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--color-primary) 82%, white) 0%,
-    var(--color-primary) 46%,
-    color-mix(in srgb, var(--color-primary) 80%, black) 100%
-  ) !important;
-  border: 1px solid color-mix(in srgb, var(--color-primary) 62%, rgba(255, 255, 255, 0.34)) !important;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.32),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.24),
-    0 14px 28px -12px color-mix(in srgb, var(--color-primary) 72%, transparent),
-    0 3px 8px -2px rgba(0, 0, 0, 0.36) !important;
-  transition:
-    transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
-    filter 160ms ease,
-    box-shadow 200ms ease,
-    opacity 160ms ease;
+#app .sx-quick-tile:hover .sx-tile-medallion {
+  transform: scale(1.09) translateY(-1px);
 }
-#app :is(button.bg-primary, a.bg-primary, .btn-primary):not(.filter-tab):not(.tx-tab):not(.pay-tab):not([role="tab"]):hover {
-  filter: brightness(1.07);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.4),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.24),
-    0 18px 34px -12px color-mix(in srgb, var(--color-primary) 84%, transparent),
-    0 4px 10px -2px rgba(0, 0, 0, 0.42) !important;
-}
-#app :is(button.bg-primary, a.bg-primary, .btn-primary):not(.filter-tab):not(.tx-tab):not(.pay-tab):not([role="tab"]):active {
-  transform: scale(0.975);
-  filter: brightness(0.97);
-}
-
-/* Insufficient-balance Wallet CTA & Alert */
-#app .sx-alert-insufficient {
-  background: linear-gradient(
-    145deg,
-    color-mix(in srgb, var(--color-error-container) 82%, transparent),
-    color-mix(in srgb, var(--color-error-container) 62%, transparent)
-  ) !important;
-  border: 1px solid color-mix(in srgb, var(--color-error) 46%, transparent) !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  line-height: 1.75;
-}
-#app .sx-glass-notice {
-  background: linear-gradient(
-    145deg,
-    color-mix(in srgb, var(--color-primary-container) 78%, transparent),
-    color-mix(in srgb, var(--color-surface-container-high) 65%, transparent)
-  ) !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
-}
-
-/* Secondary / Ghost Glass Controls & Chips */
-#app :is(button.bg-surface-container-high, a.bg-surface-container-high, .amt-chip.bg-surface-container-high) {
-  background: var(--sx-glass-bg-high) !important;
-  border-color: var(--sx-glass-border) !important;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.11),
-    0 4px 12px -8px rgba(0, 0, 0, 0.65);
-  transition:
-    transform 150ms cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 160ms ease,
-    background-color 160ms ease,
-    box-shadow 180ms ease;
-}
-#app :is(button.bg-surface-container-high, a.bg-surface-container-high, .amt-chip.bg-surface-container-high):hover {
-  border-color: var(--sx-glass-border-hover) !important;
-}
-
-/* Selected / Pressed Glass Chips & Traffic Plan Tiles */
-#app :is(.amt-chip.bg-primary-container, button.bg-primary-container, [data-product-choice][aria-pressed="true"]) {
+#app .sx-quick-buy {
   background:
-    radial-gradient(120% 100% at 90% 0%, color-mix(in srgb, var(--color-primary) 34%, transparent), transparent 66%),
-    color-mix(in srgb, var(--color-primary-container) 82%, rgba(18, 14, 34, 0.5)) !important;
-  border-color: color-mix(in srgb, var(--color-primary) 78%, rgba(255, 255, 255, 0.28)) !important;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.22),
-    0 10px 24px -14px color-mix(in srgb, var(--color-primary) 75%, transparent) !important;
+    radial-gradient(95% 85% at 50% 0%, color-mix(in srgb, var(--color-primary) 26%, transparent) 0%, transparent 70%),
+    var(--sx-glass-bg) !important;
+}
+#app .sx-quick-buy .sx-tile-medallion {
+  background: linear-gradient(145deg, color-mix(in srgb, var(--color-primary) 78%, white), var(--color-primary)) !important;
+  color: #ffffff !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42), 0 10px 22px -8px color-mix(in srgb, var(--color-primary) 80%, transparent);
+}
+#app .sx-quick-services {
+  background:
+    radial-gradient(95% 85% at 50% 0%, rgba(56, 189, 248, 0.22) 0%, transparent 70%),
+    var(--sx-glass-bg) !important;
+}
+#app .sx-quick-services .sx-tile-medallion {
+  background: linear-gradient(145deg, rgba(56, 189, 248, 0.38), rgba(37, 99, 235, 0.36)) !important;
+  color: #7dd3fc !important;
+  border-color: rgba(125, 211, 252, 0.36);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 10px 22px -10px rgba(56, 189, 248, 0.65);
+}
+#app .sx-quick-guide {
+  background:
+    radial-gradient(95% 85% at 50% 0%, rgba(52, 211, 153, 0.20) 0%, transparent 70%),
+    var(--sx-glass-bg) !important;
+}
+#app .sx-quick-guide .sx-tile-medallion {
+  background: linear-gradient(145deg, rgba(52, 211, 153, 0.38), rgba(13, 148, 136, 0.34)) !important;
+  color: #6ee7b7 !important;
+  border-color: rgba(110, 231, 183, 0.36);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 10px 22px -10px rgba(52, 211, 153, 0.62);
+}
+html[data-fx-accent="white"] #app .sx-quick-buy .sx-tile-medallion {
+  background: linear-gradient(145deg, #7c3aed, #5b21b6) !important;
+  color: #ffffff !important;
+}
+html[data-fx-accent="white"] #app .sx-quick-services .sx-tile-medallion {
+  background: linear-gradient(145deg, #0ea5e9, #2563eb) !important;
+  color: #ffffff !important;
+}
+html[data-fx-accent="white"] #app .sx-quick-guide .sx-tile-medallion {
+  background: linear-gradient(145deg, #10b981, #0d9488) !important;
+  color: #ffffff !important;
 }
 
-/* Segmented Tab Bars (Services / History / Duration / Payment State) */
-#app [role="tablist"].bg-surface-container {
-  background: var(--sx-glass-well) !important;
-  border-color: var(--sx-glass-border) !important;
-  box-shadow:
-    inset 0 2px 6px rgba(0, 0, 0, 0.34),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.06);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+/* Active Service Telemetry Card */
+#app .sx-active-card {
+  border-radius: 20px !important;
+  background:
+    radial-gradient(110% 85% at 95% -5%, color-mix(in srgb, var(--color-primary) 24%, transparent), transparent 62%),
+    var(--sx-glass-bg) !important;
 }
-html[data-fx-accent="white"] #app [role="tablist"].bg-surface-container {
-  box-shadow: inset 0 1px 3px rgba(15, 23, 42, 0.08);
+#app .sx-service-orb {
+  border-radius: 13px !important;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--color-primary) 55%, rgba(255, 255, 255, 0.16)), color-mix(in srgb, var(--color-primary) 30%, rgba(15, 12, 32, 0.65))) !important;
+  border: 1px solid color-mix(in srgb, var(--color-secondary) 46%, rgba(255, 255, 255, 0.2));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.36), 0 8px 18px -8px color-mix(in srgb, var(--color-primary) 75%, transparent);
 }
-#app [role="tablist"] > button.bg-primary {
-  background-image: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--color-primary) 86%, white) 0%,
-    var(--color-primary) 100%
-  ) !important;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.28),
-    0 6px 14px -8px color-mix(in srgb, var(--color-primary) 78%, transparent);
+#app .sx-status-pill {
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
 }
-
-/* Recessed Translucent Form Inputs */
-#app :is(input[type="number"], input[type="text"], input[type="search"], input[type="tel"], textarea) {
-  background: var(--sx-glass-well) !important;
-  border-color: var(--sx-glass-border) !important;
-  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.26);
-  transition: border-color 160ms ease, box-shadow 180ms ease, background-color 160ms ease;
-}
-html[data-fx-accent="white"] #app :is(input[type="number"], input[type="text"], input[type="search"], input[type="tel"], textarea) {
-  box-shadow: inset 0 1px 3px rgba(15, 23, 42, 0.07);
-}
-#app :is(input[type="number"], input[type="text"], input[type="search"], input[type="tel"], textarea):focus {
-  border-color: var(--color-primary) !important;
-  box-shadow:
-    inset 0 1px 3px rgba(0, 0, 0, 0.2),
-    0 0 0 3px color-mix(in srgb, var(--color-primary) 26%, transparent) !important;
+#app .sx-status-dot.bg-on-success-container {
+  animation: sx-radar-pulse 2.2s ease-out infinite;
 }
 
-/* Recessed Glass Progress Track & Luminous Fill */
+/* Liquid Plasma Traffic Progress Bars */
+#app .sx-plasma-track,
 #app .bg-surface-container-highest.overflow-hidden.rounded-full {
+  height: 9px !important;
   background: var(--sx-glass-well) !important;
-  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.42);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.5);
 }
+#app .sx-plasma-fill,
 #app .bg-surface-container-highest.overflow-hidden.rounded-full > .bg-primary {
+  position: relative;
   background-image: linear-gradient(
     90deg,
     var(--color-primary) 0%,
-    color-mix(in srgb, var(--color-secondary) 72%, var(--color-primary)) 100%
+    color-mix(in srgb, var(--color-secondary) 86%, white) 50%,
+    var(--color-primary) 100%
   ) !important;
-  box-shadow: 0 0 12px color-mix(in srgb, var(--color-primary) 55%, transparent);
+  background-size: 200% 100%;
+  animation: sx-plasma-flow 4.5s linear infinite;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    0 0 16px color-mix(in srgb, var(--color-primary) 72%, transparent);
+}
+html[data-fx-accent="white"] #app .sx-plasma-fill,
+html[data-fx-accent="white"] #app .bg-surface-container-highest.overflow-hidden.rounded-full > .bg-primary {
+  background-image: linear-gradient(90deg, #4f46e5 0%, #7c3aed 50%, #4f46e5 100%) !important;
 }
 
-/* Floating Liquid-Glass Bottom Dock */
-#app > nav.tabbar {
-  background: var(--sx-dock-bg) !important;
-  border: 1px solid color-mix(in srgb, var(--sx-glass-border) 135%, transparent) !important;
+/* ---------- 6. Luminous Jewel Primary CTAs with Crystal Light Sweep ---------- */
+#app :is(button.bg-primary, a.bg-primary, .btn-primary):not(.filter-tab):not(.tx-tab):not(.pay-tab):not([role="tab"]) {
+  position: relative;
+  overflow: hidden;
+  border-radius: 15px !important;
+  background-image: linear-gradient(
+    165deg,
+    color-mix(in srgb, var(--color-primary) 76%, white) 0%,
+    var(--color-primary) 44%,
+    color-mix(in srgb, var(--color-primary) 76%, #1e1b4b) 100%
+  ) !important;
+  border: 1px solid color-mix(in srgb, var(--color-secondary) 55%, rgba(255, 255, 255, 0.42)) !important;
+  box-shadow:
+    inset 0 1.25px 0 rgba(255, 255, 255, 0.44),
+    inset 0 -1.5px 0 rgba(0, 0, 0, 0.28),
+    0 16px 32px -12px color-mix(in srgb, var(--color-primary) 86%, transparent),
+    0 4px 10px -2px rgba(0, 0, 0, 0.42) !important;
+  transition:
+    transform 190ms var(--sx-spring),
+    filter 160ms ease,
+    box-shadow 220ms ease,
+    opacity 160ms ease;
+}
+#app :is(button.bg-primary, a.bg-primary, .btn-primary):not(.filter-tab):not(.tx-tab):not(.pay-tab):not([role="tab"])::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 44%;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.34) 50%,
+    transparent 100%
+  );
+  animation: sx-btn-gleam 5.4s ease-in-out infinite;
+}
+#app :is(button.bg-primary, a.bg-primary, .btn-primary):not(.filter-tab):not(.tx-tab):not(.pay-tab):not([role="tab"]):hover {
+  filter: brightness(1.09);
+  transform: translateY(-1.5px);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.54),
+    inset 0 -1.5px 0 rgba(0, 0, 0, 0.28),
+    0 22px 40px -12px color-mix(in srgb, var(--color-primary) 94%, transparent),
+    0 6px 14px -3px rgba(0, 0, 0, 0.48) !important;
+}
+#app :is(button.bg-primary, a.bg-primary, .btn-primary):not(.filter-tab):not(.tx-tab):not(.pay-tab):not([role="tab"]):active {
+  transform: scale(0.968);
+  filter: brightness(0.96);
+}
+
+/* Insufficient-balance Ruby Crystal Alert & Wallet Shortfall Notice */
+#app .sx-alert-insufficient {
+  background:
+    radial-gradient(120% 100% at 92% 0%, rgba(239, 68, 68, 0.28), transparent 64%),
+    color-mix(in srgb, var(--color-error-container) 76%, rgba(28, 6, 12, 0.52)) !important;
+  border: 1px solid color-mix(in srgb, var(--color-error) 56%, rgba(255, 255, 255, 0.14)) !important;
+  border-radius: 14px !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 12px 26px -16px rgba(220, 38, 38, 0.72);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  line-height: 1.75;
+}
+#app .sx-glass-notice {
+  background:
+    radial-gradient(120% 100% at 95% 0%, color-mix(in srgb, var(--color-primary) 34%, transparent), transparent 64%),
+    color-mix(in srgb, var(--color-primary-container) 62%, rgba(16, 12, 32, 0.48)) !important;
+  border-radius: 14px !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+/* Secondary Glass Controls & Tactile Keycap Chips */
+#app :is(button.bg-surface-container-high, a.bg-surface-container-high, .amt-chip.bg-surface-container-high) {
+  background: var(--sx-glass-bg-high) !important;
+  border: 1px solid var(--sx-glass-border) !important;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.2),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.32),
-    0 24px 52px -16px rgba(0, 0, 0, 0.94),
-    0 6px 16px -6px rgba(0, 0, 0, 0.55) !important;
-  backdrop-filter: blur(24px) saturate(180%) !important;
-  -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
+    inset 0 -1px 0 rgba(0, 0, 0, 0.3),
+    0 8px 18px -12px rgba(0, 0, 0, 0.72);
+  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  transition: transform 180ms var(--sx-spring), border-color 160ms ease, box-shadow 180ms ease;
 }
-html[data-fx-accent="white"] #app > nav.tabbar {
+#app :is(button.bg-surface-container-high, a.bg-surface-container-high, .amt-chip.bg-surface-container-high):hover {
+  border-color: var(--sx-glass-border-hover) !important;
+  transform: translateY(-1px);
+}
+#app :is(button.bg-surface-container-high, a.bg-surface-container-high, .amt-chip.bg-surface-container-high):active {
+  transform: scale(0.96);
+}
+
+/* Selected / Lit Crystal Chips & Plan Tiles */
+#app :is(.amt-chip.bg-primary-container, button.bg-primary-container, [data-product-choice][aria-pressed="true"]) {
+  background:
+    radial-gradient(120% 100% at 90% 0%, color-mix(in srgb, var(--color-primary) 42%, transparent), transparent 64%),
+    color-mix(in srgb, var(--color-primary-container) 74%, rgba(20, 14, 40, 0.54)) !important;
+  border-color: color-mix(in srgb, var(--color-secondary) 72%, rgba(255, 255, 255, 0.34)) !important;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.98),
-    0 18px 40px -18px rgba(15, 23, 42, 0.22),
-    0 2px 8px -2px rgba(15, 23, 42, 0.08) !important;
+    inset 0 1px 0 rgba(255, 255, 255, 0.32),
+    0 12px 28px -12px color-mix(in srgb, var(--color-primary) 82%, transparent) !important;
 }
-#app > nav.tabbar .tab.is-active {
+
+/* Recessed Smoked-Glass Segmented Tab Bars */
+#app [role="tablist"].bg-surface-container {
+  border-radius: 16px !important;
+  padding: 5px !important;
+  background: var(--sx-glass-well) !important;
+  border: 1px solid var(--sx-glass-border) !important;
+  box-shadow:
+    inset 0 2px 8px rgba(0, 0, 0, 0.45),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.09);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+}
+html[data-fx-accent="white"] #app [role="tablist"].bg-surface-container {
+  box-shadow: inset 0 1px 4px rgba(15, 23, 42, 0.09);
+}
+#app [role="tablist"] > button.bg-primary {
+  border-radius: 11px !important;
   background-image: linear-gradient(
     180deg,
-    color-mix(in srgb, var(--color-primary) 86%, white) 0%,
+    color-mix(in srgb, var(--color-primary) 82%, white) 0%,
     var(--color-primary) 100%
   ) !important;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.32),
-    0 10px 22px -8px color-mix(in srgb, var(--color-primary) 78%, transparent) !important;
+    inset 0 1px 0 rgba(255, 255, 255, 0.38),
+    0 8px 18px -8px color-mix(in srgb, var(--color-primary) 85%, transparent);
 }
 
-/* Frosted Glass Theme Sheet & Floating Toasts */
-.v2-theme-overlay > .v2-theme-sheet {
-  background: var(--sx-dock-bg) !important;
-  border-color: var(--sx-glass-border) !important;
+/* Deep Recessed Crystal Inputs */
+#app :is(input[type="number"], input[type="text"], input[type="search"], input[type="tel"], textarea) {
+  border-radius: 14px !important;
+  background: var(--sx-glass-well) !important;
+  border: 1px solid var(--sx-glass-border) !important;
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.36);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  transition: border-color 180ms ease, box-shadow 200ms ease, background-color 180ms ease;
+}
+html[data-fx-accent="white"] #app :is(input[type="number"], input[type="text"], input[type="search"], input[type="tel"], textarea) {
+  box-shadow: inset 0 1px 4px rgba(15, 23, 42, 0.08);
+}
+#app :is(input[type="number"], input[type="text"], input[type="search"], input[type="tel"], textarea):focus {
+  border-color: color-mix(in srgb, var(--color-secondary) 75%, var(--color-primary)) !important;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.2),
-    0 -24px 60px rgba(0, 0, 0, 0.65) !important;
-  backdrop-filter: blur(26px) saturate(175%);
-  -webkit-backdrop-filter: blur(26px) saturate(175%);
+    inset 0 1px 3px rgba(0, 0, 0, 0.22),
+    0 0 0 3.5px color-mix(in srgb, var(--color-primary) 32%, transparent) !important;
+}
+
+/* ---------- 7. Apple iOS 26 Floating Liquid-Crystal Bottom Dock ---------- */
+#app > nav.tabbar {
+  border-radius: 28px !important;
+  padding: 6px !important;
+  background: var(--sx-dock-bg) !important;
+  border: 1px solid rgba(255, 255, 255, 0.19) !important;
+  box-shadow:
+    inset 0 1.25px 0 rgba(255, 255, 255, 0.36),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.42),
+    0 28px 60px -14px rgba(0, 0, 0, 0.96),
+    0 8px 22px -6px color-mix(in srgb, var(--color-primary) 26%, rgba(0, 0, 0, 0.65)) !important;
+  backdrop-filter: blur(34px) saturate(230%) !important;
+  -webkit-backdrop-filter: blur(34px) saturate(230%) !important;
+  overflow: hidden;
+}
+#app > nav.tabbar::before {
+  content: "";
+  position: absolute;
+  inset: 0 12% auto 12%;
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.62), transparent);
+}
+html[data-fx-accent="white"] #app > nav.tabbar {
+  border-color: rgba(15, 23, 42, 0.1) !important;
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 1),
+    0 22px 46px -16px rgba(15, 23, 42, 0.24),
+    0 4px 12px -3px rgba(15, 23, 42, 0.08) !important;
+}
+#app > nav.tabbar .tab {
+  position: relative;
+  border-radius: 21px !important;
+  padding: 8px 4px !important;
+  transition:
+    background-color 220ms var(--sx-ease),
+    color 200ms ease,
+    box-shadow 240ms ease,
+    transform 200ms var(--sx-spring) !important;
+}
+#app > nav.tabbar .tab .material-symbols-outlined {
+  font-size: 20px !important;
+  transition: transform 220ms var(--sx-spring);
+}
+#app > nav.tabbar .tab .tab-label {
+  font-size: 11px !important;
+  font-weight: 600 !important;
+}
+#app > nav.tabbar .tab.is-active {
+  background-image: linear-gradient(
+    165deg,
+    color-mix(in srgb, var(--color-primary) 78%, white) 0%,
+    var(--color-primary) 52%,
+    color-mix(in srgb, var(--color-primary) 78%, #1e1b4b) 100%
+  ) !important;
+  color: var(--color-on-primary) !important;
+  box-shadow:
+    inset 0 1.25px 0 rgba(255, 255, 255, 0.48),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.24),
+    0 12px 26px -6px color-mix(in srgb, var(--color-primary) 90%, transparent) !important;
+}
+#app > nav.tabbar .tab.is-active .material-symbols-outlined {
+  transform: translateY(-1px) scale(1.08);
+}
+
+/* ---------- 8. Frosted Liquid-Glass Theme Sheet, Toasts & Version Pill ---------- */
+.v2-theme-overlay > .v2-theme-sheet {
+  border-radius: 28px 28px 0 0 !important;
+  background: var(--sx-dock-bg) !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.24) !important;
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.34),
+    0 -28px 68px rgba(0, 0, 0, 0.72) !important;
+  backdrop-filter: blur(36px) saturate(225%);
+  -webkit-backdrop-filter: blur(36px) saturate(225%);
+}
+.v2-theme-sheet .theme-opt > span:first-child,
+.v2-theme-sheet .card-opt > span:first-child {
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.45),
+    0 10px 22px -10px rgba(0, 0, 0, 0.7);
 }
 #app #referralToast,
 #app #copyToast {
+  border-radius: 16px !important;
   background: var(--sx-dock-bg) !important;
-  backdrop-filter: blur(20px) saturate(165%);
-  -webkit-backdrop-filter: blur(20px) saturate(165%);
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+  backdrop-filter: blur(28px) saturate(200%);
+  -webkit-backdrop-filter: blur(28px) saturate(200%);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.18),
-    0 18px 36px -14px rgba(0, 0, 0, 0.85);
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 20px 42px -14px rgba(0, 0, 0, 0.88);
 }
-
-/* Subtle Version Pill (Guide Footer) */
 #app .sx-version-pill {
   display: inline-flex;
   align-items: center;
-  padding: 4px 12px;
+  padding: 5px 14px;
   border-radius: 999px;
   background: var(--sx-glass-well);
   border: 1px solid var(--sx-glass-border);
-  letter-spacing: 0.04em;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  letter-spacing: 0.05em;
 }
 
 /* Reduced motion safety */
 @media (prefers-reduced-motion: reduce) {
+  .sx-atmosphere .sx-orb,
+  #app .wallet-card-3d .wc-sheen,
+  #app .sx-live-dot,
+  #app .sx-status-dot.bg-on-success-container,
+  #app .sx-plasma-fill,
+  #app .bg-surface-container-highest.overflow-hidden.rounded-full > .bg-primary,
+  #app :is(button.bg-primary, a.bg-primary, .btn-primary):not(.filter-tab):not(.tx-tab):not(.pay-tab):not([role="tab"])::after {
+    animation: none !important;
+  }
   #app :is(
     [data-store-product],
     a.bg-surface-container,
@@ -2539,7 +3054,8 @@ html[data-fx-accent="white"] #app > nav.tabbar {
     .v2-quick,
     .v2-service-card,
     .account-metric,
-    .account-shortcut
+    .account-shortcut,
+    .sx-icon-orb
   ):hover {
     transform: none !important;
   }
