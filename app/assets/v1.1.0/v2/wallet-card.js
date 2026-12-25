@@ -144,7 +144,7 @@ export function bindWalletCard(scope) {
         try { reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (_) { }
         if (reduced) return;
 
-        const MAX_TILT = 13;
+        const MAX_TILT = 21;
         const cur = { x: 0, y: 0, px: 0, py: 0, lift: 0 };
         const tgt = { x: 0, y: 0, px: 0, py: 0, lift: 0 };
         let raf = 0;
@@ -152,9 +152,9 @@ export function bindWalletCard(scope) {
         const paint = () => {
             card.style.setProperty('--ry', `${(cur.x * MAX_TILT).toFixed(2)}deg`);
             card.style.setProperty('--rx', `${(-cur.y * MAX_TILT).toFixed(2)}deg`);
-            card.style.setProperty('--sc', (1 + cur.lift * 0.026).toFixed(4));
-            card.style.setProperty('--px', cur.px.toFixed(3));
-            card.style.setProperty('--py', cur.py.toFixed(3));
+            card.style.setProperty('--sc', (1 + cur.lift * 0.036).toFixed(4));
+            card.style.setProperty('--px', (cur.px * 1.25).toFixed(3));
+            card.style.setProperty('--py', (cur.py * 1.25).toFixed(3));
         };
 
         const tick = () => {
@@ -162,7 +162,7 @@ export function bindWalletCard(scope) {
             for (const key of ['x', 'y', 'px', 'py', 'lift']) {
                 const delta = tgt[key] - cur[key];
                 if (Math.abs(delta) > 0.001) {
-                    cur[key] += delta * 0.16;
+                    cur[key] += delta * 0.30;
                     moving = true;
                 } else {
                     cur[key] = tgt[key];

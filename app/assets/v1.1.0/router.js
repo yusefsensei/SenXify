@@ -407,6 +407,9 @@ async function dispatch() {
     document.querySelectorAll('.tab').forEach((t) => {
         const isActive = matched && t.dataset.route === matched.key;
         t.classList.toggle('is-active', !!isActive);
+        if (t.parentElement && t.parentElement.tagName === 'LI') {
+            t.parentElement.classList.toggle('is-active-tab', !!isActive);
+        }
     });
 
     const shell = document.getElementById('app');
