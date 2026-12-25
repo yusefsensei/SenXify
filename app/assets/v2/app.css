@@ -1040,7 +1040,8 @@ input::placeholder, textarea::placeholder { color: color-mix(in srgb, var(--text
     inset: -40%;
     z-index: 6;
     pointer-events: none;
-    opacity: .42;
+    mix-blend-mode: screen;
+    opacity: .5;
     background: linear-gradient(112deg, transparent 34%, rgba(255, 255, 255, .18) 43%, rgba(255, 255, 255, .04) 49%, transparent 58%);
 }
 

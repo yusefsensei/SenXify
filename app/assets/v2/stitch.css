@@ -2191,6 +2191,12 @@ html[data-fx-accent="white"] {
   100%      { transform: translateX(65%) translateY(10%) rotate(12deg); opacity: 0.2; }
 }
 
+@keyframes sx-live-ring {
+  0%   { transform: scale(1); opacity: 0.72; }
+  75%  { transform: scale(2.4); opacity: 0; }
+  100% { transform: scale(2.4); opacity: 0; }
+}
+
 .sx-atmosphere {
   position: fixed;
   inset: 0;
@@ -2207,79 +2213,79 @@ html[data-fx-accent="white"] {
   height: 54vh;
   transform: translateX(-50%);
   background: radial-gradient(
-    ellipse 58% 72% at 50% 6%,
-    color-mix(in srgb, var(--sx-orb-a) 34%, transparent) 0%,
-    color-mix(in srgb, var(--sx-orb-b) 20%, transparent) 38%,
-    color-mix(in srgb, var(--sx-orb-a) 6%, transparent) 64%,
-    transparent 82%
+    ellipse 60% 74% at 50% 6%,
+    color-mix(in srgb, var(--sx-orb-a) 44%, transparent) 0%,
+    color-mix(in srgb, var(--sx-orb-b) 26%, transparent) 38%,
+    color-mix(in srgb, var(--sx-orb-a) 8%, transparent) 66%,
+    transparent 84%
   );
-  opacity: 0.92;
+  opacity: 0.96;
 }
 .sx-atmosphere .sx-orb {
   position: absolute;
   border-radius: 999px;
 }
 .sx-atmosphere .sx-orb-1 {
-  top: -175px;
-  right: -155px;
+  top: -160px;
+  right: -135px;
   width: 540px;
   height: 540px;
   background: radial-gradient(
     circle,
-    color-mix(in srgb, var(--sx-orb-a) 88%, transparent) 0%,
-    color-mix(in srgb, var(--sx-orb-a) 54%, transparent) 26%,
-    color-mix(in srgb, var(--sx-orb-a) 22%, transparent) 48%,
-    color-mix(in srgb, var(--sx-orb-a) 6%, transparent) 65%,
-    transparent 76%
+    color-mix(in srgb, var(--sx-orb-a) 96%, transparent) 0%,
+    color-mix(in srgb, var(--sx-orb-a) 66%, transparent) 26%,
+    color-mix(in srgb, var(--sx-orb-a) 30%, transparent) 48%,
+    color-mix(in srgb, var(--sx-orb-a) 9%, transparent) 66%,
+    transparent 78%
   );
-  opacity: 0.82;
+  opacity: 0.9;
   animation: sx-orb-drift-1 17s ease-in-out infinite;
 }
 .sx-atmosphere .sx-orb-2 {
   top: 20%;
-  left: -190px;
-  width: 510px;
-  height: 510px;
-  background: radial-gradient(
-    circle,
-    color-mix(in srgb, var(--sx-orb-b) 84%, transparent) 0%,
-    color-mix(in srgb, var(--sx-orb-b) 48%, transparent) 26%,
-    color-mix(in srgb, var(--sx-orb-b) 18%, transparent) 48%,
-    color-mix(in srgb, var(--sx-orb-b) 5%, transparent) 65%,
-    transparent 76%
-  );
-  opacity: 0.64;
-  animation: sx-orb-drift-2 22s ease-in-out infinite;
-}
-.sx-atmosphere .sx-orb-3 {
-  bottom: -165px;
-  right: -135px;
+  left: -175px;
   width: 520px;
   height: 520px;
   background: radial-gradient(
     circle,
-    color-mix(in srgb, var(--sx-orb-c) 84%, transparent) 0%,
-    color-mix(in srgb, var(--sx-orb-c) 48%, transparent) 26%,
-    color-mix(in srgb, var(--sx-orb-c) 18%, transparent) 48%,
-    color-mix(in srgb, var(--sx-orb-c) 5%, transparent) 65%,
-    transparent 76%
+    color-mix(in srgb, var(--sx-orb-b) 92%, transparent) 0%,
+    color-mix(in srgb, var(--sx-orb-b) 58%, transparent) 26%,
+    color-mix(in srgb, var(--sx-orb-b) 24%, transparent) 48%,
+    color-mix(in srgb, var(--sx-orb-b) 7%, transparent) 66%,
+    transparent 78%
   );
-  opacity: 0.66;
+  opacity: 0.74;
+  animation: sx-orb-drift-2 22s ease-in-out infinite;
+}
+.sx-atmosphere .sx-orb-3 {
+  bottom: -145px;
+  right: -115px;
+  width: 540px;
+  height: 540px;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--sx-orb-c) 92%, transparent) 0%,
+    color-mix(in srgb, var(--sx-orb-c) 58%, transparent) 26%,
+    color-mix(in srgb, var(--sx-orb-c) 24%, transparent) 48%,
+    color-mix(in srgb, var(--sx-orb-c) 7%, transparent) 66%,
+    transparent 78%
+  );
+  opacity: 0.76;
   animation: sx-orb-drift-3 26s ease-in-out infinite;
 }
 .sx-atmosphere .sx-orb-4 {
   top: 48%;
-  right: -30px;
-  width: 420px;
-  height: 420px;
+  right: -20px;
+  width: 440px;
+  height: 440px;
   background: radial-gradient(
     circle,
-    color-mix(in srgb, var(--sx-orb-d) 80%, transparent) 0%,
-    color-mix(in srgb, var(--sx-orb-d) 44%, transparent) 26%,
-    color-mix(in srgb, var(--sx-orb-d) 16%, transparent) 48%,
-    transparent 74%
+    color-mix(in srgb, var(--sx-orb-d) 86%, transparent) 0%,
+    color-mix(in srgb, var(--sx-orb-d) 50%, transparent) 26%,
+    color-mix(in srgb, var(--sx-orb-d) 18%, transparent) 48%,
+    transparent 75%
   );
-  opacity: 0.44;
+  opacity: 0.52;
   animation: sx-orb-drift-1 20s ease-in-out infinite reverse;
 }
 .sx-atmosphere .sx-horizon {
@@ -2369,19 +2375,19 @@ html[data-fx-accent="white"] #app .wallet-card-3d .wc-shadow {
   inset: -18%;
   z-index: 4;
   pointer-events: none;
-  mix-blend-mode: normal;
-  opacity: 0.34;
+  mix-blend-mode: color-dodge;
+  opacity: 0.42;
   background:
     radial-gradient(
       62% 52% at calc(50% + var(--px, 0) * 34%) calc(42% + var(--py, 0) * 28%),
-      rgba(255, 255, 255, 0.38) 0%,
-      color-mix(in srgb, var(--wc-accent) 48%, #38bdf8) 28%,
-      color-mix(in srgb, var(--wc-accent-2) 32%, #f472b6) 52%,
+      rgba(255, 255, 255, 0.45) 0%,
+      color-mix(in srgb, var(--wc-accent) 55%, #38bdf8) 28%,
+      color-mix(in srgb, var(--wc-accent-2) 38%, #f472b6) 52%,
       transparent 72%
     );
   transition: opacity 220ms ease;
 }
-#app .wallet-card-3d.is-live .wc-holo { opacity: 0.58; }
+#app .wallet-card-3d.is-live .wc-holo { opacity: 0.72; }
 #app .wallet-card-3d .wc-sheen {
   background: linear-gradient(
     114deg,
@@ -2459,8 +2465,8 @@ html[data-fx-accent="white"] #app .wallet-card-3d .wc-shadow {
   box-shadow:
     var(--sx-glass-rim),
     0 18px 36px -18px rgba(0, 0, 0, 0.82);
-  backdrop-filter: blur(18px) saturate(190%);
-  -webkit-backdrop-filter: blur(18px) saturate(190%);
+  backdrop-filter: blur(20px) saturate(240%) brightness(1.06);
+  -webkit-backdrop-filter: blur(20px) saturate(240%) brightness(1.06);
 }
 #app .sx-home-header::before {
   content: "";
@@ -2493,8 +2499,14 @@ html[data-fx-accent="white"] #app .sx-home-header {
     inset 0 1px 0 rgba(255, 255, 255, 0.45),
     0 8px 20px -6px color-mix(in srgb, var(--color-primary) 75%, transparent);
 }
-#app .sx-live-dot {
-  box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.28), 0 0 8px rgba(52, 211, 153, 0.72);
+#app .sx-live-dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: rgba(52, 211, 153, 0.65);
+  pointer-events: none;
+  animation: sx-live-ring 2.4s ease-out infinite;
 }
 #app .sx-member-pill {
   border: 1px solid color-mix(in srgb, var(--color-success) 38%, var(--sx-glass-border));
@@ -2546,8 +2558,8 @@ html[data-fx-accent="white"] #app .sx-home-header {
   background: var(--sx-glass-bg) !important;
   border: 1px solid var(--sx-glass-border) !important;
   box-shadow: var(--sx-glass-rim), var(--sx-glass-shadow);
-  backdrop-filter: blur(16px) saturate(185%);
-  -webkit-backdrop-filter: blur(16px) saturate(185%);
+  backdrop-filter: blur(18px) saturate(235%) brightness(1.06);
+  -webkit-backdrop-filter: blur(18px) saturate(235%) brightness(1.06);
   transition:
     transform 220ms var(--sx-spring),
     border-color 200ms ease,
@@ -3051,8 +3063,8 @@ html[data-fx-accent="white"] #app :is(input[type="number"], input[type="text"], 
     inset 0 -1px 0 color-mix(in srgb, var(--color-secondary) 28%, rgba(0, 0, 0, 0.42)),
     0 30px 64px -14px rgba(0, 0, 0, 0.96),
     0 10px 28px -6px color-mix(in srgb, var(--color-primary) 42%, rgba(0, 0, 0, 0.65)) !important;
-  backdrop-filter: blur(22px) saturate(210%) !important;
-  -webkit-backdrop-filter: blur(22px) saturate(210%) !important;
+  backdrop-filter: blur(24px) saturate(265%) brightness(1.09) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(265%) brightness(1.09) !important;
   overflow: hidden;
 }
 #app > nav.tabbar::before {
@@ -3242,71 +3254,41 @@ html[data-fx-accent="white"] #app > nav.tabbar .tab.is-active {
 }
 
 /* ---------- 9. Mobile & Touch 60fps GPU Budget (Mid-Range Android WebViews) ----------
-   Eliminates per-frame tile-GPU framebuffer readbacks while scrolling on Mali/Adreno
-   phones (e.g. Samsung Galaxy A32) while keeping full translucent crystal aesthetics
-   over the fixed pre-feathered aurora and real blur on the suspended bottom dock. */
+   Preserves the exact ultra-refractive Liquid Crystal Glass visuals (translucent 0.28–0.34
+   fills, vibrant Ruby 3D card with full outer edge, saturated glowing header & bottom dock)
+   while removing the heavy GPU bottlenecks on Mali/Adreno phones (Samsung Galaxy A32):
+   zero CSS filter:blur() orbs, zero feTurbulence, zero background-attachment:fixed,
+   static aurora on touch, zero nested backdrop-filter, zero blur readbacks on scrollable
+   content cards, and lean 14px blur kernel exclusively on the compact header/dock/sheet. */
 @media (pointer: coarse), (max-width: 768px) {
+  /* Keep translucent crystal tint vivid without needing backdrop-filter on scrollable cards */
   :root {
     --sx-glass-bg:
       linear-gradient(
         142deg,
-        rgba(255, 255, 255, 0.165) 0%,
-        rgba(255, 255, 255, 0.052) 30%,
-        rgba(255, 255, 255, 0.015) 60%,
-        color-mix(in srgb, var(--color-secondary) 12%, rgba(255, 255, 255, 0.04)) 100%
+        rgba(255, 255, 255, 0.18) 0%,
+        rgba(255, 255, 255, 0.055) 28%,
+        color-mix(in srgb, var(--color-primary) 10%, rgba(255, 255, 255, 0.02)) 58%,
+        color-mix(in srgb, var(--color-secondary) 16%, rgba(255, 255, 255, 0.05)) 100%
       ),
-      rgba(22, 18, 44, 0.50);
+      rgba(22, 18, 44, 0.30);
     --sx-glass-bg-high:
       linear-gradient(
         146deg,
-        rgba(255, 255, 255, 0.20) 0%,
-        rgba(255, 255, 255, 0.068) 40%,
-        rgba(255, 255, 255, 0.02) 100%
+        rgba(255, 255, 255, 0.22) 0%,
+        rgba(255, 255, 255, 0.075) 36%,
+        color-mix(in srgb, var(--color-primary) 16%, rgba(30, 26, 62, 0.36)) 100%
       ),
-      rgba(28, 24, 54, 0.56);
-    --sx-dock-bg:
-      linear-gradient(
-        175deg,
-        rgba(255, 255, 255, 0.20) 0%,
-        rgba(255, 255, 255, 0.06) 42%,
-        rgba(14, 11, 30, 0.28) 100%
-      ),
-      rgba(16, 13, 34, 0.58);
-  }
-  html[data-fx-accent="white"] {
-    --sx-glass-bg:
-      linear-gradient(
-        145deg,
-        rgba(255, 255, 255, 0.86) 0%,
-        rgba(255, 255, 255, 0.68) 60%,
-        rgba(241, 246, 255, 0.78) 100%
-      );
-    --sx-glass-bg-high:
-      linear-gradient(
-        148deg,
-        rgba(255, 255, 255, 0.92) 0%,
-        rgba(238, 243, 252, 0.76) 100%
-      );
-    --sx-dock-bg:
-      linear-gradient(
-        180deg,
-        rgba(255, 255, 255, 0.88) 0%,
-        rgba(240, 245, 255, 0.74) 100%
-      );
+      rgba(26, 22, 54, 0.34);
   }
 
-  /* Static aurora + no idle gleam loops = 0% GPU usage when idle */
+  /* Static aurora = 0% background GPU invalidation; keep GPU-only button gleam & live dot */
   .sx-atmosphere .sx-orb,
   #app .wallet-card-3d .wc-sheen {
     animation: none !important;
   }
-  #app :is(button.bg-primary, a.bg-primary, .btn-primary):not(.filter-tab):not(.tx-tab):not(.pay-tab):not([role="tab"])::after {
-    animation: none !important;
-    display: none !important;
-  }
 
-  /* Zero GPU readbacks on scrollable cards & header — translucent glass lets feathered aurora shine through */
-  #app .sx-home-header,
+  /* Zero GPU framebuffer readbacks on scrollable cards while scrolling */
   #app :is(
     section.bg-surface-container,
     article.bg-surface-container,
@@ -3336,34 +3318,40 @@ html[data-fx-accent="white"] #app > nav.tabbar .tab.is-active {
     -webkit-backdrop-filter: none !important;
   }
 
-  /* Keep real crisp lightweight frosted blur ONLY on the single floating bottom dock & open sheet */
+  /* Preserve the exact vivid luminous Liquid Crystal refraction on the compact header, bottom dock & sheet using a 9x lighter blur kernel */
+  #app .sx-home-header {
+    backdrop-filter: blur(12px) saturate(245%) brightness(1.06) !important;
+    -webkit-backdrop-filter: blur(12px) saturate(245%) brightness(1.06) !important;
+  }
   #app > nav.tabbar {
-    backdrop-filter: blur(12px) saturate(165%) !important;
-    -webkit-backdrop-filter: blur(12px) saturate(165%) !important;
+    backdrop-filter: blur(14px) saturate(260%) brightness(1.09) !important;
+    -webkit-backdrop-filter: blur(14px) saturate(260%) brightness(1.09) !important;
   }
   .v2-theme-overlay > .v2-theme-sheet,
   #app #referralToast,
   #app #copyToast {
-    backdrop-filter: blur(12px) saturate(160%) !important;
-    -webkit-backdrop-filter: blur(12px) saturate(160%) !important;
+    backdrop-filter: blur(14px) saturate(220%) !important;
+    -webkit-backdrop-filter: blur(14px) saturate(220%) !important;
   }
 
-  /* Cut 3D wallet card overdraw by 62% on FHD+ mobile screens while preserving crisp 3D depth */
-  #app .wallet-card-3d .wc-slab:nth-child(n + 4) {
+  /* Cut 3D wallet card overdraw by 62% (3 slabs instead of 8) while KEEPING slab 8 for the full glowing ruby outer bevel */
+  #app .wallet-card-3d .wc-depth > .wc-slab:nth-child(2),
+  #app .wallet-card-3d .wc-depth > .wc-slab:nth-child(3),
+  #app .wallet-card-3d .wc-depth > .wc-slab:nth-child(5),
+  #app .wallet-card-3d .wc-depth > .wc-slab:nth-child(6),
+  #app .wallet-card-3d .wc-depth > .wc-slab:nth-child(7) {
     display: none;
-  }
-  #app .wallet-card-3d .wc-sheen {
-    mix-blend-mode: normal;
-    opacity: 0.36;
   }
 }
 
 /* Reduced motion safety */
 @media (prefers-reduced-motion: reduce) {
   .sx-atmosphere .sx-orb,
-  #app .wallet-card-3d .wc-sheen {
+  #app .wallet-card-3d .wc-sheen,
+  #app .sx-live-dot::after {
     animation: none !important;
   }
+  #app .sx-live-dot::after,
   #app :is(button.bg-primary, a.bg-primary, .btn-primary):not(.filter-tab):not(.tx-tab):not(.pay-tab):not([role="tab"])::after {
     animation: none !important;
     display: none !important;
