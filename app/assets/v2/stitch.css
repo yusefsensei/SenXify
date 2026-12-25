@@ -2057,48 +2057,54 @@ html[data-fx-accent="sunset"] {
    ========================================================================== */
 
 :root {
-  --sx-orb-a: color-mix(in srgb, var(--color-primary) 52%, #5b21b6);
-  --sx-orb-b: color-mix(in srgb, var(--color-secondary) 44%, #38bdf8);
-  --sx-orb-c: color-mix(in srgb, var(--color-primary) 38%, #ec4899);
+  --sx-orb-a: color-mix(in srgb, var(--color-primary) 64%, #6d28d9);
+  --sx-orb-b: color-mix(in srgb, var(--color-secondary) 54%, #38bdf8);
+  --sx-orb-c: color-mix(in srgb, var(--color-primary) 48%, #ec4899);
+  --sx-orb-d: color-mix(in srgb, var(--color-secondary) 52%, #22d3ee);
   --sx-glass-bg:
     linear-gradient(
-      152deg,
-      rgba(255, 255, 255, 0.125) 0%,
-      rgba(255, 255, 255, 0.032) 34%,
-      rgba(12, 9, 24, 0.16) 72%,
-      rgba(255, 255, 255, 0.035) 100%
+      142deg,
+      rgba(255, 255, 255, 0.175) 0%,
+      rgba(255, 255, 255, 0.055) 28%,
+      rgba(255, 255, 255, 0.015) 56%,
+      color-mix(in srgb, var(--color-secondary) 11%, rgba(255, 255, 255, 0.05)) 100%
     ),
-    color-mix(in srgb, var(--color-surface-container) 44%, rgba(12, 10, 24, 0.44));
+    rgba(22, 18, 42, 0.28);
   --sx-glass-bg-high:
     linear-gradient(
-      155deg,
-      rgba(255, 255, 255, 0.16) 0%,
-      rgba(255, 255, 255, 0.045) 42%,
-      rgba(12, 9, 24, 0.18) 100%
+      146deg,
+      rgba(255, 255, 255, 0.22) 0%,
+      rgba(255, 255, 255, 0.075) 36%,
+      rgba(255, 255, 255, 0.025) 72%,
+      color-mix(in srgb, var(--color-secondary) 14%, rgba(255, 255, 255, 0.06)) 100%
     ),
-    color-mix(in srgb, var(--color-surface-container-high) 52%, rgba(20, 16, 36, 0.46));
-  --sx-glass-well: color-mix(in srgb, var(--color-background) 56%, rgba(8, 6, 18, 0.64));
-  --sx-glass-border: rgba(255, 255, 255, 0.145);
-  --sx-glass-border-hover: color-mix(in srgb, var(--color-secondary) 58%, rgba(255, 255, 255, 0.34));
+    rgba(28, 24, 52, 0.34);
+  --sx-glass-well:
+    linear-gradient(180deg, rgba(6, 5, 16, 0.56) 0%, rgba(16, 13, 32, 0.38) 100%);
+  --sx-glass-border: rgba(255, 255, 255, 0.21);
+  --sx-glass-border-hover: color-mix(in srgb, var(--color-secondary) 66%, rgba(255, 255, 255, 0.48));
   --sx-glass-rim:
-    inset 0 1px 0 rgba(255, 255, 255, 0.28),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.42),
-    inset 0 0 26px color-mix(in srgb, var(--color-primary) 8%, transparent);
+    inset 0 1.25px 0 rgba(255, 255, 255, 0.44),
+    inset 1px 0 0 rgba(255, 255, 255, 0.13),
+    inset -1px 0 0 rgba(255, 255, 255, 0.07),
+    inset 0 -1px 0 color-mix(in srgb, var(--color-secondary) 22%, rgba(0, 0, 0, 0.36)),
+    inset 0 0 28px color-mix(in srgb, var(--color-primary) 10%, transparent);
   --sx-glass-shadow:
-    0 24px 48px -22px rgba(0, 0, 0, 0.92),
-    0 4px 14px -4px rgba(0, 0, 0, 0.52);
+    0 24px 48px -20px rgba(0, 0, 0, 0.88),
+    0 4px 16px -4px rgba(0, 0, 0, 0.42);
   --sx-glass-shadow-hover:
-    0 28px 54px -20px rgba(0, 0, 0, 0.96),
-    0 10px 28px -10px color-mix(in srgb, var(--color-primary) 46%, transparent);
+    0 30px 58px -18px rgba(0, 0, 0, 0.94),
+    0 12px 30px -10px color-mix(in srgb, var(--color-primary) 54%, transparent);
   --sx-dock-bg:
     linear-gradient(
-      180deg,
-      rgba(255, 255, 255, 0.14) 0%,
-      rgba(255, 255, 255, 0.04) 48%,
-      rgba(8, 6, 18, 0.24) 100%
+      175deg,
+      rgba(255, 255, 255, 0.22) 0%,
+      rgba(255, 255, 255, 0.065) 38%,
+      rgba(16, 13, 34, 0.22) 76%,
+      rgba(255, 255, 255, 0.08) 100%
     ),
-    color-mix(in srgb, var(--color-surface-container) 54%, rgba(10, 8, 22, 0.64));
-  --sx-specular: rgba(255, 255, 255, 0.2);
+    rgba(16, 13, 34, 0.34);
+  --sx-specular: rgba(255, 255, 255, 0.24);
   --sx-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   --sx-ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -2107,49 +2113,55 @@ html[data-fx-accent="aqua"] {
   --sx-orb-a: #06b6d4;
   --sx-orb-b: #3b82f6;
   --sx-orb-c: #22d3ee;
+  --sx-orb-d: #38bdf8;
 }
 html[data-fx-accent="emerald"] {
   --sx-orb-a: #10b981;
   --sx-orb-b: #06b6d4;
   --sx-orb-c: #34d399;
+  --sx-orb-d: #2dd4bf;
 }
 html[data-fx-accent="sunset"] {
   --sx-orb-a: #f97316;
   --sx-orb-b: #ec4899;
   --sx-orb-c: #f59e0b;
+  --sx-orb-d: #fb7185;
 }
 
 html[data-fx-accent="white"] {
-  --sx-orb-a: rgba(124, 58, 237, 0.24);
-  --sx-orb-b: rgba(14, 165, 233, 0.22);
-  --sx-orb-c: rgba(236, 72, 153, 0.14);
+  --sx-orb-a: rgba(124, 58, 237, 0.30);
+  --sx-orb-b: rgba(14, 165, 233, 0.28);
+  --sx-orb-c: rgba(236, 72, 153, 0.18);
+  --sx-orb-d: rgba(16, 185, 129, 0.18);
   --sx-glass-bg: linear-gradient(
-    155deg,
-    rgba(255, 255, 255, 0.82) 0%,
-    rgba(255, 255, 255, 0.56) 100%
+    145deg,
+    rgba(255, 255, 255, 0.78) 0%,
+    rgba(255, 255, 255, 0.46) 60%,
+    rgba(241, 245, 255, 0.58) 100%
   );
   --sx-glass-bg-high: linear-gradient(
-    155deg,
-    rgba(255, 255, 255, 0.88) 0%,
-    rgba(238, 242, 250, 0.68) 100%
+    148deg,
+    rgba(255, 255, 255, 0.86) 0%,
+    rgba(238, 243, 252, 0.58) 100%
   );
-  --sx-glass-well: rgba(232, 238, 248, 0.72);
-  --sx-glass-border: rgba(15, 23, 42, 0.095);
-  --sx-glass-border-hover: rgba(15, 23, 42, 0.24);
+  --sx-glass-well: rgba(226, 233, 246, 0.62);
+  --sx-glass-border: rgba(255, 255, 255, 0.82);
+  --sx-glass-border-hover: rgba(99, 102, 241, 0.38);
   --sx-glass-rim:
-    inset 0 1.25px 0 rgba(255, 255, 255, 0.98),
-    inset 0 -1px 0 rgba(15, 23, 42, 0.045),
-    inset 0 0 20px rgba(255, 255, 255, 0.45);
+    inset 0 1.5px 0 rgba(255, 255, 255, 1),
+    inset 1px 0 0 rgba(255, 255, 255, 0.8),
+    inset 0 -1px 0 rgba(15, 23, 42, 0.08),
+    0 0 0 1px rgba(15, 23, 42, 0.06);
   --sx-glass-shadow:
-    0 18px 38px -20px rgba(15, 23, 42, 0.22),
-    0 3px 10px -2px rgba(15, 23, 42, 0.07);
+    0 18px 40px -18px rgba(15, 23, 42, 0.20),
+    0 3px 10px -2px rgba(15, 23, 42, 0.06);
   --sx-glass-shadow-hover:
-    0 24px 44px -18px rgba(15, 23, 42, 0.28),
-    0 6px 16px -4px rgba(15, 23, 42, 0.11);
+    0 24px 46px -16px rgba(15, 23, 42, 0.26),
+    0 6px 16px -4px rgba(15, 23, 42, 0.10);
   --sx-dock-bg: linear-gradient(
     180deg,
-    rgba(255, 255, 255, 0.86) 0%,
-    rgba(244, 247, 253, 0.72) 100%
+    rgba(255, 255, 255, 0.82) 0%,
+    rgba(240, 245, 255, 0.58) 100%
   );
   --sx-specular: rgba(99, 102, 241, 0.11);
 }
@@ -2221,31 +2233,40 @@ html[data-fx-accent="white"] {
   will-change: transform;
 }
 .sx-atmosphere .sx-orb-1 {
-  top: -90px;
-  right: -70px;
-  width: 340px;
-  height: 340px;
-  background: radial-gradient(circle, var(--sx-orb-a) 0%, transparent 70%);
-  opacity: 0.62;
+  top: -85px;
+  right: -65px;
+  width: 360px;
+  height: 360px;
+  background: radial-gradient(circle, var(--sx-orb-a) 0%, transparent 68%);
+  opacity: 0.78;
   animation: sx-orb-drift-1 17s ease-in-out infinite;
 }
 .sx-atmosphere .sx-orb-2 {
-  top: 28%;
-  left: -110px;
-  width: 310px;
-  height: 310px;
-  background: radial-gradient(circle, var(--sx-orb-b) 0%, transparent 72%);
-  opacity: 0.42;
+  top: 26%;
+  left: -105px;
+  width: 340px;
+  height: 340px;
+  background: radial-gradient(circle, var(--sx-orb-b) 0%, transparent 70%);
+  opacity: 0.58;
   animation: sx-orb-drift-2 22s ease-in-out infinite;
 }
 .sx-atmosphere .sx-orb-3 {
-  bottom: -80px;
-  right: -40px;
-  width: 320px;
-  height: 320px;
-  background: radial-gradient(circle, var(--sx-orb-c) 0%, transparent 72%);
-  opacity: 0.44;
+  bottom: -70px;
+  right: -45px;
+  width: 350px;
+  height: 350px;
+  background: radial-gradient(circle, var(--sx-orb-c) 0%, transparent 70%);
+  opacity: 0.6;
   animation: sx-orb-drift-3 26s ease-in-out infinite;
+}
+.sx-atmosphere .sx-orb-4 {
+  top: 56%;
+  right: 8%;
+  width: 260px;
+  height: 260px;
+  background: radial-gradient(circle, var(--sx-orb-d) 0%, transparent 72%);
+  opacity: 0.36;
+  animation: sx-orb-drift-1 20s ease-in-out infinite reverse;
 }
 .sx-atmosphere .sx-horizon {
   position: absolute;
@@ -2416,16 +2437,38 @@ html[data-fx-accent="white"] #app .wallet-card-3d .wc-shadow {
 
 /* ---------- 3. Home Floating Glass Header, Avatar Ring & Live Beacon ---------- */
 #app .sx-home-header {
-  padding: 10px 12px;
-  border-radius: 22px;
-  background: var(--sx-glass-bg);
-  border: 1px solid var(--sx-glass-border);
-  box-shadow: var(--sx-glass-rim), 0 14px 32px -18px rgba(0, 0, 0, 0.78);
-  backdrop-filter: blur(26px) saturate(200%);
-  -webkit-backdrop-filter: blur(26px) saturate(200%);
+  position: relative;
+  overflow: hidden;
+  padding: 10px 13px;
+  border-radius: 26px;
+  background: var(--sx-dock-bg);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  box-shadow:
+    var(--sx-glass-rim),
+    0 18px 36px -18px rgba(0, 0, 0, 0.82);
+  backdrop-filter: blur(34px) saturate(250%) brightness(1.06);
+  -webkit-backdrop-filter: blur(34px) saturate(250%) brightness(1.06);
+}
+#app .sx-home-header::before {
+  content: "";
+  position: absolute;
+  inset: 0 10% auto 10%;
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.72), transparent);
+}
+#app .sx-home-header::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 52%;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.02) 70%, transparent 100%);
+  border-radius: inherit;
 }
 html[data-fx-accent="white"] #app .sx-home-header {
-  box-shadow: var(--sx-glass-rim), 0 12px 26px -16px rgba(15, 23, 42, 0.16);
+  border-color: rgba(255, 255, 255, 0.92);
+  box-shadow: var(--sx-glass-rim), 0 14px 30px -16px rgba(15, 23, 42, 0.16);
 }
 #app .sx-avatar-orb {
   background:
@@ -2494,8 +2537,8 @@ html[data-fx-accent="white"] #app .sx-home-header {
   background: var(--sx-glass-bg) !important;
   border: 1px solid var(--sx-glass-border) !important;
   box-shadow: var(--sx-glass-rim), var(--sx-glass-shadow);
-  backdrop-filter: blur(28px) saturate(210%);
-  -webkit-backdrop-filter: blur(28px) saturate(210%);
+  backdrop-filter: blur(32px) saturate(245%) brightness(1.06);
+  -webkit-backdrop-filter: blur(32px) saturate(245%) brightness(1.06);
   transition:
     transform 220ms var(--sx-spring),
     border-color 200ms ease,
@@ -2503,10 +2546,12 @@ html[data-fx-accent="white"] #app .sx-home-header {
     background-color 200ms ease;
 }
 
-/* Crisp top-edge prismatic light catchline on key liquid-glass containers */
+/* Crisp top-edge prismatic light catchline & glass meniscus on liquid-glass containers */
 #app :is(
   section.bg-surface-container,
   article.bg-surface-container,
+  div.bg-surface-container:not([role="tablist"]):not(.h-16):not(.h-40):not(.h-24),
+  .sx-quick-tile,
   .sx-active-card,
   .service-card,
   .pay-ticket,
@@ -2515,23 +2560,25 @@ html[data-fx-accent="white"] #app .sx-home-header {
 )::before {
   content: "";
   position: absolute;
-  inset: 0 14% auto 14%;
-  height: 1px;
+  inset: 0 8% auto 8%;
+  height: 1.5px;
   pointer-events: none;
   z-index: 2;
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(255, 255, 255, 0.36) 30%,
-    color-mix(in srgb, var(--color-secondary) 72%, white) 50%,
-    rgba(255, 255, 255, 0.36) 70%,
+    rgba(255, 255, 255, 0.5) 26%,
+    color-mix(in srgb, var(--color-secondary) 55%, white) 50%,
+    rgba(255, 255, 255, 0.5) 74%,
     transparent 100%
   );
-  opacity: 0.78;
+  opacity: 0.92;
 }
 html[data-fx-accent="white"] #app :is(
   section.bg-surface-container,
   article.bg-surface-container,
+  div.bg-surface-container:not([role="tablist"]):not(.h-16):not(.h-40):not(.h-24),
+  .sx-quick-tile,
   .sx-active-card,
   .service-card,
   .pay-ticket,
@@ -2539,7 +2586,27 @@ html[data-fx-accent="white"] #app :is(
   .account-details
 )::before {
   background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 1) 50%, transparent 100%);
-  opacity: 0.95;
+  opacity: 1;
+}
+
+/* Chromatic frosted crystal summary tiles on Services page */
+#app section[aria-label="خلاصه سرویس‌ها"] > div:nth-child(1) {
+  background:
+    radial-gradient(120% 90% at 85% 0%, rgba(52, 211, 153, 0.20) 0%, transparent 65%),
+    var(--sx-glass-bg) !important;
+  border-color: rgba(110, 231, 183, 0.28) !important;
+}
+#app section[aria-label="خلاصه سرویس‌ها"] > div:nth-child(2) {
+  background:
+    radial-gradient(120% 90% at 85% 0%, rgba(251, 191, 36, 0.18) 0%, transparent 65%),
+    var(--sx-glass-bg) !important;
+  border-color: rgba(253, 230, 138, 0.26) !important;
+}
+#app section[aria-label="خلاصه سرویس‌ها"] > div:nth-child(3) {
+  background:
+    radial-gradient(120% 90% at 85% 0%, rgba(248, 113, 113, 0.18) 0%, transparent 65%),
+    var(--sx-glass-bg) !important;
+  border-color: rgba(254, 202, 202, 0.26) !important;
 }
 
 /* Featured / Primary-accent glass cards */
@@ -2778,28 +2845,41 @@ html[data-fx-accent="white"] #app .bg-surface-container-highest.overflow-hidden.
   background-image: linear-gradient(90deg, #4f46e5 0%, #7c3aed 50%, #4f46e5 100%) !important;
 }
 
-/* ---------- 6. Luminous Jewel Primary CTAs with Crystal Light Sweep ---------- */
+/* ---------- 6. Molded Liquid-Crystal Jewel Buttons & Frosted Controls ---------- */
 #app :is(button.bg-primary, a.bg-primary, .btn-primary):not(.filter-tab):not(.tx-tab):not(.pay-tab):not([role="tab"]) {
   position: relative;
   overflow: hidden;
-  border-radius: 15px !important;
-  background-image: linear-gradient(
-    165deg,
-    color-mix(in srgb, var(--color-primary) 76%, white) 0%,
-    var(--color-primary) 44%,
-    color-mix(in srgb, var(--color-primary) 76%, #1e1b4b) 100%
-  ) !important;
-  border: 1px solid color-mix(in srgb, var(--color-secondary) 55%, rgba(255, 255, 255, 0.42)) !important;
+  border-radius: 16px !important;
+  background:
+    linear-gradient(
+      160deg,
+      rgba(255, 255, 255, 0.30) 0%,
+      color-mix(in srgb, var(--color-primary) 72%, rgba(255, 255, 255, 0.14)) 28%,
+      color-mix(in srgb, var(--color-primary) 64%, rgba(22, 12, 56, 0.72)) 100%
+    ) !important;
+  border: 1px solid color-mix(in srgb, var(--color-secondary) 48%, rgba(255, 255, 255, 0.56)) !important;
   box-shadow:
-    inset 0 1.25px 0 rgba(255, 255, 255, 0.44),
-    inset 0 -1.5px 0 rgba(0, 0, 0, 0.28),
-    0 16px 32px -12px color-mix(in srgb, var(--color-primary) 86%, transparent),
-    0 4px 10px -2px rgba(0, 0, 0, 0.42) !important;
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.68),
+    inset 1px 0 0 rgba(255, 255, 255, 0.22),
+    inset 0 -1.5px 0 rgba(0, 0, 0, 0.26),
+    0 16px 34px -10px color-mix(in srgb, var(--color-primary) 88%, transparent),
+    0 4px 12px -2px rgba(0, 0, 0, 0.42) !important;
+  backdrop-filter: blur(22px) saturate(225%);
+  -webkit-backdrop-filter: blur(22px) saturate(225%);
   transition:
     transform 190ms var(--sx-spring),
     filter 160ms ease,
     box-shadow 220ms ease,
     opacity 160ms ease;
+}
+#app :is(button.bg-primary, a.bg-primary, .btn-primary):not(.filter-tab):not(.tx-tab):not(.pay-tab):not([role="tab"])::before {
+  content: "";
+  position: absolute;
+  inset: 1px 6% auto 6%;
+  height: 46%;
+  border-radius: 14px 14px 50% 50%;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.04) 100%);
 }
 #app :is(button.bg-primary, a.bg-primary, .btn-primary):not(.filter-tab):not(.tx-tab):not(.pay-tab):not([role="tab"])::after {
   content: "";
@@ -2810,64 +2890,81 @@ html[data-fx-accent="white"] #app .bg-surface-container-highest.overflow-hidden.
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(255, 255, 255, 0.34) 50%,
+    rgba(255, 255, 255, 0.42) 50%,
     transparent 100%
   );
   animation: sx-btn-gleam 5.4s ease-in-out infinite;
 }
 #app :is(button.bg-primary, a.bg-primary, .btn-primary):not(.filter-tab):not(.tx-tab):not(.pay-tab):not([role="tab"]):hover {
-  filter: brightness(1.09);
-  transform: translateY(-1.5px);
+  filter: brightness(1.1);
+  transform: translateY(-2px);
   box-shadow:
-    inset 0 1.5px 0 rgba(255, 255, 255, 0.54),
-    inset 0 -1.5px 0 rgba(0, 0, 0, 0.28),
-    0 22px 40px -12px color-mix(in srgb, var(--color-primary) 94%, transparent),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.8),
+    inset 0 -1.5px 0 rgba(0, 0, 0, 0.26),
+    0 22px 42px -10px color-mix(in srgb, var(--color-primary) 96%, transparent),
     0 6px 14px -3px rgba(0, 0, 0, 0.48) !important;
 }
 #app :is(button.bg-primary, a.bg-primary, .btn-primary):not(.filter-tab):not(.tx-tab):not(.pay-tab):not([role="tab"]):active {
-  transform: scale(0.968);
+  transform: scale(0.965);
   filter: brightness(0.96);
 }
 
 /* Insufficient-balance Ruby Crystal Alert & Wallet Shortfall Notice */
 #app .sx-alert-insufficient {
   background:
-    radial-gradient(120% 100% at 92% 0%, rgba(239, 68, 68, 0.28), transparent 64%),
-    color-mix(in srgb, var(--color-error-container) 76%, rgba(28, 6, 12, 0.52)) !important;
-  border: 1px solid color-mix(in srgb, var(--color-error) 56%, rgba(255, 255, 255, 0.14)) !important;
-  border-radius: 14px !important;
+    radial-gradient(120% 100% at 92% 0%, rgba(239, 68, 68, 0.32), transparent 64%),
+    color-mix(in srgb, var(--color-error-container) 62%, rgba(28, 6, 12, 0.36)) !important;
+  border: 1px solid color-mix(in srgb, var(--color-error) 58%, rgba(255, 255, 255, 0.22)) !important;
+  border-radius: 16px !important;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.14),
-    0 12px 26px -16px rgba(220, 38, 38, 0.72);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+    inset 0 1.25px 0 rgba(255, 255, 255, 0.22),
+    0 14px 28px -16px rgba(220, 38, 38, 0.72);
+  backdrop-filter: blur(24px) saturate(200%);
+  -webkit-backdrop-filter: blur(24px) saturate(200%);
   line-height: 1.75;
 }
 #app .sx-glass-notice {
   background:
-    radial-gradient(120% 100% at 95% 0%, color-mix(in srgb, var(--color-primary) 34%, transparent), transparent 64%),
-    color-mix(in srgb, var(--color-primary-container) 62%, rgba(16, 12, 32, 0.48)) !important;
-  border-radius: 14px !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+    radial-gradient(120% 100% at 95% 0%, color-mix(in srgb, var(--color-primary) 38%, transparent), transparent 64%),
+    color-mix(in srgb, var(--color-primary-container) 48%, rgba(16, 12, 32, 0.34)) !important;
+  border-radius: 16px !important;
+  border-color: color-mix(in srgb, var(--color-secondary) 46%, rgba(255, 255, 255, 0.22)) !important;
+  box-shadow: inset 0 1.25px 0 rgba(255, 255, 255, 0.3);
+  backdrop-filter: blur(24px) saturate(200%);
+  -webkit-backdrop-filter: blur(24px) saturate(200%);
 }
 
-/* Secondary Glass Controls & Tactile Keycap Chips */
+/* Secondary Frosted Crystal Buttons & Keycap Chips */
 #app :is(button.bg-surface-container-high, a.bg-surface-container-high, .amt-chip.bg-surface-container-high) {
+  position: relative;
+  overflow: hidden;
+  border-radius: 14px !important;
   background: var(--sx-glass-bg-high) !important;
   border: 1px solid var(--sx-glass-border) !important;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.2),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.3),
-    0 8px 18px -12px rgba(0, 0, 0, 0.72);
-  backdrop-filter: blur(18px) saturate(180%);
-  -webkit-backdrop-filter: blur(18px) saturate(180%);
-  transition: transform 180ms var(--sx-spring), border-color 160ms ease, box-shadow 180ms ease;
+    inset 0 1.25px 0 rgba(255, 255, 255, 0.38),
+    inset 1px 0 0 rgba(255, 255, 255, 0.12),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.28),
+    0 10px 22px -12px rgba(0, 0, 0, 0.72);
+  backdrop-filter: blur(24px) saturate(215%);
+  -webkit-backdrop-filter: blur(24px) saturate(215%);
+  transition: transform 190ms var(--sx-spring), border-color 160ms ease, box-shadow 200ms ease;
+}
+#app :is(button.bg-surface-container-high, a.bg-surface-container-high, .amt-chip.bg-surface-container-high)::before {
+  content: "";
+  position: absolute;
+  inset: 0 8% auto 8%;
+  height: 45%;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, transparent 100%);
+  border-radius: inherit;
 }
 #app :is(button.bg-surface-container-high, a.bg-surface-container-high, .amt-chip.bg-surface-container-high):hover {
   border-color: var(--sx-glass-border-hover) !important;
-  transform: translateY(-1px);
+  transform: translateY(-1.5px);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.5),
+    0 14px 26px -12px color-mix(in srgb, var(--color-primary) 34%, rgba(0, 0, 0, 0.8));
 }
 #app :is(button.bg-surface-container-high, a.bg-surface-container-high, .amt-chip.bg-surface-container-high):active {
   transform: scale(0.96);
@@ -2875,40 +2972,59 @@ html[data-fx-accent="white"] #app .bg-surface-container-highest.overflow-hidden.
 
 /* Selected / Lit Crystal Chips & Plan Tiles */
 #app :is(.amt-chip.bg-primary-container, button.bg-primary-container, [data-product-choice][aria-pressed="true"]) {
+  border-radius: 14px !important;
   background:
-    radial-gradient(120% 100% at 90% 0%, color-mix(in srgb, var(--color-primary) 42%, transparent), transparent 64%),
-    color-mix(in srgb, var(--color-primary-container) 74%, rgba(20, 14, 40, 0.54)) !important;
-  border-color: color-mix(in srgb, var(--color-secondary) 72%, rgba(255, 255, 255, 0.34)) !important;
+    radial-gradient(120% 100% at 90% 0%, color-mix(in srgb, var(--color-primary) 46%, transparent), transparent 64%),
+    color-mix(in srgb, var(--color-primary-container) 56%, rgba(20, 14, 40, 0.36)) !important;
+  border-color: color-mix(in srgb, var(--color-secondary) 72%, rgba(255, 255, 255, 0.45)) !important;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.32),
-    0 12px 28px -12px color-mix(in srgb, var(--color-primary) 82%, transparent) !important;
+    inset 0 1.25px 0 rgba(255, 255, 255, 0.46),
+    0 14px 30px -12px color-mix(in srgb, var(--color-primary) 86%, transparent) !important;
+  backdrop-filter: blur(24px) saturate(220%);
+  -webkit-backdrop-filter: blur(24px) saturate(220%);
 }
 
-/* Recessed Smoked-Glass Segmented Tab Bars */
+/* Creative Curved Liquid-Crystal Segmented Menu Bars */
 #app [role="tablist"].bg-surface-container {
-  border-radius: 16px !important;
+  position: relative;
+  border-radius: 999px !important;
   padding: 5px !important;
-  background: var(--sx-glass-well) !important;
-  border: 1px solid var(--sx-glass-border) !important;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.03) 50%, rgba(8, 6, 18, 0.24) 100%),
+    rgba(14, 11, 28, 0.38) !important;
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
   box-shadow:
-    inset 0 2px 8px rgba(0, 0, 0, 0.45),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.09);
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
+    inset 0 1.25px 0 rgba(255, 255, 255, 0.32),
+    inset 0 2px 10px rgba(0, 0, 0, 0.36),
+    0 12px 26px -14px rgba(0, 0, 0, 0.72);
+  backdrop-filter: blur(28px) saturate(230%);
+  -webkit-backdrop-filter: blur(28px) saturate(230%);
 }
 html[data-fx-accent="white"] #app [role="tablist"].bg-surface-container {
-  box-shadow: inset 0 1px 4px rgba(15, 23, 42, 0.09);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.78) 0%, rgba(235, 241, 252, 0.62) 100%) !important;
+  border-color: rgba(255, 255, 255, 0.92) !important;
+  box-shadow: inset 0 1px 4px rgba(15, 23, 42, 0.08), 0 0 0 1px rgba(15, 23, 42, 0.06);
+}
+#app [role="tablist"] > button {
+  border-radius: 999px !important;
+  transition: background-color 200ms ease, color 200ms ease, box-shadow 220ms ease, transform 180ms var(--sx-spring);
 }
 #app [role="tablist"] > button.bg-primary {
-  border-radius: 11px !important;
-  background-image: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--color-primary) 82%, white) 0%,
-    var(--color-primary) 100%
-  ) !important;
+  position: relative;
+  overflow: hidden;
+  border-radius: 999px !important;
+  background:
+    linear-gradient(
+      160deg,
+      rgba(255, 255, 255, 0.34) 0%,
+      color-mix(in srgb, var(--color-primary) 70%, rgba(255, 255, 255, 0.1)) 36%,
+      color-mix(in srgb, var(--color-primary) 62%, rgba(20, 10, 48, 0.65)) 100%
+    ) !important;
+  border: 1px solid color-mix(in srgb, var(--color-secondary) 52%, rgba(255, 255, 255, 0.52)) !important;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.38),
-    0 8px 18px -8px color-mix(in srgb, var(--color-primary) 85%, transparent);
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.65),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.22),
+    0 10px 22px -6px color-mix(in srgb, var(--color-primary) 88%, transparent) !important;
 }
 
 /* Deep Recessed Crystal Inputs */
@@ -2931,37 +3047,51 @@ html[data-fx-accent="white"] #app :is(input[type="number"], input[type="text"], 
     0 0 0 3.5px color-mix(in srgb, var(--color-primary) 32%, transparent) !important;
 }
 
-/* ---------- 7. Apple iOS 26 Expanding Horizontal Liquid-Crystal Dock ---------- */
+/* ---------- 7. Apple iOS 26 Creative Liquid-Crystal Expanding Dock ---------- */
 #app > nav.tabbar {
   border-radius: 999px !important;
   padding: 6px !important;
   background: var(--sx-dock-bg) !important;
-  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+  border: 1px solid rgba(255, 255, 255, 0.28) !important;
   box-shadow:
-    inset 0 1.25px 0 rgba(255, 255, 255, 0.38),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.42),
-    0 28px 60px -14px rgba(0, 0, 0, 0.96),
-    0 8px 24px -6px color-mix(in srgb, var(--color-primary) 30%, rgba(0, 0, 0, 0.65)) !important;
-  backdrop-filter: blur(34px) saturate(230%) !important;
-  -webkit-backdrop-filter: blur(34px) saturate(230%) !important;
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.56),
+    inset 1px 0 0 rgba(255, 255, 255, 0.16),
+    inset -1px 0 0 rgba(255, 255, 255, 0.10),
+    inset 0 -1px 0 color-mix(in srgb, var(--color-secondary) 28%, rgba(0, 0, 0, 0.42)),
+    0 30px 64px -14px rgba(0, 0, 0, 0.96),
+    0 10px 28px -6px color-mix(in srgb, var(--color-primary) 42%, rgba(0, 0, 0, 0.65)) !important;
+  backdrop-filter: blur(42px) saturate(270%) brightness(1.09) !important;
+  -webkit-backdrop-filter: blur(42px) saturate(270%) brightness(1.09) !important;
   overflow: hidden;
 }
 #app > nav.tabbar::before {
   content: "";
   position: absolute;
-  inset: 0 10% auto 10%;
-  height: 1px;
+  inset: 0 7% auto 7%;
+  height: 44%;
+  border-radius: 999px;
   pointer-events: none;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.66), transparent);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.03) 65%, transparent 100%);
+}
+#app > nav.tabbar::after {
+  content: "";
+  position: absolute;
+  inset: 0 14% auto 14%;
+  height: 1.5px;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.88), transparent);
 }
 html[data-fx-accent="white"] #app > nav.tabbar {
-  border-color: rgba(15, 23, 42, 0.11) !important;
+  border-color: rgba(255, 255, 255, 0.96) !important;
   box-shadow:
     inset 0 1.5px 0 rgba(255, 255, 255, 1),
-    0 22px 46px -16px rgba(15, 23, 42, 0.24),
+    0 0 0 1px rgba(15, 23, 42, 0.08),
+    0 24px 48px -14px rgba(15, 23, 42, 0.24),
     0 4px 12px -3px rgba(15, 23, 42, 0.08) !important;
 }
 #app > nav.tabbar ul {
+  position: relative;
+  z-index: 1;
   display: flex !important;
   align-items: center;
   justify-content: space-between;
@@ -2979,6 +3109,7 @@ html[data-fx-accent="white"] #app > nav.tabbar {
 }
 #app > nav.tabbar .tab {
   position: relative;
+  overflow: hidden;
   flex: 1 1 auto;
   flex-direction: column !important;
   align-items: center;
@@ -2987,7 +3118,7 @@ html[data-fx-accent="white"] #app > nav.tabbar {
   height: 48px !important;
   padding: 4px 2px !important;
   border-radius: 999px !important;
-  color: color-mix(in srgb, var(--color-on-surface-variant) 92%, transparent);
+  color: color-mix(in srgb, var(--color-on-surface) 74%, var(--color-on-surface-variant));
   transition:
     background-color 220ms var(--sx-ease),
     color 200ms ease,
@@ -2996,11 +3127,12 @@ html[data-fx-accent="white"] #app > nav.tabbar {
     transform 200ms var(--sx-spring) !important;
 }
 #app > nav.tabbar .tab:not(.is-active):hover {
-  background: rgba(255, 255, 255, 0.08) !important;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.05)) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24);
   color: var(--color-on-surface);
 }
 html[data-fx-accent="white"] #app > nav.tabbar .tab:not(.is-active):hover {
-  background: rgba(15, 23, 42, 0.06) !important;
+  background: rgba(15, 23, 42, 0.07) !important;
 }
 #app > nav.tabbar .tab .material-symbols-outlined {
   flex: none;
@@ -3013,7 +3145,7 @@ html[data-fx-accent="white"] #app > nav.tabbar .tab:not(.is-active):hover {
   line-height: 12px !important;
   font-weight: 500 !important;
   white-space: nowrap;
-  opacity: 0.9;
+  opacity: 0.92;
   transition: font-size 220ms var(--sx-ease), opacity 200ms ease;
 }
 #app > nav.tabbar .tab.is-active {
@@ -3021,22 +3153,58 @@ html[data-fx-accent="white"] #app > nav.tabbar .tab:not(.is-active):hover {
   gap: 5px !important;
   height: 44px !important;
   padding: 0 11px !important;
-  background-image: linear-gradient(
-    162deg,
-    color-mix(in srgb, var(--color-primary) 76%, white) 0%,
-    var(--color-primary) 48%,
-    color-mix(in srgb, var(--color-primary) 76%, #1e1b4b) 100%
-  ) !important;
-  color: var(--color-on-primary) !important;
-  border: 1px solid color-mix(in srgb, var(--color-secondary) 55%, rgba(255, 255, 255, 0.4)) !important;
+  background:
+    radial-gradient(120% 100% at 50% 0%, rgba(255, 255, 255, 0.36) 0%, transparent 58%),
+    linear-gradient(
+      158deg,
+      color-mix(in srgb, var(--color-primary) 72%, rgba(255, 255, 255, 0.22)) 0%,
+      color-mix(in srgb, var(--color-primary) 68%, rgba(28, 16, 68, 0.42)) 55%,
+      color-mix(in srgb, var(--color-primary) 56%, rgba(16, 10, 44, 0.65)) 100%
+    ) !important;
+  color: #ffffff !important;
+  border: 1px solid color-mix(in srgb, var(--color-secondary) 52%, rgba(255, 255, 255, 0.62)) !important;
   box-shadow:
-    inset 0 1.25px 0 rgba(255, 255, 255, 0.5),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.24),
-    0 10px 26px -6px color-mix(in srgb, var(--color-primary) 92%, transparent) !important;
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.78),
+    inset 0 -1px 0 color-mix(in srgb, var(--color-secondary) 55%, rgba(0, 0, 0, 0.2)),
+    0 12px 28px -5px color-mix(in srgb, var(--color-primary) 94%, transparent) !important;
+  backdrop-filter: blur(18px) saturate(230%);
+  -webkit-backdrop-filter: blur(18px) saturate(230%);
+}
+#app > nav.tabbar .tab.is-active::before {
+  display: block !important;
+  content: "";
+  position: absolute;
+  inset: 1px 10% auto 10%;
+  height: 46%;
+  border-radius: 999px;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.38) 0%, rgba(255, 255, 255, 0.04) 100%);
+}
+#app > nav.tabbar .tab.is-active::after {
+  content: "";
+  position: absolute;
+  bottom: 3px;
+  left: 50%;
+  width: 20px;
+  height: 2.5px;
+  border-radius: 999px;
+  transform: translateX(-50%);
+  pointer-events: none;
+  background: rgba(255, 255, 255, 0.85);
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.9);
+}
+html[data-fx-accent="white"] #app > nav.tabbar .tab.is-active {
+  background:
+    radial-gradient(120% 100% at 50% 0%, rgba(255, 255, 255, 0.28) 0%, transparent 58%),
+    linear-gradient(160deg, rgba(30, 41, 59, 0.88) 0%, rgba(15, 23, 42, 0.92) 100%) !important;
+  border-color: rgba(255, 255, 255, 0.45) !important;
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.45),
+    0 12px 24px -8px rgba(15, 23, 42, 0.48) !important;
 }
 #app > nav.tabbar .tab.is-active .material-symbols-outlined {
   font-size: 19px !important;
-  transform: scale(1.04);
+  transform: scale(1.05);
 }
 #app > nav.tabbar .tab.is-active .tab-label {
   font-size: 11.5px !important;

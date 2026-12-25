@@ -33,6 +33,7 @@ document.addEventListener('dragstart', (event) => {
             '<span class="sx-orb sx-orb-1"></span>' +
             '<span class="sx-orb sx-orb-2"></span>' +
             '<span class="sx-orb sx-orb-3"></span>' +
+            '<span class="sx-orb sx-orb-4"></span>' +
             '<span class="sx-horizon"></span>' +
             '<span class="sx-grain"></span>';
         document.body.prepend(stage);
