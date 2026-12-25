@@ -8,32 +8,40 @@ elif locale -a 2>/dev/null | grep -qi '^C\.UTF-8$'; then
     export LC_ALL=C.UTF-8
 fi
 
-readonly FAOXIMA_VERSION="1.1.0"
-readonly FAOXIMA_REPO="yusefsensei/SenXify"
-readonly FAOXIMA_GITHUB="https://github.com/${FAOXIMA_REPO}"
+readonly SENXIFY_VERSION="1.1.0"
+readonly SENXIFY_REPO="yusefsensei/SenXify"
+readonly FAOXIMA_VERSION="$SENXIFY_VERSION"
+readonly FAOXIMA_REPO="$SENXIFY_REPO"
+readonly FAOXIMA_GITHUB="https://github.com/${SENXIFY_REPO}"
 readonly FAOXIMA_TELEGRAM="https://t.me/yusefsensei"
 
 readonly DEFAULT_PROJECT_DIR="/opt/faoxima"
-_script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+_script_src="${BASH_SOURCE[0]:-}"
+if [ -n "$_script_src" ] && [ -f "$_script_src" ]; then
+    _script_dir="$(cd "$(dirname "$_script_src")" && pwd)"
+else
+    _script_dir=""
+fi
 readonly STAGING_SOURCE_DIR="$_script_dir"
-if [ "$_script_dir" = "$DEFAULT_PROJECT_DIR" ] && { [ -f "${_script_dir}/docker-compose.yml" ] || [ -f "${_script_dir}/config.php" ]; }; then
+if [ -n "$_script_dir" ] && [ "$_script_dir" = "$DEFAULT_PROJECT_DIR" ] && { [ -f "${_script_dir}/docker-compose.yml" ] || [ -f "${_script_dir}/config.php" ]; }; then
     readonly PROJECT_DIR="$_script_dir"
 else
     readonly PROJECT_DIR="$DEFAULT_PROJECT_DIR"
 fi
-unset _script_dir
+unset _script_dir _script_src
 readonly BOT_DIR="$PROJECT_DIR"
 readonly COMPOSE_FILE="${PROJECT_DIR}/docker-compose.yml"
 readonly NGINX_IMAGE="nginx:1.30.8-alpine"
 readonly ENV_FILE="${PROJECT_DIR}/.env"
 readonly ENV_EXAMPLE="${PROJECT_DIR}/.env.example"
 readonly LOG_FILE="/var/log/faoxima_installer.log"
-readonly TMP_DOWNLOAD="/tmp/faoxima_download"
-readonly TMP_UPDATE="/tmp/faoxima_update"
+readonly TMP_DOWNLOAD="/tmp/senxify_download"
+readonly TMP_UPDATE="/tmp/senxify_update"
 readonly CACHE_DIR="/tmp/faoxima_menu_cache"
 readonly DEFAULT_DB_NAME="faoxima"
 readonly INSTALL_SCRIPT_PATH="${PROJECT_DIR}/install.sh"
 readonly INSTALL_SCRIPT_LINK="/usr/local/bin/faoxima"
+readonly SENXIFY_SCRIPT_LINK="/usr/local/bin/senxify"
 readonly NGINX_CONF_DIR="${PROJECT_DIR}/nginx/conf.d"
 readonly NGINX_TEMPLATE="${PROJECT_DIR}/docker/nginx/nginx.conf.template"
 readonly BOT_NGINX_TEMPLATE="${PROJECT_DIR}/docker/nginx/bot.conf.template"
@@ -462,24 +470,24 @@ show_animated_logo() {
     local latest_line="$1"
     clear
     printf '\n'
-    printf '%s███████╗  █████╗   ██████╗  ██╗  ██╗ ██╗ ███╗   ███╗  █████╗ %s\n' "$C_GREEN" "$C_RESET"
-    printf '%s██╔════╝ ██╔══██╗ ██╔═══██╗ ╚██╗██╔╝ ██║ ████╗ ████║ ██╔══██╗%s\n' "$C_GREEN" "$C_RESET"
-    printf '%s█████╗   ███████║ ██║   ██║  ╚███╔╝  ██║ ██╔████╔██║ ███████║%s\n' "$C_WHITE" "$C_RESET"
-    printf '%s██╔══╝   ██╔══██║ ██║   ██║  ██╔██╗  ██║ ██║╚██╔╝██║ ██╔══██║%s\n' "$C_WHITE" "$C_RESET"
-    printf '%s██║      ██║  ██║ ╚██████╔╝ ██╔╝ ██╗ ██║ ██║ ╚═╝ ██║ ██║  ██║%s\n' "$C_RED" "$C_RESET"
-    printf '%s╚═╝      ╚═╝  ╚═╝  ╚═════╝  ╚═╝  ╚═╝ ╚═╝ ╚═╝     ╚═╝ ╚═╝  ╚═╝%s\n' "$C_RED" "$C_RESET"
+    printf '%s███████╗ ███████╗ ███╗   ██╗ ██╗  ██╗ ██╗ ███████╗ ██╗   ██╗%s\n' "$C_MAGENTA" "$C_RESET"
+    printf '%s██╔════╝ ██╔════╝ ████╗  ██║ ╚██╗██╔╝ ██║ ██╔════╝ ╚██╗ ██╔╝%s\n' "$C_MAGENTA" "$C_RESET"
+    printf '%s███████╗ █████╗   ██╔██╗ ██║  ╚███╔╝  ██║ █████╗    ╚████╔╝ %s\n' "$C_CYAN" "$C_RESET"
+    printf '%s╚════██║ ██╔══╝   ██║╚██╗██║  ██╔██╗  ██║ ██╔══╝     ╚██╔╝  %s\n' "$C_CYAN" "$C_RESET"
+    printf '%s███████║ ███████╗ ██║ ╚████║ ██╔╝ ██╗ ██║ ██║         ██║   %s\n' "$C_WHITE" "$C_RESET"
+    printf '%s╚══════╝ ╚══════╝ ╚═╝  ╚═══╝ ╚═╝  ╚═╝ ╚═╝ ╚═╝         ╚═╝   %s\n' "$C_WHITE" "$C_RESET"
     printf '\n'
 
-    local width=55
+    local width=60
     local installed_version
     installed_version=$(get_installed_version)
-    ui_box_top "Version" "$C_ORANGE$C_BOLD" "$C_ORANGE" "$width"
-    ui_box_blank "$C_ORANGE" "$width"
-    ui_box_line "$C_ORANGE" "$width" "${C_CYAN}Installed${C_RESET} : ${C_GREEN}${installed_version}${C_RESET}"
-    [ -n "$latest_line" ] && ui_box_line "$C_ORANGE" "$width" "$latest_line"
-    ui_box_line "$C_ORANGE" "$width" "${C_CYAN}GitHub${C_RESET}    : ${C_WHITE}${FAOXIMA_GITHUB}${C_RESET}"
-    ui_box_line "$C_ORANGE" "$width" "${C_CYAN}Telegram${C_RESET}  : ${C_WHITE}${FAOXIMA_TELEGRAM}${C_RESET}"
-    ui_box_bottom "$C_ORANGE" "$width"
+    ui_box_top "SenXify Installer" "$C_CYAN$C_BOLD" "$C_MAGENTA" "$width"
+    ui_box_blank "$C_MAGENTA" "$width"
+    ui_box_line "$C_MAGENTA" "$width" "${C_CYAN}Installed${C_RESET} : ${C_GREEN}${installed_version}${C_RESET}"
+    [ -n "$latest_line" ] && ui_box_line "$C_MAGENTA" "$width" "$latest_line"
+    ui_box_line "$C_MAGENTA" "$width" "${C_CYAN}GitHub${C_RESET}    : ${C_WHITE}${FAOXIMA_GITHUB}${C_RESET}"
+    ui_box_line "$C_MAGENTA" "$width" "${C_CYAN}Telegram${C_RESET}  : ${C_WHITE}${FAOXIMA_TELEGRAM}${C_RESET}"
+    ui_box_bottom "$C_MAGENTA" "$width"
     printf '\n'
 }
 
@@ -1701,8 +1709,9 @@ prompt_version_selection() {
     done <<< "$release_json"
 
     if [ "${#tags[@]}" -eq 0 ]; then
-        ui_err "Could not fetch the release list from GitHub." >&2
-        return 1
+        ui_info "No tagged GitHub releases published yet for ${SENXIFY_REPO} — using latest main branch (v${SENXIFY_VERSION})." >&2
+        printf 'beta'
+        return 0
     fi
 
     local visible_count="${#tags[@]}"
@@ -1768,15 +1777,32 @@ prompt_version_selection() {
 
 resolve_zip_url() {
     local arg1="$1" arg2="$2" zip_url
-    if [[ "$arg1" == "-v" && "$arg2" == "beta" ]] || [[ "$arg1" == "-beta" ]] || [[ "$arg1" == "-" && "$arg2" == "beta" ]]; then
+    if [[ "$arg1" == "-v" && "$arg2" == "beta" ]] || [[ "$arg1" == "-beta" ]] || [[ "$arg1" == "--beta" ]] || [[ "$arg1" == "-" && "$arg2" == "beta" ]]; then
         zip_url="${FAOXIMA_GITHUB}/archive/refs/heads/main.zip"
     elif [[ "$arg1" == "-v" && -n "$arg2" ]]; then
         zip_url="${FAOXIMA_GITHUB}/archive/refs/tags/${arg2}.zip"
     else
-        zip_url=$(curl -s "https://api.github.com/repos/${FAOXIMA_REPO}/releases/latest" | grep "zipball_url" | cut -d '"' -f 4)
-        [ -z "$zip_url" ] && zip_url="${FAOXIMA_GITHUB}/archive/refs/heads/main.zip"
+        zip_url=$(curl -fsSL --max-time 8 "https://api.github.com/repos/${SENXIFY_REPO}/releases/latest" 2>/dev/null | grep -m1 '"zipball_url"' | cut -d '"' -f 4)
+        if [[ -z "$zip_url" || "$zip_url" != *"${SENXIFY_REPO}"* ]]; then
+            zip_url="${FAOXIMA_GITHUB}/archive/refs/heads/main.zip"
+        fi
     fi
     printf '%s' "$zip_url"
+}
+
+download_senxify_zip() {
+    local zip_url="$1" out_zip="$2"
+    if [[ "$zip_url" != "https://github.com/${SENXIFY_REPO}/"* && "$zip_url" != "https://api.github.com/repos/${SENXIFY_REPO}/"* ]]; then
+        ui_err "Refusing to download from unexpected repository URL: ${zip_url}"
+        return 1
+    fi
+    if command -v curl >/dev/null 2>&1; then
+        curl -fSL --retry 3 --retry-delay 2 -o "$out_zip" "$zip_url" && return 0
+    fi
+    if command -v wget >/dev/null 2>&1; then
+        wget -O "$out_zip" "$zip_url" && return 0
+    fi
+    return 1
 }
 
 install_bot() {
@@ -1793,14 +1819,23 @@ install_bot() {
     install_source=$(env_get INSTALL_SOURCE)
     [ -z "$install_source" ] && install_source="manual"
 
-    if [ "$STAGING_SOURCE_DIR" != "$PROJECT_DIR" ] && [ -f "${STAGING_SOURCE_DIR}/docker-compose.yml" ] && [ ! -f "$COMPOSE_FILE" ]; then
-        ui_action "Relocating SenXify source from ${STAGING_SOURCE_DIR} to ${PROJECT_DIR}..."
+    if [ -n "$STAGING_SOURCE_DIR" ] && [ "$STAGING_SOURCE_DIR" != "$PROJECT_DIR" ] && [ -f "${STAGING_SOURCE_DIR}/docker-compose.yml" ] && [ ! -f "$ENV_FILE" ]; then
+        ui_action "Copying SenXify source from ${STAGING_SOURCE_DIR} to ${PROJECT_DIR}..."
         mkdir -p "$PROJECT_DIR" || { ui_err "Failed to create project directory ${PROJECT_DIR}."; exit 1; }
         cp -a "${STAGING_SOURCE_DIR}/." "${PROJECT_DIR}/" || { ui_err "Failed to copy SenXify source into ${PROJECT_DIR}."; exit 1; }
         normalize_source_permissions "$PROJECT_DIR" || { ui_err "Runtime permission normalization failed on ${PROJECT_DIR}."; exit 1; }
         cd "$PROJECT_DIR" || { ui_err "Failed to switch into ${PROJECT_DIR}."; exit 1; }
-        rm -rf "$STAGING_SOURCE_DIR" || ui_warn "Failed to remove the staging directory ${STAGING_SOURCE_DIR} — you can delete it manually."
-        ui_ok "SenXify source relocated to ${PROJECT_DIR}."
+        if [ ! -d "${STAGING_SOURCE_DIR}/.git" ]; then
+            rm -rf "$STAGING_SOURCE_DIR" || ui_warn "Failed to remove the staging directory ${STAGING_SOURCE_DIR} — you can delete it manually."
+        fi
+        ui_ok "SenXify source ready at ${PROJECT_DIR}."
+    fi
+
+    if [ -f "$COMPOSE_FILE" ] && [ ! -f "$ENV_FILE" ]; then
+        if [ ! -f "${PROJECT_DIR}/install.sh" ] || ! grep -q "yusefsensei/SenXify" "${PROJECT_DIR}/install.sh" 2>/dev/null; then
+            ui_warn "Found leftover files from another repository in ${PROJECT_DIR} (not configured) — replacing with fresh SenXify source."
+            rm -rf "${PROJECT_DIR:?}"/* "${PROJECT_DIR:?}"/.[!.]* 2>/dev/null || true
+        fi
     fi
 
     if [ ! -f "$COMPOSE_FILE" ]; then
@@ -1818,13 +1853,14 @@ install_bot() {
             fi
         fi
 
-        ui_action "Downloading SenXify source..."
         local zip_url
         zip_url=$(resolve_zip_url "$version_arg1" "$version_arg2")
+        ui_action "Downloading SenXify (${SENXIFY_REPO}) from ${zip_url}..."
 
+        rm -rf "$TMP_DOWNLOAD"
         mkdir -p "$TMP_DOWNLOAD" || { ui_err "Failed to create temporary directory ${TMP_DOWNLOAD}."; exit 1; }
-        wget -O "${TMP_DOWNLOAD}/bot.zip" "$zip_url" || { ui_err "Failed to download SenXify from ${zip_url}."; exit 1; }
-        unzip -q "${TMP_DOWNLOAD}/bot.zip" -d "$TMP_DOWNLOAD" || { ui_err "Failed to extract the downloaded archive."; exit 1; }
+        download_senxify_zip "$zip_url" "${TMP_DOWNLOAD}/bot.zip" || { ui_err "Failed to download SenXify from ${zip_url}."; exit 1; }
+        unzip -oq "${TMP_DOWNLOAD}/bot.zip" -d "$TMP_DOWNLOAD" || { ui_err "Failed to extract the downloaded archive."; exit 1; }
 
         local extracted_dir
         extracted_dir=$(find "$TMP_DOWNLOAD" -mindepth 1 -maxdepth 1 -type d | head -1)
@@ -1834,7 +1870,7 @@ install_bot() {
         cp -a "${extracted_dir}/." "${PROJECT_DIR}/" || { ui_err "Failed to copy SenXify source into ${PROJECT_DIR}."; exit 1; }
         normalize_source_permissions "$PROJECT_DIR" || { ui_err "Runtime permission normalization failed on ${PROJECT_DIR}."; exit 1; }
         rm -rf "$TMP_DOWNLOAD"
-        ui_ok "SenXify source downloaded to ${PROJECT_DIR}."
+        ui_ok "SenXify source downloaded from ${SENXIFY_REPO} to ${PROJECT_DIR}."
     fi
 
     if [ ! -f "$COMPOSE_FILE" ]; then
@@ -2072,15 +2108,18 @@ install_bot() {
     show_logo
     ui_status_table "INSTALLATION SUCCESSFUL" "$C_GREEN" \
         "Bot URL|${C_GREEN}https://${domainname}/faoxima${C_RESET}" \
+        "Mini App URL|${C_GREEN}https://${domainname}/faoxima/app/${C_RESET}" \
+        "Admin Panel|${C_GREEN}https://${domainname}/faoxima/panel/${C_RESET}" \
         "phpMyAdmin|$(pma_access_label "$domainname" "(login with the DB credentials below)")" \
         "Database name|${C_CYAN}${DEFAULT_DB_NAME}${C_RESET}" \
         "Database user|${C_CYAN}${DEFAULT_DB_NAME}${C_RESET}" \
         "Database password|${C_CYAN}${mysql_pass}${C_RESET}" \
         "Compose file|${C_DIM}${COMPOSE_FILE}${C_RESET}"
-    ui_tip "Run 'faoxima' anytime from the shell to reopen this menu."
+    ui_tip "Run 'senxify' anytime from the shell to reopen this menu."
     printf '\n'
 
     chmod +x "$INSTALL_SCRIPT_PATH" 2>/dev/null || true
+    ln -sf "$INSTALL_SCRIPT_PATH" "$SENXIFY_SCRIPT_LINK" >/dev/null 2>&1 || true
     ln -sf "$INSTALL_SCRIPT_PATH" "$INSTALL_SCRIPT_LINK" >/dev/null 2>&1 || true
 }
 
@@ -2157,12 +2196,13 @@ install_additional_bot() {
             fi
         fi
 
-        ui_action "Downloading SenXify source for '${botname}'..."
+        ui_action "Downloading SenXify (${SENXIFY_REPO}) source for '${botname}'..."
         local zip_url
         zip_url=$(resolve_zip_url "$version_arg1" "$version_arg2")
+        rm -rf "$TMP_DOWNLOAD"
         mkdir -p "$TMP_DOWNLOAD" || { ui_err "Failed to create temporary directory ${TMP_DOWNLOAD}."; return 1; }
-        wget -O "${TMP_DOWNLOAD}/bot.zip" "$zip_url" || { ui_err "Failed to download SenXify from ${zip_url}."; return 1; }
-        unzip -q "${TMP_DOWNLOAD}/bot.zip" -d "$TMP_DOWNLOAD" || { ui_err "Failed to extract the downloaded archive."; return 1; }
+        download_senxify_zip "$zip_url" "${TMP_DOWNLOAD}/bot.zip" || { ui_err "Failed to download SenXify from ${zip_url}."; return 1; }
+        unzip -oq "${TMP_DOWNLOAD}/bot.zip" -d "$TMP_DOWNLOAD" || { ui_err "Failed to extract the downloaded archive."; return 1; }
         local extracted_dir
         extracted_dir=$(find "$TMP_DOWNLOAD" -mindepth 1 -maxdepth 1 -type d | head -1)
         [ -n "$extracted_dir" ] || { ui_err "Could not locate the extracted SenXify directory."; return 1; }
@@ -2856,9 +2896,9 @@ prepare_update_source_dir() {
         else
             local zip_url
             zip_url=$(resolve_zip_url "$version_arg1" "$version_arg2")
-            ui_action "Downloading update from ${zip_url}..."
-            wget -O "${work_dir}/bot.zip" "$zip_url" || { ui_err "Failed to download update package."; return 1; }
-            unzip -q "${work_dir}/bot.zip" -d "$work_dir" || { ui_err "Failed to extract the update archive."; return 1; }
+            ui_action "Downloading SenXify update from ${zip_url}..."
+            download_senxify_zip "$zip_url" "${work_dir}/bot.zip" || { ui_err "Failed to download update package."; return 1; }
+            unzip -oq "${work_dir}/bot.zip" -d "$work_dir" || { ui_err "Failed to extract the update archive."; return 1; }
         fi
 
         extracted_dir=$(find "$work_dir" -mindepth 1 -maxdepth 1 -type d | head -1)
@@ -2888,7 +2928,7 @@ config_file_set_var() {
 
 migrate_runtime_config_values() {
     local old_config="$1" new_config="$2" db_name="$3" db_user="$4" db_pass="$5"
-    local env_file="$6" var value db_host bot_token admin_id domain
+    local env_file="$6" var value db_host bot_token admin_id domain url_path
 
     db_host=$(file_env_get "$env_file" "DB_HOST" 2>/dev/null)
     [ -z "$db_host" ] && db_host=$(env_get DB_HOST 2>/dev/null)
@@ -2897,6 +2937,8 @@ migrate_runtime_config_values() {
     bot_token=$(file_env_get "$env_file" "TELEGRAM_BOT_TOKEN" 2>/dev/null)
     admin_id=$(file_env_get "$env_file" "TELEGRAM_ADMIN_ID" 2>/dev/null)
     domain=$(file_env_get "$env_file" "DOMAIN" 2>/dev/null)
+    url_path=$(file_env_get "$env_file" "URL_PATH" 2>/dev/null)
+    [ -z "$url_path" ] && url_path="faoxima"
 
     config_file_set_var "$new_config" "dbname" "$db_name" || return 1
     config_file_set_var "$new_config" "usernamedb" "$db_user" || return 1
@@ -2904,7 +2946,7 @@ migrate_runtime_config_values() {
     config_file_set_var "$new_config" "dbhost" "$db_host" || return 1
     [ -n "$bot_token" ] && config_file_set_var "$new_config" "APIKEY" "$bot_token" || true
     [ -n "$admin_id" ] && config_file_set_var "$new_config" "adminnumber" "$admin_id" || true
-    [ -n "$domain" ] && config_file_set_var "$new_config" "domainhosts" "$(normalize_domain "$domain")" || true
+    [ -n "$domain" ] && config_file_set_var "$new_config" "domainhosts" "$(normalize_domain "$domain")/${url_path}" || true
 
     for var in usernamebot redis_host redis_port redis_password redis_database; do
         value=$(config_file_get_var "$old_config" "$var" 2>/dev/null)
@@ -3149,10 +3191,12 @@ update_bot() {
     pma_run_update_migration || true
 
     if [ -f "$INSTALL_SCRIPT_PATH" ]; then
-        if chmod +x "$INSTALL_SCRIPT_PATH" 2>/dev/null && ln -sf "$INSTALL_SCRIPT_PATH" "$INSTALL_SCRIPT_LINK" >/dev/null 2>&1; then
-            ui_ok "Ensured ${INSTALL_SCRIPT_PATH} is executable and 'faoxima' command is linked."
+        if chmod +x "$INSTALL_SCRIPT_PATH" 2>/dev/null \
+            && ln -sf "$INSTALL_SCRIPT_PATH" "$SENXIFY_SCRIPT_LINK" >/dev/null 2>&1 \
+            && ln -sf "$INSTALL_SCRIPT_PATH" "$INSTALL_SCRIPT_LINK" >/dev/null 2>&1; then
+            ui_ok "Ensured ${INSTALL_SCRIPT_PATH} is executable and 'senxify' command is linked."
         else
-            ui_warn "Could not update permissions/symlink for ${INSTALL_SCRIPT_PATH} — the 'faoxima' shell command may be stale."
+            ui_warn "Could not update permissions/symlink for ${INSTALL_SCRIPT_PATH} — the 'senxify' shell command may be stale."
         fi
     fi
 }
@@ -5807,8 +5851,16 @@ menu_service_management() {
 
 get_latest_version() {
     local tag
-    tag=$(curl -s --max-time 4 "https://api.github.com/repos/${FAOXIMA_REPO}/releases/latest" 2>/dev/null \
+    tag=$(curl -fsSL --max-time 4 "https://api.github.com/repos/${SENXIFY_REPO}/releases/latest" 2>/dev/null \
         | grep -o '"tag_name"[^,]*' | head -1 | cut -d'"' -f4)
+    if [ -z "$tag" ]; then
+        tag=$(curl -fsSL --max-time 4 "https://raw.githubusercontent.com/${SENXIFY_REPO}/main/version" 2>/dev/null | tr -d '[:space:]')
+        if [[ "$tag" =~ ^v?[0-9]+([.][0-9]+)*$ ]]; then
+            [[ "$tag" == v* ]] || tag="v${tag}"
+        else
+            tag=""
+        fi
+    fi
     [ -n "$tag" ] && printf '%s' "$tag" || printf 'unknown'
 }
 
@@ -6334,6 +6386,13 @@ process_arguments() {
         exit 0
     fi
 
+    if [ ! -t 0 ]; then
+        ui_err "Interactive terminal (TTY) required. Do not pipe directly into bash."
+        ui_info "Run this instead:"
+        printf '  %scurl -fsSL https://raw.githubusercontent.com/%s/main/install.sh -o /tmp/senxify-install.sh && sudo bash /tmp/senxify-install.sh%s\n' "$C_CYAN" "$SENXIFY_REPO" "$C_RESET"
+        exit 1
+    fi
+
     install_docker
 
     local version=""
@@ -6346,12 +6405,12 @@ process_arguments() {
                 if [ -n "$2" ]; then
                     install_bot "-v" "$2"
                 else
-                    ui_err "Please specify a version with -v (e.g. -v 1.0.0)"
+                    ui_err "Please specify a version with -v (e.g. -v 1.1.0)"
                     exit 1
                 fi
             fi
             ;;
-        -beta|--beta)
+        -beta|--beta|--install|--quick)
             install_bot "-beta"
             ;;
         *)

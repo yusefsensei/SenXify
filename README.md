@@ -130,15 +130,21 @@ SenXify consists of three connected parts that share one database:
 
 ### Installation
 
-**Docker installation is recommended:**
+**Quick one-line Docker installation (Ubuntu 22.04 / 24.04 — recommended):**
 
 ```bash
-tar -xzf senxify.tar.gz -C <install-directory>
-cd <install-directory>
-bash install.sh
+curl -fsSL https://raw.githubusercontent.com/yusefsensei/SenXify/main/install.sh -o /tmp/senxify-install.sh && sudo bash /tmp/senxify-install.sh --quick
 ```
 
-The installer configures Docker, `.env`, the database, HTTPS, and the Telegram webhook. Detailed Ubuntu 22.04 deployment and troubleshooting steps are available in `DEPLOY_UBUNTU_22.md`.
+Or clone the repository and launch the interactive installer menu:
+
+```bash
+git clone https://github.com/yusefsensei/SenXify.git /opt/faoxima
+cd /opt/faoxima
+sudo bash install.sh
+```
+
+The installer automatically installs Docker, configures `.env`, `config.php`, MySQL, SSL (Let's Encrypt), and the Telegram webhook, and links the `senxify` management command. Detailed Ubuntu 22.04 deployment and troubleshooting steps are available in `DEPLOY_UBUNTU_22.md`.
 
 **Manual installation:**
 
@@ -273,19 +279,29 @@ Selling the source code or charging for it is a violation of the license.
 
 ### نصب و راه‌اندازی
 
-**نصب با داکر پیشنهاد می‌شود:**
+**نصب سریع تک‌خطی با Docker روی سرور اوبونتو (پیشنهادی):**
 
 </div>
 
 ```bash
-tar -xzf senxify.tar.gz -C <install-directory>
-cd <install-directory>
-bash install.sh
+curl -fsSL https://raw.githubusercontent.com/yusefsensei/SenXify/main/install.sh -o /tmp/senxify-install.sh && sudo bash /tmp/senxify-install.sh --quick
 ```
 
 <div dir="rtl">
 
-نصب‌کننده Docker، فایل `.env`، پایگاه‌داده، HTTPS و وب‌هوک تلگرام را تنظیم می‌کند. راهنمای کامل استقرار و رفع خطا روی Ubuntu 22.04 در فایل `DEPLOY_UBUNTU_22.md` قرار دارد.
+یا با کلون مستقیم ریپو و اجرای منوی کامل نصب‌کننده:
+
+</div>
+
+```bash
+git clone https://github.com/yusefsensei/SenXify.git /opt/faoxima
+cd /opt/faoxima
+sudo bash install.sh
+```
+
+<div dir="rtl">
+
+نصب‌کننده به‌صورت خودکار Docker، فایل‌های `.env` و `config.php`، پایگاه‌داده MySQL، گواهی SSL (Let's Encrypt) و وب‌هوک تلگرام را تنظیم می‌کند و دستور میان‌بر `senxify` را فعال می‌سازد. راهنمای کامل استقرار و رفع خطا روی Ubuntu 22.04 در فایل `DEPLOY_UBUNTU_22.md` قرار دارد.
 
 **نصب دستی:**
 
