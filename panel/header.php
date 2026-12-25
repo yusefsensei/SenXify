@@ -145,8 +145,6 @@ if (isset($pdo) && $pdo instanceof PDO) {
     border: 1px solid var(--border-soft);
     border-radius: var(--radius-md);
     box-shadow: var(--shadow-1), inset 0 1px 0 rgba(255, 255, 255, 0.1);
-    backdrop-filter: blur(14px) saturate(155%);
-    -webkit-backdrop-filter: blur(14px) saturate(155%);
     height: 38px;
 }
 [data-theme="dark"] .profile-trigger.brand-pill,

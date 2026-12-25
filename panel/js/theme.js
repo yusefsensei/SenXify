@@ -145,8 +145,7 @@
                 '<span class="sx-p-orb sx-p-orb-2"></span>' +
                 '<span class="sx-p-orb sx-p-orb-3"></span>' +
                 '<span class="sx-p-orb sx-p-orb-4"></span>' +
-                '<span class="sx-p-horizon"></span>' +
-                '<span class="sx-p-grain"></span>';
+                '<span class="sx-p-horizon"></span>';
             document.body.insertBefore(stage, document.body.firstChild);
         } catch (e) {}
     }

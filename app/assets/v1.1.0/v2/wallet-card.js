@@ -148,6 +148,7 @@ export function bindWalletCard(scope) {
         const cur = { x: 0, y: 0, px: 0, py: 0, lift: 0 };
         const tgt = { x: 0, y: 0, px: 0, py: 0, lift: 0 };
         let raf = 0;
+        let cachedRect = null;
 
         const paint = () => {
             card.style.setProperty('--ry', `${(cur.x * MAX_TILT).toFixed(2)}deg`);
@@ -161,7 +162,7 @@ export function bindWalletCard(scope) {
             let moving = false;
             for (const key of ['x', 'y', 'px', 'py', 'lift']) {
                 const delta = tgt[key] - cur[key];
-                if (Math.abs(delta) > 0.001) {
+                if (Math.abs(delta) > 0.006) {
                     cur[key] += delta * 0.30;
                     moving = true;
                 } else {
@@ -182,12 +183,12 @@ export function bindWalletCard(scope) {
         };
 
         const aim = (event) => {
-            const rect = card.getBoundingClientRect();
-            const w = card.offsetWidth || rect.width;
-            const h = card.offsetHeight || rect.height;
+            const rect = cachedRect || card.getBoundingClientRect();
+            const w = rect.width;
+            const h = rect.height;
             if (!w || !h) return;
-            const cx = rect.left + rect.width / 2;
-            const cy = rect.top + rect.height / 2;
+            const cx = rect.left + w / 2;
+            const cy = rect.top + h / 2;
             const nx = Math.max(-0.5, Math.min(0.5, (event.clientX - cx) / w));
             const ny = Math.max(-0.5, Math.min(0.5, (event.clientY - cy) / h));
             tgt.x = nx * 2;
@@ -200,6 +201,7 @@ export function bindWalletCard(scope) {
         };
 
         const rest = () => {
+            cachedRect = null;
             tgt.x = 0;
             tgt.y = 0;
             tgt.px = 0;
@@ -211,21 +213,24 @@ export function bindWalletCard(scope) {
 
         card.addEventListener('pointerenter', (event) => {
             if (event.pointerType === 'touch') return;
+            cachedRect = card.getBoundingClientRect();
             aim(event);
         });
         card.addEventListener('pointermove', (event) => {
+            if (event.pointerType === 'touch' && !cachedRect) return;
             aim(event);
-        });
+        }, { passive: true });
         card.addEventListener('pointerleave', rest);
         card.addEventListener('pointerdown', (event) => {
+            cachedRect = card.getBoundingClientRect();
             card.classList.add('is-pressed');
             if (event.pointerType === 'touch') aim(event);
-        });
+        }, { passive: true });
         card.addEventListener('pointerup', (event) => {
             card.classList.remove('is-pressed');
             if (event.pointerType === 'touch') rest();
-        });
-        card.addEventListener('pointercancel', rest);
+        }, { passive: true });
+        card.addEventListener('pointercancel', rest, { passive: true });
     });
 }
 

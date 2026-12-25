@@ -2,7 +2,7 @@
 
 import * as Telegram from './telegram.js?v=0.0.52';
 import { verify, submitPhone } from './api.js?v=0.0.53';
-import { start as startRouter } from './router.js?v=0.0.122';
+import { start as startRouter } from './router.js?v=0.0.123';
 import { getToken, clearToken } from './state.js?v=0.0.52';
 import { loadSavedTheme } from './pages/settings.js?v=0.0.55';
 import { loadBrandFromServer } from './brand.js?v=0.0.54';
@@ -34,8 +34,7 @@ document.addEventListener('dragstart', (event) => {
             '<span class="sx-orb sx-orb-2"></span>' +
             '<span class="sx-orb sx-orb-3"></span>' +
             '<span class="sx-orb sx-orb-4"></span>' +
-            '<span class="sx-horizon"></span>' +
-            '<span class="sx-grain"></span>';
+            '<span class="sx-horizon"></span>';
         document.body.prepend(stage);
     } catch (_) { }
 })();

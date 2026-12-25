@@ -4,11 +4,11 @@ import { setUser } from '../state.js';
 import { hapticImpact, showConfirm, getBotUsername } from '../telegram.js?v=0.0.52';
 import { methodLabel } from '../payment-ui.js?v=0.0.77';
 import { cancelVerifyPayment } from '../card-verify.js?v=0.0.8';
-import { walletCardHtml, bindWalletCard, updateWalletCard } from '../v2/wallet-card.js?v=12';
+import { walletCardHtml, bindWalletCard, updateWalletCard } from '../v2/wallet-card.js?v=13';
 import { productTitleHtml } from '../v2/flags.js?v=1';
 import { invoiceStats, serviceStatus, fmtFa, fmtDateFa, fmtMysqlDateFa } from '../v2/service-meta.js?v=1';
 import { displayName, initials } from '../v2/profile.js?v=2';
-import { openThemeSheet } from '../v2/theme-sheet.js?v=13';
+import { openThemeSheet } from '../v2/theme-sheet.js?v=14';
 
 function shortFaDate(unixSeconds) {
     const sec = Number(unixSeconds);

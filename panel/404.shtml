@@ -21,8 +21,8 @@
                 inset 0 1px 0 rgba(255, 255, 255, 0.2),
                 inset 0 -1px 0 rgba(0, 0, 0, 0.36),
                 0 32px 72px -22px rgba(0, 0, 0, 0.94);
-            backdrop-filter: blur(24px) saturate(165%);
-            -webkit-backdrop-filter: blur(24px) saturate(165%);
+            backdrop-filter: blur(18px) saturate(185%);
+            -webkit-backdrop-filter: blur(18px) saturate(185%);
         }
         .sx-404-logo {
             width: 52px;
@@ -93,7 +93,6 @@
         <span class="sx-p-orb sx-p-orb-3"></span>
         <span class="sx-p-orb sx-p-orb-4"></span>
         <span class="sx-p-horizon"></span>
-        <span class="sx-p-grain"></span>
     </div>
     <main class="sx-404-shell">
         <div class="sx-404-logo">

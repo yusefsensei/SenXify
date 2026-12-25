@@ -1,6 +1,6 @@
 import { call } from '../api.js?v=0.0.53';
 import { escapeHtml, toast } from '../utils.js?v=0.0.52';
-import { walletCardHtml, bindWalletCard, updateWalletCard } from '../v2/wallet-card.js?v=12';
+import { walletCardHtml, bindWalletCard, updateWalletCard } from '../v2/wallet-card.js?v=13';
 import { tomanFa, fmtMysqlDateFa } from '../v2/service-meta.js?v=1';
 
 function shortFaDate(raw) {

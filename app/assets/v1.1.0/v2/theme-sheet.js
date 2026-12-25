@@ -1,4 +1,4 @@
-import { CARD_FINISHES, getCardFinish, setCardFinish, applyCardFinish } from './wallet-card.js?v=12';
+import { CARD_FINISHES, getCardFinish, setCardFinish, applyCardFinish } from './wallet-card.js?v=13';
 import { escapeHtml } from '../utils.js?v=0.0.52';
 
 const ACCENT_KEY = 'faoxima.theme.accent';

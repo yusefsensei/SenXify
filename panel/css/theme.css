@@ -268,7 +268,6 @@ body {
     background-repeat: no-repeat;
     background-size: cover;
     background-position: center center;
-    background-attachment: fixed;
     color: var(--text-main);
     min-height: 100vh;
     overflow-x: hidden;
@@ -2887,7 +2886,6 @@ body {
     background-image: none;
     background-repeat: no-repeat;
     background-size: cover;
-    background-attachment: fixed;
 }
 
 .app-header {
@@ -3396,25 +3394,6 @@ canvas { max-width: 100%; }
 .page-head > * { position: relative; z-index: 1; }
 
 .stat-card > * { position: relative; z-index: 1; }
-
-body::before, body::after {
-    content: ""; position: fixed; z-index: -1;
-    border-radius: 50%; pointer-events: none; filter: blur(90px);
-}
-body::before {
-    top: -130px; left: -130px; width: 440px; height: 440px;
-    background: var(--accent); opacity: 0.12;
-}
-body::after {
-    bottom: -150px; right: -150px; width: 400px; height: 400px;
-    background: var(--color-purple, #8b5cf6); opacity: 0.10;
-}
-[data-theme="light"] body::before { opacity: 0.07; }
-[data-theme="light"] body::after  { opacity: 0.06; }
-
-@media (max-width: 768px) {
-    body::before, body::after { display: none; }
-}
 
 .cell-user { display: inline-flex; align-items: center; gap: 11px; }
 .cell-user__text { display: inline-flex; flex-direction: column; line-height: 1.3; min-width: 0; }
@@ -8367,61 +8346,84 @@ select.fx-select-native {
 }
 .sx-panel-atmosphere .sx-p-beam {
     position: absolute;
-    top: -18%;
+    top: -14%;
     left: 46%;
-    width: min(980px, 110vw);
-    height: 54vh;
+    width: min(1160px, 128vw);
+    height: 56vh;
     transform: translateX(-50%);
-    background: conic-gradient(
-        from 180deg at 50% 0%,
-        transparent 122deg,
-        color-mix(in srgb, var(--sx-p-orb-a) 34%, transparent) 160deg,
-        color-mix(in srgb, var(--sx-p-orb-b) 26%, transparent) 198deg,
-        transparent 238deg
+    background: radial-gradient(
+        ellipse 58% 72% at 50% 6%,
+        color-mix(in srgb, var(--sx-p-orb-a) 32%, transparent) 0%,
+        color-mix(in srgb, var(--sx-p-orb-b) 18%, transparent) 40%,
+        color-mix(in srgb, var(--sx-p-orb-a) 5%, transparent) 66%,
+        transparent 84%
     );
-    filter: blur(52px);
-    opacity: 0.85;
+    opacity: 0.92;
 }
 .sx-panel-atmosphere .sx-p-orb {
     position: absolute;
     border-radius: 999px;
-    filter: blur(86px);
-    will-change: transform;
 }
 .sx-panel-atmosphere .sx-p-orb-1 {
-    top: -120px;
-    right: -80px;
-    width: 480px;
-    height: 480px;
-    background: radial-gradient(circle, var(--sx-p-orb-a) 0%, transparent 68%);
-    opacity: 0.72;
+    top: -220px;
+    right: -180px;
+    width: 700px;
+    height: 700px;
+    background: radial-gradient(
+        circle,
+        color-mix(in srgb, var(--sx-p-orb-a) 84%, transparent) 0%,
+        color-mix(in srgb, var(--sx-p-orb-a) 48%, transparent) 26%,
+        color-mix(in srgb, var(--sx-p-orb-a) 18%, transparent) 48%,
+        color-mix(in srgb, var(--sx-p-orb-a) 5%, transparent) 66%,
+        transparent 76%
+    );
+    opacity: 0.78;
     animation: sx-p-drift-1 19s ease-in-out infinite;
 }
 .sx-panel-atmosphere .sx-p-orb-2 {
-    top: 32%;
-    left: -120px;
-    width: 440px;
-    height: 440px;
-    background: radial-gradient(circle, var(--sx-p-orb-b) 0%, transparent 70%);
-    opacity: 0.52;
+    top: 24%;
+    left: -220px;
+    width: 660px;
+    height: 660px;
+    background: radial-gradient(
+        circle,
+        color-mix(in srgb, var(--sx-p-orb-b) 82%, transparent) 0%,
+        color-mix(in srgb, var(--sx-p-orb-b) 46%, transparent) 26%,
+        color-mix(in srgb, var(--sx-p-orb-b) 16%, transparent) 48%,
+        color-mix(in srgb, var(--sx-p-orb-b) 4%, transparent) 66%,
+        transparent 76%
+    );
+    opacity: 0.58;
     animation: sx-p-drift-2 24s ease-in-out infinite;
 }
 .sx-panel-atmosphere .sx-p-orb-3 {
-    bottom: -110px;
-    right: 12%;
-    width: 460px;
-    height: 460px;
-    background: radial-gradient(circle, var(--sx-p-orb-c) 0%, transparent 70%);
-    opacity: 0.50;
+    bottom: -220px;
+    right: 6%;
+    width: 680px;
+    height: 680px;
+    background: radial-gradient(
+        circle,
+        color-mix(in srgb, var(--sx-p-orb-c) 82%, transparent) 0%,
+        color-mix(in srgb, var(--sx-p-orb-c) 46%, transparent) 26%,
+        color-mix(in srgb, var(--sx-p-orb-c) 16%, transparent) 48%,
+        transparent 75%
+    );
+    opacity: 0.56;
     animation: sx-p-drift-3 28s ease-in-out infinite;
 }
 .sx-panel-atmosphere .sx-p-orb-4 {
-    top: 52%;
-    right: 26%;
-    width: 340px;
-    height: 340px;
-    background: radial-gradient(circle, var(--sx-p-orb-d) 0%, transparent 72%);
-    opacity: 0.34;
+    top: 44%;
+    right: 20%;
+    width: 520px;
+    height: 520px;
+    background: radial-gradient(
+        circle,
+        color-mix(in srgb, var(--sx-p-orb-d) 78%, transparent) 0%,
+        color-mix(in srgb, var(--sx-p-orb-d) 42%, transparent) 26%,
+        color-mix(in srgb, var(--sx-p-orb-d) 14%, transparent) 48%,
+        transparent 74%
+    );
+    opacity: 0.42;
     animation: sx-p-drift-1 22s ease-in-out infinite reverse;
 }
 .sx-panel-atmosphere .sx-p-horizon {
@@ -8433,13 +8435,6 @@ select.fx-select-native {
     opacity: 0.30;
     -webkit-mask-image: radial-gradient(ellipse 86% 70% at 50% 6%, #000 10%, transparent 76%);
     mask-image: radial-gradient(ellipse 86% 70% at 50% 6%, #000 10%, transparent 76%);
-}
-.sx-panel-atmosphere .sx-p-grain {
-    position: absolute;
-    inset: 0;
-    opacity: 0.032;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
-    mix-blend-mode: overlay;
 }
 [data-theme="light"] .sx-panel-atmosphere .sx-p-orb-1 { opacity: 0.92; }
 [data-theme="light"] .sx-panel-atmosphere .sx-p-orb-2 { opacity: 0.85; }
@@ -8463,12 +8458,10 @@ select.fx-select-native {
 [data-theme="dark"] body,
 :root:not([data-theme="light"]) body {
     background: linear-gradient(180deg, #0b0915 0%, #07060d 54%, #0a0814 100%) !important;
-    background-attachment: fixed !important;
     caret-color: var(--accent);
 }
 [data-theme="light"] body {
     background: linear-gradient(180deg, #f0f4fc 0%, #e7edf8 52%, #f2f5fb 100%) !important;
-    background-attachment: fixed !important;
 }
 
 /* Ultra-Refractive Frosted Crystal Header & Sidebar */
@@ -8476,8 +8469,8 @@ select.fx-select-native {
 [data-theme="dark"] .app-header {
     background: var(--sx-panel-chrome) !important;
     border-bottom: 1px solid var(--glass-border) !important;
-    backdrop-filter: blur(40px) saturate(260%) brightness(1.07) !important;
-    -webkit-backdrop-filter: blur(40px) saturate(260%) brightness(1.07) !important;
+    backdrop-filter: blur(18px) saturate(190%) !important;
+    -webkit-backdrop-filter: blur(18px) saturate(190%) !important;
     box-shadow:
         inset 0 -1px 0 rgba(255, 255, 255, 0.08),
         0 14px 36px -18px rgba(0, 0, 0, 0.82) !important;
@@ -8490,8 +8483,8 @@ select.fx-select-native {
 [data-theme="dark"] .app-sidebar {
     background: var(--sx-panel-chrome) !important;
     border-left: 1px solid var(--glass-border) !important;
-    backdrop-filter: blur(40px) saturate(255%) brightness(1.06) !important;
-    -webkit-backdrop-filter: blur(40px) saturate(255%) brightness(1.06) !important;
+    backdrop-filter: blur(18px) saturate(190%) !important;
+    -webkit-backdrop-filter: blur(18px) saturate(190%) !important;
 }
 [data-theme="light"] .app-sidebar {
     border-left: 1px solid rgba(15, 23, 42, 0.08) !important;
@@ -8582,8 +8575,8 @@ select.fx-select-native {
     background: var(--sx-panel-glass) !important;
     border: 1px solid var(--glass-border) !important;
     box-shadow: var(--glass-edge), var(--shadow-1) !important;
-    backdrop-filter: blur(34px) saturate(245%) brightness(1.06) !important;
-    -webkit-backdrop-filter: blur(34px) saturate(245%) brightness(1.06) !important;
+    backdrop-filter: blur(16px) saturate(185%) !important;
+    -webkit-backdrop-filter: blur(16px) saturate(185%) !important;
     transition:
         border-color 200ms ease,
         box-shadow 240ms ease,
@@ -8627,8 +8620,6 @@ select.fx-select-native {
     padding: 4px !important;
     background: var(--sx-panel-chrome) !important;
     border: 1px solid var(--glass-border) !important;
-    backdrop-filter: blur(24px) saturate(215%);
-    -webkit-backdrop-filter: blur(24px) saturate(215%);
 }
 [data-theme="light"] .stat-card::before,
 [data-theme="light"] .panel::before,
@@ -8703,8 +8694,6 @@ select.fx-select-native {
     box-shadow:
         inset 0 1.25px 0 rgba(255, 255, 255, 0.44),
         0 10px 22px -10px rgba(0, 0, 0, 0.72) !important;
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
 }
 
 /* Frosted Crystal Modals, Popovers, Dropdowns & Menus */
@@ -8718,8 +8707,8 @@ select.fx-select-native {
     border: 1px solid var(--glass-border) !important;
     border-radius: 18px !important;
     box-shadow: var(--glass-edge), var(--shadow-2) !important;
-    backdrop-filter: blur(36px) saturate(250%) !important;
-    -webkit-backdrop-filter: blur(36px) saturate(250%) !important;
+    backdrop-filter: blur(18px) saturate(195%) !important;
+    -webkit-backdrop-filter: blur(18px) saturate(195%) !important;
 }
 
 /* Molded Liquid-Crystal Jewel Primary Buttons & Active Range Pills */
@@ -8742,8 +8731,6 @@ select.fx-select-native {
         inset 0 -1.5px 0 rgba(0, 0, 0, 0.24),
         0 14px 30px -10px color-mix(in srgb, var(--accent) 86%, transparent),
         0 4px 10px -2px rgba(0, 0, 0, 0.36) !important;
-    backdrop-filter: blur(20px) saturate(225%);
-    -webkit-backdrop-filter: blur(20px) saturate(225%);
     transition: transform 190ms var(--sx-p-spring), filter 160ms ease, box-shadow 220ms ease;
 }
 .btn-primary::before,
@@ -8794,8 +8781,6 @@ select.fx-select-native {
         inset 0 1.25px 0 rgba(255, 255, 255, 0.38),
         inset 0 -1px 0 rgba(0, 0, 0, 0.22),
         0 10px 22px -12px rgba(0, 0, 0, 0.65) !important;
-    backdrop-filter: blur(24px) saturate(215%);
-    -webkit-backdrop-filter: blur(24px) saturate(215%);
     transition: transform 190ms var(--sx-p-spring), border-color 180ms ease, box-shadow 200ms ease;
 }
 .chip,
@@ -8826,11 +8811,9 @@ select.fx-select-native {
 .hdr-search input,
 .setting-row input[type="number"],
 .setting-row input[type="text"] {
-    background: rgba(8, 7, 20, 0.44) !important;
+    background: rgba(8, 7, 20, 0.48) !important;
     border: 1px solid var(--glass-border) !important;
     box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.34), inset 0 -1px 0 rgba(255, 255, 255, 0.1);
-    backdrop-filter: blur(18px) saturate(180%);
-    -webkit-backdrop-filter: blur(18px) saturate(180%);
     transition: border-color 180ms ease, box-shadow 200ms ease, background-color 180ms ease;
 }
 .hdr-search input {
@@ -8851,11 +8834,9 @@ select.fx-select-native {
 }
 .input-icon-wrap {
     border-radius: 14px !important;
-    background: rgba(8, 7, 20, 0.44) !important;
+    background: rgba(8, 7, 20, 0.48) !important;
     border: 1px solid var(--glass-border) !important;
     box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.34);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
     transition: border-color 180ms ease, box-shadow 200ms ease;
 }
 [data-theme="light"] .input-icon-wrap {
@@ -8883,8 +8864,6 @@ select.fx-select-native {
     background: var(--sx-panel-btn-ghost) !important;
     border: 1px solid var(--glass-border) !important;
     box-shadow: var(--glass-edge), 0 10px 24px -12px rgba(0, 0, 0, 0.72) !important;
-    backdrop-filter: blur(26px) saturate(230%) !important;
-    -webkit-backdrop-filter: blur(26px) saturate(230%) !important;
 }
 .profile-trigger.brand-pill .logo,
 .version-pill .logo {
@@ -8913,8 +8892,8 @@ select.fx-select-native {
         var(--glass-edge),
         0 34px 76px -20px rgba(0, 0, 0, 0.95),
         0 12px 34px -14px color-mix(in srgb, var(--accent) 48%, transparent) !important;
-    backdrop-filter: blur(38px) saturate(255%) brightness(1.06) !important;
-    -webkit-backdrop-filter: blur(38px) saturate(255%) brightness(1.06) !important;
+    backdrop-filter: blur(18px) saturate(195%) !important;
+    -webkit-backdrop-filter: blur(18px) saturate(195%) !important;
 }
 .sx-login-brand {
     display: flex;
@@ -8974,10 +8953,60 @@ select.fx-select-native {
     background: color-mix(in srgb, var(--accent) 7%, rgba(15, 23, 42, 0.02)) !important;
 }
 
-@media (prefers-reduced-motion: reduce) {
-    .sx-panel-atmosphere .sx-p-orb,
+/* Mobile & Touch 60fps GPU Budget for Web Admin Panel */
+@media (pointer: coarse), (max-width: 768px) {
+    :root,
+    [data-theme="dark"] {
+        --sx-panel-glass:
+            linear-gradient(
+                142deg,
+                rgba(255, 255, 255, 0.16) 0%,
+                rgba(255, 255, 255, 0.05) 30%,
+                rgba(255, 255, 255, 0.015) 60%,
+                color-mix(in srgb, var(--accent) 12%, rgba(255, 255, 255, 0.04)) 100%
+            ),
+            rgba(22, 18, 44, 0.52);
+        --sx-panel-chrome:
+            linear-gradient(175deg, rgba(255, 255, 255, 0.16) 0%, rgba(14, 11, 28, 0.34) 100%),
+            rgba(14, 11, 28, 0.64);
+    }
+    [data-theme="light"] {
+        --sx-panel-glass: linear-gradient(145deg, rgba(255, 255, 255, 0.88) 0%, rgba(242, 246, 255, 0.76) 100%);
+        --sx-panel-chrome: linear-gradient(180deg, rgba(255, 255, 255, 0.90) 0%, rgba(242, 246, 255, 0.80) 100%);
+    }
+    .sx-panel-atmosphere .sx-p-orb {
+        animation: none !important;
+    }
     .btn-primary::after {
         animation: none !important;
+        display: none !important;
+    }
+    .stat-card,
+    .panel,
+    .card,
+    .panel-card,
+    .cfg-filterbar,
+    #main-content .wrapper.fx-page-list.fx-filter-drawer {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+    }
+    .app-header,
+    .app-sidebar,
+    .modal-box,
+    .login-card,
+    .ip-card {
+        backdrop-filter: blur(12px) saturate(165%) !important;
+        -webkit-backdrop-filter: blur(12px) saturate(165%) !important;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sx-panel-atmosphere .sx-p-orb {
+        animation: none !important;
+    }
+    .btn-primary::after {
+        animation: none !important;
+        display: none !important;
     }
     .stat-card:hover,
     .panel-card:hover,

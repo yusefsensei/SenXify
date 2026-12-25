@@ -1,4 +1,4 @@
-﻿import { home } from './pages/home.js?v=0.0.87';
+﻿import { home } from './pages/home.js?v=0.0.88';
 import { services as servicesPage } from './pages/services.js?v=0.0.58';
 
 import { buy as buyPage, storeConfig as storeConfigPage, purchaseStates as purchaseStatesPage } from './pages/buy.js?v=0.0.88';
@@ -8,7 +8,7 @@ import { recharge as rechargePage } from './pages/recharge.js?v=0.0.85';
 import { icon } from './icons.js?v=0.0.52';
 import { methodLabel, handleInitResult } from './payment-ui.js?v=0.0.77';
 import { startVerifyTracker } from './card-verify.js?v=0.0.8';
-import { applySavedAccent } from './v2/theme-sheet.js?v=13';
+import { applySavedAccent } from './v2/theme-sheet.js?v=14';
 
 applySavedAccent();
 
@@ -286,7 +286,7 @@ async function transferPage(view) {
 let _walletModulePromise = null;
 function loadWalletPage() {
     if (_walletModulePromise) return _walletModulePromise;
-    _walletModulePromise = import('./pages/wallet.js?v=5');
+    _walletModulePromise = import('./pages/wallet.js?v=6');
     return _walletModulePromise;
 }
 async function walletPage(view) {
