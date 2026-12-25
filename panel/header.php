@@ -366,6 +366,20 @@ if (isset($pdo) && $pdo instanceof PDO) {
 }
 </style>
 
+<script>
+(function () {
+    try {
+        if (!document.getElementById('sx-panel-atmosphere') && document.body) {
+            var stage = document.createElement('div');
+            stage.id = 'sx-panel-atmosphere';
+            stage.className = 'sx-panel-atmosphere';
+            stage.setAttribute('aria-hidden', 'true');
+            stage.innerHTML = '<span class="sx-p-beam"></span><span class="sx-p-orb sx-p-orb-1"></span><span class="sx-p-orb sx-p-orb-2"></span><span class="sx-p-orb sx-p-orb-3"></span><span class="sx-p-orb sx-p-orb-4"></span><span class="sx-p-horizon"></span><span class="sx-p-grain"></span>';
+            document.body.insertBefore(stage, document.body.firstChild);
+        }
+    } catch (e) {}
+})();
+</script>
 <header class="app-header">
     <div class="hdr-actions">
         <div class="hdr-context">

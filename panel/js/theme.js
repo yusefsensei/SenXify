@@ -132,7 +132,52 @@
     };
 
 
+    function mountPanelAtmosphere() {
+        try {
+            if (!document.body || document.getElementById('sx-panel-atmosphere')) return;
+            var stage = document.createElement('div');
+            stage.id = 'sx-panel-atmosphere';
+            stage.className = 'sx-panel-atmosphere';
+            stage.setAttribute('aria-hidden', 'true');
+            stage.innerHTML =
+                '<span class="sx-p-beam"></span>' +
+                '<span class="sx-p-orb sx-p-orb-1"></span>' +
+                '<span class="sx-p-orb sx-p-orb-2"></span>' +
+                '<span class="sx-p-orb sx-p-orb-3"></span>' +
+                '<span class="sx-p-orb sx-p-orb-4"></span>' +
+                '<span class="sx-p-horizon"></span>' +
+                '<span class="sx-p-grain"></span>';
+            document.body.insertBefore(stage, document.body.firstChild);
+        } catch (e) {}
+    }
+
+    function bindPanelGlassSpecular() {
+        try {
+            if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        } catch (e) { return; }
+        var SEL = '.stat-card, .panel-card, .card';
+        var raf = 0, lastEl = null, lastX = 0, lastY = 0;
+        document.addEventListener('pointermove', function (ev) {
+            var target = ev.target && ev.target.closest ? ev.target.closest(SEL) : null;
+            if (!target) return;
+            lastEl = target;
+            lastX = ev.clientX;
+            lastY = ev.clientY;
+            if (raf) return;
+            raf = requestAnimationFrame(function () {
+                raf = 0;
+                if (!lastEl || !lastEl.isConnected) return;
+                var r = lastEl.getBoundingClientRect();
+                lastEl.style.setProperty('--sx-mx', Math.round(lastX - r.left) + 'px');
+                lastEl.style.setProperty('--sx-my', Math.round(lastY - r.top) + 'px');
+            });
+        }, { passive: true });
+    }
+
     function ready() {
+        mountPanelAtmosphere();
+        bindPanelGlassSpecular();
         applyColor(savedColor);
         applyTheme(savedTheme);
 
