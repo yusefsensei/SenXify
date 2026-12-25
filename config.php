@@ -4,9 +4,9 @@ if (!defined('_FX_SHARD')) {
     define('_FX_SHARD','b08d416dac363b09');
 }
 
-$dbname     = 'faoxima';
-$usernamedb = 'faoxima';
-$passworddb = 'lCMOdsN1GPiWeNrFs9vEEcmQ5fIGmZN';
+$dbname     = '';
+$usernamedb = '';
+$passworddb = '';
 $dbhost     = 'db';
 
 $redis_host     = '';
@@ -187,10 +187,10 @@ if ($dbname !== '' && $usernamedb !== '') {
     unset($rxInstallerPending);
 }
 
-$APIKEY                     = '8263912039:AAHc4iGg5A3Gvx4M8nfmytxoPbPzR5VXseg';
-$adminnumber                = '7638051893';
-$domainhosts                = 'blog.biastore.ir/faoxima';
-$usernamebot                = 'ShadowV2ray_bot';
+$APIKEY                     = '';
+$adminnumber                = '';
+$domainhosts                = '';
+$usernamebot                = '';
 $telegramCurlTimeout        = 10;
 $telegramStrictIpValidation = true;
 $domainhosts                = rtrim(preg_replace('#^https?://#', '', $domainhosts), '/');

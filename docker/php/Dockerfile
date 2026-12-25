@@ -27,9 +27,9 @@ RUN apt-get update \
 RUN groupmod -o -g "${PGID}" www-data \
     && usermod -o -u "${PUID}" -g "${PGID}" www-data
 
-COPY docker/php/conf.d/faoxima.ini /usr/local/etc/php/conf.d/faoxima.ini
+COPY docker/php/conf.d/senxify.ini /usr/local/etc/php/conf.d/senxify.ini
 
-WORKDIR /var/www/faoxima
+WORKDIR /var/www/senxify
 
 COPY docker/entrypoint.sh /usr/local/bin/entrypoint.sh
 RUN chmod +x /usr/local/bin/entrypoint.sh

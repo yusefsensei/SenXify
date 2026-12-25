@@ -15,7 +15,8 @@ readonly FAOXIMA_REPO="$SENXIFY_REPO"
 readonly FAOXIMA_GITHUB="https://github.com/${SENXIFY_REPO}"
 readonly FAOXIMA_TELEGRAM="https://t.me/yusefsensei"
 
-readonly DEFAULT_PROJECT_DIR="/opt/faoxima"
+readonly DEFAULT_PROJECT_DIR="/opt/senxify"
+readonly DEFAULT_URL_PATH="senxify"
 _script_src="${BASH_SOURCE[0]:-}"
 if [ -n "$_script_src" ] && [ -f "$_script_src" ]; then
     _script_dir="$(cd "$(dirname "$_script_src")" && pwd)"
@@ -23,8 +24,10 @@ else
     _script_dir=""
 fi
 readonly STAGING_SOURCE_DIR="$_script_dir"
-if [ -n "$_script_dir" ] && [ "$_script_dir" = "$DEFAULT_PROJECT_DIR" ] && { [ -f "${_script_dir}/docker-compose.yml" ] || [ -f "${_script_dir}/config.php" ]; }; then
+if [ -n "$_script_dir" ] && { [ "$_script_dir" = "$DEFAULT_PROJECT_DIR" ] || [ "$_script_dir" = "/opt/faoxima" ]; } && { [ -f "${_script_dir}/docker-compose.yml" ] || [ -f "${_script_dir}/config.php" ]; }; then
     readonly PROJECT_DIR="$_script_dir"
+elif [ ! -f "${DEFAULT_PROJECT_DIR}/.env" ] && [ -f "/opt/faoxima/.env" ] && [ -f "/opt/faoxima/docker-compose.yml" ]; then
+    readonly PROJECT_DIR="/opt/faoxima"
 else
     readonly PROJECT_DIR="$DEFAULT_PROJECT_DIR"
 fi
@@ -34,20 +37,20 @@ readonly COMPOSE_FILE="${PROJECT_DIR}/docker-compose.yml"
 readonly NGINX_IMAGE="nginx:1.30.8-alpine"
 readonly ENV_FILE="${PROJECT_DIR}/.env"
 readonly ENV_EXAMPLE="${PROJECT_DIR}/.env.example"
-readonly LOG_FILE="/var/log/faoxima_installer.log"
+readonly LOG_FILE="/var/log/senxify_installer.log"
 readonly TMP_DOWNLOAD="/tmp/senxify_download"
 readonly TMP_UPDATE="/tmp/senxify_update"
-readonly CACHE_DIR="/tmp/faoxima_menu_cache"
-readonly DEFAULT_DB_NAME="faoxima"
+readonly CACHE_DIR="/tmp/senxify_menu_cache"
+readonly DEFAULT_DB_NAME="senxify"
 readonly INSTALL_SCRIPT_PATH="${PROJECT_DIR}/install.sh"
-readonly INSTALL_SCRIPT_LINK="/usr/local/bin/faoxima"
+readonly INSTALL_SCRIPT_LINK="/usr/local/bin/senxify"
 readonly SENXIFY_SCRIPT_LINK="/usr/local/bin/senxify"
 readonly NGINX_CONF_DIR="${PROJECT_DIR}/nginx/conf.d"
 readonly NGINX_TEMPLATE="${PROJECT_DIR}/docker/nginx/nginx.conf.template"
 readonly BOT_NGINX_TEMPLATE="${PROJECT_DIR}/docker/nginx/bot.conf.template"
 readonly NGINX_BOTS_CONF_DIR="${PROJECT_DIR}/nginx/conf.d/bots"
 readonly BOTS_DIR="$(dirname "$PROJECT_DIR")/bots"
-readonly CONTAINER_APP_DIR="/var/www/faoxima"
+readonly CONTAINER_APP_DIR="/var/www/senxify"
 readonly BOT_COMPOSE_PREFIX="${PROJECT_DIR}/docker-compose.bot-"
 
 if [ "$(id -u)" -ne 0 ]; then
@@ -451,7 +454,7 @@ normalize_version_value() {
 write_source_version_marker() {
     local code_dir="$1" version="$2" marker tmp
     version=$(normalize_version_value "$version" 2>/dev/null) || return 1
-    marker="${code_dir}/.faoxima-version"
+    marker="${code_dir}/.senxify-version"
     tmp="${marker}.tmp.$$"
     umask 022
     printf '%s\n' "$version" > "$tmp" || { rm -f "$tmp"; return 1; }
@@ -460,9 +463,15 @@ write_source_version_marker() {
 }
 
 read_source_version_marker() {
-    local code_dir="$1" version=""
-    [ -f "${code_dir}/.faoxima-version" ] || return 1
-    version=$(head -n 1 "${code_dir}/.faoxima-version" 2>/dev/null | tr -d '[:space:]')
+    local code_dir="$1" version="" marker=""
+    if [ -f "${code_dir}/.senxify-version" ]; then
+        marker="${code_dir}/.senxify-version"
+    elif [ -f "${code_dir}/.faoxima-version" ]; then
+        marker="${code_dir}/.faoxima-version"
+    else
+        return 1
+    fi
+    version=$(head -n 1 "$marker" 2>/dev/null | tr -d '[:space:]')
     normalize_version_value "$version"
 }
 
@@ -576,7 +585,7 @@ get_cert_enddate() {
     domain=$(normalize_domain "$1")
     local project volume_name mountpoint cert_path
     project=$(env_get COMPOSE_PROJECT_NAME)
-    [ -z "$project" ] && project="faoxima"
+    [ -z "$project" ] && project="senxify"
     volume_name="${project}_certs"
 
     mountpoint=$(docker volume inspect --format '{{.Mountpoint}}' "$volume_name" 2>/dev/null)
@@ -636,7 +645,7 @@ EOF
     fi
     if ! pma_enabled; then
         local pma_tmp
-        pma_tmp=$(mktemp "${TMPDIR:-/tmp}/faoxima_vhost.XXXXXX") || { ui_err "Failed to create a temporary file for ${outfile}."; return 1; }
+        pma_tmp=$(mktemp "${TMPDIR:-/tmp}/senxify_vhost.XXXXXX") || { ui_err "Failed to create a temporary file for ${outfile}."; return 1; }
         awk '
             !skip && index($0, "location /phpmyadmin/ {") {
                 print "    location /phpmyadmin/ {"
@@ -798,7 +807,7 @@ cleanup_mysql_logs_now() {
         ui_info "Cancelled."
         return 0
     fi
-    override=$(mktemp "${TMPDIR:-/tmp}/faoxima_log_cleanup.XXXXXX.yml") || { ui_err "Cannot prepare the database log cleanup configuration."; return 1; }
+    override=$(mktemp "${TMPDIR:-/tmp}/senxify_log_cleanup.XXXXXX.yml") || { ui_err "Cannot prepare the database log cleanup configuration."; return 1; }
     if ! cat > "$override" <<EOF
 services:
   db:
@@ -1157,7 +1166,7 @@ wait_for_config_templated() {
     local interval=1 waited=0
     while [ "$waited" -lt "$timeout" ]; do
         if dc exec -T "$service" php -r '
-            chdir("/var/www/faoxima");
+            chdir("/var/www/senxify");
             require "config.php";
             exit(($GLOBALS["pdo"] ?? null) instanceof PDO ? 0 : 1);
         ' >/dev/null 2>&1; then
@@ -1196,7 +1205,7 @@ reset_db_volume() {
     dc rm -f -s db || { ui_err "Failed to stop/remove the 'db' container."; return 1; }
     local project volume_name
     project=$(env_get COMPOSE_PROJECT_NAME)
-    [ -z "$project" ] && project="faoxima"
+    [ -z "$project" ] && project="senxify"
     volume_name="${project}_db_data"
     docker volume rm "$volume_name" >/dev/null 2>&1 || { ui_err "Failed to remove the 'db_data' volume (${volume_name})."; return 1; }
     dc up -d db || { ui_err "Failed to recreate the 'db' service after resetting its volume."; return 1; }
@@ -1983,7 +1992,7 @@ install_bot() {
     [[ -z "$mysql_pass" || "$mysql_pass" == "change_me_db_password" ]] && mysql_pass=$(openssl rand -base64 24 | tr -dc 'a-zA-Z0-9')
 
     env_set "DOMAIN" "$domainname"
-    env_set "URL_PATH" "faoxima"
+    env_set "URL_PATH" "$DEFAULT_URL_PATH"
     env_set "HTTP_PORT" "$http_port"
     env_set "HTTPS_PORT" "$https_port"
     env_set "MYSQL_ROOT_PASSWORD" "$mysql_root_pass"
@@ -1993,7 +2002,7 @@ install_bot() {
     env_set "DB_HOST" "db"
     env_set "TELEGRAM_BOT_TOKEN" "$YOUR_BOT_TOKEN"
     env_set "TELEGRAM_ADMIN_ID" "$YOUR_CHAT_ID"
-    env_set "COMPOSE_PROJECT_NAME" "faoxima"
+    env_set "COMPOSE_PROJECT_NAME" "senxify"
     env_set "PUID" "33"
     env_set "PGID" "33"
     env_set "BOTS_DIR" "$BOTS_DIR"
@@ -2010,7 +2019,7 @@ install_bot() {
         ui_err "Failed to render the nginx vhost for ${domainname}."
         exit 1
     }
-    render_bot_location "/var/www" "app:9000" "${NGINX_BOTS_CONF_DIR}/faoxima.conf" "faoxima" || {
+    render_bot_location "/var/www" "app:9000" "${NGINX_BOTS_CONF_DIR}/${DEFAULT_URL_PATH}.conf" "$DEFAULT_URL_PATH" || {
         ui_err "Failed to render the nginx location block for the main bot."
         exit 1
     }
@@ -2074,7 +2083,7 @@ install_bot() {
     ui_action "Registering Telegram webhook..."
     local secret_token
     secret_token=$(printf '%s' "${YOUR_BOT_TOKEN}_faoxima_webhook_secret" | sha256sum | awk '{print $1}')
-    curl -s -F "url=https://${domainname}/faoxima/index.php" \
+    curl -s -F "url=https://${domainname}/${DEFAULT_URL_PATH}/index.php" \
         -F "secret_token=${secret_token}" \
         "https://api.telegram.org/bot${YOUR_BOT_TOKEN}/setWebhook" || {
         ui_warn "Failed to set webhook — you can retry later via 'Change Domain'."
@@ -2107,9 +2116,10 @@ install_bot() {
     clear
     show_logo
     ui_status_table "INSTALLATION SUCCESSFUL" "$C_GREEN" \
-        "Bot URL|${C_GREEN}https://${domainname}/faoxima${C_RESET}" \
-        "Mini App URL|${C_GREEN}https://${domainname}/faoxima/app/${C_RESET}" \
-        "Admin Panel|${C_GREEN}https://${domainname}/faoxima/panel/${C_RESET}" \
+        "Install Dir|${C_CYAN}${PROJECT_DIR}${C_RESET}" \
+        "Bot URL|${C_GREEN}https://${domainname}/${DEFAULT_URL_PATH}${C_RESET}" \
+        "Mini App URL|${C_GREEN}https://${domainname}/${DEFAULT_URL_PATH}/app/${C_RESET}" \
+        "Admin Panel|${C_GREEN}https://${domainname}/${DEFAULT_URL_PATH}/panel/${C_RESET}" \
         "phpMyAdmin|$(pma_access_label "$domainname" "(login with the DB credentials below)")" \
         "Database name|${C_CYAN}${DEFAULT_DB_NAME}${C_RESET}" \
         "Database user|${C_CYAN}${DEFAULT_DB_NAME}${C_RESET}" \
@@ -2120,7 +2130,6 @@ install_bot() {
 
     chmod +x "$INSTALL_SCRIPT_PATH" 2>/dev/null || true
     ln -sf "$INSTALL_SCRIPT_PATH" "$SENXIFY_SCRIPT_LINK" >/dev/null 2>&1 || true
-    ln -sf "$INSTALL_SCRIPT_PATH" "$INSTALL_SCRIPT_LINK" >/dev/null 2>&1 || true
 }
 
 install_additional_bot() {
@@ -2151,7 +2160,7 @@ install_additional_bot() {
     printf '\n  %s❯%s Bot name — this becomes its URL path (e.g. bot1 -> https://%s/bot1): ' "$C_YELLOW" "$C_RESET" "$domainname"
     read -r botname
     while [[ ! "$botname" =~ ^[a-zA-Z0-9_-]+$ ]] \
-        || [[ "$botname" =~ ^(app|cron|db|nginx|certbot|phpmyadmin|faoxima)$ ]] \
+        || [[ "$botname" =~ ^(app|cron|db|nginx|certbot|phpmyadmin|faoxima|senxify)$ ]] \
         || [ -d "${BOTS_DIR}/${botname}" ]; do
         ui_err "Invalid or already-used bot name. Please try again."
         printf '  %s❯%s Bot name: ' "$C_YELLOW" "$C_RESET"
@@ -2228,7 +2237,7 @@ install_additional_bot() {
             "${bot_dir}/config.php" || { ui_err "Failed to reset config.php for '${botname}'."; return 1; }
     fi
 
-    local db_name="faoxima_${botname}" db_user="faoxima_${botname}" db_pass
+    local db_name="senxify_${botname}" db_user="senxify_${botname}" db_pass
     db_pass=$(openssl rand -base64 24 | tr -dc 'a-zA-Z0-9')
     local mysql_root_pass
     mysql_root_pass=$(env_get MYSQL_ROOT_PASSWORD)
@@ -2267,7 +2276,7 @@ EOF
     cat > "${BOT_COMPOSE_PREFIX}${botname}.yml" <<EOF
 services:
   app_${botname}:
-    image: faoxima_app:latest
+    image: senxify_app:latest
     logging:
       driver: json-file
       options:
@@ -2275,7 +2284,7 @@ services:
         max-file: "3"
     env_file: ${bot_dir}/.env
     volumes:
-      - ${bot_dir}:/var/www/faoxima
+      - ${bot_dir}:/var/www/senxify
       - ${PROJECT_DIR}/docker/php/pool.d/www.conf:/usr/local/etc/php-fpm.d/zz-pool.conf:ro
     depends_on:
       db:
@@ -2457,7 +2466,7 @@ remove_additional_bot() {
     dc rm -f -s "app_${botname}" || ui_warn "Failed to stop/remove containers for '${botname}' — they may already be gone."
     rm -f "${BOT_COMPOSE_PREFIX}${botname}.yml"
 
-    local db_name="faoxima_${botname}" db_user="faoxima_${botname}" mysql_root_pass db_drop_output
+    local db_name="senxify_${botname}" db_user="senxify_${botname}" mysql_root_pass db_drop_output
     mysql_root_pass=$(env_get MYSQL_ROOT_PASSWORD)
     ui_action "Dropping database '${db_name}'..."
     db_drop_output=$(dc exec -T db mysql -uroot -p"${mysql_root_pass}" -e \
@@ -2530,7 +2539,7 @@ detect_legacy_additional_bot_version() {
     [ -n "$local_table_hash" ] || return 1
     [ -n "$local_index_hash" ] || return 1
 
-    cache_dir="/tmp/faoxima_version_detect_${UID:-0}"
+    cache_dir="/tmp/senxify_version_detect_${UID:-0}"
     mkdir -p "$cache_dir" 2>/dev/null || return 1
     tags_file="${cache_dir}/tags"
 
@@ -2601,7 +2610,7 @@ get_additional_bot_version() {
     fi
     version=$(normalize_version_value "$version" 2>/dev/null || true)
     if [ -n "$version" ]; then
-        if [ "$recovered" = "1" ] || [ ! -f "${bot_dir}/.faoxima-version" ]; then
+        if [ "$recovered" = "1" ] || [ ! -f "${bot_dir}/.senxify-version" ]; then
             write_source_version_marker "$bot_dir" "$version" >/dev/null 2>&1 || true
         fi
         if [ -f "${bot_dir}/.env" ]; then
@@ -2938,7 +2947,7 @@ migrate_runtime_config_values() {
     admin_id=$(file_env_get "$env_file" "TELEGRAM_ADMIN_ID" 2>/dev/null)
     domain=$(file_env_get "$env_file" "DOMAIN" 2>/dev/null)
     url_path=$(file_env_get "$env_file" "URL_PATH" 2>/dev/null)
-    [ -z "$url_path" ] && url_path="faoxima"
+    [ -z "$url_path" ] && url_path="$DEFAULT_URL_PATH"
 
     config_file_set_var "$new_config" "dbname" "$db_name" || return 1
     config_file_set_var "$new_config" "usernamedb" "$db_user" || return 1
@@ -3385,7 +3394,7 @@ export_database_all() (
         ensure_host_prerequisites || return 1
     fi
     local work_dir archive_file
-    work_dir=$(mktemp -d "/root/faoxima_backup_$(date +%Y-%m-%d_%H%M%S).XXXXXX") || {
+    work_dir=$(mktemp -d "/root/senxify_backup_$(date +%Y-%m-%d_%H%M%S).XXXXXX") || {
         ui_err "Failed to create a temporary backup directory."
         return 1
     }
@@ -3622,7 +3631,7 @@ measure_optimizer_resources() {
     meas_note=""
 
     project=$(env_get COMPOSE_PROJECT_NAME 2>/dev/null)
-    project="${project:-faoxima}"
+    project="${project:-senxify}"
     while IFS='|' read -r name svc; do
         [ -n "$name" ] && [ -n "$svc" ] && fx_service["$name"]="$svc"
     done < <(docker ps --filter "label=com.docker.compose.project=${project}" --format '{{.Names}}|{{.Label "com.docker.compose.service"}}' 2>/dev/null)
@@ -3805,7 +3814,7 @@ compute_max_connections() {
 write_mysql_conf() {
     local max_conn="$1"
     local dir="${PROJECT_DIR}/docker/mysql/conf.d"
-    local file="${dir}/faoxima.cnf"
+    local file="${dir}/senxify.cnf"
     mkdir -p "$dir" || return 1
     cat > "$file" <<EOF
 [mysqld]
@@ -3855,9 +3864,9 @@ ensure_bot_pool_mount() {
     local mount="${PROJECT_DIR}/docker/php/pool.d/www.conf:/usr/local/etc/php-fpm.d/zz-pool.conf:ro"
     [ -f "$file" ] || return 1
     grep -qF "docker/php/pool.d/www.conf:/usr/local/etc/php-fpm.d/" "$file" && return 0
-    grep -qE '^      - .+:/var/www/faoxima$' "$file" || return 1
+    grep -qE '^      - .+:/var/www/(senxify|faoxima)$' "$file" || return 1
     local tmp="${file}.tmp.$$"
-    awk -v m="$mount" '{ print } !done && /^      - .+:\/var\/www\/faoxima$/ { print "      - " m; done = 1 }' "$file" > "$tmp" \
+    awk -v m="$mount" '{ print } !done && /^      - .+:\/var\/www\/(senxify|faoxima)$/ { print "      - " m; done = 1 }' "$file" > "$tmp" \
         && mv -f "$tmp" "$file" || { rm -f "$tmp"; return 1; }
     grep -qF "$mount" "$file"
 }
@@ -3961,7 +3970,7 @@ set_max_connections() {
         return 1
     fi
 
-    ui_action "Writing docker/mysql/conf.d/faoxima.cnf..."
+    ui_action "Writing docker/mysql/conf.d/senxify.cnf..."
     if ! write_mysql_conf "$new_value"; then
         ui_err "Failed to write the MySQL configuration file."
         return 1
@@ -4128,9 +4137,10 @@ optimize_database() {
     local user_count
     user_count=$(count_db_users_total)
 
-    local ini="${PROJECT_DIR}/docker/php/conf.d/faoxima.ini"
+    local ini="${PROJECT_DIR}/docker/php/conf.d/senxify.ini"
+    [ ! -f "$ini" ] && [ -f "${PROJECT_DIR}/docker/php/conf.d/faoxima.ini" ] && ini="${PROJECT_DIR}/docker/php/conf.d/faoxima.ini"
     local pool_file="${PROJECT_DIR}/docker/php/pool.d/www.conf"
-    local mysql_cnf="${PROJECT_DIR}/docker/mysql/conf.d/faoxima.cnf"
+    local mysql_cnf="${PROJECT_DIR}/docker/mysql/conf.d/senxify.cnf"
     local redis_conf="${PROJECT_DIR}/docker/redis/redis.conf"
 
     local has_redis=0 redis_mem_mb=0
@@ -4226,7 +4236,7 @@ optimize_database() {
     current_conn=$(current_max_connections)
     [ -z "$current_conn" ] && current_conn="unknown"
 
-    local mem_label="unchanged (faoxima.ini not found)"
+    local mem_label="unchanged (senxify.ini not found)"
     [ -n "$mem_mb" ] && mem_label="${mem_mb}M (current ${current_mem_limit:-unset}, upload floor ${upload_floor_mb}MB)"
     local redis_label="not installed"
     [ "$has_redis" -eq 1 ] && redis_label="${redis_plan_mb}MB (maxmemory ${redis_mem_mb}MB + overhead)"
@@ -4288,7 +4298,7 @@ optimize_database() {
     ui_info "Memory samples reflect current load only; they improve the estimate but cannot predict future peaks."
 
     local backup_dir f
-    backup_dir=$(mktemp -d "${TMPDIR:-/tmp}/faoxima_optimize.XXXXXX") || { ui_err "Failed to create a backup directory — nothing was changed."; return 1; }
+    backup_dir=$(mktemp -d "${TMPDIR:-/tmp}/senxify_optimize.XXXXXX") || { ui_err "Failed to create a backup directory — nothing was changed."; return 1; }
     for f in "$mysql_cnf" "$ini" "$pool_file" "$redis_conf" "${bot_compose_files[@]}"; do
         if ! optimizer_backup_file "$f" "$backup_dir"; then
             ui_err "Failed to back up ${f} — nothing was changed."
@@ -4299,7 +4309,7 @@ optimize_database() {
 
     local failed_parts=()
 
-    ui_action "Writing MySQL tuning to docker/mysql/conf.d/faoxima.cnf..."
+    ui_action "Writing MySQL tuning to docker/mysql/conf.d/senxify.cnf..."
     if ! write_mysql_conf "$max_conn"; then
         optimizer_restore_file "$mysql_cnf" "$backup_dir"
         ui_err "Failed to write the MySQL configuration file — nothing was applied."
@@ -4350,7 +4360,7 @@ optimize_database() {
     fi
 
     if [ -n "$mem_mb" ] && [ "$current_mem_limit" != "${mem_mb}M" ]; then
-        ui_action "Setting PHP memory_limit to ${mem_mb}M in docker/php/conf.d/faoxima.ini..."
+        ui_action "Setting PHP memory_limit to ${mem_mb}M in docker/php/conf.d/senxify.ini..."
         if faoxima_set_ini "memory_limit" "${mem_mb}M" "$ini"; then
             ini_changed=1
         else
@@ -4632,9 +4642,14 @@ change_domain() {
     fresh_cert_enddate=$(get_cert_enddate "$new_domain")
     [ -n "$fresh_cert_enddate" ] && cache_set "cert_enddate" "$fresh_cert_enddate"
 
-    local bot_token webhook_url webhook_response
+    local bot_token webhook_url webhook_response main_url_path
     bot_token=$(env_get TELEGRAM_BOT_TOKEN)
-    webhook_url="https://${new_domain}/faoxima/index.php"
+    main_url_path=$(env_get URL_PATH 2>/dev/null)
+    [ -z "$main_url_path" ] && main_url_path="$DEFAULT_URL_PATH"
+    if [ -f "${PROJECT_DIR}/config.php" ]; then
+        config_file_set_var "${PROJECT_DIR}/config.php" "domainhosts" "${new_domain}/${main_url_path}" || true
+    fi
+    webhook_url="https://${new_domain}/${main_url_path}/index.php"
     local secret_token
     secret_token=$(printf '%s' "${bot_token}_faoxima_webhook_secret" | sha256sum | awk '{print $1}')
     webhook_response=$(curl -s -X POST "https://api.telegram.org/bot${bot_token}/setWebhook" -F "url=${webhook_url}" -F "secret_token=${secret_token}")
@@ -4669,7 +4684,7 @@ change_domain() {
                 fi
                 if [ -f "${d}config.php" ]; then
                     sed -i -E \
-                        -e 's/^(\$domainhosts[[:space:]]*=[[:space:]]*)['"'"'"][^'"'"'"]*['"'"'"](;.*)$/\1'"'${new_domain}'"'\2/' \
+                        -e 's/^(\$domainhosts[[:space:]]*=[[:space:]]*)['"'"'"][^'"'"'"]*['"'"'"](;.*)$/\1'"'${new_domain}/${name}'"'\2/' \
                         "${d}config.php" || ui_warn "Failed to update \$domainhosts in ${d}config.php for '${name}'."
                 fi
                 bot_token_extra=$(grep -E '^TELEGRAM_BOT_TOKEN=' "${d}.env" | tail -1 | cut -d'=' -f2-)
@@ -4906,7 +4921,8 @@ increase_upload_limit() {
         "${C_WHITE}Raises upload size limits for both the bot itself and phpMyAdmin.${C_RESET}" \
         "${C_DIM}Requires rebuilding the app image and recreating phpMyAdmin — brief restart.${C_RESET}"
 
-    local ini="${PROJECT_DIR}/docker/php/conf.d/faoxima.ini"
+    local ini="${PROJECT_DIR}/docker/php/conf.d/senxify.ini"
+    [ ! -f "$ini" ] && [ -f "${PROJECT_DIR}/docker/php/conf.d/faoxima.ini" ] && ini="${PROJECT_DIR}/docker/php/conf.d/faoxima.ini"
     local current_bot_limit="unknown"
     [ -f "$ini" ] && current_bot_limit=$(read_ini_value "upload_max_filesize" "$ini")
     local current_pma_limit
@@ -4928,7 +4944,7 @@ increase_upload_limit() {
     local mem_mb=$(( post_mb + 64 ))
 
     if [ ! -f "$ini" ]; then
-        ui_err "faoxima.ini not found at ${ini}."
+        ui_err "senxify.ini not found at ${ini}."
         return 1
     fi
     cp "$ini" "${ini}.bak" 2>/dev/null || true
@@ -4990,7 +5006,7 @@ file_env_set() {
 
 read_config_credential() {
     local container="$1" variable="$2"
-    dc exec -T "$container" php /var/www/faoxima/docker/php-update-credential.php read "$variable" 2>/dev/null | tr -d '\r'
+    dc exec -T "$container" php ${CONTAINER_APP_DIR}/docker/php-update-credential.php read "$variable" 2>/dev/null | tr -d '\r'
 }
 
 select_bot_for_credentials() {
@@ -5104,7 +5120,7 @@ pma_container_ids() {
     local project
     project=$(env_get COMPOSE_PROJECT_NAME 2>/dev/null)
     docker ps -q "$@" \
-        --filter "label=com.docker.compose.project=${project:-faoxima}" \
+        --filter "label=com.docker.compose.project=${project:-senxify}" \
         --filter "label=com.docker.compose.service=phpmyadmin" 2>/dev/null
 }
 
@@ -5147,7 +5163,7 @@ pma_apply_nginx() {
         ui_err "DOMAIN could not be read from ${ENV_FILE}."
         return 1
     fi
-    backup=$(mktemp "${TMPDIR:-/tmp}/faoxima_nginx.XXXXXX") || { ui_err "Failed to create an nginx backup file."; return 1; }
+    backup=$(mktemp "${TMPDIR:-/tmp}/senxify_nginx.XXXXXX") || { ui_err "Failed to create an nginx backup file."; return 1; }
     if [ -f "$conf" ]; then
         cp -p "$conf" "$backup" || { rm -f "$backup"; ui_err "Failed to back up ${conf}."; return 1; }
         had_conf=1
@@ -5567,7 +5583,7 @@ rotate_bot_db_credentials() {
     fi
 
     ui_action "Updating config.php for '${SELECTED_BOT}'..."
-    if ! dc exec -T "$SELECTED_CONTAINER" php /var/www/faoxima/docker/php-update-credential.php "$field" "$new_value" 2>&1; then
+    if ! dc exec -T "$SELECTED_CONTAINER" php ${CONTAINER_APP_DIR}/docker/php-update-credential.php "$field" "$new_value" 2>&1; then
         ui_err "Failed to update config.php — reverting the MySQL change."
         if [ "$field" = "passworddb" ]; then
             dc exec -T -e MYSQL_PWD="${mysql_root_pass}" db mysql -uroot -e \
@@ -5581,7 +5597,7 @@ rotate_bot_db_credentials() {
 
     if ! file_env_set "$SELECTED_ENV_FILE" "$env_key" "$new_value"; then
         ui_err "Failed to update ${SELECTED_ENV_FILE} — reverting the credential change."
-        dc exec -T "$SELECTED_CONTAINER" php /var/www/faoxima/docker/php-update-credential.php "$field" "$old_value" >/dev/null 2>&1 || true
+        dc exec -T "$SELECTED_CONTAINER" php ${CONTAINER_APP_DIR}/docker/php-update-credential.php "$field" "$old_value" >/dev/null 2>&1 || true
         if [ "$field" = "passworddb" ]; then
             dc exec -T -e MYSQL_PWD="${mysql_root_pass}" db mysql -uroot -e \
                 "ALTER USER '${SELECTED_DB_USER}'@'%' IDENTIFIED WITH mysql_native_password BY '${escaped_old}'; FLUSH PRIVILEGES;" >/dev/null 2>&1
@@ -5598,7 +5614,7 @@ rotate_bot_db_credentials() {
     if ! db_ready_check "$SELECTED_CONTAINER" "db" "$SELECTED_DB_NAME" "$verify_user" "$verify_pass" >/dev/null 2>&1; then
         ui_err "The new credentials could not connect — reverting all changes."
         file_env_set "$SELECTED_ENV_FILE" "$env_key" "$old_value" >/dev/null 2>&1 || true
-        dc exec -T "$SELECTED_CONTAINER" php /var/www/faoxima/docker/php-update-credential.php "$field" "$old_value" >/dev/null 2>&1 || true
+        dc exec -T "$SELECTED_CONTAINER" php ${CONTAINER_APP_DIR}/docker/php-update-credential.php "$field" "$old_value" >/dev/null 2>&1 || true
         if [ "$field" = "passworddb" ]; then
             dc exec -T -e MYSQL_PWD="${mysql_root_pass}" db mysql -uroot -e \
                 "ALTER USER '${SELECTED_DB_USER}'@'%' IDENTIFIED WITH mysql_native_password BY '${escaped_old}'; FLUSH PRIVILEGES;" >/dev/null 2>&1
@@ -5980,10 +5996,13 @@ show_menu() {
                     fi
                 fi
             fi
+            local main_url_path
+            main_url_path=$(env_get URL_PATH 2>/dev/null)
+            [ -z "$main_url_path" ] && main_url_path="$DEFAULT_URL_PATH"
             ui_section "Bot Status" \
                 "State|${bot_state}" \
                 "SSL|${ssl_line}" \
-                "Domain|${C_WHITE}https://${domain}/faoxima${C_RESET}" \
+                "Domain|${C_WHITE}https://${domain}/${main_url_path}${C_RESET}" \
                 "phpMyAdmin|${pma_state}"
 
             if [ -n "$bot_token" ]; then

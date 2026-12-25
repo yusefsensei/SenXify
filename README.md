@@ -139,8 +139,8 @@ curl -fsSL https://raw.githubusercontent.com/yusefsensei/SenXify/main/install.sh
 Or clone the repository and launch the interactive installer menu:
 
 ```bash
-git clone https://github.com/yusefsensei/SenXify.git /opt/faoxima
-cd /opt/faoxima
+git clone https://github.com/yusefsensei/SenXify.git /opt/senxify
+cd /opt/senxify
 sudo bash install.sh
 ```
 
@@ -294,8 +294,8 @@ curl -fsSL https://raw.githubusercontent.com/yusefsensei/SenXify/main/install.sh
 </div>
 
 ```bash
-git clone https://github.com/yusefsensei/SenXify.git /opt/faoxima
-cd /opt/faoxima
+git clone https://github.com/yusefsensei/SenXify.git /opt/senxify
+cd /opt/senxify
 sudo bash install.sh
 ```
 

@@ -1,7 +1,7 @@
 #!/bin/sh
 set -e
 
-APP_DIR="/var/www/faoxima"
+APP_DIR="/var/www/senxify"
 cd "$APP_DIR"
 
 export FAOXIMA_DOCKER_ENV=1
@@ -16,8 +16,9 @@ getent group "$PHP_RUNTIME_GROUP" >/dev/null
 mkdir -p "$APP_DIR/cron" "$APP_DIR/cronbot/.runtime" "$APP_DIR/logs"
 
 CURRENT_DBNAME=$(grep '^\$dbname' config.php | awk -F"'" '{print $2}')
-if [ -z "$CURRENT_DBNAME" ]; then
-    echo "[entrypoint] config.php has no database configured — templating from environment..."
+CURRENT_DBPASS=$(grep '^\$passworddb' config.php | awk -F"'" '{print $2}')
+if [ -z "$CURRENT_DBNAME" ] || { [ -n "${DB_NAME:-}" ] && [ "$CURRENT_DBNAME" != "$DB_NAME" ]; } || { [ -n "${DB_PASS:-}" ] && [ "$CURRENT_DBPASS" != "$DB_PASS" ]; }; then
+    echo "[entrypoint] config.php needs templating from environment..."
     php "$APP_DIR/docker/php-entrypoint-configure.php"
 fi
 
@@ -41,7 +42,7 @@ if [ -d "$APP_DIR/storage/private" ]; then
 fi
 
 su -s /bin/sh -g "$PHP_RUNTIME_GROUP" "$PHP_RUNTIME_USER" -c '
-    cd /var/www/faoxima || exit 1
+    cd /var/www/senxify || exit 1
     failed=0
     check() {
         f=""

@@ -1,8 +1,8 @@
-map $request_id $faoxima_request_id {
+map $request_id $senxify_request_id {
     default $request_id;
 }
 
-map $status $faoxima_loggable {
+map $status $senxify_loggable {
     ~^[23] 0;
     default 1;
 }
@@ -12,7 +12,7 @@ server {
     server_name ${DOMAIN};
     server_tokens off;
 
-    access_log /var/log/nginx/access.log main if=$faoxima_loggable;
+    access_log /var/log/nginx/access.log main if=$senxify_loggable;
 
     location /.well-known/acme-challenge/ {
         root /var/www/certbot;
@@ -45,7 +45,7 @@ server {
     gzip on;
     gzip_types application/json text/plain text/css application/javascript;
 
-    access_log /var/log/nginx/access.log main if=$faoxima_loggable;
+    access_log /var/log/nginx/access.log main if=$senxify_loggable;
 
     location ~ /\.(?!well-known).* {
         deny all;
@@ -61,9 +61,9 @@ server {
         deny all;
 
         resolver 127.0.0.11 valid=30s ipv6=off;
-        set $faoxima_pma_upstream phpmyadmin;
+        set $senxify_pma_upstream phpmyadmin;
         rewrite ^/phpmyadmin/(.*)$ /$1 break;
-        proxy_pass http://$faoxima_pma_upstream:80;
+        proxy_pass http://$senxify_pma_upstream:80;
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;

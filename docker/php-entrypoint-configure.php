@@ -32,7 +32,7 @@ function fetch_bot_username($token)
 }
 
 $botToken = env_or('TELEGRAM_BOT_TOKEN');
-$urlPath  = env_or('URL_PATH', 'faoxima');
+$urlPath  = env_or('URL_PATH', 'senxify');
 
 $replacements = [
     '{database_name}' => env_or('DB_NAME'),

@@ -8,19 +8,19 @@
 
 ## ۱. مسیرها و آدرس‌های نهایی
 
-نصب‌کنندهٔ رسمی، پروژه را در `/opt/faoxima` و زیر مسیر وب `/faoxima` نصب می‌کند.
+نصب‌کنندهٔ رسمی، پروژه را در `/opt/senxify` و زیر مسیر وب `/senxify` نصب می‌کند.
 
 | مورد | مقدار |
 |---|---|
-| پوشهٔ پروژه | `/opt/faoxima` |
-| فایل محیطی | `/opt/faoxima/.env` |
-| فایل تنظیمات برنامه | `/opt/faoxima/config.php` |
-| وب‌هوک ربات | `https://<DOMAIN>/faoxima/index.php` |
-| مینی‌اپ | `https://<DOMAIN>/faoxima/app/` |
-| پنل مدیریت وب | `https://<DOMAIN>/faoxima/panel/` |
-| آدرس کرون | `https://<DOMAIN>/faoxima/cron/cron.php` |
-| دیتابیس | کانتینر `db`، دیتابیس `faoxima` |
-| نام سرویس Docker | `faoxima` |
+| پوشهٔ پروژه | `/opt/senxify` |
+| فایل محیطی | `/opt/senxify/.env` |
+| فایل تنظیمات برنامه | `/opt/senxify/config.php` |
+| وب‌هوک ربات | `https://<DOMAIN>/senxify/index.php` |
+| مینی‌اپ | `https://<DOMAIN>/senxify/app/` |
+| پنل مدیریت وب | `https://<DOMAIN>/senxify/panel/` |
+| آدرس کرون | `https://<DOMAIN>/senxify/cron/cron.php` |
+| دیتابیس | کانتینر `db`، دیتابیس `senxify` |
+| نام سرویس Docker | `senxify` |
 
 ---
 
@@ -103,17 +103,17 @@ systemctl disable nginx apache2 2>/dev/null || true
 سورس را از سیستم خودتان به سرور منتقل کنید. از `tar` استفاده کنید تا فایل‌های مخفی مثل `.env.example` و `.htaccess` هم منتقل شوند:
 
 ```bash
-tar -czf faoxima-custom.tar.gz -C <LOCAL_SOURCE_PATH> .
-scp faoxima-custom.tar.gz root@<SERVER_IP>:/root/
+tar -czf senxify-custom.tar.gz -C <LOCAL_SOURCE_PATH> .
+scp senxify-custom.tar.gz root@<SERVER_IP>:/root/
 ```
 
 روی سرور:
 
 ```bash
-mkdir -p /opt/faoxima
-tar -xzf /root/faoxima-custom.tar.gz -C /opt/faoxima
-ls -la /opt/faoxima | head
-test -f /opt/faoxima/install.sh && echo "install.sh OK"
+mkdir -p /opt/senxify
+tar -xzf /root/senxify-custom.tar.gz -C /opt/senxify
+ls -la /opt/senxify | head
+test -f /opt/senxify/install.sh && echo "install.sh OK"
 ```
 
 `<LOCAL_SOURCE_PATH>` همان پوشه‌ای است که `install.sh` و `docker-compose.yml` در آن قرار دارند.
@@ -123,7 +123,7 @@ test -f /opt/faoxima/install.sh && echo "install.sh OK"
 ## ۵. اجرای نصب‌کننده
 
 ```bash
-cd /opt/faoxima
+cd /opt/senxify
 bash install.sh
 ```
 
@@ -139,8 +139,8 @@ bash install.sh
 - بررسی DNS دامنه و آزاد بودن پورت‌های ۸۰/۴۴۳.
 - ساخت `.env` و قالب‌بندی `config.php`.
 - ساخت ایمیج PHP، اجرای MySQL، اجرای migration جدول‌ها.
-- ثبت وب‌هوک روی `https://<DOMAIN>/faoxima/index.php`.
-- صدور گواهی Let's Encrypt و ساخت لینک فرمان `faoxima`.
+- ثبت وب‌هوک روی `https://<DOMAIN>/senxify/index.php`.
+- صدور گواهی Let's Encrypt و ساخت لینک فرمان `senxify`.
 
 پاسخ‌ها:
 
@@ -155,51 +155,51 @@ bash install.sh
 اگر نصب در مرحلهٔ DNS متوقف شد، رکورد `A` را اصلاح کنید و دوباره اجرا کنید. اگر در مرحلهٔ SSL متوقف شد، مطمئن شوید پورت ۸۰ از اینترنت قابل دسترسی است و دوباره اجرا کنید:
 
 ```bash
-cd /opt/faoxima
+cd /opt/senxify
 bash install.sh
 ```
 
 پس از نصب، فرمان میان‌بر هم در دسترس است:
 
 ```bash
-faoxima
+senxify
 ```
 
 ---
 
 ## ۶. بررسی مسیر نصب در `config.php`
 
-این نسخه زیر مسیر `/faoxima` سرو می‌شود. نصب‌کننده این مسیر را خودکار تنظیم می‌کند: مقدار `DOMAIN` از `.env` و مقدار `URL_PATH=faoxima` ترکیب می‌شوند و `$domainhosts` به شکل `<DOMAIN>/faoxima` ساخته می‌شود. به همین دلیل لینک‌هایی که ربات از `$domainhosts` می‌سازد، مثل پنل وب، مینی‌اپ، کرون و کال‌بک درگاه‌ها، مسیر `/faoxima` را دارند.
+این نسخه زیر مسیر `/senxify` سرو می‌شود. نصب‌کننده این مسیر را خودکار تنظیم می‌کند: مقدار `DOMAIN` از `.env` و مقدار `URL_PATH=senxify` ترکیب می‌شوند و `$domainhosts` به شکل `<DOMAIN>/senxify` ساخته می‌شود. به همین دلیل لینک‌هایی که ربات از `$domainhosts` می‌سازد، مثل پنل وب، مینی‌اپ، کرون و کال‌بک درگاه‌ها، مسیر `/senxify` را دارند.
 
 نیازی به ویرایش دستی `config.php` نیست. فقط بعد از نصب یک‌بار بررسی کنید:
 
 ```bash
-grep -n '^\$domainhosts' /opt/faoxima/config.php
-grep -nE '^(DOMAIN|URL_PATH)=' /opt/faoxima/.env
+grep -n '^\$domainhosts' /opt/senxify/config.php
+grep -nE '^(DOMAIN|URL_PATH)=' /opt/senxify/.env
 ```
 
 انتظار:
 
-- خط `$domainhosts` شامل `<DOMAIN>/faoxima` باشد.
+- خط `$domainhosts` شامل `<DOMAIN>/senxify` باشد.
 - `DOMAIN` فقط دامنه باشد، بدون `https://` و بدون مسیر.
-- `URL_PATH` مقدار `faoxima` داشته باشد.
+- `URL_PATH` مقدار `senxify` داشته باشد.
 
 اگر مقدارها درست نبودند، ابتدا `DOMAIN` را در `.env` اصلاح کنید. سپس مقدار `$domainhosts` را در `config.php` به شکل زیر تنظیم کنید (بدون `https://` و بدون `/` انتهایی) و کانتینر را ری‌استارت کنید:
 
 ```bash
-nano /opt/faoxima/config.php
+nano /opt/senxify/config.php
 ```
 
 ```php
-$domainhosts                = '<DOMAIN>/faoxima';
+$domainhosts                = '<DOMAIN>/senxify';
 ```
 
 ```bash
-cd /opt/faoxima
+cd /opt/senxify
 docker compose restart app
 ```
 
-`URL_PATH` پیش‌فرض `faoxima` است. آن را بعد از نصب تغییر ندهید؛ مگر اینکه مسیر Nginx و `config.php` را هم هماهنگ کنید. بعد از تغییر دامنه از منوی `faoxima` → `4` Domain & SSL، همین بررسی‌ها را دوباره انجام دهید.
+`URL_PATH` پیش‌فرض `senxify` است. آن را بعد از نصب تغییر ندهید؛ مگر اینکه مسیر Nginx و `config.php` را هم هماهنگ کنید. بعد از تغییر دامنه از منوی `senxify` → `4` Domain & SSL، همین بررسی‌ها را دوباره انجام دهید.
 
 ---
 
@@ -208,7 +208,7 @@ docker compose restart app
 وضعیت کانتینرها:
 
 ```bash
-cd /opt/faoxima
+cd /opt/senxify
 docker compose ps
 ```
 
@@ -217,9 +217,9 @@ docker compose ps
 بررسی HTTP و SSL:
 
 ```bash
-curl -I https://<DOMAIN>/faoxima/
-curl -I https://<DOMAIN>/faoxima/app/
-curl -I https://<DOMAIN>/faoxima/panel/
+curl -I https://<DOMAIN>/senxify/
+curl -I https://<DOMAIN>/senxify/app/
+curl -I https://<DOMAIN>/senxify/panel/
 ```
 
 پاسخ‌های `200`، `301` یا `302` قابل قبول‌اند. `404` یعنی مسیر اشتباه است و `502` یعنی app یا PHP-FPM بالا نیست.
@@ -228,17 +228,17 @@ curl -I https://<DOMAIN>/faoxima/panel/
 
 ```bash
 set -a
-. /opt/faoxima/.env
+. /opt/senxify/.env
 set +a
 curl -s "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/getWebhookInfo"
 ```
 
 در خروجی باید این موارد را ببینید:
 
-- `"url":"https://<DOMAIN>/faoxima/index.php"`
+- `"url":"https://<DOMAIN>/senxify/index.php"`
 - نبودن `last_error_message` یا مقدار کم برای `pending_update_count`
 
-اگر آدرس وب‌هوک خالی یا اشتباه بود، از منوی `faoxima` گزینهٔ `4` (Domain & SSL) را اجرا کنید تا وب‌هوک دوباره ثبت شود. وب‌هوک را دستی و بدون `secret_token` ثبت نکنید؛ نصب‌کننده یک secret مشتق‌شده از توکن ربات تنظیم می‌کند.
+اگر آدرس وب‌هوک خالی یا اشتباه بود، از منوی `senxify` گزینهٔ `4` (Domain & SSL) را اجرا کنید تا وب‌هوک دوباره ثبت شود. وب‌هوک را دستی و بدون `secret_token` ثبت نکنید؛ نصب‌کننده یک secret مشتق‌شده از توکن ربات تنظیم می‌کند.
 
 ---
 
@@ -267,10 +267,10 @@ curl -s "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/getWebhookInfo"
 5. پنل را باز کنید:
 
    ```text
-   https://<DOMAIN>/faoxima/panel/
+   https://<DOMAIN>/senxify/panel/
    ```
 
-   آدرس نمایش‌داده‌شده در ربات از `$domainhosts` ساخته می‌شود و باید شامل `/faoxima` باشد. اگر نبود، مرحلهٔ ۶ را بررسی کنید.
+   آدرس نمایش‌داده‌شده در ربات از `$domainhosts` ساخته می‌شود و باید شامل `/senxify` باشد. اگر نبود، مرحلهٔ ۶ را بررسی کنید.
 
 برای امنیت بیشتر، از همان صفحهٔ مدیریت ادمین گزینهٔ `🔒 محدودیت ورود ادمین` را تنظیم کنید و ادمین‌های غیرضروری را حذف کنید.
 
@@ -335,18 +335,18 @@ https://<PANEL_HOST>:<PANEL_PORT>
 
 ### آدرس‌های کال‌بک
 
-چون `$domainhosts` از `DOMAIN` و `URL_PATH` ساخته می‌شود، آدرس‌های تولیدشده شامل مسیر `/faoxima` هستند. اگر درگاه از شما آدرس کال‌بک خواست، این مسیرها را استفاده کنید:
+چون `$domainhosts` از `DOMAIN` و `URL_PATH` ساخته می‌شود، آدرس‌های تولیدشده شامل مسیر `/senxify` هستند. اگر درگاه از شما آدرس کال‌بک خواست، این مسیرها را استفاده کنید:
 
 | درگاه | آدرس |
 |---|---|
-| زرین‌پال | `https://<DOMAIN>/faoxima/payment/zarinpal.php` |
-| NowPayments | `https://<DOMAIN>/faoxima/payment/nowpayment.php` |
-| Blupal (webhook) | `https://<DOMAIN>/faoxima/payment/blupal.php` |
-| Blupal (return) | `https://<DOMAIN>/faoxima/payment/blupal_return.php` |
-| Cubepay | `https://<DOMAIN>/faoxima/payment/cubepay.php` |
-| Variza | `https://<DOMAIN>/faoxima/payment/variza_webhook.php` |
+| زرین‌پال | `https://<DOMAIN>/senxify/payment/zarinpal.php` |
+| NowPayments | `https://<DOMAIN>/senxify/payment/nowpayment.php` |
+| Blupal (webhook) | `https://<DOMAIN>/senxify/payment/blupal.php` |
+| Blupal (return) | `https://<DOMAIN>/senxify/payment/blupal_return.php` |
+| Cubepay | `https://<DOMAIN>/senxify/payment/cubepay.php` |
+| Variza | `https://<DOMAIN>/senxify/payment/variza_webhook.php` |
 
-برای بقیهٔ درگاه‌ها، آدرس کال‌بک را از خود تنظیمات ربات/درگاه بردارید و مسیر `/faoxima` را در آن لحاظ کنید.
+برای بقیهٔ درگاه‌ها، آدرس کال‌بک را از خود تنظیمات ربات/درگاه بردارید و مسیر `/senxify` را در آن لحاظ کنید.
 
 پرداخت کارت‌به‌کارت نیاز به تأیید دستی رسید دارد. رسیدها را در پنل وب، بخش `رسیدهای پرداخت` بررسی و تأیید یا رد کنید.
 
@@ -359,12 +359,12 @@ https://<PANEL_HOST>:<PANEL_PORT>
 ### بررسی کرون داخل کانتینر
 
 ```bash
-cd /opt/faoxima
+cd /opt/senxify
 docker compose exec app sh -c 'command -v cron; pgrep -a cron || true'
 docker compose exec app crontab -u www-data -l
 ```
 
-اگر خطی شامل `https://<DOMAIN>/faoxima/cron/cron.php` دیدید، کرون خودکار فعال است. اگر خالی بود، کرون میزبان را اضافه کنید.
+اگر خطی شامل `https://<DOMAIN>/senxify/cron/cron.php` دیدید، کرون خودکار فعال است. اگر خالی بود، کرون میزبان را اضافه کنید.
 
 ### افزودن کرون میزبان (روش مطمئن)
 
@@ -375,7 +375,7 @@ crontab -e
 این خط را اضافه کنید:
 
 ```cron
-*/1 * * * * curl -s https://<DOMAIN>/faoxima/cron/cron.php >/dev/null 2>&1
+*/1 * * * * curl -s https://<DOMAIN>/senxify/cron/cron.php >/dev/null 2>&1
 ```
 
 ذخیره کنید و بررسی کنید:
@@ -387,13 +387,13 @@ crontab -l
 تست دستی endpoint:
 
 ```bash
-curl -s -o /dev/null -w '%{http_code}\n' https://<DOMAIN>/faoxima/cron/cron.php
+curl -s -o /dev/null -w '%{http_code}\n' https://<DOMAIN>/senxify/cron/cron.php
 ```
 
 پاسخ باید `200` باشد. دو دقیقه بعد وضعیت کرون را در منوی مدیریت ربات یا لاگ‌ها بررسی کنید:
 
 ```bash
-cd /opt/faoxima
+cd /opt/senxify
 docker compose logs --tail=100 app | grep -i cron || true
 tail -n 100 logs/runtime.log
 ```
@@ -407,7 +407,7 @@ tail -n 100 logs/runtime.log
 آدرس مینی‌اپ:
 
 ```text
-https://<DOMAIN>/faoxima/app/
+https://<DOMAIN>/senxify/app/
 ```
 
 این آدرس باید فقط داخل تلگرام باز شود؛ باز کردن آن در مرورگر مستقل معمولاً خطای `Telegram init data is missing or invalid` می‌دهد و این خطا طبیعی است.
@@ -417,7 +417,7 @@ https://<DOMAIN>/faoxima/app/
 1. در تلگرام به `@BotFather` پیام دهید.
 2. دستور `/setmenubutton` را بفرستید.
 3. ربات خود را انتخاب کنید.
-4. آدرس `https://<DOMAIN>/faoxima/app/` را بفرستید.
+4. آدرس `https://<DOMAIN>/senxify/app/` را بفرستید.
 5. یک عنوان دلخواه بفرستید، مثلاً:
 
    ```text
@@ -430,11 +430,11 @@ https://<DOMAIN>/faoxima/app/
 
 ### ساخت Mini App اختیاری
 
-برای داشتن لینک اختصاصی `t.me/<BOT_USERNAME>/<SHORT_NAME>` می‌توانید از `/newapp` استفاده کنید و در مرحلهٔ `Web App URL` همان آدرس `https://<DOMAIN>/faoxima/app/` را وارد کنید. این مرحله برای Menu Button الزامی نیست.
+برای داشتن لینک اختصاصی `t.me/<BOT_USERNAME>/<SHORT_NAME>` می‌توانید از `/newapp` استفاده کنید و در مرحلهٔ `Web App URL` همان آدرس `https://<DOMAIN>/senxify/app/` را وارد کنید. این مرحله برای Menu Button الزامی نیست.
 
 پس از تغییر، چت ربات را ببندید و دوباره باز کنید. تلگرام ممکن است Menu Button را چند لحظه کش کند.
 
-اگر دکمه‌های شیشه‌ای داخل ربات (مثلاً «ادامه در مینی‌اپ») آدرس ریشه `/app/` را باز کردند، مقدارهای `DOMAIN` و `URL_PATH` را طبق مرحلهٔ ۶ بررسی کنید؛ با مقدار `<DOMAIN>/faoxima` این دکمه‌ها هم مسیر صحیح را می‌گیرند.
+اگر دکمه‌های شیشه‌ای داخل ربات (مثلاً «ادامه در مینی‌اپ») آدرس ریشه `/app/` را باز کردند، مقدارهای `DOMAIN` و `URL_PATH` را طبق مرحلهٔ ۶ بررسی کنید؛ با مقدار `<DOMAIN>/senxify` این دکمه‌ها هم مسیر صحیح را می‌گیرند.
 
 ---
 
@@ -463,7 +463,7 @@ https://<DOMAIN>/faoxima/app/
 اگر پرداخت موفق بود ولی سرویس ساخته نشد، این موارد را به ترتیب بررسی کنید:
 
 ```bash
-cd /opt/faoxima
+cd /opt/senxify
 tail -n 200 logs/runtime.log
 docker compose logs --tail=200 app
 ```
@@ -475,7 +475,7 @@ docker compose logs --tail=200 app
 آدرس پنل:
 
 ```text
-https://<DOMAIN>/faoxima/panel/
+https://<DOMAIN>/senxify/panel/
 ```
 
 با همان حسابی وارد شوید که در بخش ۸ به‌عنوان ادمین پنل ساخته‌اید. بخش‌های اصلی:
@@ -502,7 +502,7 @@ https://<DOMAIN>/faoxima/panel/
 قبل از آپدیت، بکاپ بگیرید (بخش ۱۵) و فایل‌های سفارشی را جدا نگه دارید:
 
 ```bash
-tar -czf /root/faoxima-custom-ui-$(date +%F).tar.gz -C /opt/faoxima \
+tar -czf /root/senxify-custom-ui-$(date +%F).tar.gz -C /opt/senxify \
   app/index.php \
   app/assets/v2 \
   app/assets/v1.1.0/router.js \
@@ -513,7 +513,7 @@ tar -czf /root/faoxima-custom-ui-$(date +%F).tar.gz -C /opt/faoxima \
 سپس:
 
 ```bash
-faoxima
+senxify
 ```
 
 مسیر منو:
@@ -525,13 +525,13 @@ faoxima
 بعد از آپدیت:
 
 ```bash
-cd /opt/faoxima
+cd /opt/senxify
 grep -n '^\$domainhosts' config.php
 docker compose ps
-curl -I https://<DOMAIN>/faoxima/app/
+curl -I https://<DOMAIN>/senxify/app/
 ```
 
-اگر `$domainhosts` مسیر `/faoxima` را از دست داده بود، `DOMAIN` و `URL_PATH` را طبق مرحلهٔ ۶ بررسی و کانتینرها را دوباره اجرا کنید. وب‌هوک و وضعیت کرون را هم دوباره بررسی کنید.
+اگر `$domainhosts` مسیر `/senxify` را از دست داده بود، `DOMAIN` و `URL_PATH` را طبق مرحلهٔ ۶ بررسی و کانتینرها را دوباره اجرا کنید. وب‌هوک و وضعیت کرون را هم دوباره بررسی کنید.
 
 ---
 
@@ -540,7 +540,7 @@ curl -I https://<DOMAIN>/faoxima/app/
 ### بکاپ دیتابیس با منوی رسمی
 
 ```bash
-faoxima
+senxify
 ```
 
 `3` Database → `1` Export Database — All Bots (ZIP: Main + Additional)
@@ -548,13 +548,13 @@ faoxima
 خروجی یک فایل ZIP در `/root` است، شبیه:
 
 ```text
-/root/faoxima_backup_<DATE>_<TIME>.<RANDOM>.zip
+/root/senxify_backup_<DATE>_<TIME>.<RANDOM>.zip
 ```
 
 نام دقیق شامل تاریخ، ساعت و یک پسوند تصادفی است. برای پیدا کردن آخرین فایل:
 
 ```bash
-ls -1t /root/faoxima_backup_*.zip | head -1
+ls -1t /root/senxify_backup_*.zip | head -1
 ```
 
 برای بکاپ فقط دیتابیس اصلی:
@@ -564,21 +564,21 @@ ls -1t /root/faoxima_backup_*.zip | head -1
 خروجی یک فایل SQL در `/root` است:
 
 ```text
-/root/faoxima_backup_<DATE>.sql
+/root/senxify_backup_<DATE>.sql
 ```
 
 ### بکاپ تنظیمات
 
 ```bash
-tar -czf /root/faoxima-config-$(date +%F).tar.gz -C /opt/faoxima .env config.php
-chmod 600 /root/faoxima-config-*.tar.gz
+tar -czf /root/senxify-config-$(date +%F).tar.gz -C /opt/senxify .env config.php
+chmod 600 /root/senxify-config-*.tar.gz
 ```
 
 ### انتقال بکاپ به بیرون سرور
 
 ```bash
-scp /root/faoxima_backup_*.zip <BACKUP_USER>@<BACKUP_HOST>:<BACKUP_PATH>/
-scp /root/faoxima-config-*.tar.gz <BACKUP_USER>@<BACKUP_HOST>:<BACKUP_PATH>/
+scp /root/senxify_backup_*.zip <BACKUP_USER>@<BACKUP_HOST>:<BACKUP_PATH>/
+scp /root/senxify-config-*.tar.gz <BACKUP_USER>@<BACKUP_HOST>:<BACKUP_PATH>/
 ```
 
 ### بازیابی دیتابیس
@@ -588,15 +588,15 @@ scp /root/faoxima-config-*.tar.gz <BACKUP_USER>@<BACKUP_HOST>:<BACKUP_PATH>/
 اگر بکاپ ZIP است، اول استخراج کنید:
 
 ```bash
-mkdir -p /root/faoxima-restore
-unzip "$(ls -1t /root/faoxima_backup_*.zip | head -1)" -d /root/faoxima-restore
-ls -la /root/faoxima-restore
+mkdir -p /root/senxify-restore
+unzip "$(ls -1t /root/senxify_backup_*.zip | head -1)" -d /root/senxify-restore
+ls -la /root/senxify-restore
 ```
 
 سپس:
 
 ```bash
-faoxima
+senxify
 ```
 
 `3` Database → `3` Import Database → `main` → مسیر فایل `.sql` → تأیید
@@ -610,7 +610,7 @@ faoxima
 ### وضعیت و لاگ کانتینرها
 
 ```bash
-cd /opt/faoxima
+cd /opt/senxify
 docker compose ps
 docker compose logs --tail=200 app
 docker compose logs --tail=200 nginx
@@ -630,7 +630,7 @@ docker compose restart app
 
 ### خطای 404 روی مینی‌اپ یا پنل
 
-- آدرس را دقیقاً با مسیر `/faoxima` باز کنید.
+- آدرس را دقیقاً با مسیر `/senxify` باز کنید.
 - مقدارهای `DOMAIN`، `URL_PATH` و `$domainhosts` را طبق مرحلهٔ ۶ بررسی کنید.
 - پیکربندی Nginx را تست کنید:
 
@@ -648,12 +648,12 @@ docker compose exec nginx nginx -t
 docker compose logs --tail=100 certbot
 ```
 
-سپس از منوی `faoxima` گزینهٔ `4` (Domain & SSL) را اجرا کنید.
+سپس از منوی `senxify` گزینهٔ `4` (Domain & SSL) را اجرا کنید.
 
 ### وب‌هوک تنظیم نشده
 
 - `getWebhookInfo` را بررسی کنید.
-- از منوی `faoxima` → `4` Domain & SSL استفاده کنید.
+- از منوی `senxify` → `4` Domain & SSL استفاده کنید.
 - وب‌هوک را دستی بدون `secret_token` ثبت نکنید.
 
 ### مینی‌اپ خطای احراز هویت می‌دهد
