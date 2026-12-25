@@ -2965,34 +2965,34 @@ html[data-fx-accent="white"] #app > nav.tabbar {
   display: flex !important;
   align-items: center;
   justify-content: space-between;
-  gap: 4px !important;
+  gap: 3px !important;
 }
 #app > nav.tabbar ul > li {
   display: flex;
   flex: 1 1 0%;
   min-width: 0;
-  transition: flex-grow 320ms var(--sx-spring);
+  transition: flex-grow 300ms var(--sx-spring);
 }
 #app > nav.tabbar ul > li.is-active-tab,
 #app > nav.tabbar ul > li:has(.tab.is-active) {
-  flex: 2.35 1 0%;
+  flex: 1.64 1 0%;
 }
 #app > nav.tabbar .tab {
   position: relative;
   flex: 1 1 auto;
-  flex-direction: row !important;
+  flex-direction: column !important;
   align-items: center;
   justify-content: center;
-  gap: 0 !important;
-  height: 46px !important;
-  padding: 0 8px !important;
+  gap: 3px !important;
+  height: 48px !important;
+  padding: 4px 2px !important;
   border-radius: 999px !important;
   color: color-mix(in srgb, var(--color-on-surface-variant) 92%, transparent);
   transition:
     background-color 220ms var(--sx-ease),
     color 200ms ease,
     box-shadow 260ms ease,
-    padding 280ms var(--sx-spring),
+    padding 260ms var(--sx-spring),
     transform 200ms var(--sx-spring) !important;
 }
 #app > nav.tabbar .tab:not(.is-active):hover {
@@ -3004,28 +3004,23 @@ html[data-fx-accent="white"] #app > nav.tabbar .tab:not(.is-active):hover {
 }
 #app > nav.tabbar .tab .material-symbols-outlined {
   flex: none;
-  font-size: 21px !important;
+  font-size: 19px !important;
   transition: transform 240ms var(--sx-spring);
 }
 #app > nav.tabbar .tab .tab-label {
   display: inline-block;
-  max-width: 0;
-  opacity: 0;
-  overflow: hidden;
-  margin-inline-start: 0;
-  font-size: 12.5px !important;
-  line-height: 1 !important;
-  font-weight: 700 !important;
+  font-size: 10px !important;
+  line-height: 12px !important;
+  font-weight: 500 !important;
   white-space: nowrap;
-  transform: translateX(4px);
-  transition:
-    max-width 320ms var(--sx-spring),
-    opacity 200ms ease,
-    margin-inline-start 260ms var(--sx-spring),
-    transform 260ms var(--sx-spring);
+  opacity: 0.9;
+  transition: font-size 220ms var(--sx-ease), opacity 200ms ease;
 }
 #app > nav.tabbar .tab.is-active {
-  padding: 0 14px !important;
+  flex-direction: row !important;
+  gap: 5px !important;
+  height: 44px !important;
+  padding: 0 11px !important;
   background-image: linear-gradient(
     162deg,
     color-mix(in srgb, var(--color-primary) 76%, white) 0%,
@@ -3040,14 +3035,14 @@ html[data-fx-accent="white"] #app > nav.tabbar .tab:not(.is-active):hover {
     0 10px 26px -6px color-mix(in srgb, var(--color-primary) 92%, transparent) !important;
 }
 #app > nav.tabbar .tab.is-active .material-symbols-outlined {
-  font-size: 20px !important;
-  transform: scale(1.06);
+  font-size: 19px !important;
+  transform: scale(1.04);
 }
 #app > nav.tabbar .tab.is-active .tab-label {
-  max-width: 96px;
+  font-size: 11.5px !important;
+  line-height: 1 !important;
+  font-weight: 700 !important;
   opacity: 1;
-  margin-inline-start: 7px;
-  transform: translateX(0);
 }
 
 /* ---------- 8. Frosted Liquid-Glass Theme Sheet, Toasts & Version Pill ---------- */
