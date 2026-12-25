@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Telegram\Routing;
+namespace SenXify\Admin\Telegram\Routing;
 
 /**
  * Handler stage. Inherited by value: $CartManage, $MethodUsername, $MethodUsernameRemna, $adminExecution, $adminrulecheck, $backadmin, $datain, $from_id, $getNameCustomKb, $keyboardadmin, $keyboardprotocollist, $optionJovad, $optionMarzban, $pdo, $protocoldata, $shopkeyboard, $textbotlang, $update, $user.
@@ -35,7 +35,7 @@ final class GiftCodesAndProviderSettings
         $update,
         $user
     ) {
-        if (!isset($adminExecution) || !$adminExecution instanceof \Faoxima\Admin\Security\TelegramAccess) {
+        if (!isset($adminExecution) || !$adminExecution instanceof \SenXify\Admin\Security\TelegramAccess) {
             return;
         }
 
@@ -85,7 +85,7 @@ final class GiftCodesAndProviderSettings
         }
         $adminRouteMatched = true;
 
-        return \Faoxima\Admin\Telegram\Handlers\GiftCodesAndProviderSettings::handle(
+        return \SenXify\Admin\Telegram\Handlers\GiftCodesAndProviderSettings::handle(
             CartManage: $CartManage ?? null,
             MethodUsername: $MethodUsername ?? null,
             MethodUsernameRemna: $MethodUsernameRemna ?? null,

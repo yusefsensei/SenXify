@@ -91,9 +91,9 @@ if (!isset($pdo) || !($pdo instanceof PDO)) {
 
 
 $ManagePanel    = class_exists('ManagePanel') ? new ManagePanel() : null;
-$setting        = \Faoxima\Core\Database\Db::runtimeReady() ? \Faoxima\Core\Database\Db::select('setting', '*') : [];
-$paymentreports = \Faoxima\Core\Database\Db::runtimeReady()
-    ? (\Faoxima\Core\Database\Db::select('topicid', 'idreport', 'report', 'paymentreport', 'select')['idreport'] ?? null)
+$setting        = \SenXify\Core\Database\Db::runtimeReady() ? \SenXify\Core\Database\Db::select('setting', '*') : [];
+$paymentreports = \SenXify\Core\Database\Db::runtimeReady()
+    ? (\SenXify\Core\Database\Db::select('topicid', 'idreport', 'report', 'paymentreport', 'select')['idreport'] ?? null)
     : null;
 
 
@@ -105,7 +105,7 @@ if (!is_array($data)) {
 }
 
 
-$ipnSecretRow = \Faoxima\Core\Database\Db::select('PaySetting', 'ValuePay', 'NamePay', 'nowpayment_ipn_secret', 'select');
+$ipnSecretRow = \SenXify\Core\Database\Db::select('PaySetting', 'ValuePay', 'NamePay', 'nowpayment_ipn_secret', 'select');
 $ipnSecret    = is_array($ipnSecretRow) ? trim((string)($ipnSecretRow['ValuePay'] ?? '')) : '';
 if ($ipnSecret !== '') {
     $sig = (string)($_SERVER['HTTP_X_NOWPAYMENTS_SIG'] ?? '');
@@ -129,8 +129,8 @@ if ($ipnSecret !== '') {
 } else {
     $verifyPaymentId = isset($data['payment_id']) ? (string)$data['payment_id'] : '';
     $apiPayment = null;
-    if ($verifyPaymentId !== '' && preg_match('/^[A-Za-z0-9_\-]{1,128}$/', $verifyPaymentId) && is_callable([\Faoxima\Payments\Gateways\Nowpayments\Client::class, 'status'])) {
-        $apiPayment = \Faoxima\Payments\Gateways\Nowpayments\Client::status($verifyPaymentId);
+    if ($verifyPaymentId !== '' && preg_match('/^[A-Za-z0-9_\-]{1,128}$/', $verifyPaymentId) && is_callable([\SenXify\Payments\Gateways\Nowpayments\Client::class, 'status'])) {
+        $apiPayment = \SenXify\Payments\Gateways\Nowpayments\Client::status($verifyPaymentId);
     }
     if (!is_array($apiPayment) || (string)($apiPayment['payment_id'] ?? '') !== $verifyPaymentId) {
         $__rxRawLog('REJECT: no IPN secret and payment could not be verified via API', ['payment_id' => $verifyPaymentId], true);
@@ -164,7 +164,7 @@ $__rxRawLog('parsed callback', [
     'paid'      => $actuallyPaid,
 ]);
 
-if (!\Faoxima\Payments\Gateways\Nowpayments\Client::countsAsPaid($paymentStatus, $payAmount, $actuallyPaid)) {
+if (!\SenXify\Payments\Gateways\Nowpayments\Client::countsAsPaid($paymentStatus, $payAmount, $actuallyPaid)) {
     $__rxRawLog('IGNORED: status not in paid list', ['status' => $paymentStatus]);
     http_response_code(200);
     echo 'ignored';
@@ -181,34 +181,34 @@ $Payment_report = null;
 $matchedBy = '';
 
 if ($orderIdRaw !== '' && preg_match('/^[A-Za-z0-9_\-]{1,128}$/', $orderIdRaw)) {
-    $Payment_report = \Faoxima\Core\Database\Db::select("Payment_report", "*", "id_order", $orderIdRaw, "select");
+    $Payment_report = \SenXify\Core\Database\Db::select("Payment_report", "*", "id_order", $orderIdRaw, "select");
     if ($Payment_report) {
         $matchedBy = 'order_id(IPN)';
     }
 }
 
 if (!$Payment_report && $invoiceIdRaw !== '') {
-    $Payment_report = \Faoxima\Core\Database\Db::select("Payment_report", "*", "dec_not_confirmed", $invoiceIdRaw, "select");
+    $Payment_report = \SenXify\Core\Database\Db::select("Payment_report", "*", "dec_not_confirmed", $invoiceIdRaw, "select");
     if ($Payment_report) {
         $matchedBy = 'invoice_id(IPN)';
     }
 }
 
 $pay = null;
-if (!$Payment_report && $paymentIdRaw !== '' && is_callable([\Faoxima\Payments\Gateways\Nowpayments\Client::class, 'status'])) {
+if (!$Payment_report && $paymentIdRaw !== '' && is_callable([\SenXify\Payments\Gateways\Nowpayments\Client::class, 'status'])) {
     $__rxRawLog('falling back to StatusPayment lookup', ['payment_id' => $paymentIdRaw]);
-    $pay = \Faoxima\Payments\Gateways\Nowpayments\Client::status($paymentIdRaw);
+    $pay = \SenXify\Payments\Gateways\Nowpayments\Client::status($paymentIdRaw);
     if (is_array($pay)) {
         $__rxRawLog('StatusPayment response', $pay);
         $invFromApi = isset($pay['invoice_id']) ? (string)$pay['invoice_id'] : '';
         $ordFromApi = isset($pay['order_id'])   ? (string)$pay['order_id']   : '';
 
         if ($ordFromApi !== '' && preg_match('/^[A-Za-z0-9_\-]{1,128}$/', $ordFromApi)) {
-            $Payment_report = \Faoxima\Core\Database\Db::select("Payment_report", "*", "id_order", $ordFromApi, "select");
+            $Payment_report = \SenXify\Core\Database\Db::select("Payment_report", "*", "id_order", $ordFromApi, "select");
             if ($Payment_report) { $matchedBy = 'order_id(API)'; }
         }
         if (!$Payment_report && $invFromApi !== '') {
-            $Payment_report = \Faoxima\Core\Database\Db::select("Payment_report", "*", "dec_not_confirmed", $invFromApi, "select");
+            $Payment_report = \SenXify\Core\Database\Db::select("Payment_report", "*", "dec_not_confirmed", $invFromApi, "select");
             if ($Payment_report) { $matchedBy = 'invoice_id(API)'; }
         }
     } else {
@@ -269,7 +269,7 @@ $reportExtra = [
 ];
 
 try {
-    $result = \Faoxima\Payments\Settlement\Confirmation::confirmPaid($pdo, $setting, $orderId, 'cashbacknowpayment', $reportExtra);
+    $result = \SenXify\Payments\Settlement\Confirmation::confirmPaid($pdo, $setting, $orderId, 'cashbacknowpayment', $reportExtra);
 
     $__rxRawLog($result['ok'] ? 'OK confirmed' : 'WARN confirm noop', $result, true);
 } catch (Throwable $e) {

@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Web\Pages;
+namespace SenXify\Admin\Web\Pages;
 
 /**
  * Handler stage. Inherited by value: $adminWebPage.

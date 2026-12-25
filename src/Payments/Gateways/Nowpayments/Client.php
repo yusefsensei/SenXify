@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Payments\Gateways\Nowpayments;
+namespace SenXify\Payments\Gateways\Nowpayments;
 
 
 
@@ -14,10 +14,10 @@ final class Client
 
     public static function create($domainhosts, $payment, $price_amount, $order_id, $order_description)
     {
-        $row = \Faoxima\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "api_nowpayment", "select");
+        $row = \SenXify\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "api_nowpayment", "select");
         $apinowpayments = is_array($row) ? trim((string)($row['ValuePay'] ?? '')) : '';
         if ($apinowpayments === '' || $apinowpayments === '0') {
-            $row = \Faoxima\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "marchent_tronseller", "select");
+            $row = \SenXify\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "marchent_tronseller", "select");
             $apinowpayments = is_array($row) ? trim((string)($row['ValuePay'] ?? '')) : '';
         }
         $curl = curl_init();
@@ -49,10 +49,10 @@ final class Client
 
     public static function status($paymentid)
     {
-        $row = \Faoxima\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "api_nowpayment", "select");
+        $row = \SenXify\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "api_nowpayment", "select");
         $apinowpayments = is_array($row) ? trim((string)($row['ValuePay'] ?? '')) : '';
         if ($apinowpayments === '' || $apinowpayments === '0') {
-            $row = \Faoxima\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "marchent_tronseller", "select");
+            $row = \SenXify\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "marchent_tronseller", "select");
             $apinowpayments = is_array($row) ? trim((string)($row['ValuePay'] ?? '')) : '';
         }
         $curl = curl_init();

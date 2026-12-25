@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Telegram;
+namespace SenXify\Admin\Telegram;
 
 use PDO;
 use Throwable;
@@ -76,7 +76,7 @@ final class ReceiptVerificationAdmin
         }
         $toman = intdiv($rial, 10);
         $rem = $rial % 10;
-        return \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_money($toman) . ($rem !== 0 ? '.' . $rem : '') . ' تومان (' . $rial . ' ریال)';
+        return \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_money($toman) . ($rem !== 0 ? '.' . $rem : '') . ' تومان (' . $rial . ' ریال)';
     }
 
     public static function rx_sbv_cb_ok(string $orderId): bool
@@ -91,15 +91,15 @@ final class ReceiptVerificationAdmin
 
     public static function rx_sbv_settings_view(): array
     {
-        \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_ensure_schema();
-        $on = \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_setting_get('sbv_status', 'off') === 'on';
-        $key = \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_api_key();
-        $url = \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_webhook_url();
-        $conn = \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_connection_status();
-        $queue = \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_review_queue(0, 1);
+        \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_ensure_schema();
+        $on = \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_setting_get('sbv_status', 'off') === 'on';
+        $key = \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_api_key();
+        $url = \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_webhook_url();
+        $conn = \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_connection_status();
+        $queue = \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_review_queue(0, 1);
         $text = "🔐 <b>تأیید رسید با بررسی (پیامک بانکی از طریق ForApp)</b>\n\n"
             . "وضعیت: " . ($on ? "✅ فعال" : "❌ غیرفعال") . "\n"
-            . "اتصال: " . self::rx_sbv_h($conn['label']) . ($conn['last_at'] > 0 ? "\nآخرین درخواست معتبر: " . self::rx_sbv_h(\Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_clock((int) $conn['last_at'], true)) : '') . "\n\n";
+            . "اتصال: " . self::rx_sbv_h($conn['label']) . ($conn['last_at'] > 0 ? "\nآخرین درخواست معتبر: " . self::rx_sbv_h(\SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_clock((int) $conn['last_at'], true)) : '') . "\n\n";
         if ($key === '') {
             $text .= "🔑 کلید API هنوز ساخته نشده است. با فعال‌سازی، کلید به‌صورت خودکار ساخته می‌شود.\n\n";
         } else {
@@ -111,10 +111,10 @@ final class ReceiptVerificationAdmin
                 . "نام هدر احراز هویت: X-API-Key\n"
                 . "🔁 هدر تکرار:\n<code>Idempotency-Key: {{id}}</code>\n\n";
         }
-        $text .= "⏳ مهلت هر پرداخت: " . \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_lifetime_minutes() . " دقیقه (حداقل " . RX_SBV_LIFETIME_MIN_MINUTES . ")\n"
+        $text .= "⏳ مهلت هر پرداخت: " . \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_lifetime_minutes() . " دقیقه (حداقل " . RX_SBV_LIFETIME_MIN_MINUTES . ")\n"
             . "📤 ارسال رسید: " . intdiv(RX_SBV_RECEIPT_DELAY, 60) . " دقیقه پس از ایجاد پرداخت\n"
             . "🏷 کارمزد شناسایی: " . RX_SBV_FEE_MIN . " تا " . RX_SBV_FEE_MAX . " تومان (در شارژ کارت‌به‌کارت همراه مبلغ واریز به کیف پول اضافه می‌شود)\n"
-            . "🔍 محدوده پیشنهاد پرداخت: ±" . number_format(\Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_suggestion_range_toman()) . " تومان\n"
+            . "🔍 محدوده پیشنهاد پرداخت: ±" . number_format(\SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_suggestion_range_toman()) . " تومان\n"
             . "♻️ استفاده مجدد از یک مبلغ: حداقل " . intdiv(RX_SBV_REUSE_COOLDOWN, 3600) . " ساعت پس از بسته‌شدن پرداخت\n"
             . "📥 واریزهای نیازمند بررسی: " . (int) $queue['total'] . "\n\n"
             . "ℹ️ غیرفعال‌سازی فقط ساخت پرداخت‌های جدید با این روش را متوقف می‌کند؛ پرداخت‌های قبلی همچنان بررسی می‌شوند و کلید تغییر نمی‌کند.";
@@ -166,14 +166,14 @@ final class ReceiptVerificationAdmin
             . "🔢 کد پیامک: " . self::rx_sbv_h($dep['code'] ?? '—') . " (یکتا بودن تضمین نشده)\n"
             . "📱 دستگاه: " . self::rx_sbv_h($dep['device'] ?? '—') . "\n"
             . "🕒 دریافت در دستگاه: " . self::rx_sbv_h($dep['received_at_raw'] ?? '—') . "\n"
-            . "🕒 ثبت در سرور: " . self::rx_sbv_h(\Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_clock((int) $dep['stored_at'], true)) . "\n"
+            . "🕒 ثبت در سرور: " . self::rx_sbv_h(\SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_clock((int) $dep['stored_at'], true)) . "\n"
             . "📌 وضعیت: " . self::rx_sbv_h(self::rx_sbv_deposit_state_label((string) $dep['state'])) . ((string) ($dep['note'] ?? '') !== '' ? " (" . self::rx_sbv_h($dep['note']) . ")" : '') . "\n"
             . "✉️ متن پیامک:\n" . self::rx_sbv_h($body) . "</blockquote>";
     }
 
     public static function rx_sbv_order_view(string $orderId): ?array
     {
-        $sum = \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_order_summary($orderId);
+        $sum = \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_order_summary($orderId);
         if ($sum === null) {
             return null;
         }
@@ -183,8 +183,8 @@ final class ReceiptVerificationAdmin
         $status = (string) ($pr['payment_Status'] ?? '');
         $state = (string) $csp['state'];
         $final = in_array($state, ['approved', 'credited'], true) || $status === 'paid';
-        $expired = \Faoxima\Payments\Receipts\ReceiptOrders::paymentIsExpired($csp, $pr);
-        $user = \Faoxima\Core\Database\Db::runtimeReady() && !empty($pr['id_user']) ? \Faoxima\Core\Database\Db::select('user', '*', 'id', $pr['id_user'], 'select') : null;
+        $expired = \SenXify\Payments\Receipts\ReceiptOrders::paymentIsExpired($csp, $pr);
+        $user = \SenXify\Core\Database\Db::runtimeReady() && !empty($pr['id_user']) ? \SenXify\Core\Database\Db::select('user', '*', 'id', $pr['id_user'], 'select') : null;
         $received = $sum['received_rial'];
         $diff = $sum['diff_rial'];
         $text = "🔎 <b>بررسی پرداخت با بررسی</b>\n\n"
@@ -193,14 +193,14 @@ final class ReceiptVerificationAdmin
             . "📦 نوع: " . self::rx_sbv_h(self::rx_sbv_invoice_label((string) ($pr['id_invoice'] ?? ''))) . "\n"
             . "💳 وضعیت پرداخت: " . self::rx_sbv_h($expired ? 'منقضی‌شده (نیازمند بررسی ادمین)' : self::rx_sbv_status_label($status)) . "\n"
             . "🔐 وضعیت تطبیق: " . self::rx_sbv_h(self::rx_sbv_state_label($state)) . "\n\n"
-            . "<blockquote>💰 اصل مبلغ (شارژ/سفارش): " . \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_money($csp['principal_toman']) . " تومان\n"
-            . "🏷 کارمزد شناسایی: " . \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_money($csp['fee_toman']) . " تومان\n"
+            . "<blockquote>💰 اصل مبلغ (شارژ/سفارش): " . \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_money($csp['principal_toman']) . " تومان\n"
+            . "🏷 کارمزد شناسایی: " . \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_money($csp['fee_toman']) . " تومان\n"
             . "✅ مبلغ مورد انتظار: " . self::rx_sbv_h(self::rx_sbv_toman_from_rial((int) $csp['payable_rial'])) . "\n"
             . "📥 مبلغ دریافتی: " . self::rx_sbv_h(self::rx_sbv_toman_from_rial($received)) . "\n"
             . "➖ اختلاف: " . ($diff === null ? '—' : self::rx_sbv_h(($diff > 0 ? '+' : ($diff < 0 ? '−' : '')) . self::rx_sbv_toman_from_rial(abs($diff)))) . "</blockquote>\n"
-            . "<blockquote>🕒 ایجاد: " . self::rx_sbv_h(\Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_clock((int) $csp['created_at'], true)) . "\n"
-            . "📤 رسید از: " . self::rx_sbv_h(\Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_clock((int) $csp['receipt_after'], true)) . "\n"
-            . "⏳ مهلت: " . self::rx_sbv_h(\Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_clock((int) $csp['expires_at'], true)) . (time() >= (int) $csp['expires_at'] ? " (گذشته)" : '') . "</blockquote>\n";
+            . "<blockquote>🕒 ایجاد: " . self::rx_sbv_h(\SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_clock((int) $csp['created_at'], true)) . "\n"
+            . "📤 رسید از: " . self::rx_sbv_h(\SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_clock((int) $csp['receipt_after'], true)) . "\n"
+            . "⏳ مهلت: " . self::rx_sbv_h(\SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_clock((int) $csp['expires_at'], true)) . (time() >= (int) $csp['expires_at'] ? " (گذشته)" : '') . "</blockquote>\n";
         if ($dep !== null) {
             $text .= "\n📨 <b>واریز متصل</b>\n" . self::rx_sbv_deposit_lines($dep) . "\n";
         }
@@ -222,7 +222,7 @@ final class ReceiptVerificationAdmin
             }
             $rows[] = $r;
             if ($received !== null && intdiv($received, 10) > 0 && in_array($status, ['Unpaid', 'waiting', 'expire'], true)) {
-                $rows[] = [['text' => '💼 واریز کامل ' . \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_money(intdiv($received, 10)) . ' تومان به کیف پول', 'callback_data' => 'sbv_oc_' . $orderId]];
+                $rows[] = [['text' => '💼 واریز کامل ' . \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_money(intdiv($received, 10)) . ' تومان به کیف پول', 'callback_data' => 'sbv_oc_' . $orderId]];
             }
         }
         if (!empty($csp['id_user'])) {
@@ -236,12 +236,12 @@ final class ReceiptVerificationAdmin
     public static function rx_sbv_queue_view(int $page): array
     {
         $per = 8;
-        $q = \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_review_queue($page * $per, $per);
+        $q = \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_review_queue($page * $per, $per);
         $text = "📥 <b>واریزهای نیازمند بررسی</b>\n\nتعداد کل: " . (int) $q['total'] . "\n"
             . "ℹ️ واریزی که با هیچ پرداختی دقیقاً تطبیق نداشته باشد به‌صورت خودکار به کاربری نسبت داده نمی‌شود.\n";
         $rows = [];
         foreach ($q['rows'] as $dep) {
-            $label = '#' . (int) $dep['id'] . ' | ' . ($dep['amount_rial'] !== null ? \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_money(intdiv((int) $dep['amount_rial'], 10)) . ' ت' : '—') . ' | ' . self::rx_sbv_deposit_state_label((string) $dep['state']) . ' | ' . \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_clock((int) $dep['stored_at']);
+            $label = '#' . (int) $dep['id'] . ' | ' . ($dep['amount_rial'] !== null ? \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_money(intdiv((int) $dep['amount_rial'], 10)) . ' ت' : '—') . ' | ' . self::rx_sbv_deposit_state_label((string) $dep['state']) . ' | ' . \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_clock((int) $dep['stored_at']);
             $rows[] = [['text' => $label, 'callback_data' => 'sbv_d_' . (int) $dep['id']]];
         }
         $nav = [];
@@ -260,7 +260,7 @@ final class ReceiptVerificationAdmin
 
     public static function rx_sbv_deposit_view(int $depositId): ?array
     {
-        $dep = \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_deposit($depositId);
+        $dep = \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_deposit($depositId);
         if ($dep === null) {
             return null;
         }
@@ -285,8 +285,8 @@ final class ReceiptVerificationAdmin
 
     public static function rx_sbv_link_preview(int $depositId, string $orderId, ?string $cancelCallback = null, ?string $confirmCallback = null): ?array
     {
-        $dep = \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_deposit($depositId);
-        $sum = \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_order_summary($orderId);
+        $dep = \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_deposit($depositId);
+        $sum = \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_order_summary($orderId);
         if ($dep === null || $sum === null || !self::rx_sbv_cb_ok($orderId)) {
             return null;
         }
@@ -294,8 +294,8 @@ final class ReceiptVerificationAdmin
         $pr = is_array($sum['report']) ? $sum['report'] : [];
         $received = $dep['amount_rial'] !== null ? (int) $dep['amount_rial'] : null;
         $diff = $received === null ? null : $received - (int) $csp['payable_rial'];
-        $guard = \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_payment_link_guard($orderId, $depositId);
-        $expired = \Faoxima\Payments\Receipts\ReceiptOrders::paymentIsExpired($csp, $pr);
+        $guard = \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_payment_link_guard($orderId, $depositId);
+        $expired = \SenXify\Payments\Receipts\ReceiptOrders::paymentIsExpired($csp, $pr);
         $linkUser = self::rx_sbv_admin_user((int) $csp['id_user']);
         $linkName = is_array($linkUser) ? trim((string) ($linkUser['first_name'] ?? '')) : '';
         $linkUsername = is_array($linkUser) ? trim((string) ($linkUser['username'] ?? '')) : '';
@@ -304,12 +304,12 @@ final class ReceiptVerificationAdmin
             . "🛒 سفارش: <code>" . self::rx_sbv_h($orderId) . "</code> | 👤 کاربر: " . self::rx_sbv_h($linkWho) . " (<code>" . self::rx_sbv_h($csp['id_user']) . "</code>)\n"
             . "📦 نوع: " . self::rx_sbv_h(self::rx_sbv_invoice_label((string) ($pr['id_invoice'] ?? ''))) . "\n"
             . "💳 وضعیت پرداخت: " . self::rx_sbv_h($expired ? 'منقضی‌شده (نیازمند تصمیم ادمین)' : self::rx_sbv_status_label((string) ($pr['payment_Status'] ?? ''))) . " | تطبیق: " . self::rx_sbv_h(self::rx_sbv_state_label((string) $csp['state'])) . "\n"
-            . "<blockquote>💰 اصل مبلغ: " . \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_money($csp['principal_toman']) . " تومان\n"
-            . "🏷 کارمزد شناسایی: " . \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_money($csp['fee_toman']) . " تومان\n"
+            . "<blockquote>💰 اصل مبلغ: " . \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_money($csp['principal_toman']) . " تومان\n"
+            . "🏷 کارمزد شناسایی: " . \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_money($csp['fee_toman']) . " تومان\n"
             . "✅ مبلغ مورد انتظار: " . self::rx_sbv_h(self::rx_sbv_toman_from_rial((int) $csp['payable_rial'])) . "\n"
             . "📥 مبلغ واریز: " . self::rx_sbv_h(self::rx_sbv_toman_from_rial($received)) . "\n"
             . "➖ اختلاف: " . self::rx_sbv_h(self::rx_sbv_admin_diff_label($diff)) . "\n"
-            . "🕒 ایجاد پرداخت: " . self::rx_sbv_h(\Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_clock((int) $csp['created_at'], true)) . " | مهلت: " . self::rx_sbv_h(\Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_clock((int) $csp['expires_at'], true)) . "</blockquote>\n"
+            . "🕒 ایجاد پرداخت: " . self::rx_sbv_h(\SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_clock((int) $csp['created_at'], true)) . " | مهلت: " . self::rx_sbv_h(\SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_clock((int) $csp['expires_at'], true)) . "</blockquote>\n"
             . self::rx_sbv_deposit_lines($dep) . "\n\n"
             . "⚠️ اتصال به‌تنهایی پرداخت را تأیید نمی‌کند؛ پس از اتصال، نتیجه را از پنل سفارش انتخاب کنید.";
         if ($guard !== null) {
@@ -328,13 +328,13 @@ final class ReceiptVerificationAdmin
         $orderId = trim($orderId);
         $page = max(0, $page);
         $back = [['text' => '🔙 بازگشت به بررسی پرداخت', 'callback_data' => 'sbv_oo_' . $orderId]];
-        $summary = \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_order_summary($orderId);
+        $summary = \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_order_summary($orderId);
         if ($summary === null || !self::rx_sbv_cb_ok($orderId)) {
             return ['text' => '❌ پرداخت یا سفارش مورد نظر یافت نشد.', 'keyboard' => self::rx_sbv_kb([])];
         }
         $csp = $summary['csp'];
         $report = is_array($summary['report']) ? $summary['report'] : [];
-        $expired = \Faoxima\Payments\Receipts\ReceiptOrders::paymentIsExpired($csp, $report);
+        $expired = \SenXify\Payments\Receipts\ReceiptOrders::paymentIsExpired($csp, $report);
         $user = self::rx_sbv_admin_user((int) $csp['id_user']);
         $name = is_array($user) ? trim((string) ($user['first_name'] ?? '')) : '';
         $username = is_array($user) ? trim((string) ($user['username'] ?? '')) : '';
@@ -344,16 +344,16 @@ final class ReceiptVerificationAdmin
             . "📦 نوع: " . self::rx_sbv_h(self::rx_sbv_invoice_label((string) ($report['id_invoice'] ?? ''))) . "\n"
             . "💳 وضعیت پرداخت: " . self::rx_sbv_h($expired ? 'منقضی‌شده (نیازمند تصمیم ادمین)' : self::rx_sbv_status_label((string) ($report['payment_Status'] ?? ''))) . " | تطبیق: " . self::rx_sbv_h(self::rx_sbv_state_label((string) $csp['state'])) . "\n"
             . "<blockquote>✅ مبلغ مورد انتظار: " . self::rx_sbv_h(self::rx_sbv_toman_from_rial((int) $csp['payable_rial'])) . "\n"
-            . "💰 اصل مبلغ: " . \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_money($csp['principal_toman']) . " تومان\n"
-            . "🎯 محدوده پیشنهاد: ±" . \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_money(\Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_suggestion_range_toman()) . " تومان\n"
-            . "🕒 ایجاد پرداخت: " . self::rx_sbv_h(\Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_clock((int) $csp['created_at'], true)) . "</blockquote>\n";
-        $guard = \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_payment_link_guard($orderId);
+            . "💰 اصل مبلغ: " . \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_money($csp['principal_toman']) . " تومان\n"
+            . "🎯 محدوده پیشنهاد: ±" . \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_money(\SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_suggestion_range_toman()) . " تومان\n"
+            . "🕒 ایجاد پرداخت: " . self::rx_sbv_h(\SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_clock((int) $csp['created_at'], true)) . "</blockquote>\n";
+        $guard = \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_payment_link_guard($orderId);
         if ($guard !== null) {
             $text .= "\n🚫 اکنون امکان اتصال وجود ندارد: " . self::rx_sbv_h(self::rx_sbv_error_text($guard));
             return ['text' => $text, 'keyboard' => self::rx_sbv_kb([$back])];
         }
         $per = 5;
-        $result = \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_order_deposit_candidates($orderId, $per, $page);
+        $result = \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_order_deposit_candidates($orderId, $per, $page);
         $page = (int) ($result['page'] ?? 0);
         $pages = (int) ($result['pages'] ?? 1);
         $total = (int) ($result['total'] ?? 0);
@@ -381,11 +381,11 @@ final class ReceiptVerificationAdmin
                 $diff = $amountRial - (int) $csp['payable_rial'];
                 $text .= "\n<b>" . $shown . ") واریز <code>#" . (int) $dep['id'] . "</code></b>\n"
                     . "💵 مبلغ دریافتی: " . self::rx_sbv_h(self::rx_sbv_toman_from_rial($amountRial)) . "\n"
-                    . "🕒 زمان واریز: " . self::rx_sbv_h(\Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_clock($eventAt, true)) . "\n"
+                    . "🕒 زمان واریز: " . self::rx_sbv_h(\SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_clock($eventAt, true)) . "\n"
                     . "🏦 بانک: " . self::rx_sbv_h($dep['bank'] ?? '—') . " | فرستنده: " . self::rx_sbv_h($dep['sender'] ?? '—') . "\n"
                     . "📌 وضعیت: " . self::rx_sbv_h(self::rx_sbv_deposit_state_label((string) $dep['state'])) . " | اختلاف: " . self::rx_sbv_h(self::rx_sbv_admin_diff_label($diff)) . "\n";
                 $rows[] = [[
-                    'text' => '💵 ' . \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_money(intdiv($amountRial, 10)) . ' تومان | ' . \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_clock($eventAt) . ' | #' . (int) $dep['id'],
+                    'text' => '💵 ' . \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_money(intdiv($amountRial, 10)) . ' تومان | ' . \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_clock($eventAt) . ' | #' . (int) $dep['id'],
                     'callback_data' => 'sbv_olc_' . (int) $dep['id'] . '_' . $orderId,
                 ]];
             }
@@ -466,7 +466,7 @@ final class ReceiptVerificationAdmin
         if ($diffRial === 0) {
             return 'بدون اختلاف';
         }
-        return \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_money(intdiv(abs($diffRial), 10)) . ' تومان ' . ($diffRial < 0 ? 'کمتر' : 'بیشتر');
+        return \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_money(intdiv(abs($diffRial), 10)) . ' تومان ' . ($diffRial < 0 ? 'کمتر' : 'بیشتر');
     }
 
     public static function rx_sbv_admin_approval_message(array $res): string
@@ -486,7 +486,7 @@ final class ReceiptVerificationAdmin
 
     public static function rx_sbv_admin_delete_confirm_view(int $depositId, ?string $cancelCallback = null): array
     {
-        $deposit = \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_deposit($depositId);
+        $deposit = \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_deposit($depositId);
         if (!is_array($deposit)) {
             return ['text' => '❌ واریز یافت نشد.', 'keyboard' => self::rx_sbv_kb($cancelCallback ? [[['text' => '❌ انصراف', 'callback_data' => $cancelCallback]]] : [])];
         }
@@ -496,7 +496,7 @@ final class ReceiptVerificationAdmin
             . "💵 مبلغ: " . self::rx_sbv_h(self::rx_sbv_toman_from_rial($deposit['amount_rial'] !== null ? (int) $deposit['amount_rial'] : null)) . "\n"
             . "🏦 بانک: " . self::rx_sbv_h($deposit['bank'] ?? '—') . "\n"
             . "🕒 زمان دریافت: " . self::rx_sbv_h((string) ($deposit['received_at_raw'] ?? '—')) . "\n"
-            . "🕒 ثبت در سرور: " . self::rx_sbv_h(\Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_clock((int) $deposit['stored_at'], true)) . "</blockquote>\n\n"
+            . "🕒 ثبت در سرور: " . self::rx_sbv_h(\SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_clock((int) $deposit['stored_at'], true)) . "</blockquote>\n\n"
             . "⚠️ این اقدام رکورد واریز و payload پیامک ذخیره‌شده را برای همیشه از دیتابیس حذف می‌کند و قابل بازگشت نیست.";
         if (!$deletable) {
             $text .= "\n\n🚫 این واریز در وضعیت قابل حذف نیست.";
@@ -511,13 +511,13 @@ final class ReceiptVerificationAdmin
 
     public static function rx_sbv_admin_candidate_view(int $depositId, int $page = 0, bool $allowDelete = false): array
     {
-        $deposit = \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_deposit($depositId);
+        $deposit = \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_deposit($depositId);
         if (!is_array($deposit)) {
             return ['text' => '❌ واریز یافت نشد.', 'keyboard' => self::rx_sbv_kb([[['text' => '📥 صف بررسی', 'callback_data' => 'sbv_q_0']]])];
         }
         $amountRial = $deposit['amount_rial'] !== null ? (int) $deposit['amount_rial'] : null;
         $per = 5;
-        $result = \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_report_candidates($depositId, $per, $page);
+        $result = \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_report_candidates($depositId, $per, $page);
         $page = (int) ($result['page'] ?? 0);
         $pages = (int) ($result['pages'] ?? 1);
         $active = (array) ($result['active'] ?? []);
@@ -536,14 +536,14 @@ final class ReceiptVerificationAdmin
                 $text .= "\n<b>پرداخت‌های فعال / در انتظار</b>\n";
                 foreach ($active as $candidate) {
                     $shown++;
-                    $text .= "\n" . \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_candidate_line($candidate, $shown, $amountRial) . "\n";
+                    $text .= "\n" . \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_candidate_line($candidate, $shown, $amountRial) . "\n";
                 }
             }
             if ($expired) {
                 $text .= "\n<b>پرداخت‌های منقضی‌شده — احتمال ضعیف‌تر؛ نیازمند بررسی ادمین</b>\n";
                 foreach ($expired as $candidate) {
                     $shown++;
-                    $text .= "\n" . \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_candidate_line($candidate, $shown, $amountRial) . "\n";
+                    $text .= "\n" . \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_candidate_line($candidate, $shown, $amountRial) . "\n";
                     if ($allowDelete) {
                         $candidateOrderId = trim((string) ($candidate['id_order'] ?? ''));
                         $candidateStatus = (string) ($candidate['report_status'] ?? '');
@@ -588,7 +588,7 @@ final class ReceiptVerificationAdmin
         $page = max(0, $page);
         $orderId = trim($orderId);
         $back = [['text' => '🔙 بازگشت به پیشنهادها', 'callback_data' => 'sbv_ds_' . $depositId . '_' . $page]];
-        $summary = $orderId !== '' ? \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_order_summary($orderId) : null;
+        $summary = $orderId !== '' ? \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_order_summary($orderId) : null;
         if ($summary === null) {
             return [
                 'text' => "❌ <b>پرداخت یافت نشد</b>\n\nشناسه سفارش: <code>" . self::rx_sbv_h($orderId) . "</code>",
@@ -597,7 +597,7 @@ final class ReceiptVerificationAdmin
         }
         $csp = $summary['csp'];
         $report = is_array($summary['report']) ? $summary['report'] : null;
-        $guard = \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_expired_payment_delete_guard($orderId, $csp, $report, $depositId);
+        $guard = \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_expired_payment_delete_guard($orderId, $csp, $report, $depositId);
         if ($guard !== null) {
             return [
                 'text' => "❌ <b>حذف پرداخت منقضی انجام نمی‌شود</b>\n\n"
@@ -610,9 +610,9 @@ final class ReceiptVerificationAdmin
         $text = "🗑 <b>تأیید حذف پرداخت منقضی</b>\n\n"
             . "🛒 سفارش: <code>" . self::rx_sbv_h($orderId) . "</code>\n"
             . "👤 کاربر: <code>" . self::rx_sbv_h($csp['id_user']) . "</code>\n"
-            . "💰 مبلغ مورد انتظار: " . \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_money(intdiv((int) $csp['payable_rial'], 10)) . " تومان\n"
-            . "📅 ایجاد: " . self::rx_sbv_h(\Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_clock((int) $csp['created_at'], true)) . "\n"
-            . "⏳ مهلت: " . self::rx_sbv_h(\Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_clock((int) $csp['expires_at'], true)) . "\n"
+            . "💰 مبلغ مورد انتظار: " . \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_money(intdiv((int) $csp['payable_rial'], 10)) . " تومان\n"
+            . "📅 ایجاد: " . self::rx_sbv_h(\SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_clock((int) $csp['created_at'], true)) . "\n"
+            . "⏳ مهلت: " . self::rx_sbv_h(\SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_clock((int) $csp['expires_at'], true)) . "\n"
             . "📌 وضعیت: " . self::rx_sbv_h(self::rx_sbv_status_label((string) ($report['payment_Status'] ?? ''))) . "\n\n"
             . "ℹ️ فقط همین پرداخت منقضی از فهرست پیشنهادها حذف و به‌صورت لغوشده بسته می‌شود. حساب کاربر، فاکتورها و سایر پرداخت‌ها تغییر نمی‌کنند.";
         $rows = [
@@ -624,7 +624,7 @@ final class ReceiptVerificationAdmin
 
     public static function rx_sbv_admin_credit_confirm_view(string $orderId, string $reason, ?string $cancelCallback = null): array
     {
-        $sum = \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_order_summary($orderId);
+        $sum = \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_order_summary($orderId);
         if ($sum === null) {
             return ['text' => '❌ پرداخت یافت نشد.', 'keyboard' => self::rx_sbv_kb($cancelCallback ? [[['text' => '❌ انصراف', 'callback_data' => $cancelCallback]]] : [])];
         }
@@ -632,14 +632,14 @@ final class ReceiptVerificationAdmin
         $credit = $sum['received_rial'] !== null ? intdiv((int) $sum['received_rial'], 10) : 0;
         $text = "💼 <b>تأیید واریز کامل مبلغ دریافتی به کیف پول</b>\n\n"
             . "🛒 سفارش: <code>" . self::rx_sbv_h($orderId) . "</code> | 👤 کاربر: <code>" . self::rx_sbv_h($csp['id_user']) . "</code>\n"
-            . "<blockquote>📥 مبلغ دریافتی: " . \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_money($credit) . " تومان\n"
-            . "🏷 کارمزد شناسایی اصلی: " . \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_money($csp['fee_toman']) . " تومان\n"
-            . "💼 مبلغ واریز به کیف پول: " . \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_money($credit) . " تومان\n"
+            . "<blockquote>📥 مبلغ دریافتی: " . \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_money($credit) . " تومان\n"
+            . "🏷 کارمزد شناسایی اصلی: " . \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_money($csp['fee_toman']) . " تومان\n"
+            . "💼 مبلغ واریز به کیف پول: " . \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_money($credit) . " تومان\n"
             . "✍️ دلیل: " . self::rx_sbv_h($reason) . "</blockquote>\n\n"
             . "ℹ️ در این تصمیم دستی، کل مبلغ دریافتی به کیف پول اضافه می‌شود و کارمزد شناسایی کسر نمی‌گردد. سفارش تحویل نخواهد شد.";
         $rows = [];
         if ($credit > 0) {
-            $rows[] = [['text' => '✅ تأیید واریز ' . \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_money($credit) . ' تومان', 'callback_data' => 'sbv_ccc']];
+            $rows[] = [['text' => '✅ تأیید واریز ' . \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_money($credit) . ' تومان', 'callback_data' => 'sbv_ccc']];
         }
         if ($cancelCallback !== null && $cancelCallback !== '') {
             $rows[] = [['text' => '❌ انصراف', 'callback_data' => $cancelCallback]];
@@ -649,7 +649,7 @@ final class ReceiptVerificationAdmin
 
     public static function rx_sbv_admin_amount_confirm_view(string $orderId, int $newToman, string $reason, ?string $cancelCallback = null): array
     {
-        $sum = \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_order_summary($orderId);
+        $sum = \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_order_summary($orderId);
         if ($sum === null) {
             return ['text' => '❌ پرداخت یافت نشد.', 'keyboard' => self::rx_sbv_kb($cancelCallback ? [[['text' => '❌ انصراف', 'callback_data' => $cancelCallback]]] : [])];
         }
@@ -659,8 +659,8 @@ final class ReceiptVerificationAdmin
         $text = "✍️ <b>تأیید ویرایش مبلغ دریافتی</b>\n\n"
             . "🛒 سفارش: <code>" . self::rx_sbv_h($orderId) . "</code>\n"
             . "👤 کاربر: <code>" . self::rx_sbv_h($csp['id_user']) . "</code>\n"
-            . "<blockquote>مبلغ قبلی: " . \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_money($old) . " تومان\n"
-            . "مبلغ اصلاح‌شده: " . \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_money($newToman) . " تومان\n"
+            . "<blockquote>مبلغ قبلی: " . \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_money($old) . " تومان\n"
+            . "مبلغ اصلاح‌شده: " . \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_money($newToman) . " تومان\n"
             . "اختلاف: " . self::rx_sbv_h(self::rx_sbv_admin_diff_label($diff * 10)) . "\n"
             . "✍️ دلیل: " . self::rx_sbv_h($reason) . "</blockquote>\n\n"
             . "ℹ️ این ویرایش فقط مبلغ مؤثر را اصلاح می‌کند و به‌تنهایی کیف پول را شارژ یا سفارش را تحویل نمی‌دهد. مبلغ اصلی پیامک بانکی حفظ می‌شود.";
@@ -673,21 +673,21 @@ final class ReceiptVerificationAdmin
 
     public static function rx_sbv_admin_approval_confirm_view(string $orderId, string $reason, ?string $cancelCallback = null): array
     {
-        $sum = \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_order_summary($orderId);
+        $sum = \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_order_summary($orderId);
         if ($sum === null) {
             return ['text' => '❌ پرداخت یافت نشد.', 'keyboard' => self::rx_sbv_kb($cancelCallback ? [[['text' => '❌ انصراف', 'callback_data' => $cancelCallback]]] : [])];
         }
         $csp = $sum['csp'];
         $report = is_array($sum['report']) ? $sum['report'] : [];
-        $expired = \Faoxima\Payments\Receipts\ReceiptOrders::paymentIsExpired($csp, $report);
+        $expired = \SenXify\Payments\Receipts\ReceiptOrders::paymentIsExpired($csp, $report);
         $received = $sum['received_rial'];
         $diff = $sum['diff_rial'];
         $text = "✅ <b>تأیید نهایی تحویل کامل سفارش / شارژ</b>\n\n"
             . "🛒 سفارش: <code>" . self::rx_sbv_h($orderId) . "</code>\n"
             . "👤 کاربر: <code>" . self::rx_sbv_h($csp['id_user']) . "</code>\n"
             . "📦 نوع: " . self::rx_sbv_h(self::rx_sbv_invoice_label((string) ($report['id_invoice'] ?? ''))) . "\n"
-            . "<blockquote>✅ مبلغ مورد انتظار: " . \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_money(intdiv((int) $csp['payable_rial'], 10)) . " تومان\n"
-            . "📥 مبلغ دریافتی: " . ($received !== null ? \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_money(intdiv($received, 10)) . ' تومان' : 'ثبت نشده') . "\n"
+            . "<blockquote>✅ مبلغ مورد انتظار: " . \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_money(intdiv((int) $csp['payable_rial'], 10)) . " تومان\n"
+            . "📥 مبلغ دریافتی: " . ($received !== null ? \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_money(intdiv($received, 10)) . ' تومان' : 'ثبت نشده') . "\n"
             . "➖ اختلاف: " . self::rx_sbv_h(self::rx_sbv_admin_diff_label($diff)) . "\n"
             . "⏳ وضعیت: " . self::rx_sbv_h($expired ? 'منقضی‌شده' : self::rx_sbv_status_label((string) ($report['payment_Status'] ?? ''))) . "\n"
             . "✍️ دلیل: " . self::rx_sbv_h($reason) . "</blockquote>\n\n"
@@ -701,7 +701,7 @@ final class ReceiptVerificationAdmin
 
     public static function rx_sbv_admin_reject_order_confirm_view(string $orderId, string $reason, ?string $cancelCallback = null): array
     {
-        $sum = \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_order_summary($orderId);
+        $sum = \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_order_summary($orderId);
         if ($sum === null) {
             return ['text' => '❌ پرداخت یافت نشد.', 'keyboard' => self::rx_sbv_kb($cancelCallback ? [[['text' => '❌ انصراف', 'callback_data' => $cancelCallback]]] : [])];
         }
@@ -711,7 +711,7 @@ final class ReceiptVerificationAdmin
             . "🛒 سفارش: <code>" . self::rx_sbv_h($orderId) . "</code>\n"
             . "👤 کاربر: <code>" . self::rx_sbv_h($csp['id_user']) . "</code>\n"
             . "📦 نوع: " . self::rx_sbv_h(self::rx_sbv_invoice_label((string) ($report['id_invoice'] ?? ''))) . "\n"
-            . "<blockquote>✅ مبلغ مورد انتظار: " . \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_money(intdiv((int) $csp['payable_rial'], 10)) . " تومان\n"
+            . "<blockquote>✅ مبلغ مورد انتظار: " . \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_money(intdiv((int) $csp['payable_rial'], 10)) . " تومان\n"
             . "📥 مبلغ دریافتی: " . self::rx_sbv_h(self::rx_sbv_toman_from_rial($sum['received_rial'])) . "\n"
             . "✍️ دلیل: " . self::rx_sbv_h($reason) . "</blockquote>\n\n"
             . "ℹ️ رکورد واریز بانکی در صورت وجود حفظ می‌شود؛ وجهی بازگشت یا به کیف پول اضافه نمی‌شود و سفارش تحویل نمی‌شود.";
@@ -724,7 +724,7 @@ final class ReceiptVerificationAdmin
 
     public static function rx_sbv_admin_choice_expired(array $row): bool
     {
-        return \Faoxima\Payments\Receipts\ReceiptOrders::expiredFromValues(
+        return \SenXify\Payments\Receipts\ReceiptOrders::expiredFromValues(
             (string) ($row['state'] ?? ''),
             (string) ($row['report_status'] ?? ''),
             (string) ($row['resolution'] ?? ''),
@@ -755,7 +755,7 @@ final class ReceiptVerificationAdmin
         if ($userId <= 0) {
             return null;
         }
-        $pdo = \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_pdo();
+        $pdo = \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_pdo();
         if ($pdo !== null) {
             try {
                 $stmt = $pdo->prepare("SELECT * FROM user WHERE id = ? LIMIT 1");
@@ -769,8 +769,8 @@ final class ReceiptVerificationAdmin
                 return null;
             }
         }
-        if (\Faoxima\Core\Database\Db::runtimeReady()) {
-            $row = \Faoxima\Core\Database\Db::select('user', '*', 'id', (string) $userId, 'select', ['cache' => false]);
+        if (\SenXify\Core\Database\Db::runtimeReady()) {
+            $row = \SenXify\Core\Database\Db::select('user', '*', 'id', (string) $userId, 'select', ['cache' => false]);
             return is_array($row) ? $row : null;
         }
         return null;
@@ -778,7 +778,7 @@ final class ReceiptVerificationAdmin
 
     public static function rx_sbv_admin_payment_choices(int $userId, int $page, int $per = 5, bool $allowReview = false): array
     {
-        $pdo = \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_pdo();
+        $pdo = \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_pdo();
         if ($pdo === null || $userId <= 0) {
             return ['rows' => [], 'total' => 0, 'page' => 0, 'pages' => 1, 'per' => $per];
         }
@@ -816,7 +816,7 @@ final class ReceiptVerificationAdmin
             $stmt->execute($params);
             return ['rows' => $stmt->fetchAll(PDO::FETCH_ASSOC), 'total' => $total, 'page' => $page, 'pages' => $pages, 'per' => $per];
         } catch (Throwable $e) {
-            \Faoxima\Payments\Receipts\Settings::log('SBV_ADMIN_CHOICES_FAILED', $e->getMessage(), ['id_user' => $userId]);
+            \SenXify\Payments\Receipts\Settings::log('SBV_ADMIN_CHOICES_FAILED', $e->getMessage(), ['id_user' => $userId]);
             return ['rows' => [], 'total' => 0, 'page' => 0, 'pages' => 1, 'per' => $per];
         }
     }
@@ -828,15 +828,15 @@ final class ReceiptVerificationAdmin
         $statusLabel = self::rx_sbv_admin_choice_status_label($row);
         return "<b>" . $number . ") سفارش <code>" . self::rx_sbv_h($row['id_order']) . "</code></b>\n"
             . "📦 نوع: " . self::rx_sbv_h(self::rx_sbv_invoice_label((string) ($row['report_invoice'] ?? ''))) . " | منبع: " . self::rx_sbv_h($source) . "\n"
-            . "📅 ایجاد: " . self::rx_sbv_h(\Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_clock((int) $row['created_at'], true)) . " | وضعیت: " . self::rx_sbv_h($statusLabel) . "\n"
-            . "⏳ مهلت: " . self::rx_sbv_h(\Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_clock((int) $row['expires_at'], true)) . "\n"
-            . "💰 اصل: " . \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_money($row['principal_toman']) . " | کارمزد: " . \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_money($row['fee_toman']) . " | انتظار: " . \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_money(intdiv((int) $row['payable_rial'], 10)) . " تومان\n"
-            . "📥 واریز: " . ($depositRial !== null ? \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_money(intdiv($depositRial, 10)) . ' تومان' : '—') . " | اختلاف: " . self::rx_sbv_h(self::rx_sbv_admin_diff_label($diff));
+            . "📅 ایجاد: " . self::rx_sbv_h(\SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_clock((int) $row['created_at'], true)) . " | وضعیت: " . self::rx_sbv_h($statusLabel) . "\n"
+            . "⏳ مهلت: " . self::rx_sbv_h(\SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_clock((int) $row['expires_at'], true)) . "\n"
+            . "💰 اصل: " . \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_money($row['principal_toman']) . " | کارمزد: " . \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_money($row['fee_toman']) . " | انتظار: " . \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_money(intdiv((int) $row['payable_rial'], 10)) . " تومان\n"
+            . "📥 واریز: " . ($depositRial !== null ? \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_money(intdiv($depositRial, 10)) . ' تومان' : '—') . " | اختلاف: " . self::rx_sbv_h(self::rx_sbv_admin_diff_label($diff));
     }
 
     public static function rx_sbv_admin_payment_choices_view(int $userId, int $depositId, int $page, string $mode, ?string $cancelCallback = null): array
     {
-        $deposit = \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_deposit($depositId);
+        $deposit = \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_deposit($depositId);
         $user = self::rx_sbv_admin_user($userId);
         $cancelRow = $cancelCallback !== null && $cancelCallback !== '' ? [['text' => '❌ لغو', 'callback_data' => $cancelCallback]] : null;
         if (!is_array($deposit)) {
@@ -876,7 +876,7 @@ final class ReceiptVerificationAdmin
         $rows = [];
         foreach ($choices['rows'] as $row) {
             $rows[] = [[
-                'text' => '💰 ' . \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_money(intdiv((int) $row['payable_rial'], 10)) . ' تومان | ' . self::rx_sbv_admin_choice_status_label($row),
+                'text' => '💰 ' . \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_money(intdiv((int) $row['payable_rial'], 10)) . ' تومان | ' . self::rx_sbv_admin_choice_status_label($row),
                 'callback_data' => $prefix . $row['id_order'],
             ]];
         }
@@ -898,8 +898,8 @@ final class ReceiptVerificationAdmin
 
     public static function rx_sbv_admin_reject_preview(int $depositId, string $orderId, ?string $cancelCallback = null): ?array
     {
-        $deposit = \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_deposit($depositId);
-        $summary = \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_order_summary($orderId);
+        $deposit = \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_deposit($depositId);
+        $summary = \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_order_summary($orderId);
         if (!is_array($deposit) || $summary === null || !self::rx_sbv_cb_ok($orderId)) {
             return null;
         }
@@ -912,16 +912,16 @@ final class ReceiptVerificationAdmin
         $name = is_array($user) ? trim((string) ($user['first_name'] ?? '')) : '';
         $username = is_array($user) ? trim((string) ($user['username'] ?? '')) : '';
         $who = $name !== '' ? $name : ($username !== '' ? '@' . $username : 'بدون نام');
-        $guard = \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_payment_reject_guard($orderId);
-        $expired = \Faoxima\Payments\Receipts\ReceiptOrders::paymentIsExpired($csp, $report);
+        $guard = \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_payment_reject_guard($orderId);
+        $expired = \SenXify\Payments\Receipts\ReceiptOrders::paymentIsExpired($csp, $report);
         $text = "❌ <b>تأیید رد درخواست پرداخت</b>\n\n"
             . "👤 کاربر: " . self::rx_sbv_h($who) . " (<code>" . self::rx_sbv_h($csp['id_user']) . "</code>)\n"
             . "🛒 سفارش: <code>" . self::rx_sbv_h($orderId) . "</code>\n"
             . "📦 نوع: " . self::rx_sbv_h(self::rx_sbv_invoice_label((string) ($report['id_invoice'] ?? ''))) . "\n"
             . "💳 وضعیت پرداخت: " . self::rx_sbv_h($expired ? 'منقضی‌شده (نیازمند تصمیم ادمین)' : self::rx_sbv_status_label((string) ($report['payment_Status'] ?? ''))) . " | تطبیق: " . self::rx_sbv_h(self::rx_sbv_state_label((string) $csp['state'])) . "\n\n"
-            . "<blockquote>💰 اصل مبلغ: " . \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_money($csp['principal_toman']) . " تومان\n"
-            . "🏷 کارمزد شناسایی: " . \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_money($csp['fee_toman']) . " تومان\n"
-            . "✅ مبلغ مورد انتظار: " . \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_money(intdiv((int) $csp['payable_rial'], 10)) . " تومان\n"
+            . "<blockquote>💰 اصل مبلغ: " . \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_money($csp['principal_toman']) . " تومان\n"
+            . "🏷 کارمزد شناسایی: " . \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_money($csp['fee_toman']) . " تومان\n"
+            . "✅ مبلغ مورد انتظار: " . \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_money(intdiv((int) $csp['payable_rial'], 10)) . " تومان\n"
             . "📥 مبلغ واریز: " . self::rx_sbv_h(self::rx_sbv_toman_from_rial($deposit['amount_rial'] !== null ? (int) $deposit['amount_rial'] : null)) . "\n"
             . "➖ اختلاف: " . self::rx_sbv_h(self::rx_sbv_admin_diff_label($deposit['amount_rial'] !== null ? (int) $deposit['amount_rial'] - (int) $csp['payable_rial'] : null)) . "</blockquote>\n\n"
             . "ℹ️ این اقدام فقط درخواست پرداخت را رد می‌کند. رکورد واریز بانکی حفظ می‌شود و وجهی بازگشت، کیف پول شارژ، سرویس حذف یا کاربر مسدود نمی‌شود.";
@@ -940,20 +940,20 @@ final class ReceiptVerificationAdmin
 
     public static function rx_sbv_admin_reject_confirm_view(int $depositId, string $orderId, string $reason, ?string $cancelCallback = null): array
     {
-        $deposit = \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_deposit($depositId);
-        $summary = \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_order_summary($orderId);
+        $deposit = \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_deposit($depositId);
+        $summary = \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_order_summary($orderId);
         if (!is_array($deposit) || $summary === null) {
             return ['text' => '❌ واریز یا پرداخت یافت نشد.', 'keyboard' => self::rx_sbv_kb($cancelCallback !== null ? [[['text' => '❌ انصراف', 'callback_data' => $cancelCallback]]] : [])];
         }
         $csp = $summary['csp'];
         $report = is_array($summary['report']) ? $summary['report'] : [];
-        $guard = \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_payment_reject_guard($orderId);
+        $guard = \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_payment_reject_guard($orderId);
         $text = "⚠️ <b>تأیید نهایی رد پرداخت</b>\n\n"
             . "🛒 سفارش: <code>" . self::rx_sbv_h($orderId) . "</code>\n"
             . "👤 کاربر: <code>" . self::rx_sbv_h($csp['id_user']) . "</code>\n"
             . "📦 نوع: " . self::rx_sbv_h(self::rx_sbv_invoice_label((string) ($report['id_invoice'] ?? ''))) . "\n"
             . "📥 واریز: " . self::rx_sbv_h(self::rx_sbv_toman_from_rial($deposit['amount_rial'] !== null ? (int) $deposit['amount_rial'] : null)) . "\n"
-            . "✅ مبلغ مورد انتظار: " . \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_money(intdiv((int) $csp['payable_rial'], 10)) . " تومان\n"
+            . "✅ مبلغ مورد انتظار: " . \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_money(intdiv((int) $csp['payable_rial'], 10)) . " تومان\n"
             . "➖ اختلاف: " . self::rx_sbv_h(self::rx_sbv_admin_diff_label($deposit['amount_rial'] !== null ? (int) $deposit['amount_rial'] - (int) $csp['payable_rial'] : null)) . "\n"
             . "✍️ دلیل: " . self::rx_sbv_h($reason) . "\n\n"
             . "با تأیید، درخواست پرداخت رد می‌شود و به کاربر اطلاع داده می‌شود. واریز بانکی حذف یا بازگشت داده نمی‌شود.";
@@ -972,7 +972,7 @@ final class ReceiptVerificationAdmin
 
     public static function rx_sbv_admin_handle(array $c): bool
     {
-        if (!method_exists(\Faoxima\Payments\Receipts\ReceiptRuntime::class, 'rx_sbv_get')) {
+        if (!method_exists(\SenXify\Payments\Receipts\ReceiptRuntime::class, 'rx_sbv_get')) {
             return false;
         }
         $fromId = (string) ($c['from_id'] ?? '');
@@ -1017,7 +1017,7 @@ final class ReceiptVerificationAdmin
             }
         };
         $panelKey = 'sbv_panel_' . $fromId;
-        $panelId = (int) \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_setting_get($panelKey, '0');
+        $panelId = (int) \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_setting_get($panelKey, '0');
         $retirePanel = function (int $retiredId) use ($fromId) {
             if ($retiredId <= 0) {
                 return;
@@ -1029,7 +1029,7 @@ final class ReceiptVerificationAdmin
                     'reply_markup' => self::rx_sbv_kb([]),
                 ]);
             } catch (Throwable $e) {
-                \Faoxima\Payments\Receipts\Settings::log('SBV_PANEL_RETIRE_FAILED', $e->getMessage());
+                \SenXify\Payments\Receipts\Settings::log('SBV_PANEL_RETIRE_FAILED', $e->getMessage());
             }
         };
         if (!$isMessage && !$isGroupSource && $sourceChatType === 'private' && $sourceChatId === $fromId && $messageId > 0 && (strpos($datain, 'sbv_') === 0 || $datain === 'cart_smsverify')) {
@@ -1037,7 +1037,7 @@ final class ReceiptVerificationAdmin
                 $retirePanel($panelId);
             }
             $panelId = $messageId;
-            \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_setting_set($panelKey, (string) $panelId);
+            \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_setting_set($panelKey, (string) $panelId);
         }
         $show = function (array $view, bool $fresh = false) use ($fromId, $answer, $isGroupSource, $panelKey, &$panelId, $retirePanel) {
             $keyboard = $view['keyboard'] ?? null;
@@ -1061,7 +1061,7 @@ final class ReceiptVerificationAdmin
                         $retirePanel($panelId);
                     }
                     $panelId = $replacementId;
-                    \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_setting_set($panelKey, (string) $panelId);
+                    \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_setting_set($panelKey, (string) $panelId);
                 }
                 if ($isGroupSource) {
                     $answer('📩 پنل مدیریت این بخش به پی‌وی شما ارسال شد؛ برای ادامه بررسی وارد گفت‌وگوی خصوصی ربات شوید.', true);
@@ -1087,13 +1087,13 @@ final class ReceiptVerificationAdmin
         $cancelKb = $cancelKbFor($storedNonce !== '' ? $storedNonce : '00000000');
         $setStep = function (string $s, string $payload) use ($fromId, &$cancelKb, $cancelKbFor) {
             $nonce = bin2hex(random_bytes(4));
-            \Faoxima\Core\Database\Db::update('user', 'Processing_value_one', $payload . '#~' . $nonce, 'id', $fromId);
-            \Faoxima\Telegram\Navigation\Steps::step($s, $fromId);
+            \SenXify\Core\Database\Db::update('user', 'Processing_value_one', $payload . '#~' . $nonce, 'id', $fromId);
+            \SenXify\Telegram\Navigation\Steps::step($s, $fromId);
             $cancelKb = $cancelKbFor($nonce);
             return $nonce;
         };
         $clearStep = function () use ($fromId) {
-            \Faoxima\Telegram\Navigation\Steps::step('home', $fromId);
+            \SenXify\Telegram\Navigation\Steps::step('home', $fromId);
         };
         $orderView = function (string $orderId, bool $fresh = false) use ($show, $answer) {
             $v = self::rx_sbv_order_view($orderId);
@@ -1117,7 +1117,7 @@ final class ReceiptVerificationAdmin
                         return true;
                     }
                     $n = self::rx_sbv_digits($msgText);
-                    if (!ctype_digit($n) || !\Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_set_lifetime_minutes((int) $n)) {
+                    if (!ctype_digit($n) || !\SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_set_lifetime_minutes((int) $n)) {
                         $say('❌ عدد صحیح بین ' . RX_SBV_LIFETIME_MIN_MINUTES . ' و ' . RX_SBV_LIFETIME_MAX_MINUTES . ' دقیقه وارد کنید.', $cancelKb);
                         return true;
                     }
@@ -1135,7 +1135,7 @@ final class ReceiptVerificationAdmin
                     if ($n === null) {
                         $n = '';
                     }
-                    if (!ctype_digit($n) || !\Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_set_suggestion_range_toman((int) $n)) {
+                    if (!ctype_digit($n) || !\SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_set_suggestion_range_toman((int) $n)) {
                         $say('❌ عدد صحیح بین ' . RX_SBV_SUGGEST_RANGE_MIN_TOMAN . ' و ' . RX_SBV_SUGGEST_RANGE_MAX_TOMAN . ' تومان وارد کنید.', $cancelKb);
                         return true;
                     }
@@ -1253,7 +1253,7 @@ final class ReceiptVerificationAdmin
                         return true;
                     }
                     if ($action === 'reject') {
-                        $targetCsp = \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_get($target);
+                        $targetCsp = \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_get($target);
                         $depositId = is_array($targetCsp) && $targetCsp['deposit_id'] !== null ? (int) $targetCsp['deposit_id'] : 0;
                         $nonce = $setStep('sbv_reject_confirm', $depositId . '|' . $target . '|' . base64_encode($reason));
                         $v = $depositId > 0
@@ -1264,10 +1264,10 @@ final class ReceiptVerificationAdmin
                     }
                     $clearStep();
                     if ($action === 'block') {
-                        $res = \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_admin_reject($target, $fromId, $reason, true);
+                        $res = \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_admin_reject($target, $fromId, $reason, true);
                         $say(!empty($res['ok']) ? ($res['blocked'] ? '✅ رسید رد و کاربر مسدود شد. سوابق واریز حفظ شد.' : '⚠️ رسید رد شد اما مسدودسازی کاربر ناموفق بود.') : '❌ ' . self::rx_sbv_error_text((string) ($res['reason'] ?? 'error')));
                     } elseif ($action === 'dismiss') {
-                        $res = \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_dismiss((int) $target, $fromId, $reason);
+                        $res = \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_dismiss((int) $target, $fromId, $reason);
                         $say(!empty($res['ok']) ? '✅ واریز بایگانی شد (رکورد حذف نمی‌شود).' : '❌ ' . self::rx_sbv_error_text((string) ($res['reason'] ?? 'error')));
                     }
                     if ($action !== 'dismiss' && self::rx_sbv_cb_ok($target)) {
@@ -1295,7 +1295,7 @@ final class ReceiptVerificationAdmin
         }
 
         if (preg_match('/^(Confirm_pay|addbalamceuser|reject_pay)_(\w+)$/', $datain, $m) && $m[2] !== '' && strpos($m[2], 'cancel_') !== 0) {
-            if (!\Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_is_verify_order($m[2])) {
+            if (!\SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_is_verify_order($m[2])) {
                 return false;
             }
             $answer('این پرداخت با روش «تأیید رسید با بررسی» ایجاد شده؛ اقدام را از پنل بررسی انجام دهید.', false);
@@ -1334,7 +1334,7 @@ final class ReceiptVerificationAdmin
             return true;
         }
         if ($datain === 'sbv_on') {
-            $res = \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_enable();
+            $res = \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_enable();
             if (empty($res['ok'])) {
                 $answer('❌ فعال‌سازی ناموفق بود (' . (string) $res['reason'] . ')', true);
                 return true;
@@ -1345,7 +1345,7 @@ final class ReceiptVerificationAdmin
             return true;
         }
         if ($datain === 'sbv_off') {
-            \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_disable();
+            \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_disable();
             $v = self::rx_sbv_settings_view();
             $v['text'] = "❌ غیرفعال شد. کلید API حفظ شد.\n\n" . $v['text'];
             $show($v);
@@ -1362,7 +1362,7 @@ final class ReceiptVerificationAdmin
             return true;
         }
         if ($datain === 'sbv_rgy') {
-            $ok = \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_regenerate_key();
+            $ok = \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_regenerate_key();
             $v = self::rx_sbv_settings_view();
             $v['text'] = ($ok ? "✅ کلید جدید ساخته شد. کلید قبلی دیگر معتبر نیست؛ کلید جدید را در ForApp جایگزین کنید.\n\n" : "❌ ساخت کلید جدید ناموفق بود.\n\n") . $v['text'];
             $show($v);
@@ -1371,13 +1371,13 @@ final class ReceiptVerificationAdmin
         if ($datain === 'sbv_lf') {
             $answer();
             $setStep('sbv_life', '');
-            $say('⏳ مهلت پرداخت‌های جدید را به دقیقه وارد کنید (حداقل ' . RX_SBV_LIFETIME_MIN_MINUTES . ' و حداکثر ' . RX_SBV_LIFETIME_MAX_MINUTES . ').\nمقدار فعلی: ' . \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_lifetime_minutes() . ' دقیقه', $cancelKb);
+            $say('⏳ مهلت پرداخت‌های جدید را به دقیقه وارد کنید (حداقل ' . RX_SBV_LIFETIME_MIN_MINUTES . ' و حداکثر ' . RX_SBV_LIFETIME_MAX_MINUTES . ').\nمقدار فعلی: ' . \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_lifetime_minutes() . ' دقیقه', $cancelKb);
             return true;
         }
         if ($datain === 'sbv_sgr') {
             $answer();
             $setStep('sbv_suggestion_range', '');
-            $say('🎯 محدوده پیشنهاد پرداخت را به تومان وارد کنید (حداقل ' . RX_SBV_SUGGEST_RANGE_MIN_TOMAN . ' و حداکثر ' . RX_SBV_SUGGEST_RANGE_MAX_TOMAN . ').\nمقدار فعلی: ' . number_format(\Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_suggestion_range_toman()) . ' تومان', $cancelKb);
+            $say('🎯 محدوده پیشنهاد پرداخت را به تومان وارد کنید (حداقل ' . RX_SBV_SUGGEST_RANGE_MIN_TOMAN . ' و حداکثر ' . RX_SBV_SUGGEST_RANGE_MAX_TOMAN . ').\nمقدار فعلی: ' . number_format(\SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_suggestion_range_toman()) . ' تومان', $cancelKb);
             return true;
         }
         if (preg_match('/^sbv_q_(\d+)$/', $datain, $m)) {
@@ -1425,7 +1425,7 @@ final class ReceiptVerificationAdmin
             $depositId = (int) $m[1];
             $page = max(0, (int) $m[2]);
             $orderId = trim((string) $m[3]);
-            $res = \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_admin_delete_expired_payment($orderId, $fromId, $depositId);
+            $res = \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_admin_delete_expired_payment($orderId, $fromId, $depositId);
             $v = self::rx_sbv_admin_candidate_view($depositId, $page, true);
             if (!empty($res['ok'])) {
                 $msg = !empty($res['already_removed'])
@@ -1448,7 +1448,7 @@ final class ReceiptVerificationAdmin
         }
         if (preg_match('/^sbv_ddx_(\d+)$/', $datain, $m)) {
             $depositId = (int) $m[1];
-            $res = \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_delete_deposit($depositId, $fromId);
+            $res = \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_delete_deposit($depositId, $fromId);
             if (empty($res['ok'])) {
                 $err = '❌ ' . self::rx_sbv_error_text((string) ($res['reason'] ?? 'error'));
                 if ($isGroupSource) {
@@ -1510,7 +1510,7 @@ final class ReceiptVerificationAdmin
                 return true;
             }
             $orderId = (string) $m[1];
-            $selected = \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_get($orderId);
+            $selected = \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_get($orderId);
             if ($selected === null || (string) $selected['id_user'] !== (string) $parts[1]) {
                 $answer(self::rx_sbv_error_text('selection_changed'), true);
                 $nonce = $setStep('sbv_reject_pay', (int) $parts[0] . '|' . (int) $parts[1] . '|' . (int) $parts[2]);
@@ -1538,7 +1538,7 @@ final class ReceiptVerificationAdmin
                 return true;
             }
             $orderId = (string) $m[1];
-            $selected = \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_get($orderId);
+            $selected = \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_get($orderId);
             if ($selected === null || (string) $selected['id_user'] !== (string) $parts[1]) {
                 $answer(self::rx_sbv_error_text('selection_changed'), true);
                 $nonce = $setStep('sbv_link_pay', (int) $parts[0] . '|' . (int) $parts[1] . '|' . (int) $parts[2]);
@@ -1546,7 +1546,7 @@ final class ReceiptVerificationAdmin
                 $show($v);
                 return true;
             }
-            $guard = \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_payment_link_guard($orderId, (int) $parts[0]);
+            $guard = \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_payment_link_guard($orderId, (int) $parts[0]);
             if ($guard !== null) {
                 $answer(self::rx_sbv_error_text($guard), true);
                 $nonce = $setStep('sbv_link_pay', (int) $parts[0] . '|' . (int) $parts[1] . '|' . (int) $parts[2]);
@@ -1584,13 +1584,13 @@ final class ReceiptVerificationAdmin
             $parts = explode('|', $storedPayload, 2);
             $orderId = (string) ($parts[0] ?? '');
             $reason = isset($parts[1]) ? base64_decode((string) $parts[1], true) : '';
-            if ($orderId === '' || $reason === false || \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_confirm_guard($orderId, $reason) !== null) {
+            if ($orderId === '' || $reason === false || \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_confirm_guard($orderId, $reason) !== null) {
                 $clearStep();
                 $answer('دلیل تأیید معتبر نیست.', true);
                 return true;
             }
             $answer();
-            $res = \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_admin_approve($orderId, $fromId, $reason);
+            $res = \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_admin_approve($orderId, $fromId, $reason);
             $clearStep();
             $note = !empty($res['ok']) ? self::rx_sbv_admin_approval_message($res) : '❌ ' . self::rx_sbv_error_text((string) ($res['reason'] ?? 'error'));
             $v = self::rx_sbv_order_view($orderId);
@@ -1616,10 +1616,10 @@ final class ReceiptVerificationAdmin
                 return true;
             }
             $answer();
-            $res = \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_admin_credit($orderId, $fromId, $reason);
+            $res = \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_admin_credit($orderId, $fromId, $reason);
             $clearStep();
             $note = !empty($res['ok'])
-                ? '✅ کل مبلغ ' . \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_money((int) ($res['credit'] ?? 0)) . ' تومان به کیف پول کاربر اضافه شد؛ کارمزد شناسایی کسر نشد.'
+                ? '✅ کل مبلغ ' . \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_money((int) ($res['credit'] ?? 0)) . ' تومان به کیف پول کاربر اضافه شد؛ کارمزد شناسایی کسر نشد.'
                 : '❌ ' . self::rx_sbv_error_text((string) ($res['reason'] ?? 'error'));
             $v = self::rx_sbv_order_view($orderId);
             if ($v !== null) {
@@ -1645,10 +1645,10 @@ final class ReceiptVerificationAdmin
                 return true;
             }
             $answer();
-            $res = \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_admin_set_received($orderId, $fromId, $newToman, $reason);
+            $res = \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_admin_set_received($orderId, $fromId, $newToman, $reason);
             $clearStep();
             $note = !empty($res['ok'])
-                ? '✅ مبلغ دریافتی به ' . \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_money($newToman) . ' تومان اصلاح شد. این اقدام به‌تنهایی کیف پول را شارژ یا سفارش را تحویل نکرد.'
+                ? '✅ مبلغ دریافتی به ' . \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_money($newToman) . ' تومان اصلاح شد. این اقدام به‌تنهایی کیف پول را شارژ یا سفارش را تحویل نکرد.'
                 : '❌ ' . self::rx_sbv_error_text((string) ($res['reason'] ?? 'error'));
             $v = self::rx_sbv_order_view($orderId);
             if ($v !== null) {
@@ -1674,7 +1674,7 @@ final class ReceiptVerificationAdmin
                 return true;
             }
             $answer();
-            $res = \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_admin_reject($orderId, $fromId, $reason, false, $depositId > 0 ? $depositId : null);
+            $res = \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_admin_reject($orderId, $fromId, $reason, false, $depositId > 0 ? $depositId : null);
             if (empty($res['ok'])) {
                 $clearStep();
                 $err = '❌ ' . self::rx_sbv_error_text((string) ($res['reason'] ?? 'error'));
@@ -1727,7 +1727,7 @@ final class ReceiptVerificationAdmin
             return true;
         }
         if (preg_match('/^sbv_lk_(\d+)_(\w+)$/', $datain, $m)) {
-            $res = \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_link((int) $m[1], $m[2], $fromId);
+            $res = \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_link((int) $m[1], $m[2], $fromId);
             if (empty($res['ok'])) {
                 $answer('❌ ' . self::rx_sbv_error_text((string) $res['reason']), true);
                 return true;
@@ -1746,10 +1746,10 @@ final class ReceiptVerificationAdmin
         }
         if (preg_match('/^sbv_oa_(\w+)$/', $datain, $m)) {
             $orderId = $m[1];
-            $approveCsp = \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_get($orderId);
-            $approveReport = \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_payment_report($orderId);
-            $approveExpired = is_array($approveCsp) && \Faoxima\Payments\Receipts\ReceiptOrders::paymentIsExpired($approveCsp, $approveReport);
-            if (\Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_confirm_guard($orderId, '') === null && $approveCsp !== null) {
+            $approveCsp = \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_get($orderId);
+            $approveReport = \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_payment_report($orderId);
+            $approveExpired = is_array($approveCsp) && \SenXify\Payments\Receipts\ReceiptOrders::paymentIsExpired($approveCsp, $approveReport);
+            if (\SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_confirm_guard($orderId, '') === null && $approveCsp !== null) {
                 $answer();
                 $nonce = $setStep('sbv_approve_confirm', $orderId . '|' . base64_encode(''));
                 $v = self::rx_sbv_admin_approval_confirm_view($orderId, '', 'sbv_cancel_' . $nonce);
@@ -1793,7 +1793,7 @@ final class ReceiptVerificationAdmin
                 $answer('سفارش یا واریز انتخاب‌شده نامعتبر است.', true);
                 return true;
             }
-            $candidate = \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_order_deposit_candidates($orderId, 1, 0, $depositId);
+            $candidate = \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_order_deposit_candidates($orderId, 1, 0, $depositId);
             if (!empty($candidate['blocked'])) {
                 $answer(self::rx_sbv_error_text((string) $candidate['blocked']), true);
                 $show(self::rx_sbv_admin_order_deposits_view($orderId));
@@ -1811,7 +1811,7 @@ final class ReceiptVerificationAdmin
                 $show(self::rx_sbv_admin_order_deposits_view($orderId));
                 return true;
             }
-            $res = \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_link($depositId, $orderId, $fromId);
+            $res = \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_link($depositId, $orderId, $fromId);
             if (empty($res['ok'])) {
                 $answer('❌ ' . self::rx_sbv_error_text((string) ($res['reason'] ?? 'error')), true);
                 return true;
@@ -1831,7 +1831,7 @@ final class ReceiptVerificationAdmin
                 $answer('سفارش یا واریز انتخاب‌شده نامعتبر است.', true);
                 return true;
             }
-            $candidate = \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_order_deposit_candidates($orderId, 1, 0, $depositId);
+            $candidate = \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_order_deposit_candidates($orderId, 1, 0, $depositId);
             if (!empty($candidate['blocked'])) {
                 $answer(self::rx_sbv_error_text((string) $candidate['blocked']), true);
                 $show(self::rx_sbv_admin_order_deposits_view($orderId));
@@ -1849,7 +1849,7 @@ final class ReceiptVerificationAdmin
                 $show(self::rx_sbv_admin_order_deposits_view($orderId));
                 return true;
             }
-            $guard = \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_payment_link_guard($orderId, $depositId);
+            $guard = \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_payment_link_guard($orderId, $depositId);
             if ($guard !== null) {
                 $answer(self::rx_sbv_error_text($guard), true);
                 $show(self::rx_sbv_admin_order_deposits_view($orderId));

@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Web\Pages;
+namespace SenXify\Admin\Web\Pages;
 
 use PDO;
 
@@ -51,12 +51,12 @@ final class DiscountSearchResults
                 $params1[':dq1'] = '%' . $discQ . '%';
                 $params1[':dq2'] = '%' . $discQ . '%';
             }
-            if (\Faoxima\Admin\Web\Support\BulkDelete::fx_filter_delete_requested('1')) {
-                [$fdMatched, $fdDeleted] = $discFilterActive ? \Faoxima\Admin\Web\Support\BulkDelete::fx_filter_delete_where($pdo, 'DiscountSell', $where1, $params1) : [0, 0];
+            if (\SenXify\Admin\Web\Support\BulkDelete::fx_filter_delete_requested('1')) {
+                [$fdMatched, $fdDeleted] = $discFilterActive ? \SenXify\Admin\Web\Support\BulkDelete::fx_filter_delete_where($pdo, 'DiscountSell', $where1, $params1) : [0, 0];
                 $fdParams = array_merge(['q1' => $discQ !== '' ? $discQ : null, 'q2' => $giftQ !== '' ? $giftQ : null, 'p2' => isset($_GET['p2']) && (int)$_GET['p2'] > 1 ? (string)(int)$_GET['p2'] : null], $discDateKeep, $giftDateKeep);
-                \Faoxima\Admin\Web\Support\BulkDelete::fx_filter_delete_redirect('discounts.php', $fdParams, $fdMatched, $fdDeleted, '1');
+                \SenXify\Admin\Web\Support\BulkDelete::fx_filter_delete_redirect('discounts.php', $fdParams, $fdMatched, $fdDeleted, '1');
             }
-            $pg1 = \Faoxima\Admin\Web\Support\Pagination::fx_paginate($pdo, "SELECT COUNT(*) FROM DiscountSell WHERE $where1", $params1, 5, 'p1');
+            $pg1 = \SenXify\Admin\Web\Support\Pagination::fx_paginate($pdo, "SELECT COUNT(*) FROM DiscountSell WHERE $where1", $params1, 5, 'p1');
             $r = $pdo->prepare("SELECT * FROM DiscountSell WHERE $where1 ORDER BY id DESC LIMIT :perPage OFFSET :offset");
             foreach ($params1 as $k => $v) $r->bindValue($k, $v, is_int($v) ? PDO::PARAM_INT : PDO::PARAM_STR);
             $r->bindValue(':perPage', $pg1['perPage'], PDO::PARAM_INT);
@@ -82,12 +82,12 @@ final class DiscountSearchResults
                 $params2[':gq1'] = '%' . $giftQ . '%';
                 $params2[':gq2'] = '%' . $giftQ . '%';
             }
-            if (\Faoxima\Admin\Web\Support\BulkDelete::fx_filter_delete_requested('2')) {
-                [$fdMatched, $fdDeleted] = $giftFilterActive ? \Faoxima\Admin\Web\Support\BulkDelete::fx_filter_delete_where($pdo, 'Discount', $where2, $params2) : [0, 0];
+            if (\SenXify\Admin\Web\Support\BulkDelete::fx_filter_delete_requested('2')) {
+                [$fdMatched, $fdDeleted] = $giftFilterActive ? \SenXify\Admin\Web\Support\BulkDelete::fx_filter_delete_where($pdo, 'Discount', $where2, $params2) : [0, 0];
                 $fdParams = array_merge(['q1' => $discQ !== '' ? $discQ : null, 'q2' => $giftQ !== '' ? $giftQ : null, 'p1' => $pg1['page'] > 1 ? (string)$pg1['page'] : null], $discDateKeep, $giftDateKeep);
-                \Faoxima\Admin\Web\Support\BulkDelete::fx_filter_delete_redirect('discounts.php', $fdParams, $fdMatched, $fdDeleted, '2');
+                \SenXify\Admin\Web\Support\BulkDelete::fx_filter_delete_redirect('discounts.php', $fdParams, $fdMatched, $fdDeleted, '2');
             }
-            $pg2 = \Faoxima\Admin\Web\Support\Pagination::fx_paginate($pdo, "SELECT COUNT(*) FROM Discount WHERE $where2", $params2, 5, 'p2');
+            $pg2 = \SenXify\Admin\Web\Support\Pagination::fx_paginate($pdo, "SELECT COUNT(*) FROM Discount WHERE $where2", $params2, 5, 'p2');
             $rg = $pdo->prepare("SELECT * FROM Discount WHERE $where2 ORDER BY id DESC LIMIT :perPage OFFSET :offset");
             foreach ($params2 as $k => $v) $rg->bindValue($k, $v, is_int($v) ? PDO::PARAM_INT : PDO::PARAM_STR);
             $rg->bindValue(':perPage', $pg2['perPage'], PDO::PARAM_INT);

@@ -1,13 +1,13 @@
 <?php
 
-namespace Faoxima\Cron\Services;
+namespace SenXify\Cron\Services;
 
-use Faoxima\Core\Database\Db;
-use Faoxima\Cron\Runtime\NotificationOutbox;
-use Faoxima\Cron\Runtime\CronRuntime;
-use Faoxima\Cron\Runtime\TaskState;
-use Faoxima\Services\Panels\PanelMessages;
-use Faoxima\Telegram\Support\Texts;
+use SenXify\Core\Database\Db;
+use SenXify\Cron\Runtime\NotificationOutbox;
+use SenXify\Cron\Runtime\CronRuntime;
+use SenXify\Cron\Runtime\TaskState;
+use SenXify\Services\Panels\PanelMessages;
+use SenXify\Telegram\Support\Texts;
 use RuntimeException;
 
 final class GiftCampaign
@@ -133,7 +133,7 @@ final class GiftCampaign
     {
         if (isset($this->info['id_admin'])) {
             deletemessage($this->info['id_admin'], $this->info['id_message']);
-            sendmessage($this->info['id_admin'], Texts::faoxima_textbot_get('dyn_gift_all_done', '📌 عملیات برای تمامی سرویس های درخواستی انجام شد.'), null, 'HTML');
+            sendmessage($this->info['id_admin'], Texts::senxify_textbot_get('dyn_gift_all_done', '📌 عملیات برای تمامی سرویس های درخواستی انجام شد.'), null, 'HTML');
             unlink($this->giftFile);
             unlink($this->queueFile);
             @unlink($this->notifiedFile);
@@ -320,7 +320,7 @@ final class GiftCampaign
         if ($result['status'] == false) {
             $hadPersistentError = true;
             $result['msg'] = PanelMessages::rx_panel_error_text($result['msg'] ?? null, $result['detail'] ?? null);
-            $report = Texts::faoxima_render_text(Texts::faoxima_textbot_get('dyn_gift_error_report_tpl', self::ERROR_REPORT_TPL), [
+            $report = Texts::senxify_render_text(Texts::senxify_textbot_get('dyn_gift_error_report_tpl', self::ERROR_REPORT_TPL), [
                 'panel_name' => $panelRow['name_panel'],
                 'username' => $username,
                 'reason' => $result['msg'],
@@ -361,10 +361,10 @@ final class GiftCampaign
         if (empty($this->queue)) {
             if (isset($info['id_admin'])) {
                 deletemessage($info['id_admin'], $info['id_message']);
-                $successText = Texts::faoxima_textbot_get('dyn_gift_all_done', '📌 عملیات برای تمامی سرویس های درخواستی انجام شد.');
+                $successText = Texts::senxify_textbot_get('dyn_gift_all_done', '📌 عملیات برای تمامی سرویس های درخواستی انجام شد.');
                 if (!empty($this->failedUsers)) {
                     $failedList = implode("\n", $this->failedUsers);
-                    $successText .= Texts::faoxima_render_text(Texts::faoxima_textbot_get('dyn_gift_failed_users_suffix_tpl', "\n⚠️ کاربران با خطای اعمال هدیه:\n{list}"), ['list' => $failedList]);
+                    $successText .= Texts::senxify_render_text(Texts::senxify_textbot_get('dyn_gift_failed_users_suffix_tpl', "\n⚠️ کاربران با خطای اعمال هدیه:\n{list}"), ['list' => $failedList]);
                 }
                 sendmessage($info['id_admin'], $successText, null, 'HTML');
                 unlink($this->giftFile);

@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Payments\Gateways\Atlaspay;
+namespace SenXify\Payments\Gateways\Atlaspay;
 
 use PDO;
 use Throwable;
@@ -13,8 +13,8 @@ final class Recovery
         if (!($pdo instanceof PDO)) {
             return;
         }
-        \Faoxima\Payments\Gateways\Atlaspay\Settlement::purgeCards($runtimePdo);
-        $rxPaymentWindow = \Faoxima\Payments\Fulfillment\PaymentPolicy::cronWindowSql();
+        \SenXify\Payments\Gateways\Atlaspay\Settlement::purgeCards($runtimePdo);
+        $rxPaymentWindow = \SenXify\Payments\Fulfillment\PaymentPolicy::cronWindowSql();
         $now = time();
         $batches = [
             [
@@ -64,15 +64,15 @@ final class Recovery
                 continue;
             }
             foreach ($rows as $row) {
-                if (method_exists(\Faoxima\Cron\Runtime\CronRuntime::class, 'rx_cron_time_up') && \Faoxima\Cron\Runtime\CronRuntime::rx_cron_time_up()) {
+                if (method_exists(\SenXify\Cron\Runtime\CronRuntime::class, 'rx_cron_time_up') && \SenXify\Cron\Runtime\CronRuntime::rx_cron_time_up()) {
                     return;
                 }
-                if (!\Faoxima\Payments\Fulfillment\PaymentPolicy::cronPaymentAllowed($row)) {
+                if (!\SenXify\Payments\Fulfillment\PaymentPolicy::cronPaymentAllowed($row)) {
                     continue;
                 }
-                \Faoxima\Payments\Gateways\Atlaspay\PaymentOrders::updateColumns($runtimePdo, $row['id_order'], ['atlaspay_last_checked_at' => time()], false);
+                \SenXify\Payments\Gateways\Atlaspay\PaymentOrders::updateColumns($runtimePdo, $row['id_order'], ['atlaspay_last_checked_at' => time()], false);
                 try {
-                    $result = \Faoxima\Payments\Gateways\Atlaspay\Settlement::pollOrder($runtimePdo, $runtimeSetting, $row, true, false);
+                    $result = \SenXify\Payments\Gateways\Atlaspay\Settlement::pollOrder($runtimePdo, $runtimeSetting, $row, true, false);
                 } catch (Throwable $e) {
                     error_log('[atlaspaycheck] custom poll threw for order ' . $row['id_order'] . ': ' . $e->getMessage());
                     continue;
@@ -132,9 +132,9 @@ final class Recovery
         if (in_array($status, ['rejected', 'expired', 'cancelled'], true)) {
             if (!$late) {
                 if ($status === 'rejected') {
-                    \Faoxima\Payments\Settlement\ConfirmationFunctions::payment_notify_user_failed($orderId, 'پرداخت توسط اطلس‌پی رد شد');
+                    \SenXify\Payments\Settlement\ConfirmationFunctions::payment_notify_user_failed($orderId, 'پرداخت توسط اطلس‌پی رد شد');
                 } else {
-                    \Faoxima\Payments\Settlement\Confirmation::markExpired($runtimePdo, $orderId);
+                    \SenXify\Payments\Settlement\Confirmation::markExpired($runtimePdo, $orderId);
                 }
             }
             return 'terminal';
@@ -164,10 +164,10 @@ final class Recovery
                 return 'error';
             }
             if ($claimed) {
-                \Faoxima\Payments\Gateways\Atlaspay\BotRuntime::atlaspayCustomReportToAdmin(
+                \SenXify\Payments\Gateways\Atlaspay\BotRuntime::atlaspayCustomReportToAdmin(
                     "⚠️ سفارش اطلس‌پی با کسری واریز تایید شد — نیاز به بررسی دستی.\n"
-                    . "🛒 کد فاکتور: <code>" . \Faoxima\Payments\Gateways\Atlaspay\PaymentOrders::escape($orderId) . "</code>\n"
-                    . "👤 آیدی کاربر: <code>" . \Faoxima\Payments\Gateways\Atlaspay\PaymentOrders::escape($row['id_user'] ?? '') . "</code>\n"
+                    . "🛒 کد فاکتور: <code>" . \SenXify\Payments\Gateways\Atlaspay\PaymentOrders::escape($orderId) . "</code>\n"
+                    . "👤 آیدی کاربر: <code>" . \SenXify\Payments\Gateways\Atlaspay\PaymentOrders::escape($row['id_user'] ?? '') . "</code>\n"
                     . "💰 مبلغ درخواستی (اعتبار/خرید): " . number_format((int) $row['price']) . " تومان\n"
                     . "💳 مبلغ سفارش اطلس‌پی: " . number_format($storedTotal) . " تومان\n"
                     . ($actual !== null ? '💸 مبلغ واریزی واقعی: ' . number_format($actual) . ' تومان' : '💸 مبلغ واریزی واقعی: نامشخص')
@@ -175,10 +175,10 @@ final class Recovery
             }
             return 'manual';
         }
-        if (!method_exists(\Faoxima\Payments\Settlement\ConfirmationFunctions::class, 'payment_confirm_paid')) {
+        if (!method_exists(\SenXify\Payments\Settlement\ConfirmationFunctions::class, 'payment_confirm_paid')) {
             require_once dirname(__DIR__, 4) . '/src/bootstrap.php';
         }
-        $threadRow = \Faoxima\Core\Database\Db::select("topicid", "idreport", "report", "paymentreport", "select");
+        $threadRow = \SenXify\Core\Database\Db::select("topicid", "idreport", "report", "paymentreport", "select");
         $lines = [
             '💰 مبلغ اعتباردهی: ' . number_format((int) $row['price']) . ' تومان',
             '💸 مبلغ سفارش اطلس‌پی: ' . number_format($storedTotal) . ' تومان',
@@ -190,7 +190,7 @@ final class Recovery
         if ($late) {
             $lines[] = '⏰ تأیید دیرهنگام پس از پایان مهلت محلی';
         }
-        \Faoxima\Payments\Settlement\Confirmation::confirmPaid($runtimePdo, $runtimeSetting, $orderId, 'chashbackatlaspay', [
+        \SenXify\Payments\Settlement\Confirmation::confirmPaid($runtimePdo, $runtimeSetting, $orderId, 'chashbackatlaspay', [
             'method' => 'atlaspay',
             'thread_id' => is_array($threadRow) ? ($threadRow['idreport'] ?? null) : null,
             'extra_lines' => $lines,

@@ -1,11 +1,11 @@
 <?php
 
-namespace Faoxima\Cron\Jobs;
+namespace SenXify\Cron\Jobs;
 
-use Faoxima\Cron\Runtime\PaymentJob;
-use Faoxima\Cron\Services\TonpayPoller;
-use Faoxima\Payments\Gateways\Tonpay\Client;
-use Faoxima\Payments\Gateways\Tonpay\Recovery;
+use SenXify\Cron\Runtime\PaymentJob;
+use SenXify\Cron\Services\TonpayPoller;
+use SenXify\Payments\Gateways\Tonpay\Client;
+use SenXify\Payments\Gateways\Tonpay\Recovery;
 
 final class TonpaycheckJob
 {

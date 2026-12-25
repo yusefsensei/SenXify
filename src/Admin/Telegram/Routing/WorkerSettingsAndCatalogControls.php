@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Telegram\Routing;
+namespace SenXify\Admin\Telegram\Routing;
 
 /**
  * Handler stage. Inherited by value: $CartManage, $adminExecution, $admin_ids, $adminrulecheck, $backadmin, $callback_query_id, $datain, $from_id, $helpedit, $json_list_helpkey, $keyboardadmin, $message_id, $pdo, $photo, $photoid, $setting, $setting_panel, $text, $textbotlang, $update, $video, $videoid.
@@ -36,7 +36,7 @@ final class WorkerSettingsAndCatalogControls
         $video,
         $videoid
     ) {
-        if (!isset($adminExecution) || !$adminExecution instanceof \Faoxima\Admin\Security\TelegramAccess) {
+        if (!isset($adminExecution) || !$adminExecution instanceof \SenXify\Admin\Security\TelegramAccess) {
             return;
         }
 
@@ -90,7 +90,7 @@ final class WorkerSettingsAndCatalogControls
         }
         $adminRouteMatched = true;
 
-        return \Faoxima\Admin\Telegram\Handlers\WorkerSettingsAndCatalogControls::handle(
+        return \SenXify\Admin\Telegram\Handlers\WorkerSettingsAndCatalogControls::handle(
             CartManage: $CartManage ?? null,
             adminAction: $adminAction ?? null,
             adminExecution: $adminExecution ?? null,

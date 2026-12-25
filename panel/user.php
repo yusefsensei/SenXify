@@ -13,7 +13,7 @@ require_once __DIR__ . '/lib/csrf.php';
 require_once __DIR__ . '/../botapi.php';
 require_once __DIR__ . '/../function.php';
 
-if (\Faoxima\Admin\Web\Pages\UserRequest::handle(
+if (\SenXify\Admin\Web\Pages\UserRequest::handle(
         _csrf: $_csrf,
         act: $act,
         adminnumber: $adminnumber ?? null,
@@ -63,12 +63,12 @@ unset($adminWebPage);
             <div class="page-head">
                 <div>
                     <div class="page-head__title">
-                        <?php echo \Faoxima\Admin\Web\Support\Icons::icon('user', 'svg-icon svg-lg'); ?>
+                        <?php echo \SenXify\Admin\Web\Support\Icons::icon('user', 'svg-icon svg-lg'); ?>
                         پروفایل کاربر
                     </div>
                     <div class="page-head__sub">
                         <a href="users.php" class="text-link">
-                            <?php echo \Faoxima\Admin\Web\Support\Icons::icon('arrow-right', 'svg-icon'); ?> بازگشت به لیست
+                            <?php echo \SenXify\Admin\Web\Support\Icons::icon('arrow-right', 'svg-icon'); ?> بازگشت به لیست
                         </a>
                     </div>
                 </div>
@@ -76,13 +76,13 @@ unset($adminWebPage);
 
             <div class="profile-card">
                 <div class="avatar-circle">
-                    <?php echo \Faoxima\Admin\Web\Support\Icons::icon('user', 'svg-icon'); ?>
+                    <?php echo \SenXify\Admin\Web\Support\Icons::icon('user', 'svg-icon'); ?>
                 </div>
                 <div class="profile-identity">
                     <p>شناسه عددی: <bdi><?php echo htmlspecialchars((string)$user['id'], ENT_QUOTES, 'UTF-8'); ?></bdi></p>
                 </div>
                 <a href="https://t.me/<?php echo urlencode($user['username']); ?>" target="_blank" rel="noopener noreferrer" class="tg-btn" aria-label="مشاهدهٔ کاربر در تلگرام">
-                    <?php echo \Faoxima\Admin\Web\Support\Icons::icon('paper-plane', 'svg-icon'); ?>
+                    <?php echo \SenXify\Admin\Web\Support\Icons::icon('paper-plane', 'svg-icon'); ?>
                     <bdi><?php echo htmlspecialchars($user['username'], ENT_QUOTES, 'UTF-8'); ?></bdi>
                 </a>
                 <span class="badge profile-status <?php echo $status_class; ?>"><?php echo $status_label; ?></span>
@@ -91,7 +91,7 @@ unset($adminWebPage);
             <div class="info-grid">
                 <div class="card">
                     <div class="card__head">
-                        <div class="card__title"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('circle-info', 'svg-icon svg-md'); ?><span>مشخصات حساب</span></div>
+                        <div class="card__title"><?php echo \SenXify\Admin\Web\Support\Icons::icon('circle-info', 'svg-icon svg-md'); ?><span>مشخصات حساب</span></div>
                     </div>
                     <div class="info-row">
                         <span class="info-label">وضعیت حساب</span>
@@ -117,7 +117,7 @@ unset($adminWebPage);
 
                 <div class="card">
                     <div class="card__head">
-                        <div class="card__title"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('chart-line', 'svg-icon svg-md'); ?><span>آمار فعالیت</span></div>
+                        <div class="card__title"><?php echo \SenXify\Admin\Web\Support\Icons::icon('chart-line', 'svg-icon svg-md'); ?><span>آمار فعالیت</span></div>
                     </div>
                     <div class="info-row">
                         <span class="info-label">تعداد زیرمجموعه</span>
@@ -136,7 +136,7 @@ unset($adminWebPage);
 
             <div class="card user-management">
                 <div class="card__head">
-                    <div class="card__title"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('sliders', 'svg-icon svg-md'); ?><span>عملیات مدیریت</span></div>
+                    <div class="card__title"><?php echo \SenXify\Admin\Web\Support\Icons::icon('sliders', 'svg-icon svg-md'); ?><span>عملیات مدیریت</span></div>
                 </div>
                 <div class="actions-grid">
                     <?php if ($user['User_Status'] == 'block'): ?>
@@ -145,7 +145,7 @@ unset($adminWebPage);
                             <input type="hidden" name="_action" value="user_status">
                             <input type="hidden" name="status" value="active">
                             <button type="submit" class="btn btn-soft-success btn-block">
-                                <?php echo \Faoxima\Admin\Web\Support\Icons::icon('check', 'svg-icon'); ?> رفع مسدودی
+                                <?php echo \SenXify\Admin\Web\Support\Icons::icon('check', 'svg-icon'); ?> رفع مسدودی
                             </button>
                         </form>
                     <?php else: ?>
@@ -154,25 +154,25 @@ unset($adminWebPage);
                             <input type="hidden" name="_action" value="user_status">
                             <input type="hidden" name="status" value="block">
                             <button type="submit" class="btn btn-soft-danger btn-block">
-                                <?php echo \Faoxima\Admin\Web\Support\Icons::icon('ban', 'svg-icon'); ?> مسدود کردن
+                                <?php echo \SenXify\Admin\Web\Support\Icons::icon('ban', 'svg-icon'); ?> مسدود کردن
                             </button>
                         </form>
                     <?php endif; ?>
 
                     <button onclick="openModal('modal-add-balance')" class="btn btn-soft-info btn-block">
-                        <?php echo \Faoxima\Admin\Web\Support\Icons::icon('plus', 'svg-icon'); ?> افزایش موجودی
+                        <?php echo \SenXify\Admin\Web\Support\Icons::icon('plus', 'svg-icon'); ?> افزایش موجودی
                     </button>
 
                     <button onclick="openModal('modal-low-balance')" class="btn btn-soft-warning btn-block">
-                        <?php echo \Faoxima\Admin\Web\Support\Icons::icon('minus', 'svg-icon'); ?> کسر موجودی
+                        <?php echo \SenXify\Admin\Web\Support\Icons::icon('minus', 'svg-icon'); ?> کسر موجودی
                     </button>
 
                     <button onclick="openModal('modal-change-agent')" class="btn btn-soft-purple btn-block">
-                        <?php echo \Faoxima\Admin\Web\Support\Icons::icon('user-tag', 'svg-icon'); ?> تغییر نوع کاربر
+                        <?php echo \SenXify\Admin\Web\Support\Icons::icon('user-tag', 'svg-icon'); ?> تغییر نوع کاربر
                     </button>
 
                     <button onclick="openModal('modal-user-discount-percent')" class="btn btn-soft-purple btn-block">
-                        <?php echo \Faoxima\Admin\Web\Support\Icons::icon('gift', 'svg-icon'); ?> درصد تخفیف اختصاصی
+                        <?php echo \SenXify\Admin\Web\Support\Icons::icon('gift', 'svg-icon'); ?> درصد تخفیف اختصاصی
                     </button>
 
                     <form method="POST" action="user.php?id=<?php echo urlencode((string)$user['id']); ?>" style="margin:0;" onsubmit="return confirm('آیا مطمئن هستید؟')">
@@ -180,26 +180,26 @@ unset($adminWebPage);
                         <input type="hidden" name="_action" value="user_agent">
                         <input type="hidden" name="agent" value="f">
                         <button type="submit" class="btn btn-soft-danger btn-block">
-                            <?php echo \Faoxima\Admin\Web\Support\Icons::icon('user-xmark', 'svg-icon'); ?> حذف نمایندگی
+                            <?php echo \SenXify\Admin\Web\Support\Icons::icon('user-xmark', 'svg-icon'); ?> حذف نمایندگی
                         </button>
                     </form>
 
                     <button onclick="openModal('modal-send-msg')" class="btn btn-outline btn-block">
-                        <?php echo \Faoxima\Admin\Web\Support\Icons::icon('paper-plane', 'svg-icon'); ?> ارسال پیام
+                        <?php echo \SenXify\Admin\Web\Support\Icons::icon('paper-plane', 'svg-icon'); ?> ارسال پیام
                     </button>
                 </div>
             </div>
 
             <div class="card user-private-codes">
                 <div class="card__head">
-                    <div class="card__title"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('ticket', 'svg-icon svg-md'); ?><span>کدهای اختصاصی این کاربر</span></div>
+                    <div class="card__title"><?php echo \SenXify\Admin\Web\Support\Icons::icon('ticket', 'svg-icon svg-md'); ?><span>کدهای اختصاصی این کاربر</span></div>
                 </div>
                 <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
                     <button onclick="openModal('modal-user-discount')" class="btn btn-soft-info btn-sm">
-                        <?php echo \Faoxima\Admin\Web\Support\Icons::icon('plus', 'svg-icon'); ?> کد تخفیف اختصاصی
+                        <?php echo \SenXify\Admin\Web\Support\Icons::icon('plus', 'svg-icon'); ?> کد تخفیف اختصاصی
                     </button>
                     <button onclick="openModal('modal-user-gift')" class="btn btn-soft-success btn-sm">
-                        <?php echo \Faoxima\Admin\Web\Support\Icons::icon('plus', 'svg-icon'); ?> کد هدیه اختصاصی
+                        <?php echo \SenXify\Admin\Web\Support\Icons::icon('plus', 'svg-icon'); ?> کد هدیه اختصاصی
                     </button>
                 </div>
                 <div class="table-wrap">
@@ -234,14 +234,14 @@ unset($adminWebPage);
                                             data-price="<?php echo htmlspecialchars((string)$c['price'], ENT_QUOTES); ?>"
                                             data-limit="<?php echo (int)($c['limitDiscount'] ?? 0); ?>"
                                             onclick="editUserDiscount(this)">
-                                            <?php echo \Faoxima\Admin\Web\Support\Icons::icon('pen-to-square', 'svg-icon'); ?>
+                                            <?php echo \SenXify\Admin\Web\Support\Icons::icon('pen-to-square', 'svg-icon'); ?>
                                         </button>
                                         <form method="POST" onsubmit="return confirm('این کد حذف شود؟');">
                                             <input type="hidden" name="_csrf" value="<?php echo htmlspecialchars($_csrf, ENT_QUOTES, 'UTF-8'); ?>">
                                             <input type="hidden" name="_action" value="user_code_delete">
                                             <input type="hidden" name="kind" value="discount">
                                             <input type="hidden" name="id" value="<?php echo (int)$c['id']; ?>">
-                                            <button type="submit" class="btn btn-sm btn-soft-danger"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('trash', 'svg-icon'); ?></button>
+                                            <button type="submit" class="btn btn-sm btn-soft-danger"><?php echo \SenXify\Admin\Web\Support\Icons::icon('trash', 'svg-icon'); ?></button>
                                         </form>
                                     </div>
                                 </td>
@@ -261,14 +261,14 @@ unset($adminWebPage);
                                             data-price="<?php echo (int)($g['price'] ?? 0); ?>"
                                             data-limit="<?php echo (int)($g['limituse'] ?? 0); ?>"
                                             onclick="editUserGift(this)">
-                                            <?php echo \Faoxima\Admin\Web\Support\Icons::icon('pen-to-square', 'svg-icon'); ?>
+                                            <?php echo \SenXify\Admin\Web\Support\Icons::icon('pen-to-square', 'svg-icon'); ?>
                                         </button>
                                         <form method="POST" onsubmit="return confirm('این کد حذف شود؟');">
                                             <input type="hidden" name="_csrf" value="<?php echo htmlspecialchars($_csrf, ENT_QUOTES, 'UTF-8'); ?>">
                                             <input type="hidden" name="_action" value="user_code_delete">
                                             <input type="hidden" name="kind" value="gift">
                                             <input type="hidden" name="id" value="<?php echo (int)$g['id']; ?>">
-                                            <button type="submit" class="btn btn-sm btn-soft-danger"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('trash', 'svg-icon'); ?></button>
+                                            <button type="submit" class="btn btn-sm btn-soft-danger"><?php echo \SenXify\Admin\Web\Support\Icons::icon('trash', 'svg-icon'); ?></button>
                                         </form>
                                     </div>
                                 </td>
@@ -299,7 +299,7 @@ unset($adminWebPage);
             </div>
             <div class="form-group">
                 <label class="form-label">نوع تخفیف</label>
-                <select name="value_type" id="add_d_vt" class="form-control" onchange="faoximaToggleDiscountMoney('add_d_price', this.value)">
+                <select name="value_type" id="add_d_vt" class="form-control" onchange="senxifyToggleDiscountMoney('add_d_price', this.value)">
                     <option value="percent">درصدی</option>
                     <option value="amount">مبلغی (تومان)</option>
                     <option value="free">رایگان</option>
@@ -473,7 +473,7 @@ unset($adminWebPage);
             </div>
             <div class="form-group">
                 <label class="form-label">نوع تخفیف</label>
-                <select name="value_type" id="eu_d_vt" class="form-control" onchange="faoximaToggleDiscountMoney('eu_d_price', this.value)">
+                <select name="value_type" id="eu_d_vt" class="form-control" onchange="senxifyToggleDiscountMoney('eu_d_price', this.value)">
                     <option value="percent">درصدی</option>
                     <option value="amount">مبلغی (تومان)</option>
                     <option value="free">رایگان</option>
@@ -536,9 +536,9 @@ unset($adminWebPage);
     </div>
 </div>
 <script>
-function faoximaToggleDiscountMoney(inputId, type) {
-    if (window.FaoximaMoneyInput) {
-        window.FaoximaMoneyInput.setMode(document.getElementById(inputId), type === 'amount');
+function senxifyToggleDiscountMoney(inputId, type) {
+    if (window.SenXifyMoneyInput) {
+        window.SenXifyMoneyInput.setMode(document.getElementById(inputId), type === 'amount');
     }
 }
 function editUserDiscount(btn) {
@@ -548,13 +548,13 @@ function editUserDiscount(btn) {
     document.getElementById('eu_d_section').value = btn.getAttribute('data-section');
     document.getElementById('eu_d_price').value   = btn.getAttribute('data-price');
     document.getElementById('eu_d_limit').value   = btn.getAttribute('data-limit');
-    faoximaToggleDiscountMoney('eu_d_price', btn.getAttribute('data-vt'));
+    senxifyToggleDiscountMoney('eu_d_price', btn.getAttribute('data-vt'));
     openModal('modal-user-discount-edit');
 }
 function editUserGift(btn) {
     document.getElementById('eu_g_id').value    = btn.getAttribute('data-id');
     document.getElementById('eu_g_code').value  = btn.getAttribute('data-code');
-    document.getElementById('eu_g_price').value = window.FaoximaMoneyInput ? window.FaoximaMoneyInput.format(btn.getAttribute('data-price')) : btn.getAttribute('data-price');
+    document.getElementById('eu_g_price').value = window.SenXifyMoneyInput ? window.SenXifyMoneyInput.format(btn.getAttribute('data-price')) : btn.getAttribute('data-price');
     document.getElementById('eu_g_limit').value = btn.getAttribute('data-limit');
     openModal('modal-user-gift-edit');
 }

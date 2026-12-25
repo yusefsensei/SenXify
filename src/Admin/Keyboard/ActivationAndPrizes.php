@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Keyboard;
+namespace SenXify\Admin\Keyboard;
 
 /**
  * Handler stage. Inherited by value: $rxAdminPanelBtn, $rxFxPricingRow, $textbotlang.
@@ -37,7 +37,7 @@ final class ActivationAndPrizes
                 [['text' => $textbotlang['Admin']['backadmin']],['text' => $textbotlang['Admin']['backmenu']]]
             ],
             'resize_keyboard' => true
-        ]);$option_remnawave = \Faoxima\Admin\Keyboard\ProviderMenuRenderingHelpers::rx_finalizeInlineAdminKb(json_encode([
+        ]);$option_remnawave = \SenXify\Admin\Keyboard\ProviderMenuRenderingHelpers::rx_finalizeInlineAdminKb(json_encode([
             'keyboard' => [
                 [$rxAdminPanelBtn("⚙️ وضعیت قابلیت ها پنل", 'admin_panel_remnawave')],
                 [$rxAdminPanelBtn("🔄 تغییر نوع پنل", 'admin_panel_remnawave')],

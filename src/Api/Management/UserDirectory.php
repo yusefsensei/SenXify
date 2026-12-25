@@ -1,9 +1,9 @@
 <?php
 
-namespace Faoxima\Api\Management;
+namespace SenXify\Api\Management;
 
 use Exception;
-use Faoxima\Api\Runtime\EndpointSupport;
+use SenXify\Api\Runtime\EndpointSupport;
 use PDO;
 
 final class UserDirectory
@@ -121,7 +121,7 @@ final class UserDirectory
             $service_report = $stmt->fetch(PDO::FETCH_ASSOC);
             $users[0]['count_service'] = $service_report['count_service'];
             $users[0]['sum_service'] = $service_report['sum_price'];
-            $bot_agent = \Faoxima\Core\Database\Db::select("botsaz", "*", "id_user", $data['chat_id'], "select");
+            $bot_agent = \SenXify\Core\Database\Db::select("botsaz", "*", "id_user", $data['chat_id'], "select");
             $list_panel = [];
             if ($bot_agent) {
                 $stmt = $pdo->prepare("SELECT * FROM marzban_panel WHERE status = 'active' ORDER BY (position = 0) ASC, position ASC, id ASC");
@@ -132,8 +132,8 @@ final class UserDirectory
             }
             $users[0]['agent_bot'] = $bot_agent;
             $users[0]['panels'] = $list_panel;
-            $panel = \Faoxima\Core\Database\Db::select("marzban_panel", "code_panel,name_panel", null, null, "fetchAll");
-            $product = \Faoxima\Core\Database\Db::select("product", "code_product,name_product", null, null, "fetchAll");
+            $panel = \SenXify\Core\Database\Db::select("marzban_panel", "code_panel,name_panel", null, null, "fetchAll");
+            $product = \SenXify\Core\Database\Db::select("product", "code_product,name_product", null, null, "fetchAll");
             EndpointSupport::sendJsonResponse(true, "Successful", [
 
                 'users' => $users,

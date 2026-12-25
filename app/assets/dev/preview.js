@@ -59,15 +59,15 @@
     window.Telegram.WebApp = webApp;
 
     try {
-        localStorage.setItem('faoxima.initData', initData);
-        localStorage.setItem('faoxima.initDataUnsafe', JSON.stringify({ user: user }));
+        localStorage.setItem('senxify.initData', initData);
+        localStorage.setItem('senxify.initDataUnsafe', JSON.stringify({ user: user }));
     } catch (e) {}
 
     window.addEventListener('pagehide', function () {
         try {
-            if (localStorage.getItem('faoxima.initData') === initData) {
-                localStorage.removeItem('faoxima.initData');
-                localStorage.removeItem('faoxima.initDataUnsafe');
+            if (localStorage.getItem('senxify.initData') === initData) {
+                localStorage.removeItem('senxify.initData');
+                localStorage.removeItem('senxify.initDataUnsafe');
             }
         } catch (e) {}
     });
@@ -172,7 +172,15 @@
         },
         payment_status: { payment_status: 'pending', method: 'carttocart', amount: 200000 },
         config_dl_token: { dl_token: 'devtoken', ttl: 300 },
-        brand_info: { accent: 'night', mark: 'S', title: 'SenXify', logo_url: '', logo_state: 'default' }
+        brand_info: {
+            accent: 'night',
+            mark: 'S',
+            title: 'SenXify',
+            logo_url: '',
+            logo_state: 'default',
+            channel_name: String((window.__APP_CONFIG__ && window.__APP_CONFIG__.brand && window.__APP_CONFIG__.brand.channel_name) || ''),
+            channel_link: String((window.__APP_CONFIG__ && window.__APP_CONFIG__.brand && window.__APP_CONFIG__.brand.channel_link) || '')
+        }
     };
 
     // Successful local stand-ins for actions that open a new screen.

@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Telegram\Handlers;
+namespace SenXify\Telegram\Handlers;
 
 use CURLFile;
 
@@ -36,14 +36,14 @@ final class ServiceDelivery
         switch ($telegramRoute) {
         case 'info_qr':
 
-            if (method_exists(\Faoxima\Telegram\Support\InfoCardRenderer::class, 'isQrDisabled') && \Faoxima\Telegram\Support\InfoCardRenderer::isQrDisabled()) {
+            if (method_exists(\SenXify\Telegram\Support\InfoCardRenderer::class, 'isQrDisabled') && \SenXify\Telegram\Support\InfoCardRenderer::isQrDisabled()) {
                 if (isset($callback_query_id)) {
                     telegram('answerCallbackQuery', ['callback_query_id' => $callback_query_id, 'cache_time' => 1]);
                 }
                 return;
             }
             $id_invoice = $dataget[1];
-            $nameloc = \Faoxima\Core\Database\Db::select("invoice", "*", "id_invoice", $id_invoice, "select");
+            $nameloc = \SenXify\Core\Database\Db::select("invoice", "*", "id_invoice", $id_invoice, "select");
             if (is_array($nameloc) && (string)($nameloc['id_user'] ?? '') !== (string)$from_id) {
                 if (function_exists('rx_log_event')) {
                     rx_log_event('INVOICE_OWNERSHIP_DENIED', 'Handler infocard_qr on non-owned invoice', [
@@ -56,7 +56,7 @@ final class ServiceDelivery
                 sendmessage($from_id, $textbotlang['users']['stateus']['UserNotFound'], null, 'html');
                 return;
             }
-            $marzban_list_get = \Faoxima\Core\Database\Db::select("marzban_panel", "*", "name_panel", $nameloc['Service_location'], "select");
+            $marzban_list_get = \SenXify\Core\Database\Db::select("marzban_panel", "*", "name_panel", $nameloc['Service_location'], "select");
             if (($marzban_list_get['type'] ?? '') === 'jovadpanel' && ($marzban_list_get['sublink'] ?? '') !== 'onsublink') {
                 sendmessage($from_id, $datatextbot['dyn_errors_feature_unavailable_short'] ?? "❌ این قابلیت در دسترس نیست.", null, 'html');
                 return;
@@ -69,21 +69,21 @@ final class ServiceDelivery
             $subscriptionurl = $DataUserOut['subscription_url'];
             $randomString = bin2hex(random_bytes(3));
             $urlimage = "$from_id$randomString.png";
-            $qrCode = \Faoxima\Telegram\Support\QrAndKeys::createqrcode($subscriptionurl);
+            $qrCode = \SenXify\Telegram\Support\QrAndKeys::createqrcode($subscriptionurl);
             if ($qrCode === null) {
                 sendmessage($from_id, $datatextbot['dyn_errors_qr_too_long'] ?? "❌ ساخت QR کد برای این لینک ممکن نیست — محتوای آن طولانی‌تر از ظرفیت QR کد است. از دکمهٔ کپی/متن بالا استفاده کنید.", null, 'HTML');
-                sendmessage($from_id, "<code>{$subscriptionurl}</code>", \Faoxima\Telegram\Support\Transport::rx_copy_button_keyboard($subscriptionurl, '📋 کپی لینک اشتراک', null, 'service:' . $nameloc['id_invoice'] . ':copy_subscription'), 'HTML');
+                sendmessage($from_id, "<code>{$subscriptionurl}</code>", \SenXify\Telegram\Support\Transport::rx_copy_button_keyboard($subscriptionurl, '📋 کپی لینک اشتراک', null, 'service:' . $nameloc['id_invoice'] . ':copy_subscription'), 'HTML');
                 return;
             }
             file_put_contents($urlimage, $qrCode->getString());
-            \Faoxima\Telegram\Support\QrAndKeys::addBackgroundImage($urlimage, $qrCode, 'images.jpg');
+            \SenXify\Telegram\Support\QrAndKeys::addBackgroundImage($urlimage, $qrCode, 'images.jpg');
             $subQrPayload = [
                 'chat_id' => $from_id,
                 'photo' => new CURLFile($urlimage),
                 'caption' => '<code>' . htmlspecialchars($subscriptionurl, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</code>',
                 'parse_mode' => "HTML",
             ];
-            $subQrCopyKb = \Faoxima\Telegram\Support\Transport::rx_copy_button_keyboard($subscriptionurl, '📋 کپی لینک اشتراک', null, 'service:' . $nameloc['id_invoice'] . ':copy_subscription');
+            $subQrCopyKb = \SenXify\Telegram\Support\Transport::rx_copy_button_keyboard($subscriptionurl, '📋 کپی لینک اشتراک', null, 'service:' . $nameloc['id_invoice'] . ':copy_subscription');
             if ($subQrCopyKb !== null) {
                 $subQrPayload['reply_markup'] = $subQrCopyKb;
             }
@@ -92,7 +92,7 @@ final class ServiceDelivery
             if (isset($callback_query_id)) {
                 $rxSubQrAnswer = $rxSubQrDelivery['delivery_status'] === 'completed'
                     ? '✅ QR Code ارسال شد'
-                    : \Faoxima\Telegram\Support\NavigationFunctionsHelpers::rxConfigDeliveryNotice($rxSubQrDelivery['delivery_status'], '❌ ارسال QR ناموفق بود');
+                    : \SenXify\Telegram\Support\NavigationFunctionsHelpers::rxConfigDeliveryNotice($rxSubQrDelivery['delivery_status'], '❌ ارسال QR ناموفق بود');
                 telegram('answerCallbackQuery', [
                     'callback_query_id' => $callback_query_id,
                     'text' => $rxSubQrAnswer,
@@ -104,30 +104,30 @@ final class ServiceDelivery
         case 'subscription':
             if (is_string($text) && $text !== '' && $text[0] == "/") {
                 $id_invoice = explode(' ', $text)[1];
-                $nameloc = \Faoxima\Core\Database\Db::select("invoice", "*", "username", $id_invoice, "select");
+                $nameloc = \SenXify\Core\Database\Db::select("invoice", "*", "username", $id_invoice, "select");
                 if ($nameloc['id_user'] != $from_id) {
                     $nameloc = false;
                 }
             } else {
                 $id_invoice = $dataget[1];
-                $nameloc = \Faoxima\Core\Database\Db::select("invoice", "*", "id_invoice", $id_invoice, "select");
+                $nameloc = \SenXify\Core\Database\Db::select("invoice", "*", "id_invoice", $id_invoice, "select");
             }
             if (!is_array($nameloc) || (string) ($nameloc['id_user'] ?? '') !== (string) $from_id)
                 return;
-            if (method_exists(\Faoxima\Services\Fulfillment\StockPresentation::class, 'nmMaybeShowStockInvoiceDetails') && \Faoxima\Services\Fulfillment\StockPresentation::nmMaybeShowStockInvoiceDetails($from_id, $message_id ?? null, $nameloc)) { \Faoxima\Telegram\Navigation\Steps::step('home', $from_id); return; }
-            if (method_exists(\Faoxima\Services\Fulfillment\StockPresentation::class, 'nmStopIfServicePanelBlocked') && \Faoxima\Services\Fulfillment\StockPresentation::nmStopIfServicePanelBlocked($nameloc, $from_id, null)) return;
-            $marzban_list_get = \Faoxima\Core\Database\Db::select("marzban_panel", "*", "name_panel", $nameloc['Service_location'], "select");
+            if (method_exists(\SenXify\Services\Fulfillment\StockPresentation::class, 'nmMaybeShowStockInvoiceDetails') && \SenXify\Services\Fulfillment\StockPresentation::nmMaybeShowStockInvoiceDetails($from_id, $message_id ?? null, $nameloc)) { \SenXify\Telegram\Navigation\Steps::step('home', $from_id); return; }
+            if (method_exists(\SenXify\Services\Fulfillment\StockPresentation::class, 'nmStopIfServicePanelBlocked') && \SenXify\Services\Fulfillment\StockPresentation::nmStopIfServicePanelBlocked($nameloc, $from_id, null)) return;
+            $marzban_list_get = \SenXify\Core\Database\Db::select("marzban_panel", "*", "name_panel", $nameloc['Service_location'], "select");
             $savedLink = is_array($marzban_list_get)
-                ? \Faoxima\Services\Delivery\ServiceDelivery::rxSavedSubscriptionUrl($nameloc, $marzban_list_get) : '';
+                ? \SenXify\Services\Delivery\ServiceDelivery::rxSavedSubscriptionUrl($nameloc, $marzban_list_get) : '';
             if ($savedLink !== '') {
-                $marzban_list_get = \Faoxima\Services\Delivery\ServiceDelivery::rxPurchaseDeliveryPanel($marzban_list_get, $savedLink);
+                $marzban_list_get = \SenXify\Services\Delivery\ServiceDelivery::rxPurchaseDeliveryPanel($marzban_list_get, $savedLink);
             }
             if (($marzban_list_get['type'] ?? '') === 'jovadpanel' && ($marzban_list_get['sublink'] ?? '') !== 'onsublink') {
                 sendmessage($from_id, $datatextbot['dyn_errors_feature_unavailable_short'] ?? "❌ این قابلیت در دسترس نیست.", null, 'html');
                 return;
             }
             if (($marzban_list_get['type'] ?? '') == "Manualsale") {
-                $manualDelivery = \Faoxima\Services\Fulfillment\DeliveryState::manualsaleDelivery($nameloc['username']);
+                $manualDelivery = \SenXify\Services\Fulfillment\DeliveryState::manualsaleDelivery($nameloc['username']);
                 if (trim((string) $manualDelivery['sub']) === '') {
                     sendmessage($from_id, $datatextbot['dyn_errors_config_read_error'] ?? "❌  خطا در خواندن اطلاعات کانفیگ با پشتیبانی در ارتباط باشید.", null, 'html');
                     return;
@@ -136,11 +136,11 @@ final class ServiceDelivery
                     'text' => $textbotlang['users']['stateus']['backinfo'],
                     'callback_data' => "productcheckdata",
                 ]];
-                $bakinfos = \Faoxima\Telegram\Support\Transport::rx_copy_button_keyboard($manualDelivery['sub'], '📋 کپی لینک اشتراک', [$manualBackRow], 'service:' . $nameloc['id_invoice'] . ':copy_subscription');
+                $bakinfos = \SenXify\Telegram\Support\Transport::rx_copy_button_keyboard($manualDelivery['sub'], '📋 کپی لینک اشتراک', [$manualBackRow], 'service:' . $nameloc['id_invoice'] . ':copy_subscription');
                 if ($bakinfos === null) {
                     $bakinfos = json_encode(['inline_keyboard' => [$manualBackRow]]);
                 }
-                \Faoxima\Core\Database\Db::update("user", "Processing_value", $nameloc['username'], "id", $from_id);
+                \SenXify\Core\Database\Db::update("user", "Processing_value", $nameloc['username'], "id", $from_id);
                 sendmessage($from_id, "
 {$textbotlang['users']['stateus']['linksub']}
 
@@ -154,13 +154,13 @@ final class ServiceDelivery
             }
             if (($DataUserOut['status'] ?? 'Unsuccessful') === 'Unsuccessful' || empty($DataUserOut['subscription_url'])) {
                 if ($savedLink !== '' && !in_array(strtolower((string) ($DataUserOut['status'] ?? '')), ['disabled', 'expired', 'limited'], true)) {
-                    $copy = \Faoxima\Telegram\Support\Transport::rx_copy_button_keyboard($savedLink, '📋 کپی لینک اشتراک');
+                    $copy = \SenXify\Telegram\Support\Transport::rx_copy_button_keyboard($savedLink, '📋 کپی لینک اشتراک');
                     sendmessage($from_id, '<code>' . htmlspecialchars($savedLink, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</code>', $copy, 'HTML');
                     return;
                 }
-                $offlinePanel = \Faoxima\Core\Database\Db::select("marzban_panel", "*", "name_panel", $nameloc['Service_location'], "select");
+                $offlinePanel = \SenXify\Core\Database\Db::select("marzban_panel", "*", "name_panel", $nameloc['Service_location'], "select");
                 $offlineKeyboard = json_encode(['inline_keyboard' => [
-                    [['text' => \Faoxima\Telegram\Support\MessageTemplates::plain('service_btn_renew'), 'callback_data' => 'extend_' . $nameloc['id_invoice']], ['text' => \Faoxima\Telegram\Support\MessageTemplates::plain('service_btn_buy_new'), 'callback_data' => 'buy_service']],
+                    [['text' => \SenXify\Telegram\Support\MessageTemplates::plain('service_btn_renew'), 'callback_data' => 'extend_' . $nameloc['id_invoice']], ['text' => \SenXify\Telegram\Support\MessageTemplates::plain('service_btn_buy_new'), 'callback_data' => 'buy_service']],
                     [['text' => $textbotlang['users']['stateus']['backlist'], 'callback_data' => 'backorder']]
                 ]]);
                 sendmessage($from_id, $datatextbot['dyn_errors_panel_connection_error'] ?? "❌ سامانه استعلام سرویس مورد نظر درحال حاضر در دسترس نیست.", $offlineKeyboard, 'html');
@@ -182,14 +182,14 @@ final class ServiceDelivery
                     ]
                 ]
             ]);
-            \Faoxima\Core\Database\Db::update("user", "Processing_value", $nameloc['username'], "id", $from_id);
+            \SenXify\Core\Database\Db::update("user", "Processing_value", $nameloc['username'], "id", $from_id);
             $subscriptionurl = $DataUserOut['subscription_url'];
             $randomString = bin2hex(random_bytes(3));
             $subBackRow = [[
                 'text' => $textbotlang['users']['stateus']['backinfo'],
                 'callback_data' => "productcheckdata",
             ]];
-            $subCopyKb = \Faoxima\Telegram\Support\Transport::rx_copy_button_keyboard($subscriptionurl, '📋 کپی لینک اشتراک', [$subBackRow], 'service:' . $nameloc['id_invoice'] . ':copy_subscription');
+            $subCopyKb = \SenXify\Telegram\Support\Transport::rx_copy_button_keyboard($subscriptionurl, '📋 کپی لینک اشتراک', [$subBackRow], 'service:' . $nameloc['id_invoice'] . ':copy_subscription');
             if ($subCopyKb !== null) {
                 $bakinfos = $subCopyKb;
             }
@@ -197,21 +197,21 @@ final class ServiceDelivery
             if ($marzban_list_get['type'] == "WGDashboard") {
                 sendmessage($from_id, $textsub, $bakinfos, 'HTML');
                 $wgSubName = normalizeConfigFilename("{$marzban_list_get['inboundid']}-{$nameloc['username']}.conf", $marzban_list_get['namecustom'] ?? '', true);
-                $wgSubResolved = \Faoxima\Services\Delivery\FileNaming::rxFileNamingResolve($marzban_list_get, 'wgdashboard', \Faoxima\Services\Delivery\FileNaming::rxFileNamingKeySubscription($marzban_list_get['inboundid'] ?? ''), $wgSubName, '');
+                $wgSubResolved = \SenXify\Services\Delivery\FileNaming::rxFileNamingResolve($marzban_list_get, 'wgdashboard', \SenXify\Services\Delivery\FileNaming::rxFileNamingKeySubscription($marzban_list_get['inboundid'] ?? ''), $wgSubName, '');
                 $wgSubPath = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'rxconf-' . bin2hex(random_bytes(8)) . '.conf';
                 file_put_contents($wgSubPath, $DataUserOut['subscription_url']);
                 try {
                     sendDocument($from_id, $wgSubPath, $wgSubResolved['caption'], $wgSubResolved['filename'], $configDelivery);
                     if ($configDelivery['delivery_status'] !== 'completed') {
-                        sendmessage($from_id, \Faoxima\Telegram\Support\NavigationFunctionsHelpers::rxConfigDeliveryNotice($configDelivery['delivery_status']), null, 'HTML');
+                        sendmessage($from_id, \SenXify\Telegram\Support\NavigationFunctionsHelpers::rxConfigDeliveryNotice($configDelivery['delivery_status']), null, 'HTML');
                     }
                 } finally {
                     @unlink($wgSubPath);
                 }
-            } elseif ((!method_exists(\Faoxima\Telegram\Support\InfoCardRenderer::class, 'isQrDisabled') || !\Faoxima\Telegram\Support\InfoCardRenderer::isQrDisabled())
-                && !(method_exists(\Faoxima\Services\Fulfillment\StockPresentation::class, 'nmPanelNationalEnabled') && \Faoxima\Services\Fulfillment\Inventory::nmPanelNationalEnabled($marzban_list_get))
+            } elseif ((!method_exists(\SenXify\Telegram\Support\InfoCardRenderer::class, 'isQrDisabled') || !\SenXify\Telegram\Support\InfoCardRenderer::isQrDisabled())
+                && !(method_exists(\SenXify\Services\Fulfillment\StockPresentation::class, 'nmPanelNationalEnabled') && \SenXify\Services\Fulfillment\Inventory::nmPanelNationalEnabled($marzban_list_get))
                 && trim((string) $subscriptionurl) !== '') {
-                $qrCode = \Faoxima\Telegram\Support\QrAndKeys::createqrcode($subscriptionurl);
+                $qrCode = \SenXify\Telegram\Support\QrAndKeys::createqrcode($subscriptionurl);
                 if ($qrCode === null) {
                     sendmessage($from_id, $textsub, $bakinfos, 'HTML');
                     sendmessage($from_id, $datatextbot['dyn_errors_qr_too_long'] ?? "❌ ساخت QR کد برای این لینک ممکن نیست — محتوای آن طولانی‌تر از ظرفیت QR کد است. از متن بالا کپی کنید.", null, 'HTML');
@@ -219,7 +219,7 @@ final class ServiceDelivery
                 }
                 $urlimage = "{$from_id}{$randomString}.png";
                 file_put_contents($urlimage, $qrCode->getString());
-                \Faoxima\Telegram\Support\QrAndKeys::addBackgroundImage($urlimage, $qrCode, 'images.jpg');
+                \SenXify\Telegram\Support\QrAndKeys::addBackgroundImage($urlimage, $qrCode, 'images.jpg');
                 rxSendMediaWithCaption('sendphoto', [
                     'chat_id' => $from_id,
                     'photo' => new CURLFile($urlimage),
@@ -234,7 +234,7 @@ final class ServiceDelivery
             break;
         case 'remove_auto':
             $id_invoice = $dataget[1];
-            $nameloc = \Faoxima\Core\Database\Db::select("invoice", "*", "id_invoice", $id_invoice, "select");
+            $nameloc = \SenXify\Core\Database\Db::select("invoice", "*", "id_invoice", $id_invoice, "select");
 
             if (!is_array($nameloc) || (string)($nameloc['id_user'] ?? '') !== (string)$from_id) {
                 if (function_exists('rx_log_event')) {
@@ -244,9 +244,9 @@ final class ServiceDelivery
                 }
                 return;
             }
-            $marzban_list_get = \Faoxima\Core\Database\Db::select("marzban_panel", "*", "name_panel", $nameloc['Service_location'], "select");
+            $marzban_list_get = \SenXify\Core\Database\Db::select("marzban_panel", "*", "name_panel", $nameloc['Service_location'], "select");
             $ManagePanel->RemoveUser($nameloc['Service_location'], $nameloc['username']);
-            \Faoxima\Core\Database\Db::update('invoice', 'status', 'removebyuser', 'id_invoice', $id_invoice);
+            \SenXify\Core\Database\Db::update('invoice', 'status', 'removebyuser', 'id_invoice', $id_invoice);
             $tetremove = "ادمین عزیز یک کاربر سرویس خود را پس از پایان حجم یا زمان حدف کرده است
 نام کاربری کانفیک : {$nameloc['username']}";
             if (strlen($setting['Channel_Report'] ?? '') > 0) {
@@ -262,7 +262,7 @@ final class ServiceDelivery
         case 'config_page':
             $id_invoice = $dataget[1];
             $page = (int) $dataget[2];
-            $nameloc = \Faoxima\Core\Database\Db::select("invoice", "*", "id_invoice", $id_invoice, "select");
+            $nameloc = \SenXify\Core\Database\Db::select("invoice", "*", "id_invoice", $id_invoice, "select");
 
             if (is_array($nameloc) && (string)($nameloc['id_user'] ?? '') !== (string)$from_id) {
                 if (function_exists('rx_log_event')) {
@@ -281,24 +281,24 @@ final class ServiceDelivery
                 sendmessage($from_id, $datatextbot['dyn_errors_panel_unavailable_dot'] ?? "❌ پنل در دسترس نیست.", null, 'html');
                 return;
             }
-            $_remnaPanelChk = \Faoxima\Core\Database\Db::select("marzban_panel", "*", "name_panel", $nameloc['Service_location'], "select");
-            if (is_array($_remnaPanelChk) && ($_remnaPanelChk['type'] ?? '') === "remnawave" && method_exists(\Faoxima\Services\Panels\Drivers\Remnawave::class, 'remnawave_get_configs')) {
-                $remnaConfigs = \Faoxima\Services\Panels\Drivers\Remnawave::remnawave_get_configs($nameloc['Service_location'], $nameloc['username']);
+            $_remnaPanelChk = \SenXify\Core\Database\Db::select("marzban_panel", "*", "name_panel", $nameloc['Service_location'], "select");
+            if (is_array($_remnaPanelChk) && ($_remnaPanelChk['type'] ?? '') === "remnawave" && method_exists(\SenXify\Services\Panels\Drivers\Remnawave::class, 'remnawave_get_configs')) {
+                $remnaConfigs = \SenXify\Services\Panels\Drivers\Remnawave::remnawave_get_configs($nameloc['Service_location'], $nameloc['username']);
                 if (($remnaConfigs['status'] ?? '') === 'successful' && !empty($remnaConfigs['links'])) {
                     $DataUserOut['links'] = $remnaConfigs['links'];
                 }
             }
             if (count($DataUserOut['links']) === 0) {
-                sendmessage($from_id, \Faoxima\Telegram\Keyboard\LegacyFunctionsHelpers::keyboard_config_unavailable_text($DataUserOut), null, 'html');
+                sendmessage($from_id, \SenXify\Telegram\Keyboard\LegacyFunctionsHelpers::keyboard_config_unavailable_text($DataUserOut), null, 'html');
                 return;
             }
             $configKeyboardRows = 0;
-            $configKeyboard = \Faoxima\Telegram\Keyboard\LegacyFunctionsHelpers::keyboard_config($DataUserOut['links'], $id_invoice, true, $page, $configKeyboardRows);
+            $configKeyboard = \SenXify\Telegram\Keyboard\LegacyFunctionsHelpers::keyboard_config($DataUserOut['links'], $id_invoice, true, $page, $configKeyboardRows);
             if ($configKeyboardRows === 0 || !is_string($configKeyboard)) {
-                sendmessage($from_id, \Faoxima\Telegram\Keyboard\LegacyFunctionsHelpers::keyboard_config_unavailable_text($DataUserOut, 'invalid'), null, 'html');
+                sendmessage($from_id, \SenXify\Telegram\Keyboard\LegacyFunctionsHelpers::keyboard_config_unavailable_text($DataUserOut, 'invalid'), null, 'html');
                 return;
             }
-            \Faoxima\Telegram\Conversation\OnboardingHelpers::rx_config_deliver_list($from_id, $message_id, "📌 از لیست زیر یک کانفیگ را انتخاب استفاده نمایید.", $configKeyboard);
+            \SenXify\Telegram\Conversation\OnboardingHelpers::rx_config_deliver_list($from_id, $message_id, "📌 از لیست زیر یک کانفیگ را انتخاب استفاده نمایید.", $configKeyboard);
             break;
         }
 

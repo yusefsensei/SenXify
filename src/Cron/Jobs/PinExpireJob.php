@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Cron\Jobs;
+namespace SenXify\Cron\Jobs;
 
 use PDO;
 use Throwable;
@@ -12,16 +12,16 @@ final class PinExpireJob
         global $pdo;
 
 require_once (dirname(__DIR__, 3) . '/cronbot') . '/_init.php';
-        \Faoxima\Cron\Runtime\CronRuntime::rx_cron_boot('pin_expire', 120);
+        \SenXify\Cron\Runtime\CronRuntime::rx_cron_boot('pin_expire', 120);
 
-        if (!\Faoxima\Cron\Runtime\CronRuntime::rx_cron_require_or_skip('pin_expire', [
+        if (!\SenXify\Cron\Runtime\CronRuntime::rx_cron_require_or_skip('pin_expire', [
             (dirname(__DIR__, 3) . '/cronbot') . '/../config.php',
             (dirname(__DIR__, 3) . '/cronbot') . '/../botapi.php',
             (dirname(__DIR__, 3) . '/cronbot') . '/../function.php',
         ])) {
             return;
         }
-        if (!\Faoxima\Cron\Runtime\CronRuntime::rx_cron_db_ready('pin_expire')) {
+        if (!\SenXify\Cron\Runtime\CronRuntime::rx_cron_db_ready('pin_expire')) {
             return;
         }
 
@@ -35,7 +35,7 @@ require_once (dirname(__DIR__, 3) . '/cronbot') . '/_init.php';
             $deleteStmt = $pdo->prepare("DELETE FROM pinned_messages WHERE id = :id");
 
             foreach ($rows as $row) {
-                if (method_exists(\Faoxima\Cron\Runtime\CronRuntime::class, 'rx_cron_time_up') && \Faoxima\Cron\Runtime\CronRuntime::rx_cron_time_up()) {
+                if (method_exists(\SenXify\Cron\Runtime\CronRuntime::class, 'rx_cron_time_up') && \SenXify\Cron\Runtime\CronRuntime::rx_cron_time_up()) {
                     break;
                 }
                 try {
@@ -51,8 +51,8 @@ require_once (dirname(__DIR__, 3) . '/cronbot') . '/_init.php';
         } catch (Throwable $e) {
             error_log('[pin_expire] ' . $e->getMessage());
         }
-        if (method_exists(\Faoxima\Cron\Runtime\TaskState::class, 'rx_cron_task_complete')) {
-            \Faoxima\Cron\Runtime\TaskState::rx_cron_task_complete('pin_expire_finished');
+        if (method_exists(\SenXify\Cron\Runtime\TaskState::class, 'rx_cron_task_complete')) {
+            \SenXify\Cron\Runtime\TaskState::rx_cron_task_complete('pin_expire_finished');
         }
     }
 }

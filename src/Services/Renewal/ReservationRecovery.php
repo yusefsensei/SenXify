@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Services\Renewal;
+namespace SenXify\Services\Renewal;
 
 use PDO;
 use Throwable;
@@ -24,11 +24,11 @@ final class ReservationRecovery
     {
         $pdo = $runtimePdo;
         $results = [];
-        if (!($pdo instanceof PDO) || !\Faoxima\Services\Renewal\ReservationStore::ensureSchema($runtimePdo)) {
+        if (!($pdo instanceof PDO) || !\SenXify\Services\Renewal\ReservationStore::ensureSchema($runtimePdo)) {
             return $results;
         }
-        if (is_callable([\Faoxima\Services\Renewal\AdministrativeSettlement::class, 'arFinalizePending'])) {
-            \Faoxima\Services\Renewal\AdministrativeSettlement::arFinalizePending($runtimePdo, $now, 10);
+        if (is_callable([\SenXify\Services\Renewal\AdministrativeSettlement::class, 'arFinalizePending'])) {
+            \SenXify\Services\Renewal\AdministrativeSettlement::arFinalizePending($runtimePdo, $now, 10);
         }
         try {
             $pdo->prepare("UPDATE renewal_operation SET state = 'uncertain', stage = CONCAT(stage, ':interrupted'), updated_at = ? WHERE state = 'applying' AND source NOT IN ('payment', 'reservation') AND updated_at < ?")
@@ -37,11 +37,11 @@ final class ReservationRecovery
             $stmt->execute([$now]);
             $ops = $stmt->fetchAll(PDO::FETCH_ASSOC);
         } catch (Throwable $e) {
-            \Faoxima\Payments\Fulfillment\PaymentPolicy::log('RENEWAL_OPS_FETCH_FAILED', $e->getMessage());
+            \SenXify\Payments\Fulfillment\PaymentPolicy::log('RENEWAL_OPS_FETCH_FAILED', $e->getMessage());
             return $results;
         }
         foreach ($ops as $op) {
-            if (method_exists(\Faoxima\Cron\Runtime\CronRuntime::class, 'rx_cron_time_up') && \Faoxima\Cron\Runtime\CronRuntime::rx_cron_time_up()) {
+            if (method_exists(\SenXify\Cron\Runtime\CronRuntime::class, 'rx_cron_time_up') && \SenXify\Cron\Runtime\CronRuntime::rx_cron_time_up()) {
                 break;
             }
             $claim = $pdo->prepare("UPDATE renewal_operation SET state = 'reconciling', next_attempt_at = ?, attempt_count = attempt_count + 1, updated_at = ? WHERE id = ? AND state = 'uncertain'");
@@ -59,72 +59,72 @@ final class ReservationRecovery
         if (!in_array((string) ($op['source'] ?? ''), ['wallet', 'miniapp'], true) || !is_array($target)) {
             return false;
         }
-        return \Faoxima\Services\Renewal\ProviderRenewal::renewalSyncInvoiceName($op['id_invoice'] ?? '', $target['rx_product_name'] ?? '');
+        return \SenXify\Services\Renewal\ProviderRenewal::renewalSyncInvoiceName($op['id_invoice'] ?? '', $target['rx_product_name'] ?? '');
     }
 
     public static function renewalOpReconcileOne($runtimePdo, $managePanel, array $op, int $now): array
     {
         $opId = (string) $op['op_id'];
         $attempts = (int) $op['attempt_count'] + 1;
-        $target = \Faoxima\Payments\Fulfillment\Claims::decode($op['target_state'] ?? null);
+        $target = \SenXify\Payments\Fulfillment\Claims::decode($op['target_state'] ?? null);
         $back = function (string $error) use ($runtimePdo, $opId, $attempts, $now, $op, $target) {
-            \Faoxima\Services\Renewal\RenewalLog::rx_renewal_log('reconcile', $error, [
+            \SenXify\Services\Renewal\RenewalLog::rx_renewal_log('reconcile', $error, [
                 'panel_name' => (string) ($op['name_panel'] ?? ''),
                 'username' => (string) ($op['username'] ?? ''),
                 'invoice_id' => (string) ($op['id_invoice'] ?? ''),
                 'method' => (string) ($op['method'] ?? ''),
                 'policy' => (string) ($op['policy'] ?? ''),
                 'plan' => is_array($target) ? $target : [],
-                'before' => \Faoxima\Payments\Fulfillment\Claims::decode($op['before_state'] ?? null),
+                'before' => \SenXify\Payments\Fulfillment\Claims::decode($op['before_state'] ?? null),
                 'ref' => (string) ($op['ref'] ?? ''),
                 'operation_id' => $opId,
                 'mutation' => 'uncertain',
                 'detail' => 'attempt=' . $attempts . ($attempts >= RX_RN_MAX_ATTEMPTS ? ' manual_review' : ' retry'),
             ]);
             if ($attempts >= RX_RN_MAX_ATTEMPTS) {
-                \Faoxima\Services\Renewal\ReservationStore::opUpdate($runtimePdo, $opId, ['state' => 'manual_review', 'last_error' => 'max_attempts_exceeded: ' . $error]);
-                \Faoxima\Payments\Fulfillment\Settlement::alertAdmin('renewal:' . $opId, 'تمدید نیازمند بررسی دستی است: ' . $error, ['username' => (string) $op['username']]);
+                \SenXify\Services\Renewal\ReservationStore::opUpdate($runtimePdo, $opId, ['state' => 'manual_review', 'last_error' => 'max_attempts_exceeded: ' . $error]);
+                \SenXify\Payments\Fulfillment\Settlement::alertAdmin('renewal:' . $opId, 'تمدید نیازمند بررسی دستی است: ' . $error, ['username' => (string) $op['username']]);
                 return ['op_id' => $opId, 'outcome' => 'manual_review', 'reason' => $error, 'op' => $op];
             }
-            \Faoxima\Services\Renewal\ReservationStore::opUpdate($runtimePdo, $opId, ['state' => 'uncertain', 'last_error' => $error, 'next_attempt_at' => $now + \Faoxima\Services\Renewal\ReservationOrders::reservationBackoff($attempts)]);
+            \SenXify\Services\Renewal\ReservationStore::opUpdate($runtimePdo, $opId, ['state' => 'uncertain', 'last_error' => $error, 'next_attempt_at' => $now + \SenXify\Services\Renewal\ReservationOrders::reservationBackoff($attempts)]);
             return ['op_id' => $opId, 'outcome' => 'uncertain', 'reason' => $error, 'op' => $op];
         };
         if (!is_array($target) || empty($target['rx_renewal_plan'])) {
-            \Faoxima\Services\Renewal\ReservationStore::opUpdate($runtimePdo, $opId, ['state' => 'manual_review', 'last_error' => 'target_missing']);
+            \SenXify\Services\Renewal\ReservationStore::opUpdate($runtimePdo, $opId, ['state' => 'manual_review', 'last_error' => 'target_missing']);
             return ['op_id' => $opId, 'outcome' => 'manual_review', 'reason' => 'target_missing', 'op' => $op];
         }
         $serviceKey = (string) $op['service_key'];
-        $rxRecoveryLock = \Faoxima\Services\Renewal\ReservationStore::lockAcquireResult($runtimePdo, $serviceKey, $opId);
+        $rxRecoveryLock = \SenXify\Services\Renewal\ReservationStore::lockAcquireResult($runtimePdo, $serviceKey, $opId);
         if (empty($rxRecoveryLock['ok'])) {
             $rxRecoveryLockReason = !empty($rxRecoveryLock['contended']) ? 'lock_contended' : 'lock_unavailable';
-            \Faoxima\Services\Renewal\ReservationStore::opUpdate($runtimePdo, $opId, ['state' => 'uncertain', 'next_attempt_at' => $now + 60, 'last_error' => $rxRecoveryLockReason]);
+            \SenXify\Services\Renewal\ReservationStore::opUpdate($runtimePdo, $opId, ['state' => 'uncertain', 'next_attempt_at' => $now + 60, 'last_error' => $rxRecoveryLockReason]);
             return ['op_id' => $opId, 'outcome' => 'busy', 'reason' => $rxRecoveryLockReason, 'op' => $op];
         }
         try {
-            $snapshot = \Faoxima\Services\Fulfillment\ProviderState::panelSnapshot($managePanel, (string) $op['name_panel'], (string) $op['username']);
-            $class = \Faoxima\Services\Renewal\Plans::renewalClassify($snapshot, $target);
+            $snapshot = \SenXify\Services\Fulfillment\ProviderState::panelSnapshot($managePanel, (string) $op['name_panel'], (string) $op['username']);
+            $class = \SenXify\Services\Renewal\Plans::renewalClassify($snapshot, $target);
             if ($class === 'unknown') {
                 return $back('panel_read_failed: ' . (string) ($snapshot['error'] ?? ''));
             }
-            if (\Faoxima\Services\Renewal\ReservationStore::resetStillPending($op, $snapshot)) {
+            if (\SenXify\Services\Renewal\ReservationStore::resetStillPending($op, $snapshot)) {
                 return $back('reset_confirmation_pending');
             }
             if ($class === 'ambiguous') {
-                \Faoxima\Services\Renewal\ReservationStore::opUpdate($runtimePdo, $opId, ['state' => 'manual_review', 'last_error' => 'panel_state_ambiguous']);
-                \Faoxima\Payments\Fulfillment\Settlement::alertAdmin('renewal:' . $opId, 'وضعیت سرویس پس از تمدید نامشخص است و بررسی دستی لازم است', ['username' => (string) $op['username']]);
+                \SenXify\Services\Renewal\ReservationStore::opUpdate($runtimePdo, $opId, ['state' => 'manual_review', 'last_error' => 'panel_state_ambiguous']);
+                \SenXify\Payments\Fulfillment\Settlement::alertAdmin('renewal:' . $opId, 'وضعیت سرویس پس از تمدید نامشخص است و بررسی دستی لازم است', ['username' => (string) $op['username']]);
                 return ['op_id' => $opId, 'outcome' => 'manual_review', 'reason' => 'panel_state_ambiguous', 'op' => $op];
             }
             if ($class === 'target') {
-                \Faoxima\Services\Renewal\ReservationStore::opUpdate($runtimePdo, $opId, ['state' => 'verified', 'stage' => 'reconciled', 'result_state' => \Faoxima\Services\Fulfillment\ProviderState::limits($snapshot)]);
-                if (is_callable([\Faoxima\Services\Renewal\AdministrativeSettlement::class, 'arFinalizeOperation'])) {
-                    \Faoxima\Services\Renewal\AdministrativeSettlement::arFinalizeOperation($runtimePdo, $opId);
+                \SenXify\Services\Renewal\ReservationStore::opUpdate($runtimePdo, $opId, ['state' => 'verified', 'stage' => 'reconciled', 'result_state' => \SenXify\Services\Fulfillment\ProviderState::limits($snapshot)]);
+                if (is_callable([\SenXify\Services\Renewal\AdministrativeSettlement::class, 'arFinalizeOperation'])) {
+                    \SenXify\Services\Renewal\AdministrativeSettlement::arFinalizeOperation($runtimePdo, $opId);
                 }
-                $panel = \Faoxima\Core\Database\Db::select('marzban_panel', '*', 'name_panel', (string) $op['name_panel'], 'select');
+                $panel = \SenXify\Core\Database\Db::select('marzban_panel', '*', 'name_panel', (string) $op['name_panel'], 'select');
                 if (is_array($panel) && method_exists($managePanel, 'rxRenewalLocalSuccess')) {
                     $managePanel->rxRenewalLocalSuccess($panel, (string) $op['username'], (string) ($op['id_invoice'] ?? ''));
                 }
                 self::renewalOpSyncInvoiceName($op, $target);
-                return ['op_id' => $opId, 'outcome' => 'verified', 'op' => $op, 'after' => \Faoxima\Services\Fulfillment\ProviderState::limits($snapshot)];
+                return ['op_id' => $opId, 'outcome' => 'verified', 'op' => $op, 'after' => \SenXify\Services\Fulfillment\ProviderState::limits($snapshot)];
             }
             $res = $managePanel->applyStoredRenewalPlan((string) $op['name_panel'], (string) $op['username'], $target, [
                 'lock_owner' => $opId,
@@ -142,7 +142,7 @@ final class ReservationRecovery
             }
             return $back('reapply_failed: ' . (is_array($res) ? (string) ($res['code'] ?? '') : ''));
         } finally {
-            \Faoxima\Services\Renewal\ReservationStore::lockRelease($runtimePdo, $serviceKey, $opId);
+            \SenXify\Services\Renewal\ReservationStore::lockRelease($runtimePdo, $serviceKey, $opId);
         }
     }
 }

@@ -1,8 +1,8 @@
 <?php
 
-namespace Faoxima\Telegram\Keyboard;
+namespace SenXify\Telegram\Keyboard;
 
-use Faoxima\Services\TestAccounts\TestAccountPolicy;
+use SenXify\Services\TestAccounts\TestAccountPolicy;
 use PDO;
 
 final class CatalogMenus

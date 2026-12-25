@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Payments\Gateways\Variza;
+namespace SenXify\Payments\Gateways\Variza;
 
 final class Callbacks
 {

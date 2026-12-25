@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Services\Panels;
+namespace SenXify\Services\Panels;
 
 use ManagePanel;
 use PDO;
@@ -63,7 +63,7 @@ final class PanelSetup
 
     public static function rx_panel_token_lock_acquire($scope, $identity, $timeout = 10)
     {
-        $pdo = \Faoxima\Core\Database\Db::runtimeReady() ? \Faoxima\Core\Database\Db::getDatabaseConnection() : ($GLOBALS['pdo'] ?? null);
+        $pdo = \SenXify\Core\Database\Db::runtimeReady() ? \SenXify\Core\Database\Db::getDatabaseConnection() : ($GLOBALS['pdo'] ?? null);
         if (!($pdo instanceof PDO)) {
             return null;
         }
@@ -85,7 +85,7 @@ final class PanelSetup
         if ($lockKey === null) {
             return;
         }
-        $pdo = \Faoxima\Core\Database\Db::runtimeReady() ? \Faoxima\Core\Database\Db::getDatabaseConnection() : ($GLOBALS['pdo'] ?? null);
+        $pdo = \SenXify\Core\Database\Db::runtimeReady() ? \SenXify\Core\Database\Db::getDatabaseConnection() : ($GLOBALS['pdo'] ?? null);
         if (!($pdo instanceof PDO)) {
             return;
         }
@@ -202,10 +202,10 @@ final class PanelSetup
     public static function rxAddPanelResetDraft($chatId)
     {
         global $user;
-        \Faoxima\Telegram\Navigation\Steps::step('home', $chatId);
-        \Faoxima\Core\Database\Db::update('user', 'Processing_value', '0', 'id', $chatId);
+        \SenXify\Telegram\Navigation\Steps::step('home', $chatId);
+        \SenXify\Core\Database\Db::update('user', 'Processing_value', '0', 'id', $chatId);
         try {
-            \Faoxima\Core\Database\Db::update('user', 'step_stack', '[]', 'id', $chatId);
+            \SenXify\Core\Database\Db::update('user', 'step_stack', '[]', 'id', $chatId);
         } catch (Throwable $e) {
         }
         if (is_array($user)) {
@@ -213,7 +213,7 @@ final class PanelSetup
             $user['Processing_value'] = '0';
             $user['step_stack'] = '[]';
         }
-        if (method_exists(\Faoxima\Core\Database\SelectCache::class, 'clearSelectCache')) \Faoxima\Core\Database\SelectCache::clearSelectCache('user');
+        if (method_exists(\SenXify\Core\Database\SelectCache::class, 'clearSelectCache')) \SenXify\Core\Database\SelectCache::clearSelectCache('user');
     }
 
     public static function rxAddPanelBackKeyboard($type = '')
@@ -273,11 +273,11 @@ final class PanelSetup
     {
         $category = self::rxAddPanelCategory($type);
         self::rxAddPanelResetDraft($chatId);
-        if (method_exists(\Faoxima\Telegram\Navigation\NavParents::class, 'rxNavSetState')) \Faoxima\Telegram\Navigation\NavParents::rxNavSetState($chatId, 'panels');
+        if (method_exists(\SenXify\Telegram\Navigation\NavParents::class, 'rxNavSetState')) \SenXify\Telegram\Navigation\NavParents::rxNavSetState($chatId, 'panels');
         $keyboard = self::rxAddPanelCategoryKeyboard($category);
         $message = self::rxAddPanelCategoryMessage($category);
         if ($notice !== '') $message = htmlspecialchars((string) $notice, ENT_QUOTES, 'UTF-8') . "\n\n" . $message;
-        return \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($chatId, $message, $keyboard, 'HTML');
+        return \SenXify\Telegram\Support\Replies::nm_adminInstantReply($chatId, $message, $keyboard, 'HTML');
     }
 
     public static function outtypepanel($typepanel, $message)
@@ -304,11 +304,11 @@ final class PanelSetup
         } elseif ($typepanel == "Manualsale") {
             sendmessage($from_id, $message, $optionManualsale, 'HTML');
         }
-        if (method_exists(\Faoxima\Telegram\Navigation\Steps::class, 'step')) {
-            \Faoxima\Telegram\Navigation\Steps::step('PanelMenu', $from_id);
+        if (method_exists(\SenXify\Telegram\Navigation\Steps::class, 'step')) {
+            \SenXify\Telegram\Navigation\Steps::step('PanelMenu', $from_id);
         }
-        if (method_exists(\Faoxima\Telegram\Navigation\NavParents::class, 'rxNavSetState')) {
-            \Faoxima\Telegram\Navigation\NavParents::rxNavSetState($from_id, 'PanelMenu');
+        if (method_exists(\SenXify\Telegram\Navigation\NavParents::class, 'rxNavSetState')) {
+            \SenXify\Telegram\Navigation\NavParents::rxNavSetState($from_id, 'PanelMenu');
         }
     }
 }

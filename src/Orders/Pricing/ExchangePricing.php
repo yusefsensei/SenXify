@@ -1,10 +1,10 @@
 <?php
 
-namespace Faoxima\Orders\Pricing;
+namespace SenXify\Orders\Pricing;
 
 use PDO;
 use Throwable;
-use Faoxima\Api\Runtime\Db;
+use SenXify\Api\Runtime\Db;
 
 final class ExchangePricing
 {
@@ -24,18 +24,18 @@ final class ExchangePricing
         if (isset($GLOBALS['pdo']) && $GLOBALS['pdo'] instanceof PDO) {
             return $GLOBALS['pdo'];
         }
-        if (\Faoxima\Core\Database\Db::runtimeReady()) {
+        if (\SenXify\Core\Database\Db::runtimeReady()) {
             try {
-                $connection = \Faoxima\Core\Database\Db::getDatabaseConnection();
+                $connection = \SenXify\Core\Database\Db::getDatabaseConnection();
                 if ($connection instanceof PDO) {
                     return $connection;
                 }
             } catch (Throwable $e) {
             }
         }
-        if (class_exists(\Faoxima\Api\Runtime\Db::class)) {
+        if (class_exists(\SenXify\Api\Runtime\Db::class)) {
             try {
-                return \Faoxima\Api\Runtime\Db::pdo();
+                return \SenXify\Api\Runtime\Db::pdo();
             } catch (Throwable $e) {
             }
         }
@@ -271,7 +271,7 @@ final class ExchangePricing
             $cachedContext['kind'] = $activeKind;
             return $cachedContext;
         }
-        $effective = \Faoxima\Orders\Pricing\ExchangeRates::fxRateGetEffective($config['pair'], $config);
+        $effective = \SenXify\Orders\Pricing\ExchangeRates::fxRateGetEffective($config['pair'], $config);
         $currentRate = $effective['rate'];
         $source = $effective['source'];
         if (!$effective['ok'] || $currentRate === null) {
@@ -407,8 +407,8 @@ final class ExchangePricing
 
     public static function fxCustomBasePrice(array $panel, $agent, $volumeGb, $days): float
     {
-        if (\Faoxima\Orders\Pricing\CustomDuration::fx_duration_config($panel, (string) $agent)['enabled']) {
-            return \Faoxima\Orders\Pricing\CustomDuration::fx_custom_resolve($panel, (string) $agent, $volumeGb, $days)['base_price'];
+        if (\SenXify\Orders\Pricing\CustomDuration::fx_duration_config($panel, (string) $agent)['enabled']) {
+            return \SenXify\Orders\Pricing\CustomDuration::fx_custom_resolve($panel, (string) $agent, $volumeGb, $days)['base_price'];
         }
         $volumeUnit = self::fxPanelRawUnitPrice($panel, 'pricecustomvolume', $agent) ?? 0.0;
         $timeUnit = self::fxPanelRawUnitPrice($panel, 'pricecustomtime', $agent) ?? 0.0;
@@ -428,8 +428,8 @@ final class ExchangePricing
         try {
             $stmt = $pdo->prepare('UPDATE invoice SET pricing_snapshot = ? WHERE id_invoice = ?');
             $stmt->execute([json_encode($snapshot, JSON_UNESCAPED_UNICODE), $idInvoice]);
-            if (method_exists(\Faoxima\Core\Database\SelectCache::class, 'clearSelectCache')) {
-                \Faoxima\Core\Database\SelectCache::clearSelectCache('invoice');
+            if (method_exists(\SenXify\Core\Database\SelectCache::class, 'clearSelectCache')) {
+                \SenXify\Core\Database\SelectCache::clearSelectCache('invoice');
             }
             return true;
         } catch (Throwable $e) {
@@ -522,7 +522,7 @@ final class ExchangePricing
 
     public static function fxQuoteStore($userId, string $contextKey, $amount, array $panel, $priceKinds, array $meta = []): bool
     {
-        $context = \Faoxima\Orders\Pricing\CustomDuration::fx_custom_quote_context($panel, $priceKinds);
+        $context = \SenXify\Orders\Pricing\CustomDuration::fx_custom_quote_context($panel, $priceKinds);
         if ($context === null) {
             return false;
         }
@@ -535,7 +535,7 @@ final class ExchangePricing
 
     public static function fxQuoteStoreServer($userId, string $contextKey, $amount, array $panel, $priceKinds, array $meta = []): bool
     {
-        $context = \Faoxima\Orders\Pricing\CustomDuration::fx_custom_quote_context($panel, $priceKinds);
+        $context = \SenXify\Orders\Pricing\CustomDuration::fx_custom_quote_context($panel, $priceKinds);
         if ($context !== null) {
             $meta['f'] = self::fxContextFingerprint($context);
             $meta['rate'] = $context['current_rate'];
@@ -564,7 +564,7 @@ final class ExchangePricing
         $matches = $quote['amount'] === $freshAmount
             && is_numeric($requestedAmount)
             && (int) round((float) $requestedAmount) === $freshAmount
-            && \Faoxima\Orders\Pricing\ExchangeRates::fxQuoteRateUnchanged($userId, $contextKey, $panel, $priceKind);
+            && \SenXify\Orders\Pricing\ExchangeRates::fxQuoteRateUnchanged($userId, $contextKey, $panel, $priceKind);
         if ($matches) {
             return ['status' => 'ok', 'qty' => $quantity, 'amount' => $freshAmount];
         }
@@ -577,7 +577,7 @@ final class ExchangePricing
 
     public static function fxQuoteCheck($userId, string $contextKey, $amount, array $panel, $priceKinds): bool
     {
-        $context = \Faoxima\Orders\Pricing\CustomDuration::fx_custom_quote_context($panel, $priceKinds);
+        $context = \SenXify\Orders\Pricing\CustomDuration::fx_custom_quote_context($panel, $priceKinds);
         if ($context === null) {
             return true;
         }
@@ -656,7 +656,7 @@ final class ExchangePricing
 
     public static function fxQuoteToken(array $panel, $priceKinds): ?string
     {
-        $context = \Faoxima\Orders\Pricing\CustomDuration::fx_custom_quote_context($panel, $priceKinds);
+        $context = \SenXify\Orders\Pricing\CustomDuration::fx_custom_quote_context($panel, $priceKinds);
         if ($context === null) {
             return null;
         }
@@ -671,7 +671,7 @@ final class ExchangePricing
 
     public static function fxQuoteTokenValid($token, array $panel, $priceKinds): bool
     {
-        $context = \Faoxima\Orders\Pricing\CustomDuration::fx_custom_quote_context($panel, $priceKinds);
+        $context = \SenXify\Orders\Pricing\CustomDuration::fx_custom_quote_context($panel, $priceKinds);
         if ($context === null) {
             return true;
         }
@@ -720,10 +720,10 @@ final class ExchangePricing
             return;
         }
         try {
-            $setting = \Faoxima\Core\Database\Db::runtimeReady() ? \Faoxima\Core\Database\Db::select('setting', '*') : null;
+            $setting = \SenXify\Core\Database\Db::runtimeReady() ? \SenXify\Core\Database\Db::select('setting', '*') : null;
             $channel = is_array($setting) ? trim((string) ($setting['Channel_Report'] ?? '')) : '';
             if ($channel !== '' && $channel !== '0') {
-                $topicRow = \Faoxima\Core\Database\Db::select('topicid', 'idreport', 'report', 'errorreport', 'select');
+                $topicRow = \SenXify\Core\Database\Db::select('topicid', 'idreport', 'report', 'errorreport', 'select');
                 $topic = is_array($topicRow) ? (string) ($topicRow['idreport'] ?? '') : '';
                 $params = ['chat_id' => $channel, 'text' => $text, 'parse_mode' => 'HTML'];
                 if ($topic !== '' && $topic !== '-1') {
@@ -732,7 +732,7 @@ final class ExchangePricing
                 telegram('sendmessage', $params);
                 return;
             }
-            $admins = \Faoxima\Core\Database\Db::select('admin', 'id_admin', null, null, 'FETCH_COLUMN');
+            $admins = \SenXify\Core\Database\Db::select('admin', 'id_admin', null, null, 'FETCH_COLUMN');
             if (is_array($admins)) {
                 foreach ($admins as $adminId) {
                     if (is_numeric($adminId)) {
@@ -780,8 +780,8 @@ final class ExchangePricing
             self::fxLog('FX_PANEL_SAVE_FAILED', $e->getMessage(), ['panel' => $code]);
             return false;
         }
-        if (method_exists(\Faoxima\Core\Database\SelectCache::class, 'clearSelectCache')) {
-            \Faoxima\Core\Database\SelectCache::clearSelectCache('marzban_panel');
+        if (method_exists(\SenXify\Core\Database\SelectCache::class, 'clearSelectCache')) {
+            \SenXify\Core\Database\SelectCache::clearSelectCache('marzban_panel');
         }
         $GLOBALS['__fx_context_memo'] = [];
         return true;
@@ -828,8 +828,8 @@ final class ExchangePricing
     {
         $config = self::fxPanelConfig($panel);
         $code = (string) $panel['code_panel'];
-        $api = \Faoxima\Orders\Pricing\ExchangeRates::fxRateGetCached($config['pair']);
-        $effective = \Faoxima\Orders\Pricing\ExchangeRates::fxRateGetEffective($config['pair'], $config);
+        $api = \SenXify\Orders\Pricing\ExchangeRates::fxRateGetCached($config['pair']);
+        $effective = \SenXify\Orders\Pricing\ExchangeRates::fxRateGetEffective($config['pair'], $config);
         $flag = static function (string $value): string {
             return $value === '1' ? '✅' : '❌';
         };
@@ -861,7 +861,7 @@ final class ExchangePricing
         if ($api['last_error'] !== null) {
             $lines[] = '⚠️ آخرین خطای API: <code>' . htmlspecialchars($api['last_error'], ENT_QUOTES, 'UTF-8') . '</code>';
         }
-        if (!$effective['manual'] && $api['ok'] && \Faoxima\Orders\Pricing\ExchangeRates::fxRateIsStale((int) $api['fetched_at'], (int) $config['stale_after_minutes'])) {
+        if (!$effective['manual'] && $api['ok'] && \SenXify\Orders\Pricing\ExchangeRates::fxRateIsStale((int) $api['fetched_at'], (int) $config['stale_after_minutes'])) {
             $lines[] = '';
             $lines[] = '⚠️ <b>هشدار:</b> نرخ API قدیمی است؛ قیمت‌ها با آخرین نرخ معتبر ثابت مانده‌اند.';
         }
@@ -920,7 +920,7 @@ final class ExchangePricing
     {
         $config = self::fxPanelConfig($panel);
         $code = (string) $panel['code_panel'];
-        $effective = \Faoxima\Orders\Pricing\ExchangeRates::fxRateGetEffective($config['pair'], $config);
+        $effective = \SenXify\Orders\Pricing\ExchangeRates::fxRateGetEffective($config['pair'], $config);
         $back = [['text' => '🔙 بازگشت', 'callback_data' => 'fxp_menu_' . $code]];
         if (!$effective['ok']) {
             return [

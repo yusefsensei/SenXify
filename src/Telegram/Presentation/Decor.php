@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Telegram\Presentation;
+namespace SenXify\Telegram\Presentation;
 
 use PDO;
 use Throwable;
@@ -42,14 +42,14 @@ final class Decor
 
     public static function rx_decor_eligible($chatId): bool
     {
-        if (!function_exists('rx_richModeOn') || !rx_richModeOn() || !method_exists(\Faoxima\Telegram\Rich\Dispatcher::class, 'rx_richUi_chatIsUserUi')) {
+        if (!function_exists('rx_richModeOn') || !rx_richModeOn() || !method_exists(\SenXify\Telegram\Rich\Dispatcher::class, 'rx_richUi_chatIsUserUi')) {
             return false;
         }
         $chatId = trim((string) $chatId);
         if ($chatId === '' || !ctype_digit($chatId) || empty($GLOBALS['update']) || !isset($GLOBALS['from_id'])) {
             return false;
         }
-        return $chatId === trim((string) $GLOBALS['from_id']) && \Faoxima\Telegram\Rich\Dispatcher::rx_richUi_chatIsUserUi($chatId);
+        return $chatId === trim((string) $GLOBALS['from_id']) && \SenXify\Telegram\Rich\Dispatcher::rx_richUi_chatIsUserUi($chatId);
     }
 
     public static function rx_decor_boundary($chatId): int

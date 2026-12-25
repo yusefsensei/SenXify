@@ -13,7 +13,7 @@ if (session_status() === PHP_SESSION_NONE) {
 require_once __DIR__ . '/../config.php';
 if (!@include_once __DIR__ . '/lib/ad_boot.php') { http_response_code(503); header('Retry-After: 3600'); exit; }
 
-if (\Faoxima\Admin\Web\Pages\TrustChannelRequest::handle(
+if (\SenXify\Admin\Web\Pages\TrustChannelRequest::handle(
         FIELDS: $FIELDS,
         _csrf: $_csrf,
         cur: $cur,
@@ -83,7 +83,7 @@ unset($adminWebPage);
             <div class="page-head">
                 <div>
                     <div class="page-head__title">
-                        <?php echo \Faoxima\Admin\Web\Support\Icons::icon('shield', 'svg-icon svg-lg'); ?>
+                        <?php echo \SenXify\Admin\Web\Support\Icons::icon('shield', 'svg-icon svg-lg'); ?>
                         تنظیم کانال اعتماد
                     </div>
                     <div class="page-head__sub">گزارش عمومی خریدهای موفق را به یک کانال تلگرامی ارسال کنید</div>
@@ -92,7 +92,7 @@ unset($adminWebPage);
 
             <?php if ($showSaved): ?>
                 <div class="alert alert-success">
-                    <?php echo \Faoxima\Admin\Web\Support\Icons::icon('circle-check', 'svg-icon'); ?>
+                    <?php echo \SenXify\Admin\Web\Support\Icons::icon('circle-check', 'svg-icon'); ?>
                     <span>
                         <?php if ($savedNum > 0): ?>
                             تغییرات ذخیره شد. (<?php echo $savedNum; ?> فیلد به‌روزرسانی شد)
@@ -109,7 +109,7 @@ unset($adminWebPage);
 
                 <div class="card tc-card">
                     <div class="tc-heading">
-                        <span class="tc-heading__icon" aria-hidden="true"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('shield', 'svg-icon'); ?></span>
+                        <span class="tc-heading__icon" aria-hidden="true"><?php echo \SenXify\Admin\Web\Support\Icons::icon('shield', 'svg-icon'); ?></span>
                         <div><strong>گزارش خرید در کانال اعتماد</strong><p>کانال مقصد و رویدادهایی را که می‌خواهید منتشر شوند انتخاب کنید.</p></div>
                     </div>
                     <?php foreach ($FIELDS as $f):
@@ -125,7 +125,7 @@ unset($adminWebPage);
                                 <?php if ($f['type'] === 'toggle'): ?>
                                     <label class="switch" title="<?php echo htmlspecialchars($col); ?>">
                                         <input type="checkbox" id="<?php echo $idAttr; ?>" name="<?php echo $idAttr; ?>"
-                                            <?php echo \Faoxima\Admin\Web\Pages\TrustChannelRequestHelpers::faoxima_trust_toggle_on($val, $f['on'], $f['off']) ? 'checked' : ''; ?>>
+                                            <?php echo \SenXify\Admin\Web\Pages\TrustChannelRequestHelpers::senxify_trust_toggle_on($val, $f['on'], $f['off']) ? 'checked' : ''; ?>>
                                         <span class="switch__slot"></span>
                                     </label>
                                 <?php else: ?>
@@ -142,11 +142,11 @@ unset($adminWebPage);
 
                 <div class="save-bar tc-savebar">
                     <button type="reset" class="btn btn-outline">
-                        <?php echo \Faoxima\Admin\Web\Support\Icons::icon('rotate-left', 'svg-icon svg-sm'); ?>
+                        <?php echo \SenXify\Admin\Web\Support\Icons::icon('rotate-left', 'svg-icon svg-sm'); ?>
                         <span>بازنشانی</span>
                     </button>
                     <button type="submit" class="btn btn-primary">
-                        <?php echo \Faoxima\Admin\Web\Support\Icons::icon('check', 'svg-icon svg-sm'); ?>
+                        <?php echo \SenXify\Admin\Web\Support\Icons::icon('check', 'svg-icon svg-sm'); ?>
                         <span>ذخیره تغییرات</span>
                     </button>
                 </div>

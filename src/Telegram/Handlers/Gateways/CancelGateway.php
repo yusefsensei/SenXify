@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Telegram\Handlers\Gateways;
+namespace SenXify\Telegram\Handlers\Gateways;
 
 /**
  * Handler stage. Inherited by value: $callback_query_id, $from_id, $message_id, $rxPgwMatch.
@@ -17,10 +17,10 @@ final class CancelGateway
     ) {
         $rxPgwGatewayKey = $rxPgwMatch[1];
                 $rxPgwOrderId = $rxPgwMatch[2];
-                $rxPgwMethodMap = \Faoxima\Payments\Settlement\PendingInvoices::rx_gateway_payment_method_map();
+                $rxPgwMethodMap = \SenXify\Payments\Settlement\PendingInvoices::rx_gateway_payment_method_map();
                 $rxPgwMethod = $rxPgwMethodMap[$rxPgwGatewayKey] ?? $rxPgwGatewayKey;
 
-                $rxPgwCancelled = \Faoxima\Payments\Settlement\PendingInvoices::cancelPendingGatewayInvoice($from_id, $rxPgwMethod, $rxPgwOrderId);
+                $rxPgwCancelled = \SenXify\Payments\Settlement\PendingInvoices::cancelPendingGatewayInvoice($from_id, $rxPgwMethod, $rxPgwOrderId);
                 if (!$rxPgwCancelled) {
                     telegram('answerCallbackQuery', [
                         'callback_query_id' => $callback_query_id,
@@ -31,12 +31,12 @@ final class CancelGateway
                     return;
                 }
 
-                $rxPgwLabel = \Faoxima\Payments\Settlement\PendingInvoices::rx_gateway_display_name($rxPgwGatewayKey);
+                $rxPgwLabel = \SenXify\Payments\Settlement\PendingInvoices::rx_gateway_display_name($rxPgwGatewayKey);
                 $rxPgwText = "✅ فاکتور قبلی لغو شد.\n\nبرای دریافت فاکتور جدید، دکمه زیر را بزنید.";
                 $rxPgwKb = json_encode([
                     'inline_keyboard' => [
                         [rx_payment_button($rxPgwGatewayKey, 'retry', ['text' => "🔄 دریافت فاکتور جدید {$rxPgwLabel}", 'callback_data' => $rxPgwGatewayKey])],
-                        [rx_payment_button($rxPgwGatewayKey, 'back_main', ['text' => \Faoxima\Telegram\Support\MessageTemplates::plain('payment_btn_back_main'), 'callback_data' => 'backuser'])],
+                        [rx_payment_button($rxPgwGatewayKey, 'back_main', ['text' => \SenXify\Telegram\Support\MessageTemplates::plain('payment_btn_back_main'), 'callback_data' => 'backuser'])],
                     ],
                 ], JSON_UNESCAPED_UNICODE);
                 Editmessagetext($from_id, $message_id, $rxPgwText, $rxPgwKb, 'HTML');

@@ -4,13 +4,13 @@ require_once __DIR__ . '/../src/bootstrap.php';
 $adminWebPage = 'broadcast.php';
 
 // legacy runtime bootstrap (global scope): session settings, config.php, ad_boot.php and library loads
-if (!defined('FAOXIMA_SKIP_BOTAPI_ROUTER')) {
-    define('FAOXIMA_SKIP_BOTAPI_ROUTER', true);
+if (!defined('SENXIFY_SKIP_BOTAPI_ROUTER')) {
+    define('SENXIFY_SKIP_BOTAPI_ROUTER', true);
 }
 
 
-if (!defined('FAOXIMA_SKIP_BOTAPI_ROUTER')) {
-    define('FAOXIMA_SKIP_BOTAPI_ROUTER', true);
+if (!defined('SENXIFY_SKIP_BOTAPI_ROUTER')) {
+    define('SENXIFY_SKIP_BOTAPI_ROUTER', true);
 }
 
 ini_set('session.cookie_samesite', 'Lax');
@@ -21,7 +21,7 @@ if (!@include_once __DIR__ . '/lib/ad_boot.php') { http_response_code(503); head
 require_once __DIR__ . '/../botapi.php';
 require_once __DIR__ . '/lib/csrf.php';
 
-if (\Faoxima\Admin\Web\Pages\BroadcastRequest::handle(
+if (\SenXify\Admin\Web\Pages\BroadcastRequest::handle(
         _csrf: $_csrf,
         initialCount: $initialCount,
         pdo: $pdo ?? null,
@@ -113,7 +113,7 @@ unset($adminWebPage);
             <div class="page-head">
                 <div>
                     <div class="page-head__title">
-                        <?php echo \Faoxima\Admin\Web\Support\Icons::icon('megaphone', 'svg-icon svg-lg'); ?>
+                        <?php echo \SenXify\Admin\Web\Support\Icons::icon('megaphone', 'svg-icon svg-lg'); ?>
                         پیام همگانی
                     </div>
                     <div class="page-head__sub">ارسال پیام به یک گروه از کاربران ربات</div>
@@ -124,7 +124,7 @@ unset($adminWebPage);
                 <div class="card">
                     <div class="card__head">
                         <div class="card__title">
-                            <?php echo \Faoxima\Admin\Web\Support\Icons::icon('text', 'svg-icon svg-md'); ?>
+                            <?php echo \SenXify\Admin\Web\Support\Icons::icon('text', 'svg-icon svg-md'); ?>
                             <span>متن پیام</span>
                         </div>
                     </div>
@@ -144,7 +144,7 @@ unset($adminWebPage);
                     </div>
 
                     <div class="alert alert-info">
-                        <?php echo \Faoxima\Admin\Web\Support\Icons::icon('circle-info', 'svg-icon svg-sm'); ?>
+                        <?php echo \SenXify\Admin\Web\Support\Icons::icon('circle-info', 'svg-icon svg-sm'); ?>
                         ارسال در دسته‌های ۱۵تایی انجام می‌شود تا با محدودیت تلگرام برخورد نکنیم. کاربرانی که ربات را بلاک کرده‌اند خودکار رد می‌شوند.
                     </div>
                 </div>
@@ -153,7 +153,7 @@ unset($adminWebPage);
                     <div class="card">
                         <div class="card__head">
                             <div class="card__title">
-                                <?php echo \Faoxima\Admin\Web\Support\Icons::icon('users', 'svg-icon svg-md'); ?>
+                                <?php echo \SenXify\Admin\Web\Support\Icons::icon('users', 'svg-icon svg-md'); ?>
                                 <span>مخاطبان</span>
                             </div>
                         </div>
@@ -170,7 +170,7 @@ unset($adminWebPage);
                             <div class="bc-stat__value" id="bc-count"><?php echo number_format($initialCount); ?></div>
                         </div>
                         <button type="button" class="btn btn-primary btn-block" id="bc-send">
-                            <?php echo \Faoxima\Admin\Web\Support\Icons::icon('paper-plane', 'svg-icon svg-sm'); ?>
+                            <?php echo \SenXify\Admin\Web\Support\Icons::icon('paper-plane', 'svg-icon svg-sm'); ?>
                             <span>شروع ارسال</span>
                         </button>
                     </div>
@@ -179,7 +179,7 @@ unset($adminWebPage);
                         <div class="card">
                             <div class="card__head">
                                 <div class="card__title">
-                                    <?php echo \Faoxima\Admin\Web\Support\Icons::icon('chart-line', 'svg-icon svg-md'); ?>
+                                    <?php echo \SenXify\Admin\Web\Support\Icons::icon('chart-line', 'svg-icon svg-md'); ?>
                                     <span>پیشرفت</span>
                                 </div>
                             </div>

@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Telegram;
+namespace SenXify\Admin\Telegram;
 
 final class SettingsReportRoute
 {

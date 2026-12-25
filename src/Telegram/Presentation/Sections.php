@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Telegram\Presentation;
+namespace SenXify\Telegram\Presentation;
 
 use PDO;
 use Throwable;
@@ -64,13 +64,13 @@ final class Sections
     public static function rx_ui_route_tables(): array
     {
         require_once dirname(__DIR__, 3) . '/src/bootstrap.php';
-        return \Faoxima\Telegram\Routing\SectionRoutes::tables();
+        return \SenXify\Telegram\Routing\SectionRoutes::tables();
     }
 
     public static function rx_ui_route_callback($callback): ?string
     {
         require_once dirname(__DIR__, 3) . '/src/bootstrap.php';
-        return \Faoxima\Telegram\Routing\SectionRoutes::callback($callback, [\Faoxima\Telegram\Presentation\Sections::class, 'rx_ui_route_tables']);
+        return \SenXify\Telegram\Routing\SectionRoutes::callback($callback, [\SenXify\Telegram\Presentation\Sections::class, 'rx_ui_route_tables']);
     }
 
     public static function rx_ui_route($datain, $text): ?string
@@ -78,7 +78,7 @@ final class Sections
         require_once dirname(__DIR__, 3) . '/src/bootstrap.php';
         $backLabel = (string) ($GLOBALS['textbotlang']['users']['backbtn'] ?? '');
         $datatextbot = $GLOBALS['datatextbot'] ?? [];
-        return \Faoxima\Telegram\Routing\SectionRoutes::resolve($datain, $text, $backLabel, $datatextbot, [\Faoxima\Telegram\Presentation\Sections::class, 'rx_ui_route_callback'], [\Faoxima\Telegram\Presentation\Sections::class, 'rx_ui_route_tables']);
+        return \SenXify\Telegram\Routing\SectionRoutes::resolve($datain, $text, $backLabel, $datatextbot, [\SenXify\Telegram\Presentation\Sections::class, 'rx_ui_route_callback'], [\SenXify\Telegram\Presentation\Sections::class, 'rx_ui_route_tables']);
     }
 
     public static function rx_ui_resolve_request(): void
@@ -95,7 +95,7 @@ final class Sections
             if ($route !== $persisted && isset($GLOBALS['from_id'])) {
                 try {
                     self::rx_ui_ensure_user_column();
-                    \Faoxima\Core\Database\Db::update('user', 'ui_section', $route, 'id', $GLOBALS['from_id']);
+                    \SenXify\Core\Database\Db::update('user', 'ui_section', $route, 'id', $GLOBALS['from_id']);
                     if (is_array($GLOBALS['user'] ?? null)) {
                         $GLOBALS['user']['ui_section'] = $route;
                     }
@@ -192,9 +192,9 @@ final class Sections
         if ($classified !== null) {
             return $classified;
         }
-        if ($chatId !== '' && ctype_digit($chatId) && \Faoxima\Core\Database\Db::runtimeReady()) {
+        if ($chatId !== '' && ctype_digit($chatId) && \SenXify\Core\Database\Db::runtimeReady()) {
             try {
-                $stored = \Faoxima\Core\Database\Db::select('user', 'ui_section', 'id', $chatId, 'select');
+                $stored = \SenXify\Core\Database\Db::select('user', 'ui_section', 'id', $chatId, 'select');
                 if (is_string($stored) && isset($catalog[$stored])) {
                     return $stored;
                 }
@@ -206,7 +206,7 @@ final class Sections
 
     public static function rx_richActiveForSend($chatId, $markup = null, $explicit = null): bool
     {
-        if (!function_exists('rx_richUserButtonsOn') || !rx_richUserButtonsOn() || !method_exists(\Faoxima\Telegram\Rich\Dispatcher::class, 'rx_richUi_chatIsUserUi') || !\Faoxima\Telegram\Rich\Dispatcher::rx_richUi_chatIsUserUi($chatId)) {
+        if (!function_exists('rx_richUserButtonsOn') || !rx_richUserButtonsOn() || !method_exists(\SenXify\Telegram\Rich\Dispatcher::class, 'rx_richUi_chatIsUserUi') || !\SenXify\Telegram\Rich\Dispatcher::rx_richUi_chatIsUserUi($chatId)) {
             return false;
         }
         return self::rx_richSectionActive(self::rx_ui_section_for_send($chatId, $markup, $explicit));
@@ -222,13 +222,13 @@ final class Sections
             if (is_string($markup) && $markup !== '') {
                 $markup = json_decode($markup, true);
             }
-            if (!is_array($markup) || empty($markup['keyboard']) || !isset($datas['chat_id']) || !\Faoxima\Telegram\Rich\Dispatcher::rx_richUi_chatIsUserUi($datas['chat_id'])) {
+            if (!is_array($markup) || empty($markup['keyboard']) || !isset($datas['chat_id']) || !\SenXify\Telegram\Rich\Dispatcher::rx_richUi_chatIsUserUi($datas['chat_id'])) {
                 return;
             }
             $chat = (string) $datas['chat_id'];
-            $flag = \Faoxima\Core\Database\Db::select('user', 'reply_kb_cleared', 'id', $chat, 'select', ['cache' => false]);
+            $flag = \SenXify\Core\Database\Db::select('user', 'reply_kb_cleared', 'id', $chat, 'select', ['cache' => false]);
             if (is_scalar($flag) && (string) $flag === '1') {
-                \Faoxima\Core\Database\Db::update('user', 'reply_kb_cleared', '0', 'id', $chat);
+                \SenXify\Core\Database\Db::update('user', 'reply_kb_cleared', '0', 'id', $chat);
             }
         } catch (Throwable $e) {
         }
@@ -237,8 +237,8 @@ final class Sections
     public static function rx_ui_after_send($method, $datas, $result): void
     {
         self::rx_ui_track_reply_keyboard($datas, $result);
-        if (method_exists(\Faoxima\Telegram\Presentation\Decor::class, 'rx_decor_after_send')) {
-            \Faoxima\Telegram\Presentation\Decor::rx_decor_after_send($method, $datas, $result);
+        if (method_exists(\SenXify\Telegram\Presentation\Decor::class, 'rx_decor_after_send')) {
+            \SenXify\Telegram\Presentation\Decor::rx_decor_after_send($method, $datas, $result);
         }
     }
 
@@ -316,7 +316,7 @@ final class Sections
         if (in_array($selection['state'], ['malformed', 'unknown'], true)) {
             $text .= "\n⚠️ تنظیمات ذخیره‌شده نامعتبر است و موقتاً همه بخش‌ها (یا فقط بخش‌های معتبر) در نظر گرفته می‌شوند. با تغییر انتخاب، تنظیمات اصلاح می‌شود.\n";
         }
-        \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $text, json_encode(['inline_keyboard' => $rows], JSON_UNESCAPED_UNICODE), 'HTML');
+        \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $text, json_encode(['inline_keyboard' => $rows], JSON_UNESCAPED_UNICODE), 'HTML');
     }
 
     public static function rx_ui_sections_admin_action(string $datain, $from_id, bool $authorized, $callbackQueryId = null): bool
@@ -339,8 +339,8 @@ final class Sections
             $outcome = self::rx_ui_sections_mutate('toggle', $m[2], $m[3]);
         }
         if ($outcome !== null) {
-            if (method_exists(\Faoxima\Telegram\Rich\Dispatcher::class, 'rx_richUi_refreshSettings')) {
-                \Faoxima\Telegram\Rich\Dispatcher::rx_richUi_refreshSettings();
+            if (method_exists(\SenXify\Telegram\Rich\Dispatcher::class, 'rx_richUi_refreshSettings')) {
+                \SenXify\Telegram\Rich\Dispatcher::rx_richUi_refreshSettings();
             }
             if (!empty($callbackQueryId) && !empty($outcome['stale'])) {
                 @telegram('answerCallbackQuery', ['callback_query_id' => $callbackQueryId, 'text' => 'وضعیت تغییر کرده بود؛ صفحه به‌روز شد.']);

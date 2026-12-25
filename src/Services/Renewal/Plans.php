@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Services\Renewal;
+namespace SenXify\Services\Renewal;
 
 final class Plans
 {
@@ -222,7 +222,7 @@ final class Plans
             'policy' => $policy,
             'method' => (string) ($ctx['method'] ?? ''),
             'effective_method' => $policy,
-            'label' => \Faoxima\Services\Renewal\RenewalText::rxRenewalPolicyLabel($policy, $resetUsage && $trafficMode === 'carry'),
+            'label' => \SenXify\Services\Renewal\RenewalText::rxRenewalPolicyLabel($policy, $resetUsage && $trafficMode === 'carry'),
             'traffic_mode' => $trafficMode,
             'time_mode' => $timeMode,
             'reset_usage_option' => $resetUsageOption,
@@ -276,7 +276,7 @@ final class Plans
             return ['ok' => false, 'reason' => 'unknown_renewal_method', 'method' => (string) $method, 'manual_review' => true, 'queued' => false, 'destructive' => false];
         }
         if (!empty($mode['queued'])) {
-            $limit = \Faoxima\Payments\Fulfillment\Claims::int($before['data_limit'] ?? 0);
+            $limit = \SenXify\Payments\Fulfillment\Claims::int($before['data_limit'] ?? 0);
             return [
                 'ok' => true,
                 'reason' => 'ok',
@@ -284,10 +284,10 @@ final class Plans
                 'effective_method' => 'queued',
                 'queued' => true,
                 'reset_usage' => false,
-                'before_expire' => \Faoxima\Payments\Fulfillment\Claims::int($before['expire'] ?? 0),
+                'before_expire' => \SenXify\Payments\Fulfillment\Claims::int($before['expire'] ?? 0),
                 'before_data_limit' => $limit,
-                'before_used_traffic' => \Faoxima\Payments\Fulfillment\Claims::int($before['used_traffic'] ?? 0),
-                'before_remaining' => $limit > 0 ? max(0, $limit - \Faoxima\Payments\Fulfillment\Claims::int($before['used_traffic'] ?? 0)) : null,
+                'before_used_traffic' => \SenXify\Payments\Fulfillment\Claims::int($before['used_traffic'] ?? 0),
+                'before_remaining' => $limit > 0 ? max(0, $limit - \SenXify\Payments\Fulfillment\Claims::int($before['used_traffic'] ?? 0)) : null,
             ];
         }
         return self::renewalCompute($now, (string) $mode['policy'], !empty($mode['reset_usage']), $before, $purchasedVolumeGb, $purchasedDays, array_merge(['method' => $mode['method']], $ctx));
@@ -297,15 +297,15 @@ final class Plans
     {
         $jovadJournal = $after['raw']['jovad_renewal_state'] ?? ($after['jovad_renewal_state'] ?? null);
         $jovadPending = false;
-        $jovadMatches = is_array($jovadJournal) && method_exists(\Faoxima\Services\Panels\Drivers\JovadPanel::class, 'jovadpanelRenewalSignature')
-            && ($jovadJournal['signature'] ?? '') === \Faoxima\Services\Panels\Drivers\JovadPanel::jovadpanelRenewalSignature($plan);
+        $jovadMatches = is_array($jovadJournal) && method_exists(\SenXify\Services\Panels\Drivers\JovadPanel::class, 'jovadpanelRenewalSignature')
+            && ($jovadJournal['signature'] ?? '') === \SenXify\Services\Panels\Drivers\JovadPanel::jovadpanelRenewalSignature($plan);
         if ($jovadMatches) {
             foreach (($jovadJournal['steps'] ?? []) as $jovadStep) {
                 if (($jovadStep['state'] ?? '') !== 'done') $jovadPending = true;
             }
         }
-        if (method_exists(\Faoxima\Services\Panels\Drivers\JovadPanel::class, 'jovadpanelVerificationPlan')) {
-            $plan = \Faoxima\Services\Panels\Drivers\JovadPanel::jovadpanelVerificationPlan($after, $plan);
+        if (method_exists(\SenXify\Services\Panels\Drivers\JovadPanel::class, 'jovadpanelVerificationPlan')) {
+            $plan = \SenXify\Services\Panels\Drivers\JovadPanel::jovadpanelVerificationPlan($after, $plan);
         }
         $checks = [];
         if ($jovadPending) $checks['jovad_steps'] = false;
@@ -315,11 +315,11 @@ final class Plans
         if (array_key_exists('exists', $after) && empty($after['exists'])) {
             return ['ok' => false, 'checks' => ['exists' => false], 'reason' => 'missing'];
         }
-        $targetLimit = \Faoxima\Payments\Fulfillment\Claims::int($plan['data_limit'] ?? 0);
-        $afterLimit = \Faoxima\Payments\Fulfillment\Claims::int($after['data_limit'] ?? 0);
+        $targetLimit = \SenXify\Payments\Fulfillment\Claims::int($plan['data_limit'] ?? 0);
+        $afterLimit = \SenXify\Payments\Fulfillment\Claims::int($after['data_limit'] ?? 0);
         $checks['traffic'] = $targetLimit <= 0 ? $afterLimit <= 0 : ($afterLimit > 0 && abs($afterLimit - $targetLimit) <= RX_RN_TRAFFIC_TOLERANCE);
-        $afterUsed = \Faoxima\Payments\Fulfillment\Claims::int($after['used_traffic'] ?? 0);
-        $beforeUsed = \Faoxima\Payments\Fulfillment\Claims::int($plan['before_used_traffic'] ?? 0);
+        $afterUsed = \SenXify\Payments\Fulfillment\Claims::int($after['used_traffic'] ?? 0);
+        $beforeUsed = \SenXify\Payments\Fulfillment\Claims::int($plan['before_used_traffic'] ?? 0);
         if (!empty($plan['reset_usage'])) {
             $checks['usage'] = $afterUsed <= RX_RN_USAGE_SLACK || $afterUsed + RX_RN_USAGE_SLACK <= $beforeUsed;
             if ($jovadMatches) {
@@ -333,12 +333,12 @@ final class Plans
         $afterStatus = strtolower(trim((string) ($after['status'] ?? '')));
         $afterPending = !empty($after['pending']) || $afterStatus === 'on_hold';
         if (!empty($plan['target_pending'])) {
-            $wantedDuration = \Faoxima\Payments\Fulfillment\Claims::int($plan['target_pending_duration'] ?? 0);
-            $afterDuration = isset($after['pending_duration']) ? \Faoxima\Payments\Fulfillment\Claims::int($after['pending_duration']) : null;
+            $wantedDuration = \SenXify\Payments\Fulfillment\Claims::int($plan['target_pending_duration'] ?? 0);
+            $afterDuration = isset($after['pending_duration']) ? \SenXify\Payments\Fulfillment\Claims::int($after['pending_duration']) : null;
             $checks['time'] = $afterPending && $afterDuration !== null && abs($afterDuration - $wantedDuration) <= RX_PF_EXPIRE_TOLERANCE;
         } else {
-            $targetExpire = \Faoxima\Payments\Fulfillment\Claims::int($plan['expire'] ?? 0);
-            $afterExpire = \Faoxima\Payments\Fulfillment\Claims::int($after['expire'] ?? 0);
+            $targetExpire = \SenXify\Payments\Fulfillment\Claims::int($plan['expire'] ?? 0);
+            $afterExpire = \SenXify\Payments\Fulfillment\Claims::int($after['expire'] ?? 0);
             $checks['time'] = $targetExpire <= 0
                 ? ($afterExpire <= 0 && !$afterPending)
                 : ($afterExpire > 0 && abs($afterExpire - $targetExpire) <= RX_PF_EXPIRE_TOLERANCE);
@@ -356,8 +356,8 @@ final class Plans
     public static function renewalClassify(array $snapshot, array $plan): string
     {
         $jovadPlan = $plan;
-        if (method_exists(\Faoxima\Services\Panels\Drivers\JovadPanel::class, 'jovadpanelVerificationPlan')) {
-            $plan = \Faoxima\Services\Panels\Drivers\JovadPanel::jovadpanelVerificationPlan($snapshot, $plan);
+        if (method_exists(\SenXify\Services\Panels\Drivers\JovadPanel::class, 'jovadpanelVerificationPlan')) {
+            $plan = \SenXify\Services\Panels\Drivers\JovadPanel::jovadpanelVerificationPlan($snapshot, $plan);
         }
         if (empty($snapshot['ok'])) {
             return 'unknown';
@@ -369,18 +369,18 @@ final class Plans
             return 'target';
         }
         $jovadJournal = $snapshot['raw']['jovad_renewal_state'] ?? null;
-        if (is_array($jovadJournal) && method_exists(\Faoxima\Services\Panels\Drivers\JovadPanel::class, 'jovadpanelRenewalSignature')
-            && ($jovadJournal['signature'] ?? '') === \Faoxima\Services\Panels\Drivers\JovadPanel::jovadpanelRenewalSignature($jovadPlan)) {
+        if (is_array($jovadJournal) && method_exists(\SenXify\Services\Panels\Drivers\JovadPanel::class, 'jovadpanelRenewalSignature')
+            && ($jovadJournal['signature'] ?? '') === \SenXify\Services\Panels\Drivers\JovadPanel::jovadpanelRenewalSignature($jovadPlan)) {
             return 'before';
         }
         $limitMatches = function ($value, $wanted) {
-            $value = \Faoxima\Payments\Fulfillment\Claims::int($value);
-            $wanted = \Faoxima\Payments\Fulfillment\Claims::int($wanted);
+            $value = \SenXify\Payments\Fulfillment\Claims::int($value);
+            $wanted = \SenXify\Payments\Fulfillment\Claims::int($wanted);
             return $wanted <= 0 ? $value <= 0 : ($value > 0 && abs($value - $wanted) <= RX_RN_TRAFFIC_TOLERANCE);
         };
         $expireMatches = function ($value, $wanted) {
-            $value = \Faoxima\Payments\Fulfillment\Claims::int($value);
-            $wanted = \Faoxima\Payments\Fulfillment\Claims::int($wanted);
+            $value = \SenXify\Payments\Fulfillment\Claims::int($value);
+            $wanted = \SenXify\Payments\Fulfillment\Claims::int($wanted);
             return ($wanted <= 0 || $value <= 0) ? ($wanted <= 0 && $value <= 0) : abs($value - $wanted) <= RX_PF_EXPIRE_TOLERANCE;
         };
         $afterPending = !empty($snapshot['pending']);

@@ -15,7 +15,7 @@ require_once __DIR__ . '/lib/status_filter.php';
 require_once __DIR__ . '/lib/search_filter.php';
 require_once __DIR__ . '/../function.php';
 
-if (\Faoxima\Admin\Web\Pages\CancelserviceRequest::handle(
+if (\SenXify\Admin\Web\Pages\CancelserviceRequest::handle(
         cur: $cur,
         df: $df,
         flash: $flash,
@@ -78,12 +78,12 @@ unset($adminWebPage);
                 <div class="alert alert-danger" style="margin-bottom:14px;"><?php echo htmlspecialchars($flash['err'], ENT_QUOTES, 'UTF-8'); ?></div>
             <?php endif; ?>
 
-            <?php echo \Faoxima\Admin\Web\Support\BulkDelete::fx_bulk_delete_flash_html(); ?>
+            <?php echo \SenXify\Admin\Web\Support\BulkDelete::fx_bulk_delete_flash_html(); ?>
 
-            <?php echo \Faoxima\Admin\Web\Support\BulkDelete::fx_filter_delete_flash_html(); ?>
+            <?php echo \SenXify\Admin\Web\Support\BulkDelete::fx_filter_delete_flash_html(); ?>
 
             <div class="invoice-overview">
-                <div class="invoice-overview__main"><span class="invoice-overview__icon" aria-hidden="true"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('list', 'svg-icon'); ?></span><div><span><?php echo $reqFilterActive ? 'درخواست‌های مطابق فیلتر' : 'کل درخواست‌های فهرست'; ?></span><strong><?php echo strtr(number_format($reqTotal), ['0'=>'۰','1'=>'۱','2'=>'۲','3'=>'۳','4'=>'۴','5'=>'۵','6'=>'۶','7'=>'۷','8'=>'۸','9'=>'۹']); ?><small>درخواست</small></strong></div></div>
+                <div class="invoice-overview__main"><span class="invoice-overview__icon" aria-hidden="true"><?php echo \SenXify\Admin\Web\Support\Icons::icon('list', 'svg-icon'); ?></span><div><span><?php echo $reqFilterActive ? 'درخواست‌های مطابق فیلتر' : 'کل درخواست‌های فهرست'; ?></span><strong><?php echo strtr(number_format($reqTotal), ['0'=>'۰','1'=>'۱','2'=>'۲','3'=>'۳','4'=>'۴','5'=>'۵','6'=>'۶','7'=>'۷','8'=>'۸','9'=>'۹']); ?><small>درخواست</small></strong></div></div>
                 <div class="invoice-overview__detail"><span>وضعیت انتخاب‌شده</span><b><?php echo htmlspecialchars($reqStatusActive ? $reqStatusOptions[$reqStatus] : 'همهٔ وضعیت‌ها', ENT_QUOTES, 'UTF-8'); ?></b></div>
                 <div class="invoice-overview__detail"><span>بازهٔ نمایش</span><b><?php echo htmlspecialchars($df['active'] ? $df['label'] : 'تمام تاریخ‌ها', ENT_QUOTES, 'UTF-8'); ?></b></div>
                 <?php if ($reqFilterActive): ?><a href="cancelService.php" class="btn btn-outline btn-sm invoice-reset">پاک‌کردن فیلترها</a><?php endif; ?>
@@ -91,17 +91,17 @@ unset($adminWebPage);
 
             <details class="wrapper fx-page-list fx-filter-drawer fx-page-requests">
                 <summary class="fx-filter-drawer__summary">
-                    <span class="fx-filter-drawer__icon" aria-hidden="true"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('filter', 'svg-icon'); ?></span>
+                    <span class="fx-filter-drawer__icon" aria-hidden="true"><?php echo \SenXify\Admin\Web\Support\Icons::icon('filter', 'svg-icon'); ?></span>
                     <span class="fx-filter-drawer__text"><strong>جستجو و فیلترها</strong><small>جستجو، وضعیت و بازهٔ زمانی</small></span>
                     <span class="fx-filter-drawer__action"><span class="fx-filter-drawer__show">نمایش فیلترها</span><span class="fx-filter-drawer__hide">بستن فیلترها</span></span>
-                    <span class="fx-filter-drawer__chevron" aria-hidden="true"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('chevron-down', 'svg-icon'); ?></span>
+                    <span class="fx-filter-drawer__chevron" aria-hidden="true"><?php echo \SenXify\Admin\Web\Support\Icons::icon('chevron-down', 'svg-icon'); ?></span>
                 </summary>
-            <?php echo \Faoxima\Admin\Web\Support\SearchFilter::fx_search_ui('cancelService.php', $reqQ, array_merge(['status' => $reqStatus !== '' ? $reqStatus : null], $reqDateKeep), 'جستجو در آیدی کاربر، شناسه سفارش یا کد پیگیری…'); ?>
+            <?php echo \SenXify\Admin\Web\Support\SearchFilter::fx_search_ui('cancelService.php', $reqQ, array_merge(['status' => $reqStatus !== '' ? $reqStatus : null], $reqDateKeep), 'جستجو در آیدی کاربر، شناسه سفارش یا کد پیگیری…'); ?>
 
-            <?php echo \Faoxima\Admin\Web\Support\StatusFilter::fx_status_filter_ui('cancelService.php', $reqStatusOptions, $reqStatus, array_merge(['q' => $reqQ !== '' ? $reqQ : null], $reqDateKeep)); ?>
+            <?php echo \SenXify\Admin\Web\Support\StatusFilter::fx_status_filter_ui('cancelService.php', $reqStatusOptions, $reqStatus, array_merge(['q' => $reqQ !== '' ? $reqQ : null], $reqDateKeep)); ?>
 
-            <?php $fxFd = \Faoxima\Admin\Web\Support\BulkDelete::fx_filter_delete_parts('cancelService.php', $reqFilterParams, $reqFilterActive ? $reqFilterDeletable : 0, $reqFilterCriteria, '', $reqFilterNote); ?>
-            <?php echo \Faoxima\Admin\Web\Support\DateFilter::fx_date_filter_ui('cancelService.php', '', ['q' => $reqQ !== '' ? $reqQ : null, 'status' => $reqStatus !== '' ? $reqStatus : null], '', $fxFd['button'], $fxFd['form'], true); ?>
+            <?php $fxFd = \SenXify\Admin\Web\Support\BulkDelete::fx_filter_delete_parts('cancelService.php', $reqFilterParams, $reqFilterActive ? $reqFilterDeletable : 0, $reqFilterCriteria, '', $reqFilterNote); ?>
+            <?php echo \SenXify\Admin\Web\Support\DateFilter::fx_date_filter_ui('cancelService.php', '', ['q' => $reqQ !== '' ? $reqQ : null, 'status' => $reqStatus !== '' ? $reqStatus : null], '', $fxFd['button'], $fxFd['form'], true); ?>
             </details>
 
             <div class="card invoice-results">
@@ -112,7 +112,7 @@ unset($adminWebPage);
                     <table id="requestsTable" class="display app-table app-table--summary" style="width:100%">
                         <thead>
                             <tr>
-                                <th><input type="checkbox" id="check-all" onclick="faoximaToggleAll(this)"></th>
+                                <th><input type="checkbox" id="check-all" onclick="senxifyToggleAll(this)"></th>
                                 <th>شناسه</th>
                                 <th>نوع درخواست</th>
                                 <th>منبع</th>
@@ -151,7 +151,7 @@ unset($adminWebPage);
                                 <td data-label="عملیات" class="cell-actions">
                                     <?php if ($row['del'] !== ''): ?>
                                         <a href="<?php echo htmlspecialchars($row['del'], ENT_QUOTES, 'UTF-8'); ?>" class="btn btn-sm btn-soft-danger" onclick="return confirm('این درخواست حذف شود؟')">
-                                            <?php echo \Faoxima\Admin\Web\Support\Icons::icon('trash', 'svg-icon'); ?> حذف
+                                            <?php echo \SenXify\Admin\Web\Support\Icons::icon('trash', 'svg-icon'); ?> حذف
                                         </a>
                                     <?php else: ?>
                                         <span style="color:var(--text-muted); font-size:11px;">—</span>
@@ -166,16 +166,16 @@ unset($adminWebPage);
                     foreach (['dpreset', 'ddays', 'dfrom', 'dto', 'status'] as $dk) {
                         if (isset($_GET[$dk]) && $_GET[$dk] !== '') $reqKeep[$dk] = $_GET[$dk];
                     }
-                    echo \Faoxima\Admin\Web\Support\Pagination::fx_pager_html($reqPage, $reqPages, $reqTotal, count($rows), 'cancelService.php', $reqKeep);
+                    echo \SenXify\Admin\Web\Support\Pagination::fx_pager_html($reqPage, $reqPages, $reqTotal, count($rows), 'cancelService.php', $reqKeep);
                     ?>
                 </div>
                 <div style="padding:12px 0;">
                     <button type="submit" class="btn btn-soft-danger btn-sm js-bulk-delete-btn" style="display:none;" onclick="return confirm('آیا از حذف درخواست‌های انتخاب‌شده مطمئن هستید؟')">
-                        <?php echo \Faoxima\Admin\Web\Support\Icons::icon('trash', 'svg-icon'); ?> حذف انتخاب‌شده‌ها
+                        <?php echo \SenXify\Admin\Web\Support\Icons::icon('trash', 'svg-icon'); ?> حذف انتخاب‌شده‌ها
                     </button>
                 </div>
                 <div class="page-head__sub" style="margin-top:12px;">
-                    <?php echo \Faoxima\Admin\Web\Support\Icons::icon('lightbulb','svg-icon svg-sm'); ?> تأیید/رد نهاییِ پرداخت‌ها و افزایش/کاهش موجودی همچنان از داخل ربات انجام می‌شود (تا حساب‌داری دوبار اعمال نشود)؛ این صفحه همه‌ی درخواست‌ها را برای مشاهده، جست‌وجو و فیلتر یک‌جا نمایش می‌دهد.
+                    <?php echo \SenXify\Admin\Web\Support\Icons::icon('lightbulb','svg-icon svg-sm'); ?> تأیید/رد نهاییِ پرداخت‌ها و افزایش/کاهش موجودی همچنان از داخل ربات انجام می‌شود (تا حساب‌داری دوبار اعمال نشود)؛ این صفحه همه‌ی درخواست‌ها را برای مشاهده، جست‌وجو و فیلتر یک‌جا نمایش می‌دهد.
                 </div>
                 </form>
             </div>
@@ -185,7 +185,7 @@ unset($adminWebPage);
 </section>
 <script src="js/bulk-select.js?v=fx2"></script>
 <script>
-  function faoximaToggleAll(master, formId) {
+  function senxifyToggleAll(master, formId) {
     var scope = formId ? document.getElementById(formId) : document;
     scope.querySelectorAll('input[name="ids[]"]:not(:disabled)').forEach(function(cb) {
       if (cb.checked === master.checked) return;

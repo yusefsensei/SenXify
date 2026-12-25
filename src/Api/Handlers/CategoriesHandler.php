@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Faoxima\Api\Handlers;
+namespace SenXify\Api\Handlers;
 
-final class CategoriesHandler extends \Faoxima\Api\Handlers\BaseHandler
+final class CategoriesHandler extends \SenXify\Api\Handlers\BaseHandler
 {
     public function handle(): void
     {
@@ -12,22 +12,22 @@ final class CategoriesHandler extends \Faoxima\Api\Handlers\BaseHandler
 
         $codePanel = $this->resolveCountryId();
         if ($codePanel === '') {
-            \Faoxima\Api\Runtime\Response::badRequest('country_id is required');
+            \SenXify\Api\Runtime\Response::badRequest('country_id is required');
         }
         $panel = $this->loadPanelByCode($codePanel);
-        if (\Faoxima\Services\Panels\Drivers\JovadPanel::jovadMiniAppReject($panel)) {
+        if (\SenXify\Services\Panels\Drivers\JovadPanel::jovadMiniAppReject($panel)) {
             return;
         }
-        if (!\Faoxima\Services\Panels\PanelFeatures::panel_feature_enabled($panel, 'categorygeneral')) {
-            \Faoxima\Api\Runtime\Response::ok([]);
+        if (!\SenXify\Services\Panels\PanelFeatures::panel_feature_enabled($panel, 'categorygeneral')) {
+            \SenXify\Api\Runtime\Response::ok([]);
         }
 
-        $allCategories = \Faoxima\Api\Runtime\Db::fetchAll('SELECT * FROM category ORDER BY (position = 0) ASC, position ASC, id ASC');
+        $allCategories = \SenXify\Api\Runtime\Db::fetchAll('SELECT * FROM category ORDER BY (position = 0) ASC, position ASC, id ASC');
 
         $userAgent = $this->user['agent'] ?? 'f';
         $list = [];
         foreach ($allCategories as $cat) {
-            $count = (int) \Faoxima\Api\Runtime\Db::fetchScalar(
+            $count = (int) \SenXify\Api\Runtime\Db::fetchScalar(
                 "SELECT COUNT(*) FROM product
                   WHERE (FIND_IN_SET(:location, Location) > 0 OR Location = '/all')
                     AND FIND_IN_SET(:category, category) > 0
@@ -46,7 +46,7 @@ final class CategoriesHandler extends \Faoxima\Api\Handlers\BaseHandler
             ];
         }
 
-        \Faoxima\Api\Runtime\Response::ok($list);
+        \SenXify\Api\Runtime\Response::ok($list);
     }
 }
 

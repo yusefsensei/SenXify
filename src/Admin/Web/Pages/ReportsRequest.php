@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Web\Pages;
+namespace SenXify\Admin\Web\Pages;
 
 /**
  * Handler stage. Inherited by value: $pdo.
@@ -40,7 +40,7 @@ final class ReportsRequest
             exit;
         }
 
-        $result = \Faoxima\Admin\Web\Support\Csrf::fx_admin_find_by_username($pdo, $sessionUser);
+        $result = \SenXify\Admin\Web\Support\Csrf::fx_admin_find_by_username($pdo, $sessionUser);
 
         if (!$result) {
             $_SESSION = [];
@@ -51,7 +51,7 @@ final class ReportsRequest
 
 
 
-        $reportData = \Faoxima\Admin\Web\Pages\ReportsRequestHelpers::fx_admin_report_data($pdo);
+        $reportData = \SenXify\Admin\Web\Pages\ReportsRequestHelpers::fx_admin_report_data($pdo);
         [
             'incomeToday' => $incomeToday,
             'totalIncome' => $totalIncome,

@@ -1,12 +1,12 @@
 <?php
 
-namespace Faoxima\Admin\Web\Support;
+namespace SenXify\Admin\Web\Support;
 
 use PDO;
 
 final class Schema
 {
-    public static function faoxima_schema_table_exists(PDO $pdo, string $table): bool {
+    public static function senxify_schema_table_exists(PDO $pdo, string $table): bool {
     try {
         $stmt = $pdo->prepare(
             "SELECT 1 FROM INFORMATION_SCHEMA.TABLES
@@ -20,7 +20,7 @@ final class Schema
     }
 }
 
-    public static function faoxima_schema_column_exists(PDO $pdo, string $table, string $column): bool {
+    public static function senxify_schema_column_exists(PDO $pdo, string $table, string $column): bool {
     try {
         $stmt = $pdo->prepare(
             "SELECT 1 FROM INFORMATION_SCHEMA.COLUMNS
@@ -36,12 +36,12 @@ final class Schema
     }
 }
 
-    public static function faoxima_schema_ensure_column(PDO $pdo, string $table, string $column, string $definition): void {
-    if (!self::faoxima_schema_table_exists($pdo, $table)) {
+    public static function senxify_schema_ensure_column(PDO $pdo, string $table, string $column, string $definition): void {
+    if (!self::senxify_schema_table_exists($pdo, $table)) {
 
         return;
     }
-    if (self::faoxima_schema_column_exists($pdo, $table, $column)) {
+    if (self::senxify_schema_column_exists($pdo, $table, $column)) {
         return;
     }
     try {
@@ -57,29 +57,29 @@ final class Schema
     }
 }
 
-    public static function faoxima_schema_ready(PDO $pdo): void {
-    if (!empty($_SESSION['__faoxima_schema_ok'])) {
+    public static function senxify_schema_ready(PDO $pdo): void {
+    if (!empty($_SESSION['__senxify_schema_ok'])) {
         return;
     }
 
 
-    self::faoxima_schema_ensure_column($pdo, 'admin', 'ad_modal_hidden_until', 'INT(11) NULL DEFAULT 0');
+    self::senxify_schema_ensure_column($pdo, 'admin', 'ad_modal_hidden_until', 'INT(11) NULL DEFAULT 0');
 
-    self::faoxima_schema_ensure_column(
+    self::senxify_schema_ensure_column(
         $pdo, 'marzban_panel', 'national_net_status',
         "VARCHAR(50) NOT NULL DEFAULT 'off_national_net'"
     );
-    self::faoxima_schema_ensure_column(
+    self::senxify_schema_ensure_column(
         $pdo, 'marzban_panel', 'stock_source_panel',
         "VARCHAR(191) NULL"
     );
-    self::faoxima_schema_ensure_column(
+    self::senxify_schema_ensure_column(
         $pdo, 'setting', 'redis_enabled',
         "VARCHAR(20) NOT NULL DEFAULT '0'"
     );
 
 
-    if (!self::faoxima_schema_table_exists($pdo, 'crypto_wallets')) {
+    if (!self::senxify_schema_table_exists($pdo, 'crypto_wallets')) {
         try {
             $pdo->exec("CREATE TABLE IF NOT EXISTS crypto_wallets (
                 id INT(6) UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -112,13 +112,13 @@ final class Schema
             error_log('[schema] crypto_wallets: ' . $e->getMessage());
         }
     }
-    self::faoxima_schema_ensure_column(
+    self::senxify_schema_ensure_column(
         $pdo, 'crypto_wallets', 'verification_mode',
         "ENUM('automated','manual') NOT NULL DEFAULT 'automated'"
     );
 
 
-    if (!self::faoxima_schema_table_exists($pdo, 'app')) {
+    if (!self::senxify_schema_table_exists($pdo, 'app')) {
         try {
             $pdo->exec("CREATE TABLE IF NOT EXISTS app (
                 id INT(6) UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -131,7 +131,7 @@ final class Schema
     }
 
 
-    if (!self::faoxima_schema_table_exists($pdo, 'shopSetting')) {
+    if (!self::senxify_schema_table_exists($pdo, 'shopSetting')) {
         try {
             $pdo->exec("CREATE TABLE IF NOT EXISTS shopSetting (
                 Namevalue VARCHAR(500) PRIMARY KEY NOT NULL,
@@ -165,7 +165,7 @@ final class Schema
 
 
     try {
-        if (self::faoxima_schema_table_exists($pdo, 'shopSetting') && self::faoxima_schema_table_exists($pdo, 'PaySetting')) {
+        if (self::senxify_schema_table_exists($pdo, 'shopSetting') && self::senxify_schema_table_exists($pdo, 'PaySetting')) {
             $migStmt = $pdo->prepare("SELECT value FROM shopSetting WHERE Namevalue = 'senxify_wallet_limits_v110' LIMIT 1");
             $migStmt->execute();
             if ((string)$migStmt->fetchColumn() !== '1') {
@@ -196,6 +196,6 @@ final class Schema
         error_log('[schema] senxify_wallet_limits_v110: ' . $e->getMessage());
     }
 
-    $_SESSION['__faoxima_schema_ok'] = true;
+    $_SESSION['__senxify_schema_ok'] = true;
 }
 }

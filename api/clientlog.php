@@ -2,4 +2,4 @@
 
 require_once dirname(__DIR__) . '/src/bootstrap.php';
 
-return \Faoxima\Api\Endpoints\Clientlog::handle();
+return \SenXify\Api\Endpoints\Clientlog::handle();

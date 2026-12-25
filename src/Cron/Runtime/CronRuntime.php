@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Cron\Runtime;
+namespace SenXify\Cron\Runtime;
 
 use PDO;
 
@@ -39,7 +39,7 @@ final class CronRuntime
         static $deadline = null;
         if ($deadline === null || $seconds !== null) {
             if ($seconds === null) {
-                $p = method_exists(\Faoxima\Cron\Runtime\CronBatches::class, 'rx_cron_read_profile') ? \Faoxima\Cron\Runtime\CronBatches::rx_cron_read_profile() : [];
+                $p = method_exists(\SenXify\Cron\Runtime\CronBatches::class, 'rx_cron_read_profile') ? \SenXify\Cron\Runtime\CronBatches::rx_cron_read_profile() : [];
                 $seconds = (int) ($p['cron_time_budget'] ?? 22);
             }
             $seconds  = max(5, min(280, (int) $seconds));
@@ -50,8 +50,8 @@ final class CronRuntime
 
     public static function rx_cron_time_up(): bool
     {
-        if (method_exists(\Faoxima\Cron\Runtime\TaskState::class, 'rx_cron_task_heartbeat')) {
-            \Faoxima\Cron\Runtime\TaskState::rx_cron_task_heartbeat();
+        if (method_exists(\SenXify\Cron\Runtime\TaskState::class, 'rx_cron_task_heartbeat')) {
+            \SenXify\Cron\Runtime\TaskState::rx_cron_task_heartbeat();
         }
         return microtime(true) >= self::rx_cron_deadline();
     }
@@ -73,7 +73,7 @@ final class CronRuntime
         static $reported = false;
         try {
             if ($budget === null) {
-                $p = method_exists(\Faoxima\Cron\Runtime\CronBatches::class, 'rx_cron_read_profile') ? \Faoxima\Cron\Runtime\CronBatches::rx_cron_read_profile() : [];
+                $p = method_exists(\SenXify\Cron\Runtime\CronBatches::class, 'rx_cron_read_profile') ? \SenXify\Cron\Runtime\CronBatches::rx_cron_read_profile() : [];
                 $budget = (int) ($p['cron_db_budget'] ?? 6);
             }
             $budget = max(1, min(64, (int) $budget));
@@ -240,39 +240,39 @@ final class CronRuntime
             });
         }
 
-        if (method_exists(\Faoxima\Cron\Runtime\TaskState::class, 'rx_cron_task_attach')) {
-            \Faoxima\Cron\Runtime\TaskState::rx_cron_task_attach($jobName, $maxAgeSeconds);
+        if (method_exists(\SenXify\Cron\Runtime\TaskState::class, 'rx_cron_task_attach')) {
+            \SenXify\Cron\Runtime\TaskState::rx_cron_task_attach($jobName, $maxAgeSeconds);
         }
 
-        if ($useDbSlot && method_exists(\Faoxima\Cron\Runtime\CronRuntime::class, 'rx_cron_db_slot') && !self::rx_cron_db_slot()) {
-            if (method_exists(\Faoxima\Cron\Runtime\TaskState::class, 'rx_cron_task_defer')) {
-                \Faoxima\Cron\Runtime\TaskState::rx_cron_task_defer('db_slot_unavailable', 45);
-            } elseif (method_exists(\Faoxima\Cron\Runtime\TaskState::class, 'rx_cron_task_defer_request')) {
-                \Faoxima\Cron\Runtime\TaskState::rx_cron_task_defer_request('db_slot_unavailable', 45);
+        if ($useDbSlot && method_exists(\SenXify\Cron\Runtime\CronRuntime::class, 'rx_cron_db_slot') && !self::rx_cron_db_slot()) {
+            if (method_exists(\SenXify\Cron\Runtime\TaskState::class, 'rx_cron_task_defer')) {
+                \SenXify\Cron\Runtime\TaskState::rx_cron_task_defer('db_slot_unavailable', 45);
+            } elseif (method_exists(\SenXify\Cron\Runtime\TaskState::class, 'rx_cron_task_defer_request')) {
+                \SenXify\Cron\Runtime\TaskState::rx_cron_task_defer_request('db_slot_unavailable', 45);
             }
             exit;
         }
 
-        if (method_exists(\Faoxima\Core\Cache\RedisCache::class, 'rx_redis_is_active') && \Faoxima\Core\Cache\RedisCache::rx_redis_is_active()) {
-            $rxRedisLockKey = 'faoxima:cronlock:' . $rxLockName;
+        if (method_exists(\SenXify\Core\Cache\RedisCache::class, 'rx_redis_is_active') && \SenXify\Core\Cache\RedisCache::rx_redis_is_active()) {
+            $rxRedisLockKey = 'senxify:cronlock:' . $rxLockName;
             $rxRedisLockToken = uniqid('', true);
-            $rxRedisLockResult = \Faoxima\Core\Cache\RedisCache::rx_redis_set_nx($rxRedisLockKey, $rxRedisLockToken, $maxAgeSeconds * 1000);
+            $rxRedisLockResult = \SenXify\Core\Cache\RedisCache::rx_redis_set_nx($rxRedisLockKey, $rxRedisLockToken, $maxAgeSeconds * 1000);
             if ($rxRedisLockResult === false) {
-                if (method_exists(\Faoxima\Cron\Runtime\TaskState::class, 'rx_cron_task_defer')) {
-                    \Faoxima\Cron\Runtime\TaskState::rx_cron_task_defer('redis_lock_busy', 60);
-                } elseif (method_exists(\Faoxima\Cron\Runtime\TaskState::class, 'rx_cron_task_defer_request')) {
-                    \Faoxima\Cron\Runtime\TaskState::rx_cron_task_defer_request('redis_lock_busy', 60);
+                if (method_exists(\SenXify\Cron\Runtime\TaskState::class, 'rx_cron_task_defer')) {
+                    \SenXify\Cron\Runtime\TaskState::rx_cron_task_defer('redis_lock_busy', 60);
+                } elseif (method_exists(\SenXify\Cron\Runtime\TaskState::class, 'rx_cron_task_defer_request')) {
+                    \SenXify\Cron\Runtime\TaskState::rx_cron_task_defer_request('redis_lock_busy', 60);
                 }
                 exit;
             }
             if ($rxRedisLockResult === true) {
                 register_shutdown_function(static function () use ($rxRedisLockKey, $rxRedisLockToken) {
-                    \Faoxima\Core\Cache\RedisCache::rx_redis_release_lock($rxRedisLockKey, $rxRedisLockToken);
+                    \SenXify\Core\Cache\RedisCache::rx_redis_release_lock($rxRedisLockKey, $rxRedisLockToken);
                 });
             }
         }
 
-        if (method_exists(\Faoxima\Cron\Runtime\CronRuntime::class, 'rx_cron_deadline')) {
+        if (method_exists(\SenXify\Cron\Runtime\CronRuntime::class, 'rx_cron_deadline')) {
             self::rx_cron_deadline();
         }
     }
@@ -294,8 +294,8 @@ final class CronRuntime
                      . ' — skipping this run (upload the file to fix).';
                 @error_log($msg);
                 @file_put_contents(self::rx_cron_runtime_dir() . '/_missing_files.log', $msg . PHP_EOL, FILE_APPEND);
-                if (method_exists(\Faoxima\Cron\Runtime\TaskState::class, 'rx_cron_task_defer')) {
-                    \Faoxima\Cron\Runtime\TaskState::rx_cron_task_defer('missing_required_file', 300);
+                if (method_exists(\SenXify\Cron\Runtime\TaskState::class, 'rx_cron_task_defer')) {
+                    \SenXify\Cron\Runtime\TaskState::rx_cron_task_defer('missing_required_file', 300);
                 }
                 return false;
             }
@@ -365,15 +365,15 @@ final class CronRuntime
                 @file_put_contents(self::rx_cron_runtime_dir() . '/_db_unavailable.log', $msg . PHP_EOL, FILE_APPEND);
                 @touch($marker);
             }
-            if (method_exists(\Faoxima\Cron\Runtime\TaskState::class, 'rx_cron_task_defer')) {
-                \Faoxima\Cron\Runtime\TaskState::rx_cron_task_defer('db_unavailable', 120);
+            if (method_exists(\SenXify\Cron\Runtime\TaskState::class, 'rx_cron_task_defer')) {
+                \SenXify\Cron\Runtime\TaskState::rx_cron_task_defer('db_unavailable', 120);
             }
             return false;
         }
 
         if (!self::rx_cron_tables_ready($jobName)) {
-            if (method_exists(\Faoxima\Cron\Runtime\TaskState::class, 'rx_cron_task_defer')) {
-                \Faoxima\Cron\Runtime\TaskState::rx_cron_task_defer('db_tables_unavailable', 120);
+            if (method_exists(\SenXify\Cron\Runtime\TaskState::class, 'rx_cron_task_defer')) {
+                \SenXify\Cron\Runtime\TaskState::rx_cron_task_defer('db_tables_unavailable', 120);
             }
             return false;
         }
@@ -386,8 +386,8 @@ final class CronRuntime
         if (!self::rx_cron_time_up()) {
             return false;
         }
-        if (method_exists(\Faoxima\Cron\Runtime\TaskState::class, 'rx_cron_task_defer')) {
-            \Faoxima\Cron\Runtime\TaskState::rx_cron_task_defer('time_budget', 60);
+        if (method_exists(\SenXify\Cron\Runtime\TaskState::class, 'rx_cron_task_defer')) {
+            \SenXify\Cron\Runtime\TaskState::rx_cron_task_defer('time_budget', 60);
         }
         return true;
     }

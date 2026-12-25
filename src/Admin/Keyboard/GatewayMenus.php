@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Keyboard;
+namespace SenXify\Admin\Keyboard;
 
 final class GatewayMenus
 {

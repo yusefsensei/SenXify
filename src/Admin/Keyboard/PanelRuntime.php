@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Keyboard;
+namespace SenXify\Admin\Keyboard;
 
 /**
  * Administration keyboard construction: provider, support, payment, gateway and report keyboards the administration stages read.
@@ -114,7 +114,7 @@ final class PanelRuntime
         $tronnowpayments = &$__fxScope['tronnowpayments'];
         $wheelkeyboard = &$__fxScope['wheelkeyboard'];
 
-        \Faoxima\Admin\Keyboard\ProviderPanels::handle(
+        \SenXify\Admin\Keyboard\ProviderPanels::handle(
             optionGuard: $optionGuard,
             optionJovad: $optionJovad,
             optionManualsale: $optionManualsale,
@@ -126,7 +126,7 @@ final class PanelRuntime
             rxFxPricingRow: $rxFxPricingRow ?? null,
             textbotlang: $textbotlang ?? null
         );
-        \Faoxima\Admin\Keyboard\SupportRoleAndReferrals::handle(
+        \SenXify\Admin\Keyboard\SupportRoleAndReferrals::handle(
             adminrule: $adminrule,
             affiliates: $affiliates,
             affiliatesAntiFraud: $affiliatesAntiFraud,
@@ -137,14 +137,14 @@ final class PanelRuntime
             supportoption: $supportoption,
             textbotlang: $textbotlang ?? null
         );
-        [$Methodextend, $keyboardtimereset, $keyboardtypepanel, $keyboardpanelcategory, $keyboardtypepanelpublic, $keyboardtypepanelsubscription] = \Faoxima\Admin\Keyboard\ProviderSettingsMenus::provider($textbotlang);
-        $keyboardagent = \Faoxima\Telegram\Keyboard\CommerceLayouts::agent(
+        [$Methodextend, $keyboardtimereset, $keyboardtypepanel, $keyboardpanelcategory, $keyboardtypepanelpublic, $keyboardtypepanelsubscription] = \SenXify\Admin\Keyboard\ProviderSettingsMenus::provider($textbotlang);
+        $keyboardagent = \SenXify\Telegram\Keyboard\CommerceLayouts::agent(
             $textbotlang['users']['backbtn'],
             $setting['inlinebtnmain'] == 'oninline',
-            \Faoxima\Core\Database\Db::select("marzban_panel", "*", "MethodUsername", "متن دلخواه نماینده + عدد ترتیبی", "count") != 0,
+            \SenXify\Core\Database\Db::select("marzban_panel", "*", "MethodUsername", "متن دلخواه نماینده + عدد ترتیبی", "count") != 0,
         );
 
-        \Faoxima\Admin\Keyboard\ProviderPaymentAndSupport::handle(
+        \SenXify\Admin\Keyboard\ProviderPaymentAndSupport::handle(
             button: $button,
             configedit: $configedit,
             departemanslist: $departemanslist,
@@ -161,7 +161,7 @@ final class PanelRuntime
             textbotlang: $textbotlang ?? null,
             tronnowpayments: $tronnowpayments
         );
-        \Faoxima\Telegram\Keyboard\TicketDepartments::handle(
+        \SenXify\Telegram\Keyboard\TicketDepartments::handle(
             list_departman: $list_departman,
             pdo: $pdo ?? null,
             result: $result,
@@ -169,7 +169,7 @@ final class PanelRuntime
             table_exists: $table_exists ?? null,
             textbotlang: $textbotlang ?? null
         );
-        \Faoxima\Admin\Keyboard\ActivationAndPrizes::handle(
+        \SenXify\Admin\Keyboard\ActivationAndPrizes::handle(
             lottery: $lottery,
             option_remnawave: $option_remnawave,
             rxAdminPanelBtn: $rxAdminPanelBtn ?? null,
@@ -198,12 +198,12 @@ final class PanelRuntime
         $nowpayment_setting_keyboard = &$__fxScope['nowpayment_setting_keyboard'];
         $textbotlang = &$__fxScope['textbotlang'];
 
-        \Faoxima\Admin\Keyboard\SharedCatalogLookup::handle();
-        [$Startelegram, $keyboardchangelimit, $nowpayment_setting_keyboard, $autoconfirm_advanced_keyboard, $Exception_auto_cart_keyboard, $Trust_auto_cart_keyboard] = \Faoxima\Admin\Keyboard\GatewayMenus::build($textbotlang);
-        \Faoxima\Telegram\Keyboard\PurchaseButton::handle(
+        \SenXify\Admin\Keyboard\SharedCatalogLookup::handle();
+        [$Startelegram, $keyboardchangelimit, $nowpayment_setting_keyboard, $autoconfirm_advanced_keyboard, $Exception_auto_cart_keyboard, $Trust_auto_cart_keyboard] = \SenXify\Admin\Keyboard\GatewayMenus::build($textbotlang);
+        \SenXify\Telegram\Keyboard\PurchaseButton::handle(
             keyboard_buy: $keyboard_buy
         );
-        $keyboard_stat = \Faoxima\Admin\Keyboard\GatewayMenus::reports();
-        [$Startelegram, $keyboardchangelimit, $nowpayment_setting_keyboard, $autoconfirm_advanced_keyboard, $Exception_auto_cart_keyboard, $Trust_auto_cart_keyboard] = \Faoxima\Admin\Keyboard\GatewayMenus::finalize([$Startelegram, $keyboardchangelimit, $nowpayment_setting_keyboard, $autoconfirm_advanced_keyboard, $Exception_auto_cart_keyboard, $Trust_auto_cart_keyboard]);
+        $keyboard_stat = \SenXify\Admin\Keyboard\GatewayMenus::reports();
+        [$Startelegram, $keyboardchangelimit, $nowpayment_setting_keyboard, $autoconfirm_advanced_keyboard, $Exception_auto_cart_keyboard, $Trust_auto_cart_keyboard] = \SenXify\Admin\Keyboard\GatewayMenus::finalize([$Startelegram, $keyboardchangelimit, $nowpayment_setting_keyboard, $autoconfirm_advanced_keyboard, $Exception_auto_cart_keyboard, $Trust_auto_cart_keyboard]);
     }
 }

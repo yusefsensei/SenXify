@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-if (!defined('FAOXIMA_SKIP_BOTAPI_ROUTER')) {
-    define('FAOXIMA_SKIP_BOTAPI_ROUTER', true);
+if (!defined('SENXIFY_SKIP_BOTAPI_ROUTER')) {
+    define('SENXIFY_SKIP_BOTAPI_ROUTER', true);
 }
 
 ob_start();
@@ -25,14 +25,14 @@ register_shutdown_function(static function () {
     $err = error_get_last();
     $fatal = [E_ERROR, E_PARSE, E_COMPILE_ERROR, E_CORE_ERROR, E_USER_ERROR];
     if (is_array($err) && in_array($err['type'], $fatal, true)) {
-        \Faoxima\Api\Runtime\EndpointSupport::__verify_emit(500, [
+        \SenXify\Api\Runtime\EndpointSupport::__verify_emit(500, [
             'status' => false,
             'msg'    => 'PHP fatal: ' . $err['message'],
             'token'  => null,
         ]);
         return;
     }
-    \Faoxima\Api\Runtime\EndpointSupport::__verify_emit(500, [
+    \SenXify\Api\Runtime\EndpointSupport::__verify_emit(500, [
         'status' => false,
         'msg'    => 'phone.php finished without emitting a response',
         'token'  => null,
@@ -47,15 +47,15 @@ try {
     }
     ob_start();
 
-    \Faoxima\Api\Handlers\PhoneVerifyHandler::run();
+    \SenXify\Api\Handlers\PhoneVerifyHandler::run();
 
-    \Faoxima\Api\Runtime\EndpointSupport::__verify_emit(500, [
+    \SenXify\Api\Runtime\EndpointSupport::__verify_emit(500, [
         'status' => false,
         'msg'    => 'PhoneVerifyHandler::run returned without responding',
         'token'  => null,
     ]);
 } catch (Throwable $e) {
-    \Faoxima\Api\Runtime\EndpointSupport::__verify_emit(500, [
+    \SenXify\Api\Runtime\EndpointSupport::__verify_emit(500, [
         'status' => false,
         'msg'    => 'phone.php exception: ' . $e->getMessage(),
         'detail' => basename($e->getFile()) . ':' . $e->getLine(),

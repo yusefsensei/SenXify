@@ -67,7 +67,7 @@
         var seen = [];
         function collect(ctx) {
             if (!ctx || !ctx.querySelectorAll) return;
-            var found = ctx.querySelectorAll('input[type="checkbox"][id^="check-all"], input[type="checkbox"][onclick*="faoximaToggleAll"]');
+            var found = ctx.querySelectorAll('input[type="checkbox"][id^="check-all"], input[type="checkbox"][onclick*="senxifyToggleAll"]');
             for (var i = 0; i < found.length; i++) {
                 if (seen.indexOf(found[i]) === -1) seen.push(found[i]);
             }

@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Faoxima\Cron\Broadcast;
+namespace SenXify\Cron\Broadcast;
 
-use Faoxima\Admin\Broadcast\BroadcastQueue;
-use Faoxima\Core\Database\Db;
-use Faoxima\Cron\Runtime\TaskQueue;
-use Faoxima\Cron\Runtime\TaskState;
+use SenXify\Admin\Broadcast\BroadcastQueue;
+use SenXify\Core\Database\Db;
+use SenXify\Cron\Runtime\TaskQueue;
+use SenXify\Cron\Runtime\TaskState;
 use PDO;
 use Throwable;
 

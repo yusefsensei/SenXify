@@ -1,9 +1,9 @@
 <?php
 
-namespace Faoxima\Cron\Services;
+namespace SenXify\Cron\Services;
 
-use Faoxima\Core\Database\Db;
-use Faoxima\Services\Panels\Drivers\Remnawave;
+use SenXify\Core\Database\Db;
+use SenXify\Services\Panels\Drivers\Remnawave;
 use PDO;
 use Throwable;
 

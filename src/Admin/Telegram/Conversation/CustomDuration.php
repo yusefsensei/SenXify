@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Telegram\Conversation;
+namespace SenXify\Admin\Telegram\Conversation;
 
 use InvalidArgumentException;
 use PDO;
@@ -21,10 +21,10 @@ final class CustomDuration
             return true;
         }
         $state = json_decode((string)($user['Processing_value_tow'] ?? ''), true);
-        $panelName = \Faoxima\Orders\Catalog\Products::nmResolvePanelNameForUser($user);
-        $panel = $panelName !== '' ? \Faoxima\Core\Database\Db::select('marzban_panel', '*', 'name_panel', $panelName, 'select', ['cache' => false]) : null;
+        $panelName = \SenXify\Orders\Catalog\Products::nmResolvePanelNameForUser($user);
+        $panel = $panelName !== '' ? \SenXify\Core\Database\Db::select('marzban_panel', '*', 'name_panel', $panelName, 'select', ['cache' => false]) : null;
         if (!is_array($panel) || empty($panel['code_panel'])) {
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, '❌ پنل انتخاب نشده است.', json_encode(['inline_keyboard' => [[['text' => 'بازگشت', 'callback_data' => 'backadmin']]]]), 'HTML');
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, '❌ پنل انتخاب نشده است.', json_encode(['inline_keyboard' => [[['text' => 'بازگشت', 'callback_data' => 'backadmin']]]]), 'HTML');
             return true;
         }
         if ($entry) {
@@ -65,9 +65,9 @@ final class CustomDuration
         $groups = $group === 'all' ? ['f', 'n', 'n2'] : [$group];
         $map = json_decode((string)($panel['custom_duration_pricing'] ?? ''), true) ?: [];
         if ($action === 'back') {
-            \Faoxima\Telegram\Navigation\Steps::step('PanelMenu', $from_id);
-            \Faoxima\Core\Database\Db::update('user', 'Processing_value_tow', '', 'id', $from_id);
-            \Faoxima\Services\Panels\PanelSetup::outtypepanel($panel['type'], 'مدیریت پنل');
+            \SenXify\Telegram\Navigation\Steps::step('PanelMenu', $from_id);
+            \SenXify\Core\Database\Db::update('user', 'Processing_value_tow', '', 'id', $from_id);
+            \SenXify\Services\Panels\PanelSetup::outtypepanel($panel['type'], 'مدیریت پنل');
             return true;
         }
         if ($action === 'groups') {
@@ -95,7 +95,7 @@ final class CustomDuration
                 return true;
             }
             if ($input) {
-                $value = \Faoxima\Orders\Pricing\ExchangePricing::fxNormalizeAmount($text);
+                $value = \SenXify\Orders\Pricing\ExchangePricing::fxNormalizeAmount($text);
                 $kind = $state['input'] ?? '';
                 if ($value === null || (in_array($kind, ['daily', 'price'], true) ? $value < 0 : $value <= 0) || $value != floor($value) || $value > 1000000000 || ($kind === 'days' && $value > 36500)) {
                     $message = in_array($kind, ['daily', 'price'], true) ? '❌ قیمت باید عدد صحیح صفر یا بزرگ‌تر باشد.' : '❌ عدد صحیح مثبت و معتبر وارد کنید.';
@@ -133,7 +133,7 @@ final class CustomDuration
                 if ($action === 'edit') {
                     $exists = false;
                     foreach ($groups as $g) {
-                        $exists = $exists || isset(\Faoxima\Orders\Pricing\CustomDuration::fx_duration_config($panel, $g)['tariffs'][$days]);
+                        $exists = $exists || isset(\SenXify\Orders\Pricing\CustomDuration::fx_duration_config($panel, $g)['tariffs'][$days]);
                     }
                     if (!$exists) {
                         return true;
@@ -165,7 +165,7 @@ final class CustomDuration
                     $map = json_decode((string)$stored['custom_duration_pricing'], true) ?: [];
                     $dailyPrices = json_decode((string)$stored['pricecustomtime'], true) ?: [];
                     foreach ($groups as $g) {
-                        $config = \Faoxima\Orders\Pricing\CustomDuration::fx_duration_config(['custom_duration_pricing' => json_encode($map)], $g);
+                        $config = \SenXify\Orders\Pricing\CustomDuration::fx_duration_config(['custom_duration_pricing' => json_encode($map)], $g);
                         if ($pending['action'] === 'daily') {
                             $dailyPrices[$g] = $pending['price'];
                             $config['enabled'] = false;
@@ -177,7 +177,7 @@ final class CustomDuration
                             $config['surcharge_days'] = array_values(array_diff($config['surcharge_days'], [(int)$pending['days']]));
                         } else {
                             $config['enabled'] = $pending['action'] === 'enable';
-                            if ($config['enabled'] && count(\Faoxima\Orders\Pricing\CustomDuration::fx_duration_tariffs(array_merge($panel, ['custom_duration_pricing' => json_encode([$g => $config])]), $g)) === 0) {
+                            if ($config['enabled'] && count(\SenXify\Orders\Pricing\CustomDuration::fx_duration_tariffs(array_merge($panel, ['custom_duration_pricing' => json_encode([$g => $config])]), $g)) === 0) {
                                 throw new InvalidArgumentException('ابتدا یک تعرفه در محدوده زمان مجاز گروه ' . $g . ' ثبت کنید.');
                             }
                         }
@@ -192,11 +192,11 @@ final class CustomDuration
                         $stmt->execute([json_encode($map, JSON_UNESCAPED_UNICODE), $state['panel']]);
                     }
                     $pdo->commit();
-                    if (method_exists(\Faoxima\Core\Database\SelectCache::class, 'clearSelectCache')) {
-                        \Faoxima\Core\Database\SelectCache::clearSelectCache('marzban_panel');
+                    if (method_exists(\SenXify\Core\Database\SelectCache::class, 'clearSelectCache')) {
+                        \SenXify\Core\Database\SelectCache::clearSelectCache('marzban_panel');
                     }
-                    if (method_exists(\Faoxima\Core\Database\SelectCache::class, 'faoxima_bust_bot_selectcache')) {
-                        \Faoxima\Core\Database\SelectCache::faoxima_bust_bot_selectcache('marzban_panel');
+                    if (method_exists(\SenXify\Core\Database\SelectCache::class, 'senxify_bust_bot_selectcache')) {
+                        \SenXify\Core\Database\SelectCache::senxify_bust_bot_selectcache('marzban_panel');
                     }
                     $panel['custom_duration_pricing'] = json_encode($map);
                     $message = "✅ ذخیره شد.\n\n";
@@ -217,9 +217,9 @@ final class CustomDuration
                 unset($state['pending'], $state['input']);
                 $message .= '📅 روش روزانه · ' . htmlspecialchars($panel['name_panel'], ENT_QUOTES, 'UTF-8') . ' · گروه ' . $group . "\n";
                 foreach ($groups as $g) {
-                    $message .= "\n" . $g . ': ' . (\Faoxima\Orders\Pricing\CustomDuration::fx_duration_config($panel, $g)['enabled'] ? 'روش تعرفه مدت فعال است' : '✅ روش روزانه فعال است')
-                        . "\nقیمت پایه هر گیگ: " . number_format(\Faoxima\Orders\Pricing\ExchangePricing::fxPanelRawUnitPrice($panel, 'pricecustomvolume', $g) ?? 0)
-                        . ' تومان · قیمت هر روز: ' . number_format(\Faoxima\Orders\Pricing\ExchangePricing::fxPanelRawUnitPrice($panel, 'pricecustomtime', $g) ?? 0) . " تومان\n";
+                    $message .= "\n" . $g . ': ' . (\SenXify\Orders\Pricing\CustomDuration::fx_duration_config($panel, $g)['enabled'] ? 'روش تعرفه مدت فعال است' : '✅ روش روزانه فعال است')
+                        . "\nقیمت پایه هر گیگ: " . number_format(\SenXify\Orders\Pricing\ExchangePricing::fxPanelRawUnitPrice($panel, 'pricecustomvolume', $g) ?? 0)
+                        . ' تومان · قیمت هر روز: ' . number_format(\SenXify\Orders\Pricing\ExchangePricing::fxPanelRawUnitPrice($panel, 'pricecustomtime', $g) ?? 0) . " تومان\n";
                 }
                 $rows[] = [$button('✏️ تعیین قیمت روزانه و فعال‌سازی', 'setdaily')];
                 $rows[] = [$button('✅ استفاده از روش روزانه با قیمت قبلی', 'disable')];
@@ -229,16 +229,16 @@ final class CustomDuration
                 $message .= '🗓 افزایش قیمت هر گیگ بر اساس مدت · ' . htmlspecialchars($panel['name_panel'], ENT_QUOTES, 'UTF-8') . ' · گروه ' . $group . "\n";
                 $durations = [];
                 foreach ($groups as $g) {
-                    $config = \Faoxima\Orders\Pricing\CustomDuration::fx_duration_config($panel, $g);
+                    $config = \SenXify\Orders\Pricing\CustomDuration::fx_duration_config($panel, $g);
                     $message .= "\n" . $g . ': ' . ($config['enabled'] ? '✅ فعال' : 'غیرفعال') . "\n";
                     if ($action === 'preview') {
                         $message .= 'حجم نمونه: ' . $state['sample'] . " GB\n";
                     }
                     foreach ($config['tariffs'] as $d => $price) {
                         $durations[$d] = true;
-                        $unit = \Faoxima\Orders\Pricing\CustomDuration::fx_duration_unit_price($panel, $g, $price, $d);
-                        $base = \Faoxima\Orders\Pricing\ExchangePricing::fxPanelRawUnitPrice($panel, 'pricecustomvolume', $g) ?? 0.0;
-                        $message .= $d . ' روز → ' . number_format($action === 'preview' ? (float)\Faoxima\Orders\Pricing\ExchangePricing::fxAdjustBaseToman($unit, $panel, 'custom_volume') : $unit) . ' تومان/GB';
+                        $unit = \SenXify\Orders\Pricing\CustomDuration::fx_duration_unit_price($panel, $g, $price, $d);
+                        $base = \SenXify\Orders\Pricing\ExchangePricing::fxPanelRawUnitPrice($panel, 'pricecustomvolume', $g) ?? 0.0;
+                        $message .= $d . ' روز → ' . number_format($action === 'preview' ? (float)\SenXify\Orders\Pricing\ExchangePricing::fxAdjustBaseToman($unit, $panel, 'custom_volume') : $unit) . ' تومان/GB';
                         if (in_array($d, $config['surcharge_days'], true)) {
                             $message .= ' (پایه ' . number_format($base) . ' + افزایش ' . number_format($price) . ')';
                         } elseif ($price > 0) {
@@ -248,11 +248,11 @@ final class CustomDuration
                             $message .= ' (تعرفه ثبت‌شده: صفر؛ قیمت پایه حجم، بدون هزینه مدت)';
                         }
                         if ($action === 'preview') {
-                            $adjusted = \Faoxima\Orders\Pricing\ExchangePricing::fxAdjustBaseToman($unit, $panel, 'custom_volume');
-                            $total = \Faoxima\Orders\Pricing\ExchangePricing::fxFinalizeAmount($state['sample'] * $adjusted, $panel, ['custom_volume', 'custom_time']);
+                            $adjusted = \SenXify\Orders\Pricing\ExchangePricing::fxAdjustBaseToman($unit, $panel, 'custom_volume');
+                            $total = \SenXify\Orders\Pricing\ExchangePricing::fxFinalizeAmount($state['sample'] * $adjusted, $panel, ['custom_volume', 'custom_time']);
                             $message .= ' → مبلغ کل: ' . number_format((float)$total) . ' تومان';
                         }
-                        if (!isset(\Faoxima\Orders\Pricing\CustomDuration::fx_duration_tariffs($panel, $g)[$d])) {
+                        if (!isset(\SenXify\Orders\Pricing\CustomDuration::fx_duration_tariffs($panel, $g)[$d])) {
                             $message .= ' (خارج از محدوده مجاز)';
                         }
                         $message .= "\n";
@@ -270,9 +270,9 @@ final class CustomDuration
                 $rows[] = [$button('🔙 مدیریت پنل', 'back')];
             }
         }
-        \Faoxima\Core\Database\Db::update('user', 'Processing_value_tow', json_encode($state, JSON_UNESCAPED_UNICODE), 'id', $from_id);
-        \Faoxima\Telegram\Navigation\Steps::step($action === 'prompt' ? 'cdadm_input' : 'PanelMenu', $from_id);
-        \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $message, json_encode(['inline_keyboard' => $rows], JSON_UNESCAPED_UNICODE), 'HTML');
+        \SenXify\Core\Database\Db::update('user', 'Processing_value_tow', json_encode($state, JSON_UNESCAPED_UNICODE), 'id', $from_id);
+        \SenXify\Telegram\Navigation\Steps::step($action === 'prompt' ? 'cdadm_input' : 'PanelMenu', $from_id);
+        \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $message, json_encode(['inline_keyboard' => $rows], JSON_UNESCAPED_UNICODE), 'HTML');
         return true;
     }
 }

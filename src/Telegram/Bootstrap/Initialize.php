@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Telegram\Bootstrap;
+namespace SenXify\Telegram\Bootstrap;
 
 use ManagePanel;
 
@@ -25,14 +25,14 @@ final class Initialize
         $update,
         &$user
     ) {
-        $setting = \Faoxima\Core\Database\Db::select("setting", "*");
-        $textbotlang = \Faoxima\Telegram\Conversation\ConversationData::languagechange('text.json');
+        $setting = \SenXify\Core\Database\Db::select("setting", "*");
+        $textbotlang = \SenXify\Telegram\Conversation\ConversationData::languagechange('text.json');
         if ($is_bot)
             return;
         if (isset($update['chat_member'])) {
             $status = $update['chat_member']['new_chat_member']['status'];
             $from_id = $update['chat_member']['new_chat_member']['user']['id'];
-            $user = \Faoxima\Core\Database\Db::select("user", "id", $from_id);
+            $user = \SenXify\Core\Database\Db::select("user", "id", $from_id);
             $keyboard_channel_left = json_encode([
                 'inline_keyboard' => [
                     [
@@ -50,19 +50,19 @@ final class Initialize
         if ($Chat_type === "supergroup" && isset($update['message'])) {
             $_rxGroupAdminStep = '';
             if (function_exists('rx_isAdminChat') && rx_isAdminChat($from_id)) {
-                $_rxGroupAdminRow = \Faoxima\Core\Database\Db::select("user", "step", "id", $from_id, "select", ['cache' => false]);
+                $_rxGroupAdminRow = \SenXify\Core\Database\Db::select("user", "step", "id", $from_id, "select", ['cache' => false]);
                 $_rxGroupAdminStep = is_array($_rxGroupAdminRow) ? (string) ($_rxGroupAdminRow['step'] ?? '') : '';
             }
             if (!in_array($_rxGroupAdminStep, ['reject-dec'], true)) {
-                if (method_exists(\Faoxima\Telegram\Support\Replies::class, 'rx_replyGroupIdCommand')) {
-                    \Faoxima\Telegram\Support\Replies::rx_replyGroupIdCommand($update, $from_id, $Chat_type);
+                if (method_exists(\SenXify\Telegram\Support\Replies::class, 'rx_replyGroupIdCommand')) {
+                    \SenXify\Telegram\Support\Replies::rx_replyGroupIdCommand($update, $from_id, $Chat_type);
                 }
                 return;
             }
         }
         if (isset($chat_member))
             return;
-        $first_name = \Faoxima\Core\Support\Formatting::sanitizeUserName($first_name);
+        $first_name = \SenXify\Core\Support\Formatting::sanitizeUserName($first_name);
         if (!is_array($setting)) {
             $rxSettingMissingMarker = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'rx_setting_missing.flag';
             if (!is_file($rxSettingMissingMarker) || (time() - (int) @filemtime($rxSettingMissingMarker)) > 3600) {
@@ -76,16 +76,16 @@ final class Initialize
         $keyboard_check = json_decode($setting['keyboardmain'], true);
         if (is_array($keyboard_check) && preg_match('/[\x{600}-\x{6FF}\x{FB50}-\x{FDFF}]/u', $keyboard_check['keyboard'][0][0]['text'])) {
             $keyboardmain = '{"keyboard":[[{"text":"text_sell"},{"text":"text_extend"}],[{"text":"text_usertest"},{"text":"text_wheel_luck"}],[{"text":"text_Purchased_services"},{"text":"accountwallet"}],[{"text":"text_affiliates"},{"text":"text_Tariff_list"}],[{"text":"text_support"},{"text":"text_help"}]]}';
-            \Faoxima\Core\Database\Db::update("setting", "keyboardmain", $keyboardmain, null, null);
+            \SenXify\Core\Database\Db::update("setting", "keyboardmain", $keyboardmain, null, null);
         }
 
-        if (!\Faoxima\Telegram\Support\Transport::checktelegramip())
+        if (!\SenXify\Telegram\Support\Transport::checktelegramip())
             die("Unauthorized access");
 
         if (intval($from_id) == 0)
             return;
 
-        if (isset($update['message']['successful_payment']) && method_exists(\Faoxima\Payments\Gateways\Tronado\Runtime::class, 'rxStarsHandleSuccessfulPayment') && \Faoxima\Payments\Gateways\Tronado\Runtime::rxStarsHandleSuccessfulPayment($update)) {
+        if (isset($update['message']['successful_payment']) && method_exists(\SenXify\Payments\Gateways\Tronado\Runtime::class, 'rxStarsHandleSuccessfulPayment') && \SenXify\Payments\Gateways\Tronado\Runtime::rxStarsHandleSuccessfulPayment($update)) {
             return;
         }
 

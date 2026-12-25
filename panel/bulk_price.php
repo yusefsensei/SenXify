@@ -18,7 +18,7 @@ register_shutdown_function(function () {
             }
             http_response_code(500);
             header('Content-Type: application/json; charset=utf-8');
-            echo json_encode(['ok' => false, 'error' => 'server_error', 'message' => \Faoxima\Admin\Web\Support\BulkPrice::fx_bp_messages()['server_error']], JSON_UNESCAPED_UNICODE);
+            echo json_encode(['ok' => false, 'error' => 'server_error', 'message' => \SenXify\Admin\Web\Support\BulkPrice::fx_bp_messages()['server_error']], JSON_UNESCAPED_UNICODE);
         }
     }
 });
@@ -40,11 +40,11 @@ try {
         $admin = (bool)$query->fetchColumn();
     }
     if (!$admin) {
-        \Faoxima\Admin\Web\Support\BulkPricePage::fx_bp_respond(401, ['ok' => false, 'error' => 'unauthorized']);
+        \SenXify\Admin\Web\Support\BulkPricePage::fx_bp_respond(401, ['ok' => false, 'error' => 'unauthorized']);
     }
 
-    \Faoxima\Admin\Web\BulkPriceController::dispatch($pdo, $_SERVER['REQUEST_METHOD'], $_GET, $_POST, $_SERVER, (string) $_SESSION['user'], [\Faoxima\Admin\Web\Support\Csrf::class, 'fx_csrf_token'], [\Faoxima\Admin\Web\Support\BulkPricePage::class, 'fx_bp_respond']);
+    \SenXify\Admin\Web\BulkPriceController::dispatch($pdo, $_SERVER['REQUEST_METHOD'], $_GET, $_POST, $_SERVER, (string) $_SESSION['user'], [\SenXify\Admin\Web\Support\Csrf::class, 'fx_csrf_token'], [\SenXify\Admin\Web\Support\BulkPricePage::class, 'fx_bp_respond']);
 } catch (\Throwable $e) {
     error_log('[bulk_price.php] request: ' . get_class($e) . ': ' . $e->getMessage() . ' @ ' . basename($e->getFile()) . ':' . $e->getLine());
-    \Faoxima\Admin\Web\Support\BulkPricePage::fx_bp_respond(500, ['ok' => false, 'error' => 'server_error']);
+    \SenXify\Admin\Web\Support\BulkPricePage::fx_bp_respond(500, ['ok' => false, 'error' => 'server_error']);
 }

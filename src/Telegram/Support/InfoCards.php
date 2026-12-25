@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Telegram\Support;
+namespace SenXify\Telegram\Support;
 
 use CURLFile;
 use Throwable;
@@ -41,16 +41,16 @@ final class InfoCards
 
     public static function nm_renderInfoCardForInvoice($panel_info, $username_service, $invoice_id, $user_id)
     {
-        if (!method_exists(\Faoxima\Telegram\Support\InfoCardRenderer::class, 'createServiceInfoCard')) {
+        if (!method_exists(\SenXify\Telegram\Support\InfoCardRenderer::class, 'createServiceInfoCard')) {
             return null;
         }
-        if (!method_exists(\Faoxima\Telegram\Support\InfoCardRenderer::class, 'getInfoCardStatus') || !\Faoxima\Telegram\Support\InfoCardRenderer::getInfoCardStatus()) {
+        if (!method_exists(\SenXify\Telegram\Support\InfoCardRenderer::class, 'getInfoCardStatus') || !\SenXify\Telegram\Support\InfoCardRenderer::getInfoCardStatus()) {
             return null;
         }
         if (is_array($panel_info) && ($panel_info['type'] ?? '') === 'Manualsale') {
             return null;
         }
-        if (is_array($panel_info) && method_exists(\Faoxima\Services\Fulfillment\StockPresentation::class, 'nmPanelNationalEnabled') && \Faoxima\Services\Fulfillment\Inventory::nmPanelNationalEnabled($panel_info)) {
+        if (is_array($panel_info) && method_exists(\SenXify\Services\Fulfillment\StockPresentation::class, 'nmPanelNationalEnabled') && \SenXify\Services\Fulfillment\Inventory::nmPanelNationalEnabled($panel_info)) {
             return null;
         }
         global $ManagePanel, $setting;
@@ -75,7 +75,7 @@ final class InfoCards
                 }
             }
 
-            $color = method_exists(\Faoxima\Telegram\Support\InfoCardRenderer::class, 'getInfoCardColor') ? \Faoxima\Telegram\Support\InfoCardRenderer::getInfoCardColor() : 'yellow';
+            $color = method_exists(\SenXify\Telegram\Support\InfoCardRenderer::class, 'getInfoCardColor') ? \SenXify\Telegram\Support\InfoCardRenderer::getInfoCardColor() : 'yellow';
             $params = [
                 'config_name'    => (string)$username_service,
                 'bot_username'   => $botUsername,
@@ -83,7 +83,7 @@ final class InfoCards
             ] + $usage;
             $outPath = (defined('REFACTORED_LEGACY_ROOT') ? REFACTORED_LEGACY_ROOT : __DIR__)
                 . DIRECTORY_SEPARATOR . 'infocard_' . $user_id . '_' . bin2hex(random_bytes(3)) . '.png';
-            $written = \Faoxima\Telegram\Support\InfoCardRenderer::createServiceInfoCard($params, $color, $outPath);
+            $written = \SenXify\Telegram\Support\InfoCardRenderer::createServiceInfoCard($params, $color, $outPath);
             if ($written === false) {
                 return null;
             }
@@ -97,11 +97,11 @@ final class InfoCards
     public static function nm_sendServiceQrFallback($user_id, string $qrPayload, string $backgroundImage = 'images.jpg', string $caption = '', $replyMarkup = null, ?array &$deliveryDetail = null): bool
     {
         $deliveryDetail = ['state' => 'not_attempted', 'reason' => ''];
-        if (method_exists(\Faoxima\Telegram\Support\InfoCardRenderer::class, 'isQrDisabled') && \Faoxima\Telegram\Support\InfoCardRenderer::isQrDisabled()) {
+        if (method_exists(\SenXify\Telegram\Support\InfoCardRenderer::class, 'isQrDisabled') && \SenXify\Telegram\Support\InfoCardRenderer::isQrDisabled()) {
             $deliveryDetail = ['state' => 'skipped', 'reason' => 'qr_disabled'];
             return false;
         }
-        if (!method_exists(\Faoxima\Telegram\Support\QrAndKeys::class, 'createqrcode') || !function_exists('telegram')) {
+        if (!method_exists(\SenXify\Telegram\Support\QrAndKeys::class, 'createqrcode') || !function_exists('telegram')) {
             $deliveryDetail = ['state' => 'failed', 'reason' => 'qr_stack_unavailable'];
             return false;
         }
@@ -112,7 +112,7 @@ final class InfoCards
         }
         $urlimage = '';
         try {
-            $qrCode = \Faoxima\Telegram\Support\QrAndKeys::createqrcode($qrPayload);
+            $qrCode = \SenXify\Telegram\Support\QrAndKeys::createqrcode($qrPayload);
             if ($qrCode === null) {
                 $deliveryDetail = ['state' => 'failed', 'reason' => 'qr_generation_failed'];
                 return false;
@@ -124,8 +124,8 @@ final class InfoCards
                 $deliveryDetail = ['state' => 'failed', 'reason' => 'qr_file_write_failed'];
                 return false;
             }
-            if (method_exists(\Faoxima\Telegram\Support\QrAndKeys::class, 'addBackgroundImage')) {
-                @\Faoxima\Telegram\Support\QrAndKeys::addBackgroundImage($urlimage, $qrCode, $backgroundImage);
+            if (method_exists(\SenXify\Telegram\Support\QrAndKeys::class, 'addBackgroundImage')) {
+                @\SenXify\Telegram\Support\QrAndKeys::addBackgroundImage($urlimage, $qrCode, $backgroundImage);
             }
             $deliveryDetail['state'] = 'attempted';
             $result = rxSendMediaWithCaption('sendphoto', [
@@ -160,7 +160,7 @@ final class InfoCards
 
     public static function nm_sendInfoCardsForServiceList($from_id, array $services)
     {
-        if (!method_exists(\Faoxima\Telegram\Support\InfoCards::class, 'nm_renderInfoCardForInvoice') || !function_exists('telegram')) {
+        if (!method_exists(\SenXify\Telegram\Support\InfoCards::class, 'nm_renderInfoCardForInvoice') || !function_exists('telegram')) {
             return;
         }
         if (empty($services)) {
@@ -178,13 +178,13 @@ final class InfoCards
             if (!is_array($row) || empty($row['username']) || empty($row['id_invoice'])) {
                 continue;
             }
-            $panel = \Faoxima\Core\Database\Db::select("marzban_panel", "*", "name_panel", $row['Service_location'] ?? '', "select");
+            $panel = \SenXify\Core\Database\Db::select("marzban_panel", "*", "name_panel", $row['Service_location'] ?? '', "select");
             if (!is_array($panel)) {
                 continue;
             }
             $cardPath = self::nm_renderInfoCardForInvoice($panel, $row['username'], $row['id_invoice'], $from_id);
             if ($cardPath === null) {
-                if (method_exists(\Faoxima\Telegram\Support\InfoCards::class, 'nm_sendServiceQrFallback')) {
+                if (method_exists(\SenXify\Telegram\Support\InfoCards::class, 'nm_sendServiceQrFallback')) {
                     global $ManagePanel;
                     $subLink = '';
                     if (isset($ManagePanel) && is_object($ManagePanel) && method_exists($ManagePanel, 'DataUser')) {
@@ -202,9 +202,9 @@ final class InfoCards
             $note = isset($row['note']) && $row['note'] !== '' ? ' | ' . $row['note'] : '';
             $caption = '✨ <b>' . htmlspecialchars((string)$row['username'], ENT_QUOTES, 'UTF-8') . '</b>'
                 . htmlspecialchars($note, ENT_QUOTES, 'UTF-8');
-            $__kbButtons = [['text' => \Faoxima\Telegram\Support\MessageTemplates::plain('service_btn_manage'), 'callback_data' => 'product_' . $row['id_invoice']]];
-            if (!method_exists(\Faoxima\Telegram\Support\InfoCardRenderer::class, 'isQrDisabled') || !\Faoxima\Telegram\Support\InfoCardRenderer::isQrDisabled()) {
-                $__kbButtons[] = ['text' => \Faoxima\Telegram\Support\Texts::faoxima_textbot_get('dyn_purchase_qr_code_btn', '📷 دریافت QR Code'), 'callback_data' => 'infocard_qr_' . $row['id_invoice']];
+            $__kbButtons = [['text' => \SenXify\Telegram\Support\MessageTemplates::plain('service_btn_manage'), 'callback_data' => 'product_' . $row['id_invoice']]];
+            if (!method_exists(\SenXify\Telegram\Support\InfoCardRenderer::class, 'isQrDisabled') || !\SenXify\Telegram\Support\InfoCardRenderer::isQrDisabled()) {
+                $__kbButtons[] = ['text' => \SenXify\Telegram\Support\Texts::senxify_textbot_get('dyn_purchase_qr_code_btn', '📷 دریافت QR Code'), 'callback_data' => 'infocard_qr_' . $row['id_invoice']];
             }
             $kb = json_encode(['inline_keyboard' => [$__kbButtons]], JSON_UNESCAPED_UNICODE);
             $attempted++;

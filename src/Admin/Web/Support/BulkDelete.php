@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Web\Support;
+namespace SenXify\Admin\Web\Support;
 
 use PDO;
 use InvalidArgumentException;
@@ -158,7 +158,7 @@ final class BulkDelete
             : ($requested > 0
                 ? ($deleted > 0 ? "$param=ok&{$param}n=$deleted" : "$param=err")
                 : "$param=empty");
-        $keepQs = \Faoxima\Admin\Web\Support\Pagination::fx_qs($keepParams);
+        $keepQs = \SenXify\Admin\Web\Support\Pagination::fx_qs($keepParams);
         if ($keepQs !== '') $qs = $keepQs . '&' . $qs;
         header('Location: ' . $baseUrl . '?' . $qs);
         exit;
@@ -211,7 +211,7 @@ final class BulkDelete
         if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') return false;
         if ((string)($_POST['action'] ?? '') !== 'filter_delete') return false;
         if ((string)($_POST['_fd_scope'] ?? '') !== $scope) return false;
-        \Faoxima\Admin\Web\Support\Csrf::fx_csrf_guard();
+        \SenXify\Admin\Web\Support\Csrf::fx_csrf_guard();
         return true;
     }
 
@@ -255,7 +255,7 @@ final class BulkDelete
     {
         $param = 'fdel' . $scope;
         $state = $failed ? 'fail' : ($matched <= 0 ? 'none' : ($deleted > 0 ? 'ok' : 'err'));
-        $qs = \Faoxima\Admin\Web\Support\Pagination::fx_qs($filterParams, [
+        $qs = \SenXify\Admin\Web\Support\Pagination::fx_qs($filterParams, [
             $param => $state,
             $param . 'n' => $matched > 0 ? (string)$deleted : null,
             $param . 't' => $matched > 0 ? (string)$matched : null,
@@ -314,14 +314,14 @@ final class BulkDelete
         }
         if ($note !== '') $msg .= "\n" . $note;
 
-        $qs = \Faoxima\Admin\Web\Support\Pagination::fx_qs($filterParams);
+        $qs = \SenXify\Admin\Web\Support\Pagination::fx_qs($filterParams);
         $action = $baseUrl . ($qs !== '' ? '?' . $qs : '');
         $onsubmit = 'return confirm(' . json_encode($msg, JSON_UNESCAPED_UNICODE) . ');';
         $shortText = 'حذف همه (' . $n . ')';
 
         $formId = 'fx-filter-delete-form' . $scope;
         $form = '<form id="' . htmlspecialchars($formId, ENT_QUOTES, 'UTF-8') . '" method="POST" action="' . htmlspecialchars($action, ENT_QUOTES, 'UTF-8') . '" class="fx-filter-delete__form" onsubmit="' . htmlspecialchars($onsubmit, ENT_QUOTES, 'UTF-8') . '" hidden>';
-        $form .= \Faoxima\Admin\Web\Support\Csrf::fx_csrf_field();
+        $form .= \SenXify\Admin\Web\Support\Csrf::fx_csrf_field();
         $form .= '<input type="hidden" name="action" value="filter_delete">';
         $form .= '<input type="hidden" name="_fd_scope" value="' . htmlspecialchars($scope, ENT_QUOTES, 'UTF-8') . '">';
         $form .= '</form>';

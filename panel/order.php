@@ -20,7 +20,7 @@ register_shutdown_function(function () {
             }
             http_response_code(500);
             header('Content-Type: application/json; charset=utf-8');
-            echo json_encode(['ok' => false, 'error' => 'server_error', 'message' => \Faoxima\Admin\Web\Support\OrderEndpoint::fx_order_messages()['server_error']], JSON_UNESCAPED_UNICODE);
+            echo json_encode(['ok' => false, 'error' => 'server_error', 'message' => \SenXify\Admin\Web\Support\OrderEndpoint::fx_order_messages()['server_error']], JSON_UNESCAPED_UNICODE);
         }
     }
 });
@@ -43,10 +43,10 @@ try {
         $admin = (bool)$query->fetchColumn();
     }
     if (!$admin) {
-        \Faoxima\Admin\Web\Support\OrderEndpoint::fx_order_respond(401, ['ok' => false, 'error' => 'unauthorized']);
+        \SenXify\Admin\Web\Support\OrderEndpoint::fx_order_respond(401, ['ok' => false, 'error' => 'unauthorized']);
     }
 
-    \Faoxima\Admin\Web\OrderController::dispatch($pdo, $_SERVER['REQUEST_METHOD'], $_GET, $_POST, $_SERVER, [\Faoxima\Admin\Web\Support\Csrf::class, 'fx_csrf_token'], [\Faoxima\Admin\Web\Support\OrderEndpoint::class, 'fx_order_respond']);
+    \SenXify\Admin\Web\OrderController::dispatch($pdo, $_SERVER['REQUEST_METHOD'], $_GET, $_POST, $_SERVER, [\SenXify\Admin\Web\Support\Csrf::class, 'fx_csrf_token'], [\SenXify\Admin\Web\Support\OrderEndpoint::class, 'fx_order_respond']);
 } catch (\Throwable $e) {
-    \Faoxima\Admin\Web\Support\OrderEndpoint::fx_order_fail('request', $e);
+    \SenXify\Admin\Web\Support\OrderEndpoint::fx_order_fail('request', $e);
 }

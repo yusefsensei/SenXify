@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Web\Pages;
+namespace SenXify\Admin\Web\Pages;
 
 use PDO;
 
@@ -24,7 +24,7 @@ final class StockRequest
         &$r,
         &$tableMissing
     ) {
-        \Faoxima\Admin\Web\Support\Csrf::fx_admin_require_access($pdo);
+        \SenXify\Admin\Web\Support\Csrf::fx_admin_require_access($pdo);
 
 
         $tables = ['nm_stock_shelves' => false, 'nm_config_stock' => false];
@@ -71,7 +71,7 @@ final class StockRequest
         $panelNameOf = [];
         foreach ($panels as $p) $panelNameOf[(string)$p['code_panel']] = (string)$p['name_panel'];
 
-        $nationalPanels = array_values(array_filter($panels, [\Faoxima\Services\Fulfillment\Inventory::class, 'nmPanelNationalEnabled']));
+        $nationalPanels = array_values(array_filter($panels, [\SenXify\Services\Fulfillment\Inventory::class, 'nmPanelNationalEnabled']));
         $nationalNetActive = !empty($nationalPanels);
 
         $productByCode = [];

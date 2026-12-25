@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Payments\Fulfillment;
+namespace SenXify\Payments\Fulfillment;
 
 use PDO;
 use Throwable;
@@ -283,10 +283,10 @@ final class WalletSchema
             return false;
         }
         if ($pdo->inTransaction()) {
-            \Faoxima\Payments\Fulfillment\PaymentPolicy::log('PAYMENT_FULFILLMENT_WALLET_SCHEMA_FAILED', 'wallet_ledger upgrade cannot run inside a transaction');
+            \SenXify\Payments\Fulfillment\PaymentPolicy::log('PAYMENT_FULFILLMENT_WALLET_SCHEMA_FAILED', 'wallet_ledger upgrade cannot run inside a transaction');
             return false;
         }
-        $lockName = 'faoxima_wallet_ledger_' . substr(md5(defined('_FX_SHARD') ? (string) _FX_SHARD : 'default'), 0, 8);
+        $lockName = 'senxify_wallet_ledger_' . substr(md5(defined('_FX_SHARD') ? (string) _FX_SHARD : 'default'), 0, 8);
         $locked = false;
         try {
             $lockStmt = $pdo->prepare('SELECT GET_LOCK(?, 5)');
@@ -296,19 +296,19 @@ final class WalletSchema
             $locked = false;
         }
         if (!$locked) {
-            \Faoxima\Payments\Fulfillment\PaymentPolicy::log('PAYMENT_FULFILLMENT_WALLET_SCHEMA_FAILED', 'could not acquire wallet_ledger schema lock', ['lock' => $lockName]);
+            \SenXify\Payments\Fulfillment\PaymentPolicy::log('PAYMENT_FULFILLMENT_WALLET_SCHEMA_FAILED', 'could not acquire wallet_ledger schema lock', ['lock' => $lockName]);
             return false;
         }
         try {
             $result = self::walletSchemaReconcile($pdo);
             if (empty($result['ok'])) {
-                \Faoxima\Payments\Fulfillment\PaymentPolicy::log('PAYMENT_FULFILLMENT_WALLET_SCHEMA_FAILED', (string) ($result['reason'] ?? 'wallet_ledger schema upgrade failed'), ['details' => $result['details'] ?? []]);
+                \SenXify\Payments\Fulfillment\PaymentPolicy::log('PAYMENT_FULFILLMENT_WALLET_SCHEMA_FAILED', (string) ($result['reason'] ?? 'wallet_ledger schema upgrade failed'), ['details' => $result['details'] ?? []]);
                 return false;
             }
             $ready = true;
             return true;
         } catch (Throwable $e) {
-            \Faoxima\Payments\Fulfillment\PaymentPolicy::log('PAYMENT_FULFILLMENT_WALLET_SCHEMA_FAILED', $e->getMessage());
+            \SenXify\Payments\Fulfillment\PaymentPolicy::log('PAYMENT_FULFILLMENT_WALLET_SCHEMA_FAILED', $e->getMessage());
             return false;
         } finally {
             try {

@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Faoxima\Api\Handlers;
+namespace SenXify\Api\Handlers;
 
 use Throwable;
 
-final class TransactionHistoryHandler extends \Faoxima\Api\Handlers\BaseHandler
+final class TransactionHistoryHandler extends \SenXify\Api\Handlers\BaseHandler
 {
 
     private const CATEGORY_LABELS = [
@@ -31,22 +31,22 @@ final class TransactionHistoryHandler extends \Faoxima\Api\Handlers\BaseHandler
     {
         $this->requireMethod('GET');
 
-        $days = \Faoxima\Api\Runtime\Input::intRange($this->data, 'days', 1, 365, 30);
+        $days = \SenXify\Api\Runtime\Input::intRange($this->data, 'days', 1, 365, 30);
         $userId = (string)($this->user['id'] ?? '');
         if ($userId === '') {
-            \Faoxima\Api\Runtime\Response::ok(['items' => [], 'total' => 0, 'total_pages' => 0, 'page' => 1, 'limit' => 10]);
+            \SenXify\Api\Runtime\Response::ok(['items' => [], 'total' => 0, 'total_pages' => 0, 'page' => 1, 'limit' => 10]);
             return;
         }
 
-        $limit = \Faoxima\Api\Runtime\Input::intRange($this->data, 'limit', 10, 50, 10);
-        $page = \Faoxima\Api\Runtime\Input::intMin($this->data, 'page', 1, 1);
+        $limit = \SenXify\Api\Runtime\Input::intRange($this->data, 'limit', 10, 50, 10);
+        $page = \SenXify\Api\Runtime\Input::intMin($this->data, 'page', 1, 1);
         $offset = ($page - 1) * $limit;
 
         $params = [':u' => $userId, ':cutoff' => time() - ($days * 24 * 60 * 60)];
         $where = 'id_user = :u AND created_at >= FROM_UNIXTIME(:cutoff)';
 
         try {
-            $totalItems = (int) \Faoxima\Api\Runtime\Db::fetchScalar(
+            $totalItems = (int) \SenXify\Api\Runtime\Db::fetchScalar(
                 "SELECT COUNT(*) FROM wallet_ledger WHERE {$where}",
                 $params
             );
@@ -55,7 +55,7 @@ final class TransactionHistoryHandler extends \Faoxima\Api\Handlers\BaseHandler
             $params[':limit'] = $limit;
             $params[':offset'] = $offset;
 
-            $rows = \Faoxima\Api\Runtime\Db::fetchAll(
+            $rows = \SenXify\Api\Runtime\Db::fetchAll(
                 "SELECT id, direction, amount, balance_after, category, description, id_order, created_at
                    FROM wallet_ledger
                   WHERE {$where}
@@ -64,8 +64,8 @@ final class TransactionHistoryHandler extends \Faoxima\Api\Handlers\BaseHandler
                 $params
             );
         } catch (Throwable $e) {
-            \Faoxima\Api\Runtime\Logger::userFacing('TransactionHistory fetch failed', ['err' => $e->getMessage()]);
-            \Faoxima\Api\Runtime\Response::ok(['items' => [], 'total' => 0, 'total_pages' => 0, 'page' => $page, 'limit' => $limit]);
+            \SenXify\Api\Runtime\Logger::userFacing('TransactionHistory fetch failed', ['err' => $e->getMessage()]);
+            \SenXify\Api\Runtime\Response::ok(['items' => [], 'total' => 0, 'total_pages' => 0, 'page' => $page, 'limit' => $limit]);
             return;
         }
 
@@ -85,7 +85,7 @@ final class TransactionHistoryHandler extends \Faoxima\Api\Handlers\BaseHandler
             ];
         }
 
-        \Faoxima\Api\Runtime\Response::ok([
+        \SenXify\Api\Runtime\Response::ok([
             'items'       => $items,
             'total'       => $totalItems,
             'total_pages' => $totalPages,

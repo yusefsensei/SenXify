@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Services\Delivery;
+namespace SenXify\Services\Delivery;
 
 use PDO;
 use Throwable;
@@ -27,8 +27,8 @@ final class FileNaming
         try {
             if ($pdo instanceof PDO) {
                 $setting = $pdo->query('SELECT config_file_custom_status FROM setting LIMIT 1')->fetch(PDO::FETCH_ASSOC);
-            } elseif (\Faoxima\Core\Database\Db::runtimeReady()) {
-                $setting = \Faoxima\Core\Database\Db::select('setting', '*', null, null, 'select', ['cache' => false]);
+            } elseif (\SenXify\Core\Database\Db::runtimeReady()) {
+                $setting = \SenXify\Core\Database\Db::select('setting', '*', null, null, 'select', ['cache' => false]);
             }
         } catch (Throwable $e) {
             error_log('[file naming setting] ' . $e->getMessage());
@@ -196,7 +196,7 @@ final class FileNaming
     {
         static $cache = [];
         $ref = trim((string) $ref);
-        if ($ref === '' || !\Faoxima\Core\Database\Db::runtimeReady()) {
+        if ($ref === '' || !\SenXify\Core\Database\Db::runtimeReady()) {
             return null;
         }
         if (array_key_exists($ref, $cache)) {
@@ -204,9 +204,9 @@ final class FileNaming
         }
         $panel = false;
         if (strpos($ref, 'code:') === 0) {
-            $panel = \Faoxima\Core\Database\Db::select('marzban_panel', '*', 'code_panel', substr($ref, 5), 'select', ['cache' => false]);
+            $panel = \SenXify\Core\Database\Db::select('marzban_panel', '*', 'code_panel', substr($ref, 5), 'select', ['cache' => false]);
         } elseif (strpos($ref, 'name:') === 0) {
-            $panel = \Faoxima\Core\Database\Db::select('marzban_panel', '*', 'name_panel', substr($ref, 5), 'select', ['cache' => false]);
+            $panel = \SenXify\Core\Database\Db::select('marzban_panel', '*', 'name_panel', substr($ref, 5), 'select', ['cache' => false]);
         }
         $cache[$ref] = is_array($panel) ? $panel : null;
         return $cache[$ref];
@@ -512,7 +512,7 @@ final class FileNaming
         }
         $scheme = strtolower((string) parse_url($link, PHP_URL_SCHEME));
         if ($scheme === 'http' || $scheme === 'https') {
-            $download = method_exists(\Faoxima\Services\Panels\Drivers\Rebecca::class, 'rebeccaConfigDownloadInfo') ? \Faoxima\Services\Panels\Drivers\Rebecca::rebeccaConfigDownloadInfo($link) : null;
+            $download = method_exists(\SenXify\Services\Panels\Drivers\Rebecca::class, 'rebeccaConfigDownloadInfo') ? \SenXify\Services\Panels\Drivers\Rebecca::rebeccaConfigDownloadInfo($link) : null;
             if (!is_array($download)) {
                 return null;
             }
@@ -559,8 +559,8 @@ final class FileNaming
         }
         $endpoint = '';
         $conf = null;
-        if (method_exists(\Faoxima\Services\Panels\Drivers\XuiSingle::class, 'xui_wg_conf_from_link')) {
-            $conf = \Faoxima\Services\Panels\Drivers\XuiSingle::xui_wg_conf_from_link($link);
+        if (method_exists(\SenXify\Services\Panels\Drivers\XuiSingle::class, 'xui_wg_conf_from_link')) {
+            $conf = \SenXify\Services\Panels\Drivers\XuiSingle::xui_wg_conf_from_link($link);
             if (!is_array($conf)) {
                 return null;
             }
@@ -694,13 +694,13 @@ final class FileNaming
                 $resolved = self::rxFileNamingResolve($panel, 'xui_file', $key, $filename, '');
             } elseif (($panel['type'] ?? '') === 'jovadpanel'
                 && $hasJovadRules
-                && method_exists(\Faoxima\Services\Panels\Drivers\JovadPanel::class, 'jovadpanelProtocolFiles')
+                && method_exists(\SenXify\Services\Panels\Drivers\JovadPanel::class, 'jovadpanelProtocolFiles')
                 && preg_match('~^jovad(wg|ovpn)://([^#]*)~i', $link, $match)) {
                 $kind = strtolower($match[1]) === 'ovpn' ? 'openvpn' : 'wireguard';
                 $remoteId = rawurldecode($match[2]);
                 $groupKey = $kind . ':' . $remoteId;
                 if (!array_key_exists($groupKey, $jovadGroups)) {
-                    $files = \Faoxima\Services\Panels\Drivers\JovadPanel::jovadpanelProtocolFiles($panel, $remoteId, $kind);
+                    $files = \SenXify\Services\Panels\Drivers\JovadPanel::jovadpanelProtocolFiles($panel, $remoteId, $kind);
                     if (($files['status'] ?? false) !== true) {
                         $jovadGroups[$groupKey] = '';
                         continue;

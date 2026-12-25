@@ -1,9 +1,9 @@
 <?php
 
-namespace Faoxima\Cron\Jobs;
+namespace SenXify\Cron\Jobs;
 
-use Faoxima\Cron\Runtime\CronRuntime;
-use Faoxima\Cron\Services\OnHoldNotifier;
+use SenXify\Cron\Runtime\CronRuntime;
+use SenXify\Cron\Services\OnHoldNotifier;
 use ManagePanel;
 
 final class OnHoldJob
@@ -27,7 +27,7 @@ final class OnHoldJob
         }
 
         $ManagePanel = new ManagePanel();
-        $setting = \Faoxima\Core\Database\Db::select("setting", "*");
+        $setting = \SenXify\Core\Database\Db::select("setting", "*");
 
         (new OnHoldNotifier($pdo, $setting))->run();
     }

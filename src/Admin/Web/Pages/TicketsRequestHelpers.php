@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Web\Pages;
+namespace SenXify\Admin\Web\Pages;
 
 use PDO;
 use CURLFile;
@@ -161,7 +161,7 @@ final class TicketsRequestHelpers
     public static function tk_admin_ticket_page(PDO $pdo, string $tkWhereSql, array $tkParams): array
 {
     $ticketSubjects = [];
-    $tkPg = \Faoxima\Admin\Web\Support\Pagination::fx_paginate($pdo, "SELECT COUNT(*) FROM (SELECT 1 FROM support_message WHERE $tkWhereSql GROUP BY Tracking, iduser, name_departman) t", $tkParams, 5);
+    $tkPg = \SenXify\Admin\Web\Support\Pagination::fx_paginate($pdo, "SELECT COUNT(*) FROM (SELECT 1 FROM support_message WHERE $tkWhereSql GROUP BY Tracking, iduser, name_departman) t", $tkParams, 5);
     $tkStmt = $pdo->prepare("SELECT Tracking, iduser, name_departman, MAX(id) last_id, MAX(time) last_time, MAX(status) status, COUNT(*) cnt FROM support_message WHERE $tkWhereSql GROUP BY Tracking, iduser, name_departman ORDER BY last_id DESC LIMIT :perPage OFFSET :offset");
     foreach ($tkParams as $k => $v) $tkStmt->bindValue($k, $v, PDO::PARAM_STR);
     $tkStmt->bindValue(':perPage', $tkPg['perPage'], PDO::PARAM_INT);

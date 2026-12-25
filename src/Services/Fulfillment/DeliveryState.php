@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Services\Fulfillment;
+namespace SenXify\Services\Fulfillment;
 
 use PDO;
 use Throwable;
@@ -22,10 +22,10 @@ final class DeliveryState
             'configs' => [],
             'items' => [],
         ];
-        if (!\Faoxima\Core\Database\Db::runtimeReady() || trim((string) $username_service) === "") {
+        if (!\SenXify\Core\Database\Db::runtimeReady() || trim((string) $username_service) === "") {
             return $result;
         }
-        $rows = \Faoxima\Core\Database\Db::select("manualsell", "*", "username", $username_service, "fetchAll");
+        $rows = \SenXify\Core\Database\Db::select("manualsell", "*", "username", $username_service, "fetchAll");
         if (!is_array($rows) || empty($rows)) {
             return $result;
         }
@@ -36,7 +36,7 @@ final class DeliveryState
         $ext = strtolower(ltrim(trim((string) ($row['file_ext'] ?? "")), '.'));
         $content = (string) ($row['contentrecord'] ?? "");
         $subLink = trim((string) ($row['sub_link'] ?? ""));
-        $isFile = method_exists(\Faoxima\Services\Delivery\ServiceDelivery::class, 'rxManualsaleExtIsFile') ? \Faoxima\Services\Delivery\ServiceDelivery::rxManualsaleExtIsFile($ext) : ($ext !== '' && $ext !== 'sub' && $ext !== 'text');
+        $isFile = method_exists(\SenXify\Services\Delivery\ServiceDelivery::class, 'rxManualsaleExtIsFile') ? \SenXify\Services\Delivery\ServiceDelivery::rxManualsaleExtIsFile($ext) : ($ext !== '' && $ext !== 'sub' && $ext !== 'text');
         $isText = ($ext === 'text');
         $isLink = ($ext === 'sub');
         $result['ext'] = $ext;
@@ -67,7 +67,7 @@ final class DeliveryState
             if ($unifiedSub === '' && $rSub !== '') {
                 $unifiedSub = $rSub;
             }
-            $rIsFile = method_exists(\Faoxima\Services\Delivery\ServiceDelivery::class, 'rxManualsaleExtIsFile') ? \Faoxima\Services\Delivery\ServiceDelivery::rxManualsaleExtIsFile($rExt) : ($rExt !== '' && $rExt !== 'sub' && $rExt !== 'text');
+            $rIsFile = method_exists(\SenXify\Services\Delivery\ServiceDelivery::class, 'rxManualsaleExtIsFile') ? \SenXify\Services\Delivery\ServiceDelivery::rxManualsaleExtIsFile($rExt) : ($rExt !== '' && $rExt !== 'sub' && $rExt !== 'text');
             $rIsText = ($rExt === 'text');
             $rIsLink = ($rExt === 'sub');
             if ($rIsLink) {
@@ -285,7 +285,7 @@ final class DeliveryState
 
     private static function notificationStateMutate($invoiceId, callable $mutator): bool
     {
-        $pdo = \Faoxima\Core\Database\Db::getDatabaseConnection();
+        $pdo = \SenXify\Core\Database\Db::getDatabaseConnection();
         if (!($pdo instanceof PDO)) {
             return false;
         }

@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Telegram\Handlers;
+namespace SenXify\Telegram\Handlers;
 
 /**
  * Handler stage. Inherited by value: $ManagePanel, $dataget, $datatextbot, $first_name, $from_id, $message_id, $otherservice, $setting, $telegramRoute, $textbotlang, $user, $username.
@@ -29,7 +29,7 @@ final class RotateSubscription
         switch ($telegramRoute) {
         case 'rotate_link':
             $id_invoice = $dataget[1];
-            $nameloc = \Faoxima\Core\Database\Db::select("invoice", "*", "id_invoice", $id_invoice, "select");
+            $nameloc = \SenXify\Core\Database\Db::select("invoice", "*", "id_invoice", $id_invoice, "select");
 
             if (!is_array($nameloc) || (string)($nameloc['id_user'] ?? '') !== (string)$from_id) {
                 if (function_exists('rx_log_event')) {
@@ -39,7 +39,7 @@ final class RotateSubscription
                 }
                 return;
             }
-            $marzban_list_get = \Faoxima\Core\Database\Db::select("marzban_panel", "*", "name_panel", $nameloc['Service_location'], "select");
+            $marzban_list_get = \SenXify\Core\Database\Db::select("marzban_panel", "*", "name_panel", $nameloc['Service_location'], "select");
             $DataUserOut = $ManagePanel->DataUser($nameloc['Service_location'], $nameloc['username']);
             if ($DataUserOut['status'] == "Unsuccessful") {
                 sendmessage($from_id, $textbotlang['users']['stateus']['error'], null, 'html');
@@ -63,7 +63,7 @@ final class RotateSubscription
             break;
         case 'rotate_confirm':
             $id_invoice = $dataget[1];
-            $nameloc = \Faoxima\Core\Database\Db::select("invoice", "*", "id_invoice", $id_invoice, "select");
+            $nameloc = \SenXify\Core\Database\Db::select("invoice", "*", "id_invoice", $id_invoice, "select");
 
             if (!is_array($nameloc) || (string)($nameloc['id_user'] ?? '') !== (string)$from_id) {
                 if (function_exists('rx_log_event')) {
@@ -73,20 +73,20 @@ final class RotateSubscription
                 }
                 return;
             }
-            $marzban_list_get = \Faoxima\Core\Database\Db::select("marzban_panel", "*", "name_panel", $nameloc['Service_location'], "select");
+            $marzban_list_get = \SenXify\Core\Database\Db::select("marzban_panel", "*", "name_panel", $nameloc['Service_location'], "select");
             $DataUserOut = $ManagePanel->Revoke_sub($nameloc['Service_location'], $nameloc['username']);
             if ($DataUserOut['status'] == "Unsuccessful") {
-                sendmessage($from_id, \Faoxima\Telegram\Support\MessageTemplates::get('service_link_change_failed'), null, 'HTML');
+                sendmessage($from_id, \SenXify\Telegram\Support\MessageTemplates::get('service_link_change_failed'), null, 'HTML');
                 return;
             }
             $pdo = $GLOBALS['pdo'] ?? null;
             if ($pdo instanceof \PDO && is_array($DataUserOut)) {
-                \Faoxima\Services\Fulfillment\Purchase::persistProvisionedUserInfo(
+                \SenXify\Services\Fulfillment\Purchase::persistProvisionedUserInfo(
                     $pdo, (string) $nameloc['id_invoice'], ['username' => $nameloc['username']] + $DataUserOut, true
                 );
-                \Faoxima\Core\Cache\RedisCache::rx_redis_del('faoxima:panelcache:' . $nameloc['Service_location'] . ':' . $nameloc['username']);
+                \SenXify\Core\Cache\RedisCache::rx_redis_del('senxify:panelcache:' . $nameloc['Service_location'] . ':' . $nameloc['username']);
             }
-            $marzban_list_get = \Faoxima\Services\Delivery\ServiceDelivery::rxPurchaseDeliveryPanel($marzban_list_get, $DataUserOut['subscription_url'] ?? '');
+            $marzban_list_get = \SenXify\Services\Delivery\ServiceDelivery::rxPurchaseDeliveryPanel($marzban_list_get, $DataUserOut['subscription_url'] ?? '');
             $textconfig = "✅ کانفیگ شما با موفقیت بروزرسانی گردید.";
             if ($marzban_list_get['sublink'] == "onsublink") {
                 $output_config_link = $DataUserOut['subscription_url'];
@@ -100,7 +100,7 @@ final class RotateSubscription
                 ]
             ]);
             if ($marzban_list_get['config'] == "onconfig") {
-                Editmessagetext($from_id, $message_id, $textconfig, \Faoxima\Telegram\Keyboard\LegacyFunctionsHelpers::keyboard_config($DataUserOut['configs'], $nameloc['id_invoice'], true));
+                Editmessagetext($from_id, $message_id, $textconfig, \SenXify\Telegram\Keyboard\LegacyFunctionsHelpers::keyboard_config($DataUserOut['configs'], $nameloc['id_invoice'], true));
             } else {
                 Editmessagetext($from_id, $message_id, $textconfig, $bakinfos);
             }

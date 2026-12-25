@@ -1,9 +1,9 @@
 <?php
 
-namespace Faoxima\Api\Management;
+namespace SenXify\Api\Management;
 
 use Exception;
-use Faoxima\Api\Runtime\EndpointSupport;
+use SenXify\Api\Runtime\EndpointSupport;
 use PDO;
 
 final class AgentBotManagement
@@ -32,8 +32,8 @@ final class AgentBotManagement
 
         $data['chat_id'] = $chatIdRaw;
         $data['token'] = $tokenRaw;
-        $chec_kbot = \Faoxima\Core\Database\Db::select("botsaz", "*", "id_user", $data['chat_id'], "count");
-        $check_bots = \Faoxima\Core\Database\Db::select("botsaz", "*", null, null, "count");
+        $chec_kbot = \SenXify\Core\Database\Db::select("botsaz", "*", "id_user", $data['chat_id'], "count");
+        $check_bots = \SenXify\Core\Database\Db::select("botsaz", "*", null, null, "count");
 
 
         if ($check_bots >= 15)
@@ -50,7 +50,7 @@ final class AgentBotManagement
             error_log('[api/users active_bot_agent] rejected unsafe bot username from getMe: ' . substr($remoteUsername, 0, 64));
             EndpointSupport::sendJsonResponse(false, "Bot username unsafe", [], 400);
         }
-        $check_exits_token = \Faoxima\Core\Database\Db::select("botsaz", "*", "bot_token", $data['token'], "count");
+        $check_exits_token = \SenXify\Core\Database\Db::select("botsaz", "*", "bot_token", $data['token'], "count");
         if ($check_exits_token != 0)
             EndpointSupport::sendJsonResponse(false, "Token already exists");
         $admin_ids = json_encode(array(
@@ -67,11 +67,11 @@ final class AgentBotManagement
         }
 
 
-        if (is_dir($dirsource) && !\Faoxima\Core\Support\Filesystem::deleteDirectory($dirsource)) {
+        if (is_dir($dirsource) && !\SenXify\Core\Support\Filesystem::deleteDirectory($dirsource)) {
             error_log('Failed to remove existing bot directory: ' . $dirsource);
             EndpointSupport::sendJsonResponse(false, "Failed to clean previous bot directory", [], 500);
         }
-        if (!\Faoxima\Core\Support\Filesystem::copyDirectoryContents($defaultSource, $dirsource)) {
+        if (!\SenXify\Core\Support\Filesystem::copyDirectoryContents($defaultSource, $dirsource)) {
             error_log('Failed to copy default bot files into: ' . $dirsource);
             EndpointSupport::sendJsonResponse(false, "Failed to install bot files", [], 500);
         }
@@ -115,7 +115,7 @@ final class AgentBotManagement
 
         if (!isset($data['chat_id']) || empty($data['chat_id']))
             EndpointSupport::sendJsonResponse(false, "user-id empty", [], 200);
-        $contentbot = \Faoxima\Core\Database\Db::select("botsaz", "*", "id_user", $data['chat_id'], "select");
+        $contentbot = \SenXify\Core\Database\Db::select("botsaz", "*", "id_user", $data['chat_id'], "select");
         if (!$contentbot)
             EndpointSupport::sendJsonResponse(false, "User does not have an active bot.", [], 200);
 
@@ -131,7 +131,7 @@ final class AgentBotManagement
 
         $destination = dirname(getcwd());
         $dirsource = "$destination/vpnbot/{$data['chat_id']}{$contentbot['username']}";
-        if (is_dir($dirsource) && !\Faoxima\Core\Support\Filesystem::deleteDirectory($dirsource)) {
+        if (is_dir($dirsource) && !\SenXify\Core\Support\Filesystem::deleteDirectory($dirsource)) {
             error_log('Failed to remove bot directory: ' . $dirsource);
         }
         if (!empty($contentbot['bot_token'])) {
@@ -149,9 +149,9 @@ final class AgentBotManagement
             EndpointSupport::sendJsonResponse(false, "user-id empty", [], 200);
         if (!isset($data['amount']) || empty($data['amount']))
             EndpointSupport::sendJsonResponse(false, "user-id empty", [], 200);
-        $bot_info = json_decode(\Faoxima\Core\Database\Db::select("botsaz", "setting", "id_user", $data['chat_id'], "select")['setting'], true);
+        $bot_info = json_decode(\SenXify\Core\Database\Db::select("botsaz", "setting", "id_user", $data['chat_id'], "select")['setting'], true);
         $bot_info['minpricevolume'] = $data['amount'];
-        \Faoxima\Core\Database\Db::update("botsaz", "setting", json_encode($bot_info), "id_user", $data['chat_id']);
+        \SenXify\Core\Database\Db::update("botsaz", "setting", json_encode($bot_info), "id_user", $data['chat_id']);
         EndpointSupport::sendJsonResponse(true, "Successful");
     }
 
@@ -164,9 +164,9 @@ final class AgentBotManagement
             EndpointSupport::sendJsonResponse(false, "user-id empty", [], 200);
         if (!isset($data['amount']) || empty($data['amount']))
             EndpointSupport::sendJsonResponse(false, "user-id empty", [], 200);
-        $bot_info = json_decode(\Faoxima\Core\Database\Db::select("botsaz", "setting", "id_user", $data['chat_id'], "select")['setting'], true);
+        $bot_info = json_decode(\SenXify\Core\Database\Db::select("botsaz", "setting", "id_user", $data['chat_id'], "select")['setting'], true);
         $bot_info['minpricetime'] = $data['amount'];
-        \Faoxima\Core\Database\Db::update("botsaz", "setting", json_encode($bot_info), "id_user", $data['chat_id']);
+        \SenXify\Core\Database\Db::update("botsaz", "setting", json_encode($bot_info), "id_user", $data['chat_id']);
         EndpointSupport::sendJsonResponse(true, "Successful");
     }
 
@@ -178,7 +178,7 @@ final class AgentBotManagement
             EndpointSupport::sendJsonResponse(false, "user-id empty", [], 200);
         if (!is_array($data['panels']))
             EndpointSupport::sendJsonResponse(false, "json invalid", [], 200);
-        \Faoxima\Core\Database\Db::update("botsaz", "hide_panel", json_encode($data['panels']), "id_user", $data['chat_id']);
+        \SenXify\Core\Database\Db::update("botsaz", "hide_panel", json_encode($data['panels']), "id_user", $data['chat_id']);
         EndpointSupport::sendJsonResponse(true, "Successful");
     }
 
@@ -190,7 +190,7 @@ final class AgentBotManagement
             EndpointSupport::sendJsonResponse(false, "user-id empty", [], 200);
         if (!isset($data['Limit']))
             EndpointSupport::sendJsonResponse(false, "Limit empty", [], 200);
-        \Faoxima\Core\Database\Db::update("user", "limitchangeloc", $data['Limit'], "id", $data['chat_id']);
+        \SenXify\Core\Database\Db::update("user", "limitchangeloc", $data['Limit'], "id", $data['chat_id']);
         EndpointSupport::sendJsonResponse(true, "Successful");
     }
 }

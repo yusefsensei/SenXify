@@ -167,6 +167,6 @@
         }
     }
 
-    global.FaoximaChart = { render: render };
+    global.SenXifyChart = { render: render };
 })(window);
 

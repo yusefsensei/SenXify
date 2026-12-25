@@ -1,10 +1,10 @@
 <?php
 
-namespace Faoxima\Admin\Web\Support;
+namespace SenXify\Admin\Web\Support;
 
 use PDO;
-use Faoxima\Admin\Security\CsrfToken;
-use Faoxima\Admin\Security\WebAccess;
+use SenXify\Admin\Security\CsrfToken;
+use SenXify\Admin\Security\WebAccess;
 
 final class Csrf
 {

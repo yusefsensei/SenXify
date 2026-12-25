@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Faoxima\Api\Handlers;
+namespace SenXify\Api\Handlers;
 
-final class UserInfoHandler extends \Faoxima\Api\Handlers\BaseHandler
+final class UserInfoHandler extends \SenXify\Api\Handlers\BaseHandler
 {
     public function handle(): void
     {
@@ -15,7 +15,7 @@ final class UserInfoHandler extends \Faoxima\Api\Handlers\BaseHandler
 
         if (empty($user['codeInvitation'])) {
             $code = bin2hex(random_bytes(4));
-            \Faoxima\Core\Database\Db::update('user', 'codeInvitation', $code, 'id', $user['id']);
+            \SenXify\Core\Database\Db::update('user', 'codeInvitation', $code, 'id', $user['id']);
             $user['codeInvitation'] = $code;
         }
 
@@ -29,7 +29,7 @@ final class UserInfoHandler extends \Faoxima\Api\Handlers\BaseHandler
             $phoneDisplay = $phone;
         }
 
-        $countOrder = (int) \Faoxima\Api\Runtime\Db::fetchScalar(
+        $countOrder = (int) \SenXify\Api\Runtime\Db::fetchScalar(
             "SELECT COUNT(*) FROM invoice
               WHERE id_user = :id_user
                 AND name_product != 'سرویس تست'
@@ -38,7 +38,7 @@ final class UserInfoHandler extends \Faoxima\Api\Handlers\BaseHandler
             [':id_user' => $user['id']]
         );
 
-        $countPayment = (int) \Faoxima\Api\Runtime\Db::fetchScalar(
+        $countPayment = (int) \SenXify\Api\Runtime\Db::fetchScalar(
             "SELECT COUNT(*) FROM Payment_report WHERE id_user = :id_user AND payment_Status = 'paid'",
             [':id_user' => $user['id']]
         );
@@ -54,7 +54,7 @@ final class UserInfoHandler extends \Faoxima\Api\Handlers\BaseHandler
 
         $isAdmin = $this->userIsAdmin();
 
-        \Faoxima\Api\Runtime\Response::ok([
+        \SenXify\Api\Runtime\Response::ok([
             'codeInvitation'  => $user['codeInvitation'],
             'balance'         => $user['Balance'] ?? 0,
             'phone'           => $phoneDisplay,

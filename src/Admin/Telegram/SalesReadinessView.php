@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Telegram;
+namespace SenXify\Admin\Telegram;
 
 final class SalesReadinessView
 {
@@ -81,7 +81,7 @@ final class SalesReadinessView
             if (!$path['ready']) {
                 foreach ([1, 2, 3, 4] as $i) {
                     if (($path['stages'][$i]['s'] ?? '') !== 'ok') {
-                        $problemPanels[] = '• ' . self::rx_sr_h($path['panel']) . ' — ' . self::rx_sr_h(\Faoxima\Services\Panels\SalesReadiness::rx_sr_defs()[$i]['label']) . ': ' . self::rx_sr_h($path['stages'][$i]['m']);
+                        $problemPanels[] = '• ' . self::rx_sr_h($path['panel']) . ' — ' . self::rx_sr_h(\SenXify\Services\Panels\SalesReadiness::rx_sr_defs()[$i]['label']) . ': ' . self::rx_sr_h($path['stages'][$i]['m']);
                         break;
                     }
                 }
@@ -113,7 +113,7 @@ final class SalesReadinessView
 
     public static function rx_sr_render_detail(array $result, $index)
     {
-        $defs = \Faoxima\Services\Panels\SalesReadiness::rx_sr_defs();
+        $defs = \SenXify\Services\Panels\SalesReadiness::rx_sr_defs();
         $check = $result['checks'][$index] ?? null;
         if ($check === null) {
             return self::rx_sr_render_list($result);
@@ -225,8 +225,8 @@ final class SalesReadinessView
         }
 
         if ($isEntry) {
-            if (method_exists(\Faoxima\Telegram\Navigation\Steps::class, 'step')) {
-                \Faoxima\Telegram\Navigation\Steps::step('home', $fromId);
+            if (method_exists(\SenXify\Telegram\Navigation\Steps::class, 'step')) {
+                \SenXify\Telegram\Navigation\Steps::step('home', $fromId);
             }
             if (isset($GLOBALS['user']) && is_array($GLOBALS['user'])) {
                 $GLOBALS['user']['step'] = 'home';
@@ -238,26 +238,26 @@ final class SalesReadinessView
                 $placeholder = sendmessage($fromId, '⏳ در حال بررسی آمادگی فروش؛ ممکن است چند ثانیه طول بکشد…', null, 'HTML');
                 $targetMessage = is_array($placeholder) ? (int) ($placeholder['result']['message_id'] ?? 0) : 0;
             }
-            $result = \Faoxima\Services\Panels\SalesReadiness::rx_sr_evaluate(true);
-            \Faoxima\Services\Panels\SalesReadiness::rx_sr_cache_write($result);
+            $result = \SenXify\Services\Panels\SalesReadiness::rx_sr_evaluate(true);
+            \SenXify\Services\Panels\SalesReadiness::rx_sr_cache_write($result);
             self::rx_sr_show($fromId, $targetMessage, $result);
             return true;
         }
 
         if ($datain === 'srd_refresh' || preg_match('/^srd_r([1-6])$/', $datain, $refreshMatch)) {
             self::rx_sr_answer('در حال بررسی مجدد…');
-            $result = \Faoxima\Services\Panels\SalesReadiness::rx_sr_evaluate(true);
-            \Faoxima\Services\Panels\SalesReadiness::rx_sr_cache_write($result);
+            $result = \SenXify\Services\Panels\SalesReadiness::rx_sr_evaluate(true);
+            \SenXify\Services\Panels\SalesReadiness::rx_sr_cache_write($result);
             self::rx_sr_show($fromId, $messageId, $result, isset($refreshMatch[1]) ? (int) $refreshMatch[1] : null);
             return true;
         }
 
-        $result = \Faoxima\Services\Panels\SalesReadiness::rx_sr_cache_read();
+        $result = \SenXify\Services\Panels\SalesReadiness::rx_sr_cache_read();
         if ($datain === 'srd_list') {
             self::rx_sr_answer();
             if ($result === null) {
-                $result = \Faoxima\Services\Panels\SalesReadiness::rx_sr_evaluate(true);
-                \Faoxima\Services\Panels\SalesReadiness::rx_sr_cache_write($result);
+                $result = \SenXify\Services\Panels\SalesReadiness::rx_sr_evaluate(true);
+                \SenXify\Services\Panels\SalesReadiness::rx_sr_cache_write($result);
             }
             self::rx_sr_show($fromId, $messageId, $result);
             return true;
@@ -265,8 +265,8 @@ final class SalesReadinessView
         if (preg_match('/^srd_i([1-6])$/', $datain, $m)) {
             self::rx_sr_answer();
             if ($result === null) {
-                $result = \Faoxima\Services\Panels\SalesReadiness::rx_sr_evaluate(true);
-                \Faoxima\Services\Panels\SalesReadiness::rx_sr_cache_write($result);
+                $result = \SenXify\Services\Panels\SalesReadiness::rx_sr_evaluate(true);
+                \SenXify\Services\Panels\SalesReadiness::rx_sr_cache_write($result);
             }
             self::rx_sr_show($fromId, $messageId, $result, (int) $m[1]);
             return true;

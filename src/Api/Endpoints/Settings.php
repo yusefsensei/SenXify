@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Api\Endpoints;
+namespace SenXify\Api\Endpoints;
 
 /**
  * Handler stage. Inherited by value: $APIKEY, $pdo.
@@ -19,13 +19,13 @@ final class Settings
         ini_set('default_charset', 'UTF-8');
         ini_set('error_log', 'error_log');
 
-        $request = \Faoxima\Api\Management\ManagementRequest::accept(
+        $request = \SenXify\Api\Management\ManagementRequest::accept(
             $pdo, getallheaders(), $_SERVER['REQUEST_METHOD'], (string) ($APIKEY ?? ''), $_SERVER['REMOTE_ADDR'] ?? null,
             static fn () => file_get_contents('php://input'),
-            [\Faoxima\Api\Runtime\EndpointSupport::class, "sanitizeRecursive"],
+            [\SenXify\Api\Runtime\EndpointSupport::class, "sanitizeRecursive"],
         );
-        $setting = \Faoxima\Core\Database\Db::select("setting", "*");
-        \Faoxima\Api\Management\SettingsManagement::dispatch($request->method, $request->data);
+        $setting = \SenXify\Core\Database\Db::select("setting", "*");
+        \SenXify\Api\Management\SettingsManagement::dispatch($request->method, $request->data);
 
         return 1;
     }

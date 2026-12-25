@@ -14,7 +14,7 @@ require_once __DIR__ . '/../config.php';
 if (!@include_once __DIR__ . '/lib/ad_boot.php') { http_response_code(503); header('Retry-After: 3600'); exit; }
 require_once __DIR__ . '/../botapi.php';
 
-if (\Faoxima\Admin\Web\Pages\BannerRequest::handle(
+if (\SenXify\Admin\Web\Pages\BannerRequest::handle(
         SECTIONS: $SECTIONS,
         _csrf: $_csrf,
         formErrors: $formErrors,
@@ -150,7 +150,7 @@ unset($adminWebPage);
             <div class="page-head">
                 <div>
                     <div class="page-head__title">
-                        <?php echo \Faoxima\Admin\Web\Support\Icons::icon('image', 'svg-icon svg-lg'); ?>
+                        <?php echo \SenXify\Admin\Web\Support\Icons::icon('image', 'svg-icon svg-lg'); ?>
                         تنظیم بنر
                     </div>
                     <div class="page-head__sub">برای استارت ربات، کارت به کارت و خرید اشتراک، بنر تصویری اختصاصی تنظیم کنید</div>
@@ -159,7 +159,7 @@ unset($adminWebPage);
 
             <?php if ($showSaved): ?>
                 <div class="alert alert-success">
-                    <?php echo \Faoxima\Admin\Web\Support\Icons::icon('circle-check', 'svg-icon'); ?>
+                    <?php echo \SenXify\Admin\Web\Support\Icons::icon('circle-check', 'svg-icon'); ?>
                     <span>
                         <?php if ($savedNum > 0): ?>
                             تغییرات ذخیره شد. (<?php echo $savedNum; ?> فیلد به‌روزرسانی شد)
@@ -172,7 +172,7 @@ unset($adminWebPage);
 
             <?php foreach ($formErrors as $err): ?>
                 <div class="alert alert-error">
-                    <?php echo \Faoxima\Admin\Web\Support\Icons::icon('circle-exclamation', 'svg-icon'); ?>
+                    <?php echo \SenXify\Admin\Web\Support\Icons::icon('circle-exclamation', 'svg-icon'); ?>
                     <span><?php echo htmlspecialchars($err, ENT_QUOTES, 'UTF-8'); ?></span>
                 </div>
             <?php endforeach; ?>
@@ -183,7 +183,7 @@ unset($adminWebPage);
 
                 <div class="card bn-card">
                     <div class="bn-heading">
-                        <span class="bn-heading__icon" aria-hidden="true"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('image', 'svg-icon'); ?></span>
+                        <span class="bn-heading__icon" aria-hidden="true"><?php echo \SenXify\Admin\Web\Support\Icons::icon('image', 'svg-icon'); ?></span>
                         <div><strong>بنرهای تصویری ربات</strong><p>برای هر بخش، تصویر دلخواه را با لینک، شناسهٔ تلگرام یا آپلود فایل مشخص کنید.</p></div>
                     </div>
                     <?php foreach ($SECTIONS as $key => $meta):
@@ -221,14 +221,14 @@ unset($adminWebPage);
                                 <div class="bn-upload" data-bn-upload>
                                     <input type="file" id="upload_<?php echo $key; ?>" name="upload_<?php echo $key; ?>" accept="image/*" data-bn-upload-input>
                                     <label for="upload_<?php echo $key; ?>" class="bn-upload__btn">
-                                        <?php echo \Faoxima\Admin\Web\Support\Icons::icon('image', 'svg-icon'); ?>
+                                        <?php echo \SenXify\Admin\Web\Support\Icons::icon('image', 'svg-icon'); ?>
                                         <span>انتخاب تصویر</span>
                                     </label>
                                     <span class="bn-upload__name" data-bn-upload-name>
                                         <?php echo $fileVal !== '' ? 'تصویری قبلاً تنظیم شده است' : 'فایلی انتخاب نشده'; ?>
                                     </span>
                                     <button type="button" class="bn-upload__clear" data-bn-upload-clear title="لغو انتخاب">
-                                        <?php echo \Faoxima\Admin\Web\Support\Icons::icon('xmark', 'svg-icon'); ?>
+                                        <?php echo \SenXify\Admin\Web\Support\Icons::icon('xmark', 'svg-icon'); ?>
                                     </button>
                                 </div>
                             </div>
@@ -240,11 +240,11 @@ unset($adminWebPage);
 
                 <div class="save-bar bn-savebar">
                     <button type="reset" class="btn btn-outline">
-                        <?php echo \Faoxima\Admin\Web\Support\Icons::icon('rotate-left', 'svg-icon svg-sm'); ?>
+                        <?php echo \SenXify\Admin\Web\Support\Icons::icon('rotate-left', 'svg-icon svg-sm'); ?>
                         <span>بازنشانی</span>
                     </button>
                     <button type="submit" class="btn btn-primary">
-                        <?php echo \Faoxima\Admin\Web\Support\Icons::icon('check', 'svg-icon svg-sm'); ?>
+                        <?php echo \SenXify\Admin\Web\Support\Icons::icon('check', 'svg-icon svg-sm'); ?>
                         <span>ذخیره تغییرات</span>
                     </button>
                 </div>

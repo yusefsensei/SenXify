@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Telegram\Handlers;
+namespace SenXify\Admin\Telegram\Handlers;
 
 use RuntimeException;
 use Throwable;
@@ -38,13 +38,13 @@ final class UserDirectoryAndCredits
         $user,
         $username
     ) {
-        if (!isset($adminExecution) || !$adminExecution instanceof \Faoxima\Admin\Security\TelegramAccess) {
+        if (!isset($adminExecution) || !$adminExecution instanceof \SenXify\Admin\Security\TelegramAccess) {
             return;
         }
 
         switch ($adminAction) {
         case 1:
-            \Faoxima\Core\Database\Db::update("user", "pagenumber", "1", "id", $from_id);
+            \SenXify\Core\Database\Db::update("user", "pagenumber", "1", "id", $from_id);
             $page = 1;
             $items_per_page = 10;
             $start_index = ($page - 1) * $items_per_page;
@@ -53,11 +53,11 @@ final class UserDirectoryAndCredits
             while ($row = mysqli_fetch_assoc($result)) {
                 $rows[] = $row;
             }
-            $keyboard_json = \Faoxima\Admin\Keyboard\AdminBuildersHelpers::buildUserListKeyboard($rows, $textbotlang, 'next_pageuserbalance', 'previous_pageuserbalance', true);
+            $keyboard_json = \SenXify\Admin\Keyboard\AdminBuildersHelpers::buildUserListKeyboard($rows, $textbotlang, 'next_pageuserbalance', 'previous_pageuserbalance', true);
             Editmessagetext($from_id, $message_id, $textbotlang['Admin']['ManageUser']['mangebtnuserdec'], $keyboard_json);
             break;
         case 2:
-            $numpage = \Faoxima\Core\Database\Db::select("user", "*", null, null, "count");
+            $numpage = \SenXify\Core\Database\Db::select("user", "*", null, null, "count");
             $page = $user['pagenumber'];
             $items_per_page = 10;
             $sum = $user['pagenumber'] * $items_per_page;
@@ -72,8 +72,8 @@ final class UserDirectoryAndCredits
             while ($row = mysqli_fetch_assoc($result)) {
                 $rows[] = $row;
             }
-            $keyboard_json = \Faoxima\Admin\Keyboard\AdminBuildersHelpers::buildUserListKeyboard($rows, $textbotlang, 'next_pageuserbalance', 'previous_pageuserbalance', true);
-            \Faoxima\Core\Database\Db::update("user", "pagenumber", $next_page, "id", $from_id);
+            $keyboard_json = \SenXify\Admin\Keyboard\AdminBuildersHelpers::buildUserListKeyboard($rows, $textbotlang, 'next_pageuserbalance', 'previous_pageuserbalance', true);
+            \SenXify\Core\Database\Db::update("user", "pagenumber", $next_page, "id", $from_id);
             Editmessagetext($from_id, $message_id, $textbotlang['Admin']['ManageUser']['mangebtnuserdec'], $keyboard_json);
             break;
         case 3:
@@ -90,12 +90,12 @@ final class UserDirectoryAndCredits
             while ($row = mysqli_fetch_assoc($result)) {
                 $rows[] = $row;
             }
-            $keyboard_json = \Faoxima\Admin\Keyboard\AdminBuildersHelpers::buildUserListKeyboard($rows, $textbotlang, 'next_pageuserbalance', 'previous_pageuserbalance', true);
-            \Faoxima\Core\Database\Db::update("user", "pagenumber", $next_page, "id", $from_id);
+            $keyboard_json = \SenXify\Admin\Keyboard\AdminBuildersHelpers::buildUserListKeyboard($rows, $textbotlang, 'next_pageuserbalance', 'previous_pageuserbalance', true);
+            \SenXify\Core\Database\Db::update("user", "pagenumber", $next_page, "id", $from_id);
             Editmessagetext($from_id, $message_id, $textbotlang['Admin']['ManageUser']['mangebtnuserdec'], $keyboard_json);
             break;
         case 4:
-            \Faoxima\Core\Database\Db::update("user", "pagenumber", "1", "id", $from_id);
+            \SenXify\Core\Database\Db::update("user", "pagenumber", "1", "id", $from_id);
             $page = 1;
             $items_per_page = 10;
             $start_index = ($page - 1) * $items_per_page;
@@ -104,11 +104,11 @@ final class UserDirectoryAndCredits
             while ($row = mysqli_fetch_assoc($result)) {
                 $rows[] = $row;
             }
-            $keyboard_json = \Faoxima\Admin\Keyboard\AdminBuildersHelpers::buildUserListKeyboard($rows, $textbotlang, 'next_pageuseractivesub', 'previous_pageuseractivesub', true);
+            $keyboard_json = \SenXify\Admin\Keyboard\AdminBuildersHelpers::buildUserListKeyboard($rows, $textbotlang, 'next_pageuseractivesub', 'previous_pageuseractivesub', true);
             Editmessagetext($from_id, $message_id, $textbotlang['Admin']['ManageUser']['mangebtnuserdec'], $keyboard_json);
             break;
         case 5:
-            $numpage = \Faoxima\Core\Database\Db::select("user", "*", null, null, "count");
+            $numpage = \SenXify\Core\Database\Db::select("user", "*", null, null, "count");
             $page = $user['pagenumber'];
             $items_per_page = 10;
             $sum = $user['pagenumber'] * $items_per_page;
@@ -123,8 +123,8 @@ final class UserDirectoryAndCredits
             while ($row = mysqli_fetch_assoc($result)) {
                 $rows[] = $row;
             }
-            $keyboard_json = \Faoxima\Admin\Keyboard\AdminBuildersHelpers::buildUserListKeyboard($rows, $textbotlang, 'next_pageuseractivesub', 'previous_pageuseractivesub', true);
-            \Faoxima\Core\Database\Db::update("user", "pagenumber", $next_page, "id", $from_id);
+            $keyboard_json = \SenXify\Admin\Keyboard\AdminBuildersHelpers::buildUserListKeyboard($rows, $textbotlang, 'next_pageuseractivesub', 'previous_pageuseractivesub', true);
+            \SenXify\Core\Database\Db::update("user", "pagenumber", $next_page, "id", $from_id);
             Editmessagetext($from_id, $message_id, $textbotlang['Admin']['ManageUser']['mangebtnuserdec'], $keyboard_json);
             break;
         case 6:
@@ -141,12 +141,12 @@ final class UserDirectoryAndCredits
             while ($row = mysqli_fetch_assoc($result)) {
                 $rows[] = $row;
             }
-            $keyboard_json = \Faoxima\Admin\Keyboard\AdminBuildersHelpers::buildUserListKeyboard($rows, $textbotlang, 'next_pageuseractivesub', 'previous_pageuseractivesub', true);
-            \Faoxima\Core\Database\Db::update("user", "pagenumber", $next_page, "id", $from_id);
+            $keyboard_json = \SenXify\Admin\Keyboard\AdminBuildersHelpers::buildUserListKeyboard($rows, $textbotlang, 'next_pageuseractivesub', 'previous_pageuseractivesub', true);
+            \SenXify\Core\Database\Db::update("user", "pagenumber", $next_page, "id", $from_id);
             Editmessagetext($from_id, $message_id, $textbotlang['Admin']['ManageUser']['mangebtnuserdec'], $keyboard_json);
             break;
         case 7:
-            \Faoxima\Core\Database\Db::update("user", "pagenumber", "1", "id", $from_id);
+            \SenXify\Core\Database\Db::update("user", "pagenumber", "1", "id", $from_id);
             $page = 1;
             $items_per_page = 10;
             $start_index = ($page - 1) * $items_per_page;
@@ -155,11 +155,11 @@ final class UserDirectoryAndCredits
             while ($row = mysqli_fetch_assoc($result)) {
                 $rows[] = $row;
             }
-            $keyboard_json = \Faoxima\Admin\Keyboard\AdminBuildersHelpers::buildUserListKeyboard($rows, $textbotlang, 'next_pageuserrefral', 'previous_pageuserrefral', true);
+            $keyboard_json = \SenXify\Admin\Keyboard\AdminBuildersHelpers::buildUserListKeyboard($rows, $textbotlang, 'next_pageuserrefral', 'previous_pageuserrefral', true);
             Editmessagetext($from_id, $message_id, $textbotlang['Admin']['ManageUser']['mangebtnuserdec'], $keyboard_json);
             break;
         case 8:
-            $numpage = \Faoxima\Core\Database\Db::select("user", "*", null, null, "count");
+            $numpage = \SenXify\Core\Database\Db::select("user", "*", null, null, "count");
             $page = $user['pagenumber'];
             $items_per_page = 10;
             $sum = $user['pagenumber'] * $items_per_page;
@@ -174,8 +174,8 @@ final class UserDirectoryAndCredits
             while ($row = mysqli_fetch_assoc($result)) {
                 $rows[] = $row;
             }
-            $keyboard_json = \Faoxima\Admin\Keyboard\AdminBuildersHelpers::buildUserListKeyboard($rows, $textbotlang, 'next_pageuserrefral', 'previous_pageuserrefral', true);
-            \Faoxima\Core\Database\Db::update("user", "pagenumber", $next_page, "id", $from_id);
+            $keyboard_json = \SenXify\Admin\Keyboard\AdminBuildersHelpers::buildUserListKeyboard($rows, $textbotlang, 'next_pageuserrefral', 'previous_pageuserrefral', true);
+            \SenXify\Core\Database\Db::update("user", "pagenumber", $next_page, "id", $from_id);
             Editmessagetext($from_id, $message_id, $textbotlang['Admin']['ManageUser']['mangebtnuserdec'], $keyboard_json);
             break;
         case 9:
@@ -192,13 +192,13 @@ final class UserDirectoryAndCredits
             while ($row = mysqli_fetch_assoc($result)) {
                 $rows[] = $row;
             }
-            $keyboard_json = \Faoxima\Admin\Keyboard\AdminBuildersHelpers::buildUserListKeyboard($rows, $textbotlang, 'next_pageuserrefral', 'previous_pageuserrefral', true);
-            \Faoxima\Core\Database\Db::update("user", "pagenumber", $next_page, "id", $from_id);
+            $keyboard_json = \SenXify\Admin\Keyboard\AdminBuildersHelpers::buildUserListKeyboard($rows, $textbotlang, 'next_pageuserrefral', 'previous_pageuserrefral', true);
+            \SenXify\Core\Database\Db::update("user", "pagenumber", $next_page, "id", $from_id);
             Editmessagetext($from_id, $message_id, $textbotlang['Admin']['ManageUser']['mangebtnuserdec'], $keyboard_json);
             break;
         case 10:
             $iduser = $dataget[1];
-            \Faoxima\Core\Database\Db::update("user", "Processing_value", $iduser, "id", $from_id);
+            \SenXify\Core\Database\Db::update("user", "Processing_value", $iduser, "id", $from_id);
             telegram('sendmessage', [
                 'chat_id' => $from_id,
                 'text' => $textbotlang['Admin']['ManageUser']['addbalanceuserdec'],
@@ -206,16 +206,16 @@ final class UserDirectoryAndCredits
                 'parse_mode' => "HTML",
                 'reply_to_message_id' => $message_id,
             ]);
-            \Faoxima\Telegram\Navigation\Steps::step('addbalanceusercurrent', $from_id);
+            \SenXify\Telegram\Navigation\Steps::step('addbalanceusercurrent', $from_id);
             break;
         case 11:
             if (!isset($update['message']) && empty($text)) { return; }
             if (!ctype_digit($text) || intval($text) <= 0) {
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['Balance']['Invalidprice'], $backadmin, 'HTML');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['Balance']['Invalidprice'], $backadmin, 'HTML');
                 return;
             }
             if ($text > 100000000) {
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "❌ حداکثر مبلغ 100 میلیون تومان می باشد", $backadmin, 'HTML');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "❌ حداکثر مبلغ 100 میلیون تومان می باشد", $backadmin, 'HTML');
                 return;
             }
             $dateacc = date('Y/m/d H:i:s');
@@ -232,13 +232,13 @@ final class UserDirectoryAndCredits
                     $pdo->rollBack();
                     return;
                 }
-                if (!\Faoxima\Wallet\Balance\Balances::credit($pdo, $user['Processing_value'], (int) $text)) {
+                if (!\SenXify\Wallet\Balance\Balances::credit($pdo, $user['Processing_value'], (int) $text)) {
                     throw new RuntimeException('balance_atomic_credit returned false');
                 }
                 $stmt = $pdo->prepare("INSERT INTO Payment_report (id_user,id_order,time,price,payment_Status,Payment_Method,id_invoice) VALUES (?,?,?,?,?,?,?)");
                 $stmt->execute([$user['Processing_value'], $randomString, $dateacc, $text, $payment_Status, $Payment_Method, $invoice]);
-                if (is_callable([\Faoxima\Wallet\Ledger\Ledger::class, 'record'])) {
-                    \Faoxima\Wallet\Ledger\Ledger::record($pdo, $user['Processing_value'], 'credit', $text, 'admin_credit', 'افزایش موجودی توسط ادمین', $randomString);
+                if (is_callable([\SenXify\Wallet\Ledger\Ledger::class, 'record'])) {
+                    \SenXify\Wallet\Ledger\Ledger::record($pdo, $user['Processing_value'], 'credit', $text, 'admin_credit', 'افزایش موجودی توسط ادمین', $randomString);
                 }
                 $pdo->commit();
                 $rxAddBalOk = true;
@@ -255,17 +255,17 @@ final class UserDirectoryAndCredits
                     ]);
                 }
             }
-            if (method_exists(\Faoxima\Core\Database\SelectCache::class, 'clearSelectCache')) \Faoxima\Core\Database\SelectCache::clearSelectCache('Payment_report');
+            if (method_exists(\SenXify\Core\Database\SelectCache::class, 'clearSelectCache')) \SenXify\Core\Database\SelectCache::clearSelectCache('Payment_report');
             if (!$rxAddBalOk) {
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "❌ افزایش موجودی انجام نشد. دوباره تلاش کنید.", $backadmin, 'HTML');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "❌ افزایش موجودی انجام نشد. دوباره تلاش کنید.", $backadmin, 'HTML');
                 return;
             }
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['ManageUser']['addbalanced'], $keyboardadmin, 'html');
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['ManageUser']['addbalanced'], $keyboardadmin, 'html');
             $heibalanceuser = number_format($text, 0);
             $textadd = "💎 کاربر عزیز مبلغ $heibalanceuser تومان به موجودی کیف پول تان اضافه گردید.";
             sendmessage($user['Processing_value'], $textadd, null, 'HTML');
-            \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
-            $Balance_user_after = number_format(\Faoxima\Core\Database\Db::select("user", "*", "id", $user['Processing_value'], "select", ['cache' => false])['Balance']);
+            \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
+            $Balance_user_after = number_format(\SenXify\Core\Database\Db::select("user", "*", "id", $user['Processing_value'], "select", ['cache' => false])['Balance']);
             $pricadd = number_format($text);
             if (strlen($setting['Channel_Report']) > 0) {
                 $textaddbalance = "📌 یک ادمین موجودی کاربر را افزایش داده است :

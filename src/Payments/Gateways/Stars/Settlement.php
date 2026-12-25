@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Payments\Gateways\Stars;
+namespace SenXify\Payments\Gateways\Stars;
 
 use PDO;
 use Throwable;
@@ -10,7 +10,7 @@ final class Settlement
     public static function starsPreCheckoutV2(array $query)
     {
         $orderId = (string) ($query['invoice_payload'] ?? '');
-        $report = $orderId === '' ? null : \Faoxima\Core\Database\Db::select("Payment_report", "*", "id_order", $orderId, "select", ['cache' => false]);
+        $report = $orderId === '' ? null : \SenXify\Core\Database\Db::select("Payment_report", "*", "id_order", $orderId, "select", ['cache' => false]);
         $problem = '';
         if (!is_array($report) || (string) ($report['Payment_Method'] ?? '') !== 'Star Telegram') {
             $problem = 'فاکتور معتبر نیست. لطفاً فاکتور جدید بسازید.';
@@ -40,11 +40,11 @@ final class Settlement
             return false;
         }
         $orderId = (string) ($payment['invoice_payload'] ?? '');
-        $report = $orderId === '' ? null : \Faoxima\Core\Database\Db::select("Payment_report", "*", "id_order", $orderId, "select", ['cache' => false]);
+        $report = $orderId === '' ? null : \SenXify\Core\Database\Db::select("Payment_report", "*", "id_order", $orderId, "select", ['cache' => false]);
         if (!is_array($report) || (string) ($report['Payment_Method'] ?? '') !== 'Star Telegram') {
             return false;
         }
-        \Faoxima\Payments\Gateways\Tronado\Runtime::rxPaymentV2PrepareContext();
+        \SenXify\Payments\Gateways\Tronado\Runtime::rxPaymentV2PrepareContext();
         $chargeId = (string) ($payment['telegram_payment_charge_id'] ?? '');
         $problem = '';
         if ((string) ($report['id_user'] ?? '') !== (string) ($message['from']['id'] ?? '')) {
@@ -57,12 +57,12 @@ final class Settlement
             $problem = 'فاکتور قبل از پرداخت لغو شده بود';
         }
         if ($problem !== '') {
-            \Faoxima\Payments\Gateways\Tronado\Runtime::rxPaymentV2ReportToAdmin(
+            \SenXify\Payments\Gateways\Tronado\Runtime::rxPaymentV2ReportToAdmin(
                 "⚠️ پرداخت استارز دریافت شد اما تأیید خودکار انجام نشد.\n"
-                . "🛒 کد فاکتور: <code>" . \Faoxima\Payments\Settlement\GatewayFlows::paymentV2Escape($orderId) . "</code>\n"
-                . "👤 آیدی کاربر: <code>" . \Faoxima\Payments\Settlement\GatewayFlows::paymentV2Escape($message['from']['id'] ?? '') . "</code>\n"
-                . "🔖 شناسه تراکنش تلگرام: <code>" . \Faoxima\Payments\Settlement\GatewayFlows::paymentV2Escape($chargeId) . "</code>\n"
-                . "📝 دلیل: " . \Faoxima\Payments\Settlement\GatewayFlows::paymentV2Escape($problem)
+                . "🛒 کد فاکتور: <code>" . \SenXify\Payments\Settlement\GatewayFlows::paymentV2Escape($orderId) . "</code>\n"
+                . "👤 آیدی کاربر: <code>" . \SenXify\Payments\Settlement\GatewayFlows::paymentV2Escape($message['from']['id'] ?? '') . "</code>\n"
+                . "🔖 شناسه تراکنش تلگرام: <code>" . \SenXify\Payments\Settlement\GatewayFlows::paymentV2Escape($chargeId) . "</code>\n"
+                . "📝 دلیل: " . \SenXify\Payments\Settlement\GatewayFlows::paymentV2Escape($problem)
             );
             return true;
         }
@@ -72,8 +72,8 @@ final class Settlement
         } catch (Throwable $e) {
             error_log('Stars payment note failed: ' . $e->getMessage());
         }
-        $threadRow = \Faoxima\Core\Database\Db::select("topicid", "idreport", "report", "paymentreport", "select");
-        \Faoxima\Payments\Settlement\Confirmation::confirmPaid($runtimePdo, $runtimeSetting, $orderId, 'chashbackstar', [
+        $threadRow = \SenXify\Core\Database\Db::select("topicid", "idreport", "report", "paymentreport", "select");
+        \SenXify\Payments\Settlement\Confirmation::confirmPaid($runtimePdo, $runtimeSetting, $orderId, 'chashbackstar', [
             'method' => 'Telegram Stars',
             'thread_id' => is_array($threadRow) ? ($threadRow['idreport'] ?? null) : null,
             'extra_lines' => [

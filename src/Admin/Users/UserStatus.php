@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Faoxima\Admin\Users;
+namespace SenXify\Admin\Users;
 
-use Faoxima\Core\Database\Db;
+use SenXify\Core\Database\Db;
 
 final class UserStatus
 {

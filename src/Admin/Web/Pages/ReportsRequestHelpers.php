@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Web\Pages;
+namespace SenXify\Admin\Web\Pages;
 
 use PDO;
 
@@ -30,15 +30,15 @@ final class ReportsRequestHelpers
     try {
         $jToday = explode('-', jdate('Y-n-j', $nowTs, '', 'Asia/Tehran', 'en'));
         $todayStart = (int)jmktime(0, 0, 0, (int)($jToday[1] ?? 1), (int)($jToday[2] ?? 1), (int)($jToday[0] ?? 1400));
-        $st = $pdo->prepare("SELECT COALESCE(SUM(price_product),0) FROM " . \Faoxima\Admin\Reporting\Statistics::rx_stats_sales_source($pdo) . " sales WHERE time_sell >= :a AND " . \Faoxima\Admin\Reporting\Statistics::rx_stats_historical_sale_predicate());
+        $st = $pdo->prepare("SELECT COALESCE(SUM(price_product),0) FROM " . \SenXify\Admin\Reporting\Statistics::rx_stats_sales_source($pdo) . " sales WHERE time_sell >= :a AND " . \SenXify\Admin\Reporting\Statistics::rx_stats_historical_sale_predicate());
         $st->bindValue(':a', (int)$todayStart, PDO::PARAM_INT); $st->execute();
         $incomeToday = (float)$st->fetchColumn();
 
-        $totalIncome = \Faoxima\Admin\Reporting\Statistics::rx_stats_total_sales_amount($pdo);
-        $totalOrders = \Faoxima\Admin\Reporting\Statistics::rx_stats_total_sales_count($pdo);
-        $totalUsers  = \Faoxima\Admin\Reporting\Statistics::rx_stats_total_users($pdo);
+        $totalIncome = \SenXify\Admin\Reporting\Statistics::rx_stats_total_sales_amount($pdo);
+        $totalOrders = \SenXify\Admin\Reporting\Statistics::rx_stats_total_sales_count($pdo);
+        $totalUsers  = \SenXify\Admin\Reporting\Statistics::rx_stats_total_users($pdo);
         $avg30Start = $nowTs - 30 * 86400;
-        $st30 = $pdo->prepare("SELECT COALESCE(SUM(price_product),0), COUNT(*) FROM " . \Faoxima\Admin\Reporting\Statistics::rx_stats_sales_source($pdo) . " sales WHERE time_sell >= :a AND " . \Faoxima\Admin\Reporting\Statistics::rx_stats_historical_sale_predicate());
+        $st30 = $pdo->prepare("SELECT COALESCE(SUM(price_product),0), COUNT(*) FROM " . \SenXify\Admin\Reporting\Statistics::rx_stats_sales_source($pdo) . " sales WHERE time_sell >= :a AND " . \SenXify\Admin\Reporting\Statistics::rx_stats_historical_sale_predicate());
         $st30->bindValue(':a', (int)$avg30Start, PDO::PARAM_INT); $st30->execute();
         $row30 = $st30->fetch(PDO::FETCH_NUM);
         $ord30 = (int)($row30[1] ?? 0);
@@ -48,7 +48,7 @@ final class ReportsRequestHelpers
     try {
         $prod30Start = $nowTs - 30 * 86400;
         $prodTopN = 8;
-        $st = $pdo->prepare("SELECT name_product, COUNT(*) AS total FROM " . \Faoxima\Admin\Reporting\Statistics::rx_stats_sales_source($pdo) . " sales WHERE time_sell >= :a AND " . \Faoxima\Admin\Reporting\Statistics::rx_stats_historical_sale_predicate() . " GROUP BY name_product ORDER BY total DESC");
+        $st = $pdo->prepare("SELECT name_product, COUNT(*) AS total FROM " . \SenXify\Admin\Reporting\Statistics::rx_stats_sales_source($pdo) . " sales WHERE time_sell >= :a AND " . \SenXify\Admin\Reporting\Statistics::rx_stats_historical_sale_predicate() . " GROUP BY name_product ORDER BY total DESC");
         $st->bindValue(':a', (int)$prod30Start, PDO::PARAM_INT); $st->execute();
         $prodRows = [];
         foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $r) {
@@ -73,20 +73,20 @@ final class ReportsRequestHelpers
         }
     } catch (\Throwable $e) { error_log('[reports] products: ' . $e->getMessage()); }
 
-    $validSale = \Faoxima\Admin\Reporting\Statistics::rx_stats_historical_sale_predicate();
+    $validSale = \SenXify\Admin\Reporting\Statistics::rx_stats_historical_sale_predicate();
 
-    $validSaleI = \Faoxima\Admin\Reporting\Statistics::rx_stats_historical_sale_predicate('i');
+    $validSaleI = \SenXify\Admin\Reporting\Statistics::rx_stats_historical_sale_predicate('i');
 
     $purchaseMarkers = "(id_invoice IS NULL OR id_invoice = '' OR id_invoice = 'none' OR (id_invoice NOT LIKE 'getconfigafterpay%' AND id_invoice NOT LIKE 'getextenduser%' AND id_invoice NOT LIKE 'getextravolumeuser%' AND id_invoice NOT LIKE 'getextratimeuser%'))";
 
-    $realPaymentPredicate = \Faoxima\Admin\Reporting\Statistics::rx_stats_real_payment_predicate('p');
+    $realPaymentPredicate = \SenXify\Admin\Reporting\Statistics::rx_stats_real_payment_predicate('p');
 
     try {
         $st = $pdo->query("SELECT CASE WHEN a.id_admin IS NOT NULL THEN 'admin' WHEN u.agent = 'n2' THEN 'n2' WHEN u.agent = 'n' THEN 'n' ELSE 'f' END AS grp, COUNT(*) AS users FROM user u LEFT JOIN admin a ON a.id_admin = u.id GROUP BY grp");
         $groupUsers = [];
         foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $r) { $groupUsers[(string)$r['grp']] = (int)$r['users']; }
 
-        $st = $pdo->query("SELECT CASE WHEN a.id_admin IS NOT NULL THEN 'admin' WHEN u.agent = 'n2' THEN 'n2' WHEN u.agent = 'n' THEN 'n' ELSE 'f' END AS grp, COALESCE(SUM(i.price_product),0) AS revenue, COUNT(i.id_invoice) AS orders FROM user u LEFT JOIN admin a ON a.id_admin = u.id LEFT JOIN " . \Faoxima\Admin\Reporting\Statistics::rx_stats_sales_source($pdo) . " i ON i.id_user = u.id AND {$validSaleI} GROUP BY grp");
+        $st = $pdo->query("SELECT CASE WHEN a.id_admin IS NOT NULL THEN 'admin' WHEN u.agent = 'n2' THEN 'n2' WHEN u.agent = 'n' THEN 'n' ELSE 'f' END AS grp, COALESCE(SUM(i.price_product),0) AS revenue, COUNT(i.id_invoice) AS orders FROM user u LEFT JOIN admin a ON a.id_admin = u.id LEFT JOIN " . \SenXify\Admin\Reporting\Statistics::rx_stats_sales_source($pdo) . " i ON i.id_user = u.id AND {$validSaleI} GROUP BY grp");
         $groupSales = [];
         foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $r) { $groupSales[(string)$r['grp']] = ['revenue' => (float)$r['revenue'], 'orders' => (int)$r['orders']]; }
 
@@ -102,7 +102,7 @@ final class ReportsRequestHelpers
     } catch (\Throwable $e) { error_log('[reports] groups: ' . $e->getMessage()); }
 
     try {
-        $st = $pdo->query("SELECT i.id_user, COALESCE(NULLIF(MAX(u.username),''), i.id_user) AS uname, COALESCE(SUM(i.price_product),0) AS revenue, COUNT(*) AS orders FROM " . \Faoxima\Admin\Reporting\Statistics::rx_stats_sales_source($pdo) . " i LEFT JOIN user u ON u.id = i.id_user WHERE {$validSaleI} GROUP BY i.id_user ORDER BY revenue DESC LIMIT 10");
+        $st = $pdo->query("SELECT i.id_user, COALESCE(NULLIF(MAX(u.username),''), i.id_user) AS uname, COALESCE(SUM(i.price_product),0) AS revenue, COUNT(*) AS orders FROM " . \SenXify\Admin\Reporting\Statistics::rx_stats_sales_source($pdo) . " i LEFT JOIN user u ON u.id = i.id_user WHERE {$validSaleI} GROUP BY i.id_user ORDER BY revenue DESC LIMIT 10");
         $topBuyers = $st->fetchAll(PDO::FETCH_ASSOC);
     } catch (\Throwable $e) { error_log('[reports] topbuyers: ' . $e->getMessage()); }
 
@@ -122,7 +122,7 @@ final class ReportsRequestHelpers
     } catch (\Throwable $e) { error_log('[reports] topbalance: ' . $e->getMessage()); }
 
     try {
-        $row = $pdo->query("SELECT COALESCE(SUM(discount_amount),0) AS total, COUNT(*) AS cnt FROM " . \Faoxima\Admin\Reporting\Statistics::rx_stats_sales_source($pdo) . " sales WHERE {$validSale} AND discount_amount + 0 > 0")->fetch(PDO::FETCH_ASSOC);
+        $row = $pdo->query("SELECT COALESCE(SUM(discount_amount),0) AS total, COUNT(*) AS cnt FROM " . \SenXify\Admin\Reporting\Statistics::rx_stats_sales_source($pdo) . " sales WHERE {$validSale} AND discount_amount + 0 > 0")->fetch(PDO::FETCH_ASSOC);
         $discountTotal = (float)($row['total'] ?? 0);
         $discountCount = (int)($row['cnt'] ?? 0);
 

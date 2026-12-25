@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Web\Pages;
+namespace SenXify\Admin\Web\Pages;
 
 use PDO;
 
@@ -135,9 +135,9 @@ final class StockSearchResults
                             $shelfConfigs = $r->fetchAll(PDO::FETCH_ASSOC);
                         } catch (\Throwable $e) {
                         }
-                        $remainingOf = \Faoxima\Admin\Web\Pages\StockRequestHelpers::faoxima_stock_resolve_remaining($pdo, $shelfConfigs, $shelfDays, $invoiceTableMissing);
+                        $remainingOf = \SenXify\Admin\Web\Pages\StockRequestHelpers::senxify_stock_resolve_remaining($pdo, $shelfConfigs, $shelfDays, $invoiceTableMissing);
                     } else {
-                        $scanLimit = FAOXIMA_REMAINING_SCAN_CAP + 1;
+                        $scanLimit = SENXIFY_REMAINING_SCAN_CAP + 1;
                         $scanned = [];
                         try {
                             $r = $pdo->prepare("SELECT * FROM nm_config_stock WHERE {$whereSql} ORDER BY id DESC LIMIT {$scanLimit}");
@@ -145,9 +145,9 @@ final class StockSearchResults
                             $scanned = $r->fetchAll(PDO::FETCH_ASSOC);
                         } catch (\Throwable $e) {
                         }
-                        [$cfgTotal, $cfgPages, $cfgPage, $shelfConfigs, $remainingOf, $scanTruncated] = \Faoxima\Admin\Web\Support\Remaining::faoxima_remaining_filter_page(
+                        [$cfgTotal, $cfgPages, $cfgPage, $shelfConfigs, $remainingOf, $scanTruncated] = \SenXify\Admin\Web\Support\Remaining::senxify_remaining_filter_page(
                             $scanned, $cfgPage, $cfgPerPage, $daysMode, $daysFilter,
-                            static fn (array $rows) => \Faoxima\Admin\Web\Pages\StockRequestHelpers::faoxima_stock_resolve_remaining($pdo, $rows, $shelfDays, $invoiceTableMissing)
+                            static fn (array $rows) => \SenXify\Admin\Web\Pages\StockRequestHelpers::senxify_stock_resolve_remaining($pdo, $rows, $shelfDays, $invoiceTableMissing)
                         );
                     }
                 }

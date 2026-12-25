@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Telegram\Handlers;
+namespace SenXify\Telegram\Handlers;
 
 use DateTime;
 use DateTimeZone;
@@ -37,8 +37,8 @@ final class ServiceDispute
         switch ($telegramRoute) {
         case 'dispute_start':
             $id_invoice = $dataget[1];
-            \Faoxima\Core\Database\Db::update("user", "Processing_value", $id_invoice, "id", $from_id);
-            $nameloc = \Faoxima\Core\Database\Db::select("invoice", "*", "id_invoice", $id_invoice, "select");
+            \SenXify\Core\Database\Db::update("user", "Processing_value", $id_invoice, "id", $from_id);
+            $nameloc = \SenXify\Core\Database\Db::select("invoice", "*", "id_invoice", $id_invoice, "select");
 
             if (!is_array($nameloc) || (string)($nameloc['id_user'] ?? '') !== (string)$from_id) {
                 if (function_exists('rx_log_event')) {
@@ -53,7 +53,7 @@ final class ServiceDispute
                 sendmessage($from_id, $textbotlang['users']['stateus']['error'], null, 'html');
                 return;
             }
-            $textdisorder = \Faoxima\Telegram\Support\MessageTemplates::get('service_dispute_ask_reason');
+            $textdisorder = \SenXify\Telegram\Support\MessageTemplates::get('service_dispute_ask_reason');
             $keyboarddisorder = json_encode([
                 'inline_keyboard' => [
                     [
@@ -62,21 +62,21 @@ final class ServiceDispute
                 ]
             ]);
             Editmessagetext($from_id, $message_id, $textdisorder, $keyboarddisorder);
-            \Faoxima\Telegram\Navigation\Steps::step("getdesdisorder", $from_id);
+            \SenXify\Telegram\Navigation\Steps::step("getdesdisorder", $from_id);
             break;
         case 'dispute_description':
-            \Faoxima\Core\Database\Db::update("user", "Processing_value", $text, "id", $from_id);
-            $nameloc = \Faoxima\Core\Database\Db::select("invoice", "*", "id_invoice", $user['Processing_value'], "select");
+            \SenXify\Core\Database\Db::update("user", "Processing_value", $text, "id", $from_id);
+            $nameloc = \SenXify\Core\Database\Db::select("invoice", "*", "id_invoice", $user['Processing_value'], "select");
             $DataUserOut = $ManagePanel->DataUser($nameloc['Service_location'], $nameloc['username']);
             if ($DataUserOut['status'] == "Unsuccessful") {
                 sendmessage($from_id, $textbotlang['users']['stateus']['error'], null, 'html');
                 return;
             }
-            $textdisorder = \Faoxima\Telegram\Support\MessageTemplates::get('service_dispute_confirm');
+            $textdisorder = \SenXify\Telegram\Support\MessageTemplates::get('service_dispute_confirm');
             $keyboarddisorder = json_encode([
                 'inline_keyboard' => [
                     [
-                        ['text' => \Faoxima\Telegram\Support\MessageTemplates::plain('service_btn_send_dispute_confirm'), 'callback_data' => "confirmdisorders-" . $user['Processing_value']],
+                        ['text' => \SenXify\Telegram\Support\MessageTemplates::plain('service_btn_send_dispute_confirm'), 'callback_data' => "confirmdisorders-" . $user['Processing_value']],
                     ],
                     [
                         ['text' => $textbotlang['users']['stateus']['backinfo'], 'callback_data' => "product_" . $user['Processing_value']],
@@ -84,11 +84,11 @@ final class ServiceDispute
                 ]
             ]);
             sendmessage($from_id, $textdisorder, $keyboarddisorder, 'html');
-            \Faoxima\Telegram\Navigation\Steps::step("home", $from_id);
+            \SenXify\Telegram\Navigation\Steps::step("home", $from_id);
             break;
         case 'dispute_confirm':
             $id_invoice = $dataget[1];
-            $nameloc = \Faoxima\Core\Database\Db::select("invoice", "*", "id_invoice", $id_invoice, "select");
+            $nameloc = \SenXify\Core\Database\Db::select("invoice", "*", "id_invoice", $id_invoice, "select");
 
             if (!is_array($nameloc) || (string)($nameloc['id_user'] ?? '') !== (string)$from_id) {
                 if (function_exists('rx_log_event')) {
@@ -115,7 +115,7 @@ final class ServiceDispute
 - موقعیت سرویس : {$nameloc['Service_location']}
 - توضیحات اختلال : {$user['Processing_value']}";
             $DataUserOut = $ManagePanel->DataUser($nameloc['Service_location'], $nameloc['username']);
-            $lastonline = \Faoxima\Services\Delivery\ServiceDelivery::formatOnlineAtLabel($DataUserOut['online_at'] ?? null, $DataUserOut['is_online'] ?? null);
+            $lastonline = \SenXify\Services\Delivery\ServiceDelivery::formatOnlineAtLabel($DataUserOut['online_at'] ?? null, $DataUserOut['is_online'] ?? null);
 
             $status = $DataUserOut['status'];
             $bExp3 = is_numeric($DataUserOut['expire'] ?? null) ? (int)$DataUserOut['expire'] : 0;
@@ -144,12 +144,12 @@ final class ServiceDispute
                 ? jdate('Y/m/d', $DataUserOut['expire'])
                 : (($DataUserOut['status'] ?? '') === 'on_hold' ? $textbotlang['users']['stateus']['PendingFirstConnection'] : $textbotlang['users']['stateus']['Unlimited']);
 
-            $LastTraffic = $DataUserOut['data_limit'] ? \Faoxima\Core\Support\Formatting::formatBytes($DataUserOut['data_limit']) : $textbotlang['users']['stateus']['Unlimited'];
+            $LastTraffic = $DataUserOut['data_limit'] ? \SenXify\Core\Support\Formatting::formatBytes($DataUserOut['data_limit']) : $textbotlang['users']['stateus']['Unlimited'];
 
             $output = $DataUserOut['data_limit'] - $DataUserOut['used_traffic'];
-            $RemainingVolume = $DataUserOut['data_limit'] ? \Faoxima\Core\Support\Formatting::formatBytes($output) : "نامحدود";
+            $RemainingVolume = $DataUserOut['data_limit'] ? \SenXify\Core\Support\Formatting::formatBytes($output) : "نامحدود";
 
-            $usedTrafficGb = $DataUserOut['used_traffic'] ? \Faoxima\Core\Support\Formatting::formatBytes($DataUserOut['used_traffic']) : $textbotlang['users']['stateus']['Notconsumed'];
+            $usedTrafficGb = $DataUserOut['used_traffic'] ? \SenXify\Core\Support\Formatting::formatBytes($DataUserOut['used_traffic']) : $textbotlang['users']['stateus']['Notconsumed'];
 
             $timeDiff = $DataUserOut['expire'] - time();
             $day = $DataUserOut['expire'] ? floor($timeDiff / 86400) . $textbotlang['users']['stateus']['day'] : $textbotlang['users']['stateus']['Unlimited'];
@@ -185,7 +185,7 @@ final class ServiceDispute
 🔄 اخرین زمان آپدیت لینک اشتراک  : $lastupdate
 #️⃣ کلاینت متصل شده :<code>{$DataUserOut['sub_last_user_agent']}</code>";
             foreach ($admin_ids as $admin) {
-                $adminrulecheck = \Faoxima\Core\Database\Db::select("admin", "*", "id_admin", $admin, "select");
+                $adminrulecheck = \SenXify\Core\Database\Db::select("admin", "*", "id_admin", $admin, "select");
                 if ($adminrulecheck['rule'] == "Seller")
                     continue;
                 sendmessage($admin, $textdisorder, $Response, 'html');

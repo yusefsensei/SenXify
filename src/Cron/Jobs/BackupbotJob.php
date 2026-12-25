@@ -1,8 +1,8 @@
 <?php
 
-namespace Faoxima\Cron\Jobs;
+namespace SenXify\Cron\Jobs;
 
-use Faoxima\Cron\Backup\BackupRun;
+use SenXify\Cron\Backup\BackupRun;
 
 final class BackupbotJob
 {
@@ -14,7 +14,7 @@ final class BackupbotJob
         $root = dirname(__DIR__, 3);
         BackupRun::authorizeRequest($root);
         BackupRun::configureEnvironment();
-        \Faoxima\Cron\Runtime\TaskState::rx_cron_task_attach('backupbot', 600);
+        \SenXify\Cron\Runtime\TaskState::rx_cron_task_attach('backupbot', 600);
         BackupRun::acquireLock($root);
         BackupRun::detachFromRequest();
         $logFilePath = BackupRun::configureLogging($root);

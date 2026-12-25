@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Core\Cache;
+namespace SenXify\Core\Cache;
 
 final class RedisCache
 {
@@ -42,10 +42,10 @@ final class RedisCache
     public static function rx_redis_key($key)
     {
         $key = (string) $key;
-        if (strpos($key, 'faoxima:') === 0) {
+        if (strpos($key, 'senxify:') === 0) {
             $key = substr($key, 8);
         }
-        return 'faoxima:' . self::rx_redis_namespace() . ':' . $key;
+        return 'senxify:' . self::rx_redis_namespace() . ':' . $key;
     }
 
     public static function rx_redis_extension_available()
@@ -55,7 +55,7 @@ final class RedisCache
 
     public static function rx_payment_status_cache_key($orderId, $userId): string
     {
-        return 'faoxima:paystatus:' . (string) $orderId . ':' . (string) $userId;
+        return 'senxify:paystatus:' . (string) $orderId . ':' . (string) $userId;
     }
 
     public static function rx_redis_reset_resolution()
@@ -76,11 +76,11 @@ final class RedisCache
         if ($state['resolving']) {
             return false;
         }
-        if (!\Faoxima\Core\Database\Db::runtimeReady()) {
+        if (!\SenXify\Core\Database\Db::runtimeReady()) {
             return false;
         }
         $state['resolving'] = true;
-        $setting = \Faoxima\Core\Database\Db::select('setting', 'redis_enabled', null, null, 'select', ['cache' => false]);
+        $setting = \SenXify\Core\Database\Db::select('setting', 'redis_enabled', null, null, 'select', ['cache' => false]);
         $state['resolving'] = false;
         $value = is_array($setting) ? (string) ($setting['redis_enabled'] ?? '0') : '0';
         return $state['admin_cached'] = ($value === '1');
@@ -146,7 +146,7 @@ final class RedisCache
 
     public static function rx_redis_docker_env()
     {
-        return defined('FAOXIMA_DOCKER_ENV') || getenv('FAOXIMA_DOCKER_ENV') !== false;
+        return defined('SENXIFY_DOCKER_ENV') || getenv('SENXIFY_DOCKER_ENV') !== false;
     }
 
     public static function rx_redis_extension_guidance()
@@ -256,7 +256,7 @@ final class RedisCache
             return null;
         }
 
-        if (!\Faoxima\Core\Database\Db::runtimeReady()) {
+        if (!\SenXify\Core\Database\Db::runtimeReady()) {
             $inProgress = false;
             return null;
         }
@@ -354,7 +354,7 @@ final class RedisCache
             return true;
         }
         try {
-            $client->del(array_map([\Faoxima\Core\Cache\RedisCache::class, 'rx_redis_key'], $keys));
+            $client->del(array_map([\SenXify\Core\Cache\RedisCache::class, 'rx_redis_key'], $keys));
             return true;
         } catch (\Throwable $e) {
             self::rx_redis_mark_unavailable('exception');

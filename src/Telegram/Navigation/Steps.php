@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Telegram\Navigation;
+namespace SenXify\Telegram\Navigation;
 
 use PDO;
 
@@ -10,8 +10,8 @@ final class Steps
     {
         $pdo = $connection ?? ($GLOBALS['pdo'] ?? null);
         try {
-            if (method_exists(\Faoxima\Telegram\Navigation\Steps::class, 'rxWizardStepFlow') && method_exists(\Faoxima\Telegram\Navigation\Steps::class, 'rxStepStackRead')) {
-                $rxRow = \Faoxima\Core\Database\Db::select("user", "step", "id", $from_id, "select", ['cache' => false]);
+            if (method_exists(\SenXify\Telegram\Navigation\Steps::class, 'rxWizardStepFlow') && method_exists(\SenXify\Telegram\Navigation\Steps::class, 'rxStepStackRead')) {
+                $rxRow = \SenXify\Core\Database\Db::select("user", "step", "id", $from_id, "select", ['cache' => false]);
                 $rxOld = (is_array($rxRow) && isset($rxRow['step'])) ? (string) $rxRow['step'] : '';
                 $rxFlowNew = self::rxWizardStepFlow((string) $step);
                 $rxFlowOld = self::rxWizardStepFlow($rxOld);
@@ -27,18 +27,18 @@ final class Steps
                         $rxChanged = true;
                     }
                     if ($rxChanged) {
-                        \Faoxima\Core\Database\Db::update("user", "step_stack", json_encode(array_values($rxStack), JSON_UNESCAPED_UNICODE), "id", $from_id);
+                        \SenXify\Core\Database\Db::update("user", "step_stack", json_encode(array_values($rxStack), JSON_UNESCAPED_UNICODE), "id", $from_id);
                     }
                 }
             }
         } catch (\Throwable $rxStackError) {
         }
         $rxNavFromStep = null;
-        if (class_exists(\Faoxima\Telegram\Navigation\NavigationLogger::class)) {
+        if (class_exists(\SenXify\Telegram\Navigation\NavigationLogger::class)) {
             if (isset($rxOld)) {
                 $rxNavFromStep = $rxOld;
             } else {
-                $rxNavRow = \Faoxima\Core\Database\Db::select("user", "step", "id", $from_id, "select", ['cache' => false]);
+                $rxNavRow = \SenXify\Core\Database\Db::select("user", "step", "id", $from_id, "select", ['cache' => false]);
                 if (is_array($rxNavRow) && isset($rxNavRow['step'])) {
                     $rxNavFromStep = $rxNavRow['step'];
                 } elseif (is_scalar($rxNavRow)) {
@@ -48,12 +48,12 @@ final class Steps
         }
         $stmt = $pdo->prepare('UPDATE user SET step = ? WHERE id = ?');
         $stmt->execute([$step, $from_id]);
-        \Faoxima\Core\Database\SelectCache::clearSelectCache('user');
-        if (method_exists(\Faoxima\Core\Cache\RedisCache::class, 'rx_redis_is_active') && \Faoxima\Core\Cache\RedisCache::rx_redis_is_active()) {
-            \Faoxima\Core\Cache\RedisCache::rx_redis_set('faoxima:step:' . $from_id, (string) $step, 3600);
+        \SenXify\Core\Database\SelectCache::clearSelectCache('user');
+        if (method_exists(\SenXify\Core\Cache\RedisCache::class, 'rx_redis_is_active') && \SenXify\Core\Cache\RedisCache::rx_redis_is_active()) {
+            \SenXify\Core\Cache\RedisCache::rx_redis_set('senxify:step:' . $from_id, (string) $step, 3600);
         }
-        if (class_exists(\Faoxima\Telegram\Navigation\NavigationLogger::class)) {
-            \Faoxima\Telegram\Navigation\NavigationLogger::transition($from_id, $rxNavFromStep, $step);
+        if (class_exists(\SenXify\Telegram\Navigation\NavigationLogger::class)) {
+            \SenXify\Telegram\Navigation\NavigationLogger::transition($from_id, $rxNavFromStep, $step);
         }
     }
 
@@ -136,7 +136,7 @@ final class Steps
      */
     public static function rxStepStackRead($from_id)
     {
-        $row = \Faoxima\Core\Database\Db::select("user", "step_stack", "id", $from_id, "select", ['cache' => false]);
+        $row = \SenXify\Core\Database\Db::select("user", "step_stack", "id", $from_id, "select", ['cache' => false]);
         $raw = (is_array($row) && isset($row['step_stack'])) ? $row['step_stack'] : '';
         if (!is_string($raw) || $raw === '') {
             return [];
@@ -159,8 +159,8 @@ final class Steps
         }
         $prev = (string) array_pop($stack);
         $rxNavBackFrom = null;
-        if (class_exists(\Faoxima\Telegram\Navigation\NavigationLogger::class)) {
-            $rxNavBackRow = \Faoxima\Core\Database\Db::select("user", "step", "id", $from_id, "select", ['cache' => false]);
+        if (class_exists(\SenXify\Telegram\Navigation\NavigationLogger::class)) {
+            $rxNavBackRow = \SenXify\Core\Database\Db::select("user", "step", "id", $from_id, "select", ['cache' => false]);
             if (is_array($rxNavBackRow) && isset($rxNavBackRow['step'])) {
                 $rxNavBackFrom = $rxNavBackRow['step'];
             } elseif (is_scalar($rxNavBackRow)) {
@@ -168,18 +168,18 @@ final class Steps
             }
         }
         try {
-            \Faoxima\Core\Database\Db::update("user", "step_stack", json_encode(array_values($stack), JSON_UNESCAPED_UNICODE), "id", $from_id);
+            \SenXify\Core\Database\Db::update("user", "step_stack", json_encode(array_values($stack), JSON_UNESCAPED_UNICODE), "id", $from_id);
         } catch (\Throwable $e) {
         }
         if ($pdo instanceof PDO) {
             $stmt = $pdo->prepare('UPDATE user SET step = ? WHERE id = ?');
             $stmt->execute([$prev, $from_id]);
         }
-        if (class_exists(\Faoxima\Telegram\Navigation\NavigationLogger::class)) {
-            \Faoxima\Telegram\Navigation\NavigationLogger::transition($from_id, $rxNavBackFrom, $prev);
+        if (class_exists(\SenXify\Telegram\Navigation\NavigationLogger::class)) {
+            \SenXify\Telegram\Navigation\NavigationLogger::transition($from_id, $rxNavBackFrom, $prev);
         }
-        if (method_exists(\Faoxima\Core\Database\SelectCache::class, 'clearSelectCache')) {
-            \Faoxima\Core\Database\SelectCache::clearSelectCache('user');
+        if (method_exists(\SenXify\Core\Database\SelectCache::class, 'clearSelectCache')) {
+            \SenXify\Core\Database\SelectCache::clearSelectCache('user');
         }
         return $prev;
     }
@@ -187,7 +187,7 @@ final class Steps
     /** Saved panel "type" from the in-progress Add Panel wizard (for branch prompts). */
     public static function rxWizardProcessingType($from_id)
     {
-        $row = \Faoxima\Core\Database\Db::select("user", "Processing_value", "id", $from_id, "select", ['cache' => false]);
+        $row = \SenXify\Core\Database\Db::select("user", "Processing_value", "id", $from_id, "select", ['cache' => false]);
         $raw = (is_array($row) && isset($row['Processing_value'])) ? $row['Processing_value'] : '';
         if (!is_string($raw) || $raw === '') {
             return '';
@@ -208,52 +208,52 @@ final class Steps
         $step = (string) $step;
         switch ($step) {
             case 'get_limit':
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['Product']['AddProductStepOne'], $backadmin, 'HTML');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['Product']['AddProductStepOne'], $backadmin, 'HTML');
                 return true;
             case 'get_agent':
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['agent']['setagentproduct'], \Faoxima\Admin\Telegram\AgentCashbackKeyboards::rx_agentGroupKeyboard(false), 'HTML');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['agent']['setagentproduct'], \SenXify\Admin\Telegram\AgentCashbackKeyboards::rx_agentGroupKeyboard(false), 'HTML');
                 return true;
             case 'get_location':
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['Product']['Service_location'], $json_list_marzban_panel, 'HTML');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['Product']['Service_location'], $json_list_marzban_panel, 'HTML');
                 return true;
             case 'getcategory':
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📌 نام دسته بندی خود را ارسال نمایید.", \Faoxima\Telegram\Keyboard\AdminCategoryFunctions::KeyboardCategoryadmin(), 'HTML');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📌 نام دسته بندی خود را ارسال نمایید.", \SenXify\Telegram\Keyboard\AdminCategoryFunctions::KeyboardCategoryadmin(), 'HTML');
                 return true;
             case 'get_time':
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['Product']['GetLimit'], $backadmin, 'HTML');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['Product']['GetLimit'], $backadmin, 'HTML');
                 return true;
             case 'get_price':
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['Product']['GettIime'], $backadmin, 'HTML');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['Product']['GettIime'], $backadmin, 'HTML');
                 return true;
             case 'gettimereset':
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['Product']['GetPrice'], $backadmin, 'HTML');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['Product']['GetPrice'], $backadmin, 'HTML');
                 return true;
             case 'getnote':
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['Product']['gettimereset'], $keyboardtimereset, 'HTML');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['Product']['gettimereset'], $keyboardtimereset, 'HTML');
                 return true;
 
             case 'add_name_panel':
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['managepanel']['addpanelname'], \Faoxima\Services\Panels\PanelSetup::rxAddPanelBackKeyboard(self::rxWizardProcessingType($from_id)), 'HTML');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['managepanel']['addpanelname'], \SenXify\Services\Panels\PanelSetup::rxAddPanelBackKeyboard(self::rxWizardProcessingType($from_id)), 'HTML');
                 return true;
             case 'add_link_panel':
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, \Faoxima\Services\Panels\PanelSetup::rxPanelUrlPrompt(self::rxWizardProcessingType($from_id)), $backadmin, 'HTML');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, \SenXify\Services\Panels\PanelSetup::rxPanelUrlPrompt(self::rxWizardProcessingType($from_id)), $backadmin, 'HTML');
                 return true;
             case 'add_username_panel':
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['managepanel']['usernameset'], $backadmin, 'HTML');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['managepanel']['usernameset'], $backadmin, 'HTML');
                 return true;
             case 'add_password_panel':
                 $ptype = self::rxWizardProcessingType($from_id);
                 if ($ptype === 'WGDashboard') {
-                    \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📌 توکن را ارسال نمایید", $backadmin, 'HTML');
+                    \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📌 توکن را ارسال نمایید", $backadmin, 'HTML');
                 } else {
-                    \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['managepanel']['getpassword'], $backadmin, 'HTML');
+                    \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['managepanel']['getpassword'], $backadmin, 'HTML');
                 }
                 return true;
             case 'add_remna_token_setup':
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📌 توکن ثابت API رمن‌ویو را ارسال نمایید.\n(از مسیر API Tokens در داشبورد ادمین رمن‌ویو بسازید)", $backadmin, 'HTML');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📌 توکن ثابت API رمن‌ویو را ارسال نمایید.\n(از مسیر API Tokens در داشبورد ادمین رمن‌ویو بسازید)", $backadmin, 'HTML');
                 return true;
             case 'getlimitedpanel':
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['managepanel']['getlimitedpanel'], $backadmin, 'HTML');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['managepanel']['getlimitedpanel'], $backadmin, 'HTML');
                 return true;
             case 'add_guard_version':
                 $panelChoiceKeyboard = json_encode(['inline_keyboard' => [
@@ -261,7 +261,7 @@ final class Steps
                     [['text' => 'v2', 'callback_data' => 'guardversion#v2']],
                     [['text' => $textbotlang['Admin']['backmenu'], 'callback_data' => 'backmenu']],
                 ]], JSON_UNESCAPED_UNICODE);
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['managepanel']['guard']['getversion'] ?? '🛡 نسخه پنل Guard را انتخاب کنید:', $panelChoiceKeyboard, 'HTML');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['managepanel']['guard']['getversion'] ?? '🛡 نسخه پنل Guard را انتخاب کنید:', $panelChoiceKeyboard, 'HTML');
                 return true;
             case 'add_pasarguard_auth_method':
                 $panelChoiceKeyboard = json_encode(['inline_keyboard' => [
@@ -269,7 +269,7 @@ final class Steps
                     [['text' => '🔑 API Key', 'callback_data' => 'pasarguardauth#api_key']],
                     [['text' => $textbotlang['Admin']['backmenu'], 'callback_data' => 'backmenu']],
                 ]], JSON_UNESCAPED_UNICODE);
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, '🔐 روش احراز هویت پنل PasarGuard را انتخاب کنید:', $panelChoiceKeyboard, 'HTML');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, '🔐 روش احراز هویت پنل PasarGuard را انتخاب کنید:', $panelChoiceKeyboard, 'HTML');
                 return true;
             case 'add_xui_api_mode':
                 $panelChoiceKeyboard = json_encode(['inline_keyboard' => [
@@ -277,100 +277,100 @@ final class Steps
                     [['text' => $textbotlang['Admin']['managepanel']['xuimodetoken'], 'callback_data' => 'xuimode#token']],
                     [['text' => $textbotlang['Admin']['backmenu'], 'callback_data' => 'backmenu']],
                 ]], JSON_UNESCAPED_UNICODE);
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['managepanel']['getxuimode'], $panelChoiceKeyboard, 'HTML');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['managepanel']['getxuimode'], $panelChoiceKeyboard, 'HTML');
                 return true;
             case 'add_guard_api_key':
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['managepanel']['getapikey'], $backadmin, 'HTML');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['managepanel']['getapikey'], $backadmin, 'HTML');
                 return true;
             case 'add_rebecca_api_key':
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, '🔑 لطفاً API Key پنل Rebecca را ارسال کنید.', $backadmin, 'HTML');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, '🔑 لطفاً API Key پنل Rebecca را ارسال کنید.', $backadmin, 'HTML');
                 return true;
             case 'add_jovad_api_key':
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, '🔑 لطفاً API Key فروشندگی پنل JovadPanel را ارسال کنید.', $backadmin, 'HTML');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, '🔑 لطفاً API Key فروشندگی پنل JovadPanel را ارسال کنید.', $backadmin, 'HTML');
                 return true;
             case 'add_pasarguard_api_key':
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, '🔑 لطفاً API Key پنل PasarGuard را ارسال کنید.', $backadmin, 'HTML');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, '🔑 لطفاً API Key پنل PasarGuard را ارسال کنید.', $backadmin, 'HTML');
                 return true;
             case 'add_pasarguard_username':
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['managepanel']['usernameset'], $backadmin, 'HTML');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['managepanel']['usernameset'], $backadmin, 'HTML');
                 return true;
             case 'add_pasarguard_password':
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['managepanel']['getpassword'], $backadmin, 'HTML');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['managepanel']['getpassword'], $backadmin, 'HTML');
                 return true;
             case 'add_xui_api_token':
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['managepanel']['getxuiapitoken'], $backadmin, 'HTML');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['managepanel']['getxuiapitoken'], $backadmin, 'HTML');
                 return true;
 
             case 'addchannel':
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['channel']['changechannel'], $backadmin, 'HTML');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['channel']['changechannel'], $backadmin, 'HTML');
                 return true;
             case 'getremark':
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📌 یک نام برای دکمه عضویت چنل انتخاب نمایید.", $backadmin, 'HTML');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📌 یک نام برای دکمه عضویت چنل انتخاب نمایید.", $backadmin, 'HTML');
                 return true;
             case 'getlinkjoin':
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📌 لینک عضویت را ارسال کنید", $backadmin, 'HTML');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📌 لینک عضویت را ارسال کنید", $backadmin, 'HTML');
                 return true;
 
             case 'GetmaineExtra':
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📌 حداقل حجم که کاربر میتواند تهیه کند  برای این پنل را ارسال نمایید.", $backadmin, 'HTML');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📌 حداقل حجم که کاربر میتواند تهیه کند  برای این پنل را ارسال نمایید.", $backadmin, 'HTML');
                 return true;
             case 'GetmaxeExtra':
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📌 حداکثر حجم که کاربر میتواند تهیه کند  برای این پنل را ارسال نمایید.", $backadmin, 'HTML');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📌 حداکثر حجم که کاربر میتواند تهیه کند  برای این پنل را ارسال نمایید.", $backadmin, 'HTML');
                 return true;
             case 'Getmaintime':
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📌 حداقل زمانی دلخواهی  که کاربر میتواند تهیه کند  برای این پنل را ارسال نمایید.", $backadmin, 'HTML');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📌 حداقل زمانی دلخواهی  که کاربر میتواند تهیه کند  برای این پنل را ارسال نمایید.", $backadmin, 'HTML');
                 return true;
             case 'Getmaxtime':
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📌 حداکثر زمانی دلخواهی  که کاربر میتواند تهیه کند  برای این پنل را ارسال نمایید.", $backadmin, 'HTML');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📌 حداکثر زمانی دلخواهی  که کاربر میتواند تهیه کند  برای این پنل را ارسال نمایید.", $backadmin, 'HTML');
                 return true;
 
             case 'getpanelgift':
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📌 برای سرویس های کدام پنل میخواهید حجم یا زمان هدیه دهید؟", $GLOBALS['json_list_marzban_panel'] ?? null, "html");
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📌 برای سرویس های کدام پنل میخواهید حجم یا زمان هدیه دهید؟", $GLOBALS['json_list_marzban_panel'] ?? null, "html");
                 return true;
             case 'getvaluegift':
                 $userdata = json_decode($user['Processing_value'] ?? '{}', true);
                 $typegift = $userdata['typegift'] ?? 'volume';
                 if ($typegift === 'volume') {
-                    \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📌 چند گیگ حجم می خواهید به سرویس های کاربر اضافه شود", $backadmin, "html");
+                    \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📌 چند گیگ حجم می خواهید به سرویس های کاربر اضافه شود", $backadmin, "html");
                 } else {
-                    \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📌 چند روز می خواهید به سرویس های کاربران اضافه شود", $backadmin, "html");
+                    \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📌 چند روز می خواهید به سرویس های کاربران اضافه شود", $backadmin, "html");
                 }
                 return true;
             case 'gettextgift':
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📌 متنی که می خواهید برای کاربر ارسال شود را ارسال کنید", $backadmin, "html");
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📌 متنی که می خواهید برای کاربر ارسال شود را ارسال کنید", $backadmin, "html");
                 return true;
             case 'getaddpricepeoductloc':
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📌 محصولات کدام پنل میخواهید افزایش قیمت دهید؟\nدر صورتی که  موقع تعریف محصول /all زدید  اگر میخواید این دسته تغییر قیمت داشته باشد حتما باید /all ارسال شود", $GLOBALS['json_list_marzban_panel'] ?? null, 'HTML');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📌 محصولات کدام پنل میخواهید افزایش قیمت دهید؟\nدر صورتی که  موقع تعریف محصول /all زدید  اگر میخواید این دسته تغییر قیمت داشته باشد حتما باید /all ارسال شود", $GLOBALS['json_list_marzban_panel'] ?? null, 'HTML');
                 return true;
             case 'getagentaddpriceproduct':
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📌 قیمت برای کدام گروه کاربری اعمال شود؟\nیکی از گزینه‌های زیر را انتخاب یا ارسال کنید:\n👤 کاربر عادی (f)\n🤝 نماینده عادی (n)\n💎 نماینده پیشرفته (n2)", \Faoxima\Admin\Telegram\AgentCashbackKeyboards::rx_agentGroupKeyboard(false), 'HTML');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📌 قیمت برای کدام گروه کاربری اعمال شود؟\nیکی از گزینه‌های زیر را انتخاب یا ارسال کنید:\n👤 کاربر عادی (f)\n🤝 نماینده عادی (n)\n💎 نماینده پیشرفته (n2)", \SenXify\Admin\Telegram\AgentCashbackKeyboards::rx_agentGroupKeyboard(false), 'HTML');
                 return true;
             case 'getaddpricepeoduct':
                 $userdata = json_decode($user['Processing_value'] ?? '{}', true);
                 $type = $userdata['type_price'] ?? 'static';
                 if ($type === 'static') {
-                    \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📌 مبلغی که میخواهید اعمال شود را ارسال نمایید", $backadmin, 'HTML');
+                    \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📌 مبلغی که میخواهید اعمال شود را ارسال نمایید", $backadmin, 'HTML');
                 } else {
-                    \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📌 درصدی که میخواهید اعمال شود را ارسال نمایید", $backadmin, 'HTML');
+                    \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📌 درصدی که میخواهید اعمال شود را ارسال نمایید", $backadmin, 'HTML');
                 }
                 return true;
             case 'getlowpricepeoductloc':
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📌 محصولات کدام پنل میخواهید کاهش قیمت دهید؟\nدر صورتی که  موقع تعریف محصول /all زدید  اگر میخواید این دسته تغییر قیمت داشته باشد حتما باید /all ارسال شود", $GLOBALS['json_list_marzban_panel'] ?? null, 'HTML');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📌 محصولات کدام پنل میخواهید کاهش قیمت دهید؟\nدر صورتی که  موقع تعریف محصول /all زدید  اگر میخواید این دسته تغییر قیمت داشته باشد حتما باید /all ارسال شود", $GLOBALS['json_list_marzban_panel'] ?? null, 'HTML');
                 return true;
             case 'getkampricepeoductloc':
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📌 قیمت برای کدام گروه کاربری اعمال شود؟\nیکی از گزینه‌های زیر را انتخاب یا ارسال کنید:\n👤 کاربر عادی (f)\n🤝 نماینده عادی (n)\n💎 نماینده پیشرفته (n2)", \Faoxima\Admin\Telegram\AgentCashbackKeyboards::rx_agentGroupKeyboard(false), 'HTML');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📌 قیمت برای کدام گروه کاربری اعمال شود؟\nیکی از گزینه‌های زیر را انتخاب یا ارسال کنید:\n👤 کاربر عادی (f)\n🤝 نماینده عادی (n)\n💎 نماینده پیشرفته (n2)", \SenXify\Admin\Telegram\AgentCashbackKeyboards::rx_agentGroupKeyboard(false), 'HTML');
                 return true;
             case 'getkampricepeoduct':
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📌 مبلغی که میخواهید اعمال شود را ارسال نمایید", $backadmin, 'HTML');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📌 مبلغی که میخواهید اعمال شود را ارسال نمایید", $backadmin, 'HTML');
                 return true;
             case 'add_Balance_all':
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['Balance']['addallbalance'], $backadmin, 'HTML');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['Balance']['addallbalance'], $backadmin, 'HTML');
                 return true;
             case 'getmeesagestatus':
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📌 برای کاربران پیام ارسال شارژ ارسال شود یا خیر؟\nبله : 1\nخیر : 0", $backadmin, 'HTML');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📌 برای کاربران پیام ارسال شارژ ارسال شود یا خیر؟\nبله : 1\nخیر : 0", $backadmin, 'HTML');
                 return true;
             case 'getnameconfigm':
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📌 برای اضافه کردن کانفیگ ابتدا یک نام ارسال نمایید.", $backadmin, 'HTML');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📌 برای اضافه کردن کانفیگ ابتدا یک نام ارسال نمایید.", $backadmin, 'HTML');
                 return true;
             case 'getnameproduct':
                 $userdata = json_decode($user['Processing_value'] ?? '{}', true);
@@ -395,13 +395,13 @@ final class Steps
                     ];
                 }
                 $json_list_product_list_admin = json_encode($list_product);
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📌 نام محصول خود را ارسال نمایید در صورتی که میخواهید  برای اکانت تست تنظیم کنید متن تست را ارسال کنید.", $json_list_product_list_admin, 'HTML');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📌 نام محصول خود را ارسال نمایید در صورتی که میخواهید  برای اکانت تست تنظیم کنید متن تست را ارسال کنید.", $json_list_product_list_admin, 'HTML');
                 return true;
             case 'getconfigtext':
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📌 کانفیگ یا متن دیگر خود را ارسال نمایید", $backadmin, 'HTML');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📌 کانفیگ یا متن دیگر خود را ارسال نمایید", $backadmin, 'HTML');
                 return true;
             case 'getnameedit':
-                $panel = \Faoxima\Core\Database\Db::select("marzban_panel", "*", "name_panel", $user['Processing_value'], "select");
+                $panel = \SenXify\Core\Database\Db::select("marzban_panel", "*", "name_panel", $user['Processing_value'], "select");
                 $listconfig = [];
                 $stmt = $GLOBALS['pdo']->prepare("SELECT * FROM manualsell WHERE codepanel = '{$panel['code_panel']}'");
                 $stmt->execute();
@@ -421,10 +421,10 @@ final class Steps
                     ];
                 }
                 $json_list_manualconfig_list = json_encode($list_configmanual);
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📌 نام کانفیگی که میخواهید ویرایش نمایید را ارسال کنید ", $json_list_manualconfig_list, 'HTML');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📌 نام کانفیگی که میخواهید ویرایش نمایید را ارسال کنید ", $json_list_manualconfig_list, 'HTML');
                 return true;
             case 'getcontentedit':
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "محتوا جدید کانفیگ را ارسال کنید", $backadmin, 'HTML');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "محتوا جدید کانفیگ را ارسال کنید", $backadmin, 'HTML');
                 return true;
         }
         return false;
@@ -474,7 +474,7 @@ final class Steps
             $backMsg = isset($textbotlang['Admin']['Back-menu']) ? $textbotlang['Admin']['Back-menu'] : 'به منوی قبل بازگشتید!';
             $usersHubKb = $GLOBALS['adminUsersMenu'] ?? null;
             self::step('home', $from_id);
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $backMsg, $usersHubKb, 'HTML');
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $backMsg, $usersHubKb, 'HTML');
             return true;
         }
         if ($currentStep === 'getvaluegift') {
@@ -487,30 +487,30 @@ final class Steps
                 ],
             ]);
             self::step('home', $from_id);
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📌 یکی از هدیه های زیر را انتخاب نمایید.", $rxGiftTypeKb, "html");
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📌 یکی از هدیه های زیر را انتخاب نمایید.", $rxGiftTypeKb, "html");
             return true;
         }
         if ($currentStep === 'getaddpricepeoductloc' || $currentStep === 'getlowpricepeoductloc') {
             $backMsg = isset($textbotlang['Admin']['Back-menu']) ? $textbotlang['Admin']['Back-menu'] : 'به منوی قبل بازگشتید!';
             $sendShopKb = $GLOBALS['keyboard_shop_manage'] ?? ($GLOBALS['shopkeyboard'] ?? null);
             self::step('home', $from_id);
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $backMsg, $sendShopKb, 'HTML');
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $backMsg, $sendShopKb, 'HTML');
             return true;
         }
         if ($currentStep === 'getnameconfigm' || $currentStep === 'getnameedit') {
-            $panelName = is_callable([\Faoxima\Orders\Catalog\Products::class, 'nmResolvePanelNameForUser']) ? \Faoxima\Orders\Catalog\Products::nmResolvePanelNameForUser($user) : (string)($user['Processing_value'] ?? '');
+            $panelName = is_callable([\SenXify\Orders\Catalog\Products::class, 'nmResolvePanelNameForUser']) ? \SenXify\Orders\Catalog\Products::nmResolvePanelNameForUser($user) : (string)($user['Processing_value'] ?? '');
             if ($panelName !== '' && $panelName !== '0') {
-                $typepanel = \Faoxima\Core\Database\Db::select("marzban_panel", "*", "name_panel", $panelName, "select");
+                $typepanel = \SenXify\Core\Database\Db::select("marzban_panel", "*", "name_panel", $panelName, "select");
                 if (is_array($typepanel) && !empty($typepanel)) {
                     self::step('PanelMenu', $from_id);
                     $backMsg = isset($textbotlang['Admin']['Back-menu']) ? $textbotlang['Admin']['Back-menu'] : 'به منوی قبل بازگشتید!';
-                    \Faoxima\Services\Panels\PanelSetup::outtypepanel($typepanel['type'], $backMsg);
+                    \SenXify\Services\Panels\PanelSetup::outtypepanel($typepanel['type'], $backMsg);
                     return true;
                 }
             }
             $panelHubKb = $GLOBALS['adminPanelsMenu'] ?? null;
             self::step('home', $from_id);
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, 'به منوی قبل بازگشتید!', $panelHubKb, 'HTML');
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, 'به منوی قبل بازگشتید!', $panelHubKb, 'HTML');
             return true;
         }
 
@@ -518,7 +518,7 @@ final class Steps
         if (!in_array($currentStep, $warehouseFirst, true)) {
             return false;
         }
-        $row = \Faoxima\Core\Database\Db::select("user", "Processing_value", "id", $from_id, "select", ['cache' => false]);
+        $row = \SenXify\Core\Database\Db::select("user", "Processing_value", "id", $from_id, "select", ['cache' => false]);
         $raw = (is_array($row) && isset($row['Processing_value'])) ? $row['Processing_value'] : '';
         $name = '';
         if (is_string($raw) && $raw !== '') {
@@ -534,14 +534,14 @@ final class Steps
         if ($name === '' || $name === '0') {
             return false;
         }
-        $panel = \Faoxima\Core\Database\Db::select("marzban_panel", "*", "name_panel", $name, "select");
-        if (!is_array($panel) || empty($panel) || !method_exists(\Faoxima\Services\Panels\PanelSetup::class, 'outtypepanel')) {
+        $panel = \SenXify\Core\Database\Db::select("marzban_panel", "*", "name_panel", $name, "select");
+        if (!is_array($panel) || empty($panel) || !method_exists(\SenXify\Services\Panels\PanelSetup::class, 'outtypepanel')) {
             return false;
         }
-        \Faoxima\Core\Database\Db::update("user", "Processing_value", $name, "id", $from_id);
+        \SenXify\Core\Database\Db::update("user", "Processing_value", $name, "id", $from_id);
         self::step('home', $from_id);
         $backMsg = isset($textbotlang['Admin']['Back-menu']) ? $textbotlang['Admin']['Back-menu'] : 'به منوی قبل بازگشتید!';
-        \Faoxima\Services\Panels\PanelSetup::outtypepanel($panel['type'], $backMsg);
+        \SenXify\Services\Panels\PanelSetup::outtypepanel($panel['type'], $backMsg);
         return true;
     }
 }

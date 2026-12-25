@@ -22,5 +22,5 @@ require_once __DIR__ . '/src/bootstrap.php';
 date_default_timezone_set('Asia/Tehran');
 
 if (!class_exists('ManagePanel', false)) {
-    class_alias(\Faoxima\Services\Panels\ManagePanel::class, 'ManagePanel');
+    class_alias(\SenXify\Services\Panels\ManagePanel::class, 'ManagePanel');
 }

@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Telegram\Routing;
+namespace SenXify\Telegram\Routing;
 
 /**
  * Handler stage. Inherited by value: $ManagePanel, $Response, $_rx_nav_styles, $_rx_payrcpt_styles, $admin_ids, $adminrulecheck, $affiliates, $back, $backuser, $before, $callback_query_id, $caption, $codeproduct, $connect, $data, $datain, $diceResponse, $error, $errorreport, $first_name, $from_id, $id_invoice, $invoice, $keyboard, $keyboardagent, $location, $marzban_list_get, $message_id, $nameloc, $next_page, $otherreport, $otherservice, $page, $pages, $pdo, $photo, $photoid, $previous_page, $pricelast, $prodcut, $r, $receiptreport, $result, $row, $sendresidcart, $setting, $status, $statusnote, $step_payment, $stmt, $text, $text_inline, $textbotlang, $textcart, $textsendrasid, $update, $user, $username, $usernamebot, $users.
@@ -76,10 +76,10 @@ final class Followup
         $users
     ) {
         $telegramRoute =
-            \Faoxima\Telegram\Routing\FollowupRoutes::payment($user, $datain, $text_inline, $dataget)
-            ?? \Faoxima\Telegram\Routing\FollowupRoutes::navigation($user, $datain, $text, $datatextbot, $dataget)
-            ?? \Faoxima\Telegram\Routing\FollowupRoutes::conversation($user, $datain, $text, $textbotlang, $datatextbot)
-            ?? \Faoxima\Telegram\Routing\FollowupRoutes::service($user, $datain, $text, $datatextbot, $dataget);
+            \SenXify\Telegram\Routing\FollowupRoutes::payment($user, $datain, $text_inline, $dataget)
+            ?? \SenXify\Telegram\Routing\FollowupRoutes::navigation($user, $datain, $text, $datatextbot, $dataget)
+            ?? \SenXify\Telegram\Routing\FollowupRoutes::conversation($user, $datain, $text, $textbotlang, $datatextbot)
+            ?? \SenXify\Telegram\Routing\FollowupRoutes::service($user, $datain, $text, $datatextbot, $dataget);
         $telegramHandler = match ($telegramRoute) {
             'card_start', 'card_select', 'card_photo', 'card_last_four' => 'CardPaymentConversation',
             'crypto_start', 'crypto_hash', 'crypto_photo', 'crypto_receipt' => 'CryptoPaymentConversation',
@@ -97,7 +97,7 @@ final class Followup
 
         $telegramHandlerResult = match ($telegramHandler) {
                 null => true,
-                'AgentAndUserMessages' => \Faoxima\Telegram\Handlers\AgentAndUserMessages::handle(
+                'AgentAndUserMessages' => \SenXify\Telegram\Handlers\AgentAndUserMessages::handle(
                     Response: $Response,
                     admin_ids: $admin_ids ?? null,
                     adminrulecheck: $adminrulecheck,
@@ -123,7 +123,7 @@ final class Followup
                     user: $user ?? null,
                     username: $username ?? null
                 ),
-                'CardPaymentConversation' => \Faoxima\Telegram\Handlers\CardPaymentConversation::handle(
+                'CardPaymentConversation' => \SenXify\Telegram\Handlers\CardPaymentConversation::handle(
                     _rx_payrcpt_styles: $_rx_payrcpt_styles ?? null,
                     admin_ids: $admin_ids ?? null,
                     backuser: $backuser ?? null,
@@ -148,7 +148,7 @@ final class Followup
                     update: $update ?? null,
                     user: $user ?? null
                 ),
-                'CryptoPaymentConversation' => \Faoxima\Telegram\Handlers\CryptoPaymentConversation::handle(
+                'CryptoPaymentConversation' => \SenXify\Telegram\Handlers\CryptoPaymentConversation::handle(
                     admin_ids: $admin_ids ?? null,
                     adminrulecheck: $adminrulecheck,
                     backuser: $backuser ?? null,
@@ -180,7 +180,7 @@ final class Followup
                     user: $user ?? null,
                     username: $username ?? null
                 ),
-                'GiftCode' => \Faoxima\Telegram\Handlers\GiftCode::handle(
+                'GiftCode' => \SenXify\Telegram\Handlers\GiftCode::handle(
                     backuser: $backuser ?? null,
                     from_id: $from_id ?? null,
                     keyboard: $keyboard ?? null,
@@ -194,7 +194,7 @@ final class Followup
                     update: $update ?? null,
                     username: $username ?? null
                 ),
-                'LegacyAdditionalTraffic' => \Faoxima\Telegram\Handlers\LegacyAdditionalTraffic::handle(
+                'LegacyAdditionalTraffic' => \SenXify\Telegram\Handlers\LegacyAdditionalTraffic::handle(
                     ManagePanel: $ManagePanel ?? null,
                     back: $back,
                     backuser: $backuser ?? null,
@@ -218,7 +218,7 @@ final class Followup
                     update: $update ?? null,
                     user: $user ?? null
                 ),
-                'LegacyCardPayment' => \Faoxima\Telegram\Handlers\LegacyCardPayment::handle(
+                'LegacyCardPayment' => \SenXify\Telegram\Handlers\LegacyCardPayment::handle(
                     admin_ids: $admin_ids ?? null,
                     adminrulecheck: $adminrulecheck,
                     backuser: $backuser ?? null,
@@ -242,7 +242,7 @@ final class Followup
                     user: $user ?? null,
                     username: $username ?? null
                 ),
-                'PrivacyAndPrices' => \Faoxima\Telegram\Handlers\PrivacyAndPrices::handle(
+                'PrivacyAndPrices' => \SenXify\Telegram\Handlers\PrivacyAndPrices::handle(
                     datatextbot: $datatextbot ?? null,
                     diceResponse: $diceResponse ?? null,
                     first_name: $first_name ?? null,
@@ -259,7 +259,7 @@ final class Followup
                     username: $username ?? null,
                     users: $users ?? null
                 ),
-                'Referrals' => \Faoxima\Telegram\Handlers\Referrals::handle(
+                'Referrals' => \SenXify\Telegram\Handlers\Referrals::handle(
                     affiliates: $affiliates,
                     datatextbot: $datatextbot ?? null,
                     from_id: $from_id ?? null,
@@ -273,7 +273,7 @@ final class Followup
                     username: $username ?? null,
                     usernamebot: $usernamebot ?? null
                 ),
-                'RenewalList' => \Faoxima\Telegram\Handlers\RenewalList::handle(
+                'RenewalList' => \SenXify\Telegram\Handlers\RenewalList::handle(
                     _rx_nav_styles: $_rx_nav_styles ?? null,
                     backuser: $backuser,
                     connect: $connect ?? null,
@@ -294,7 +294,7 @@ final class Followup
                     textbotlang: $textbotlang ?? null,
                     user: $user ?? null
                 ),
-                'ServiceNotes' => \Faoxima\Telegram\Handlers\ServiceNotes::handle(
+                'ServiceNotes' => \SenXify\Telegram\Handlers\ServiceNotes::handle(
                     Response: $Response ?? null,
                     dataget: $dataget ?? null,
                     from_id: $from_id ?? null,
@@ -310,7 +310,7 @@ final class Followup
                     update: $update ?? null,
                     user: $user ?? null
                 ),
-                'Tariffs' => \Faoxima\Telegram\Handlers\Tariffs::handle(
+                'Tariffs' => \SenXify\Telegram\Handlers\Tariffs::handle(
                     datain: $datain ?? null,
                     datatextbot: $datatextbot ?? null,
                     from_id: $from_id ?? null,

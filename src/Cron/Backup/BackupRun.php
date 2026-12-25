@@ -1,9 +1,9 @@
 <?php
 
-namespace Faoxima\Cron\Backup;
+namespace SenXify\Cron\Backup;
 
-use Faoxima\Core\Database\Db;
-use Faoxima\Cron\Runtime\TaskState;
+use SenXify\Core\Database\Db;
+use SenXify\Cron\Runtime\TaskState;
 use PDO;
 use RuntimeException;
 use Throwable;
@@ -27,7 +27,7 @@ final class BackupRun
         $authFile = $root . '/cron/.cron_internal_auth';
         $token = isset($_SERVER['HTTP_X_CRON_TOKEN']) ? trim((string) $_SERVER['HTTP_X_CRON_TOKEN']) : '';
         $source = isset($_SERVER['HTTP_X_CRON_SOURCE']) ? trim((string) $_SERVER['HTTP_X_CRON_SOURCE']) : '';
-        $valid = $source === 'cron-orchestrator' && \Faoxima\Cron\Runtime\CronRuntime::rx_cron_auth_valid($authFile, $token);
+        $valid = $source === 'cron-orchestrator' && \SenXify\Cron\Runtime\CronRuntime::rx_cron_auth_valid($authFile, $token);
         if (!$valid) {
             http_response_code(403);
             exit('Backup request is not authorized');
@@ -222,8 +222,8 @@ final class BackupRun
     private function retryFitsBeforeNextSlot(int $retryAt): bool
     {
         try {
-            $schedules = \Faoxima\Core\Cron\Schedules::loadCronSchedules();
-            $interval = \Faoxima\Core\Cron\Schedules::rx_cron_schedule_interval_seconds($schedules['backupbot'] ?? ['unit' => 'hour', 'value' => 5]);
+            $schedules = \SenXify\Core\Cron\Schedules::loadCronSchedules();
+            $interval = \SenXify\Core\Cron\Schedules::rx_cron_schedule_interval_seconds($schedules['backupbot'] ?? ['unit' => 'hour', 'value' => 5]);
         } catch (Throwable $e) {
             return false;
         }

@@ -8,7 +8,7 @@ require_once __DIR__ . '/../panels.php';
 
 require_once __DIR__ . '/../src/bootstrap.php';
 
-return \Faoxima\Api\Endpoints\Product::handle(
+return \SenXify\Api\Endpoints\Product::handle(
     APIKEY: $APIKEY ?? null,
     buyreport: $buyreport,
     errorreport: $errorreport,

@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Payments\Crypto;
+namespace SenXify\Payments\Crypto;
 
 use PDO;
 use Throwable;
@@ -19,7 +19,7 @@ final class ManualCrypto
 
     public static function crypto_pay_setting(string $name, string $default = ''): string
     {
-        $row = \Faoxima\Core\Database\Db::runtimeReady() ? \Faoxima\Core\Database\Db::select('PaySetting', 'ValuePay', 'NamePay', $name, 'select') : null;
+        $row = \SenXify\Core\Database\Db::runtimeReady() ? \SenXify\Core\Database\Db::select('PaySetting', 'ValuePay', 'NamePay', $name, 'select') : null;
         if (is_array($row) && isset($row['ValuePay'])) {
             $v = trim((string) $row['ValuePay']);
             if ($v !== '') return $v;
@@ -70,7 +70,7 @@ final class ManualCrypto
 
     public static function crypto_active_wallet(string $currency): ?array
     {
-        $pdo = \Faoxima\Core\Database\Db::runtimeReady() ? \Faoxima\Core\Database\Db::getDatabaseConnection() : null;
+        $pdo = \SenXify\Core\Database\Db::runtimeReady() ? \SenXify\Core\Database\Db::getDatabaseConnection() : null;
         if (!($pdo instanceof PDO)) return null;
         try {
             $stmt = $pdo->prepare("SELECT * FROM crypto_wallets WHERE currency = :c AND enabled = 1 LIMIT 1");
@@ -88,7 +88,7 @@ final class ManualCrypto
 
     public static function crypto_active_wallets(): array
     {
-        $pdo = \Faoxima\Core\Database\Db::runtimeReady() ? \Faoxima\Core\Database\Db::getDatabaseConnection() : null;
+        $pdo = \SenXify\Core\Database\Db::runtimeReady() ? \SenXify\Core\Database\Db::getDatabaseConnection() : null;
         if (!($pdo instanceof PDO)) return [];
         try {
             $stmt = $pdo->query("SELECT currency, network, wallet_address, label
@@ -106,7 +106,7 @@ final class ManualCrypto
         $address = trim($address);
         if ($network === 'TRON') {
             // Checksum-verified: a mistyped TRC20 address passes a shape regex but can never receive funds.
-            return is_callable([\Faoxima\Payments\Gateways\Tronado\Client::class, 'isValidTronAddress']) && \Faoxima\Payments\Gateways\Tronado\Client::isValidTronAddress($address);
+            return is_callable([\SenXify\Payments\Gateways\Tronado\Client::class, 'isValidTronAddress']) && \SenXify\Payments\Gateways\Tronado\Client::isValidTronAddress($address);
         }
         if ($network === 'TON') {
 
@@ -123,7 +123,7 @@ final class ManualCrypto
         $supported = self::crypto_supported_currencies();
         if (!isset($supported[$currency])) return false;
         $network = $supported[$currency]['network'];
-        $pdo = \Faoxima\Core\Database\Db::runtimeReady() ? \Faoxima\Core\Database\Db::getDatabaseConnection() : null;
+        $pdo = \SenXify\Core\Database\Db::runtimeReady() ? \SenXify\Core\Database\Db::getDatabaseConnection() : null;
         if (!($pdo instanceof PDO)) return false;
         try {
             $up = $pdo->prepare("INSERT INTO crypto_wallets (currency, network, wallet_address, label, enabled)
@@ -146,7 +146,7 @@ final class ManualCrypto
 
     public static function crypto_manual_currencies(): array
     {
-        $pdo = \Faoxima\Core\Database\Db::runtimeReady() ? \Faoxima\Core\Database\Db::getDatabaseConnection() : null;
+        $pdo = \SenXify\Core\Database\Db::runtimeReady() ? \SenXify\Core\Database\Db::getDatabaseConnection() : null;
         if (!($pdo instanceof PDO)) return [];
         try {
             $stmt = $pdo->query("SELECT currency, network, label
@@ -177,7 +177,7 @@ final class ManualCrypto
         if ($currency === '' || $network === '') return false;
         if (strpos($currency, 'USDT_') !== 0) return false;
         if (isset(self::crypto_supported_currencies()[$currency])) return false;
-        $pdo = \Faoxima\Core\Database\Db::runtimeReady() ? \Faoxima\Core\Database\Db::getDatabaseConnection() : null;
+        $pdo = \SenXify\Core\Database\Db::runtimeReady() ? \SenXify\Core\Database\Db::getDatabaseConnection() : null;
         if (!($pdo instanceof PDO)) return false;
         try {
             $up = $pdo->prepare("INSERT INTO crypto_wallets (currency, network, wallet_address, label, enabled, verification_mode)
@@ -203,9 +203,9 @@ final class ManualCrypto
     public static function crypto_delete_wallet(string $currency): bool
     {
         $supported = self::crypto_supported_currencies();
-        $manual = method_exists(\Faoxima\Payments\Crypto\ManualCrypto::class, 'crypto_manual_currencies') ? self::crypto_manual_currencies() : [];
+        $manual = method_exists(\SenXify\Payments\Crypto\ManualCrypto::class, 'crypto_manual_currencies') ? self::crypto_manual_currencies() : [];
         if (!isset($supported[$currency]) && !isset($manual[$currency])) return false;
-        $pdo = \Faoxima\Core\Database\Db::runtimeReady() ? \Faoxima\Core\Database\Db::getDatabaseConnection() : null;
+        $pdo = \SenXify\Core\Database\Db::runtimeReady() ? \SenXify\Core\Database\Db::getDatabaseConnection() : null;
         if (!($pdo instanceof PDO)) return false;
         try {
             $up = $pdo->prepare("UPDATE crypto_wallets
@@ -224,7 +224,7 @@ final class ManualCrypto
         static $cache = null;
         if ($cache === null) {
             $cache = [];
-            $pdo = \Faoxima\Core\Database\Db::runtimeReady() ? \Faoxima\Core\Database\Db::getDatabaseConnection() : null;
+            $pdo = \SenXify\Core\Database\Db::runtimeReady() ? \SenXify\Core\Database\Db::getDatabaseConnection() : null;
             if ($pdo instanceof PDO) {
                 try {
                     $stmt = $pdo->query("SELECT keyboard_styles_all FROM setting LIMIT 1");
@@ -255,7 +255,7 @@ final class ManualCrypto
         static $cache = null;
         if ($cache === null) {
             $cache = [];
-            $pdo = \Faoxima\Core\Database\Db::runtimeReady() ? \Faoxima\Core\Database\Db::getDatabaseConnection() : null;
+            $pdo = \SenXify\Core\Database\Db::runtimeReady() ? \SenXify\Core\Database\Db::getDatabaseConnection() : null;
             if ($pdo instanceof PDO) {
                 try {
                     $stmt = $pdo->query("SELECT keyboard_styles_all FROM setting LIMIT 1");
@@ -295,7 +295,7 @@ final class ManualCrypto
         if ($atomic->rowCount() < 1) {
             return;
         }
-        if (method_exists(\Faoxima\Payments\Crypto\ManualCrypto::class, 'crypto_record_verified_hash')) {
+        if (method_exists(\SenXify\Payments\Crypto\ManualCrypto::class, 'crypto_record_verified_hash')) {
             self::crypto_record_verified_hash($orderId, 'manual_admin');
         }
 
@@ -312,11 +312,11 @@ final class ManualCrypto
         if ($pendingActionTag !== '') {
             // پرداخت برای تکمیل یک عملیات معلق (خرید/تمدید/افزودن حجم-زمان) است — مثل مسیر خودکار
             // cronbot/cryptocheck.php، مبلغ به کیف پول اضافه نمی‌شود؛ DirectPayment() خودش عملیات را انجام می‌دهد.
-            if (method_exists(\Faoxima\Payments\Gateways\GatewayRuntime::class, 'DirectPayment')) {
-                \Faoxima\Payments\Gateways\GatewayRuntime::DirectPayment($orderId);
+            if (method_exists(\SenXify\Payments\Gateways\GatewayRuntime::class, 'DirectPayment')) {
+                \SenXify\Payments\Gateways\GatewayRuntime::DirectPayment($orderId);
             }
-            if (\Faoxima\Core\Database\Db::runtimeReady()) {
-                \Faoxima\Core\Database\Db::update('Payment_report', 'at_updated', date('Y/m/d H:i:s'), 'id_order', $orderId);
+            if (\SenXify\Core\Database\Db::runtimeReady()) {
+                \SenXify\Core\Database\Db::update('Payment_report', 'at_updated', date('Y/m/d H:i:s'), 'id_order', $orderId);
             }
             if ($callbackQueryId && function_exists('telegram')) {
                 telegram('answerCallbackQuery', [
@@ -348,15 +348,15 @@ final class ManualCrypto
             return;
         }
 
-        $userRow = \Faoxima\Core\Database\Db::runtimeReady() ? \Faoxima\Core\Database\Db::select('user', '*', 'id', $payment['id_user'], 'select', ['cache' => false]) : null;
-        if (!is_callable([\Faoxima\Wallet\Balance\Balances::class, 'credit']) || !\Faoxima\Wallet\Balance\Balances::credit($pdo, $payment['id_user'], $finalIrr)) {
+        $userRow = \SenXify\Core\Database\Db::runtimeReady() ? \SenXify\Core\Database\Db::select('user', '*', 'id', $payment['id_user'], 'select', ['cache' => false]) : null;
+        if (!is_callable([\SenXify\Wallet\Balance\Balances::class, 'credit']) || !\SenXify\Wallet\Balance\Balances::credit($pdo, $payment['id_user'], $finalIrr)) {
             try {
                 $release = $pdo->prepare("UPDATE Payment_report SET payment_Status = :s WHERE id_order = :id AND payment_Status = 'paid'");
                 $release->execute([':s' => (string) ($payment['payment_Status'] ?? 'waiting'), ':id' => $orderId]);
             } catch (Throwable $e) {
                 error_log('[crypto] cm_apply_payment release failed: ' . $e->getMessage());
             }
-            if (method_exists(\Faoxima\Core\Database\SelectCache::class, 'clearSelectCache')) \Faoxima\Core\Database\SelectCache::clearSelectCache('Payment_report');
+            if (method_exists(\SenXify\Core\Database\SelectCache::class, 'clearSelectCache')) \SenXify\Core\Database\SelectCache::clearSelectCache('Payment_report');
             if (function_exists('rx_log_event')) {
                 rx_log_event('WALLET_CREDIT_FAILED', 'cm_apply_payment wallet credit failed; claim released', [
                     'id_order' => $orderId,
@@ -374,21 +374,21 @@ final class ManualCrypto
             }
             return;
         }
-        if (is_callable([\Faoxima\Wallet\Ledger\Ledger::class, 'record'])) {
-            \Faoxima\Wallet\Ledger\Ledger::record($pdo, $payment['id_user'], 'credit', $finalIrr, 'topup_crypto', (string) ($payment['Payment_Method'] ?? 'crypto'), $orderId);
+        if (is_callable([\SenXify\Wallet\Ledger\Ledger::class, 'record'])) {
+            \SenXify\Wallet\Ledger\Ledger::record($pdo, $payment['id_user'], 'credit', $finalIrr, 'topup_crypto', (string) ($payment['Payment_Method'] ?? 'crypto'), $orderId);
         }
-        $balanceRow = \Faoxima\Core\Database\Db::runtimeReady() ? \Faoxima\Core\Database\Db::select('user', 'Balance', 'id', $payment['id_user'], 'select', ['cache' => false]) : null;
+        $balanceRow = \SenXify\Core\Database\Db::runtimeReady() ? \SenXify\Core\Database\Db::select('user', 'Balance', 'id', $payment['id_user'], 'select', ['cache' => false]) : null;
         $newBalance = is_array($balanceRow) ? (int) ($balanceRow['Balance'] ?? 0) : ((is_array($userRow) ? (int) ($userRow['Balance'] ?? 0) : 0) + $finalIrr);
-        if (\Faoxima\Core\Database\Db::runtimeReady()) {
-            \Faoxima\Core\Database\Db::update('Payment_report', 'at_updated', date('Y/m/d H:i:s'), 'id_order', $orderId);
+        if (\SenXify\Core\Database\Db::runtimeReady()) {
+            \SenXify\Core\Database\Db::update('Payment_report', 'at_updated', date('Y/m/d H:i:s'), 'id_order', $orderId);
         }
 
         $__cmDiscountCode = trim((string) ($payment['discount_code'] ?? ''));
         $__cmDiscountAlreadyConsumed = (string) ($payment['discount_consumed'] ?? '') === '1';
-        if ($__cmDiscountCode !== '' && !$__cmDiscountAlreadyConsumed && class_exists('Faoxima\Orders\Discounts\DiscountRules') && is_array($userRow)) {
-            \Faoxima\Core\Database\Db::update('Payment_report', 'discount_consumed', '1', 'id_order', $orderId);
-            \Faoxima\Orders\Discounts\DiscountRules::markSellUsed(\Faoxima\Api\Runtime\Db::pdo(), $__cmDiscountCode, $userRow);
-            \Faoxima\Orders\Discounts\DiscountRules::logOrderDiscount(\Faoxima\Api\Runtime\Db::pdo(), [
+        if ($__cmDiscountCode !== '' && !$__cmDiscountAlreadyConsumed && class_exists('SenXify\Orders\Discounts\DiscountRules') && is_array($userRow)) {
+            \SenXify\Core\Database\Db::update('Payment_report', 'discount_consumed', '1', 'id_order', $orderId);
+            \SenXify\Orders\Discounts\DiscountRules::markSellUsed(\SenXify\Api\Runtime\Db::pdo(), $__cmDiscountCode, $userRow);
+            \SenXify\Orders\Discounts\DiscountRules::logOrderDiscount(\SenXify\Api\Runtime\Db::pdo(), [
                 'id_user' => $payment['id_user'],
                 'code' => $__cmDiscountCode,
                 'kind' => 'sell',
@@ -401,8 +401,8 @@ final class ManualCrypto
             ]);
         }
         $coinAmt = rtrim(rtrim(number_format((float) ($payment['crypto_amount'] ?? 0), 9, '.', ''), '0'), '.');
-        $explorerUrl = is_callable([\Faoxima\Payments\Gateways\CryptoQuotes::class, 'cryptoExplorerUrl'])
-            ? \Faoxima\Payments\Gateways\CryptoQuotes::cryptoExplorerUrl((string) ($payment['crypto_currency'] ?? ''), (string) ($payment['crypto_tx_hash'] ?? ''))
+        $explorerUrl = is_callable([\SenXify\Payments\Gateways\CryptoQuotes::class, 'cryptoExplorerUrl'])
+            ? \SenXify\Payments\Gateways\CryptoQuotes::cryptoExplorerUrl((string) ($payment['crypto_currency'] ?? ''), (string) ($payment['crypto_tx_hash'] ?? ''))
             : '';
         $explorerLine = $explorerUrl !== '' ? "🔗 <a href=\"" . htmlspecialchars($explorerUrl, ENT_QUOTES) . "\">مشاهده تراکنش</a>" : '';
         if (function_exists('sendmessage')) {
@@ -452,9 +452,9 @@ final class ManualCrypto
     public static function crypto_save_wallet_memo(string $currency, string $memo): bool
     {
         $supported = self::crypto_supported_currencies();
-        $manual = method_exists(\Faoxima\Payments\Crypto\ManualCrypto::class, 'crypto_manual_currencies') ? self::crypto_manual_currencies() : [];
+        $manual = method_exists(\SenXify\Payments\Crypto\ManualCrypto::class, 'crypto_manual_currencies') ? self::crypto_manual_currencies() : [];
         if (!isset($supported[$currency]) && !isset($manual[$currency])) return false;
-        $pdo = \Faoxima\Core\Database\Db::runtimeReady() ? \Faoxima\Core\Database\Db::getDatabaseConnection() : null;
+        $pdo = \SenXify\Core\Database\Db::runtimeReady() ? \SenXify\Core\Database\Db::getDatabaseConnection() : null;
         if (!($pdo instanceof PDO)) return false;
         try {
             $up = $pdo->prepare("UPDATE crypto_wallets SET wallet_memo = :m WHERE currency = :c");
@@ -478,11 +478,11 @@ final class ManualCrypto
         $providerKeys = array_keys($providerSet);
 
         $rates = [];
-        if (!empty($providerKeys) && method_exists(\Faoxima\Payments\Gateways\Tronado\Runtime::class, 'requireTronRates')) {
+        if (!empty($providerKeys) && method_exists(\SenXify\Payments\Gateways\Tronado\Runtime::class, 'requireTronRates')) {
 
 
             foreach ($providerKeys as $pk) {
-                $r = \Faoxima\Payments\Gateways\Tronado\Runtime::requireTronRates([$pk]);
+                $r = \SenXify\Payments\Gateways\Tronado\Runtime::requireTronRates([$pk]);
                 if (!is_array($r)) continue;
                 if ($pk === 'TRX' && isset($r['TRX']) && is_numeric($r['TRX']) && (float) $r['TRX'] > 0) {
                     $rates['TRX'] = (float) $r['TRX'];
@@ -495,7 +495,7 @@ final class ManualCrypto
         }
 
 
-        $pdo = \Faoxima\Core\Database\Db::runtimeReady() ? \Faoxima\Core\Database\Db::getDatabaseConnection() : null;
+        $pdo = \SenXify\Core\Database\Db::runtimeReady() ? \SenXify\Core\Database\Db::getDatabaseConnection() : null;
         if ($pdo instanceof PDO) {
             try {
                 $stmt = $pdo->query("SELECT currency, rate_irt_override FROM crypto_wallets WHERE rate_irt_override IS NOT NULL AND rate_irt_override > 0");
@@ -556,7 +556,7 @@ final class ManualCrypto
         $baseUnits = (int) ceil($baseCoinAmount * $scale - 1e-9);
         if ($baseUnits < 1) $baseUnits = 1;
 
-        $pdo = \Faoxima\Core\Database\Db::runtimeReady() ? \Faoxima\Core\Database\Db::getDatabaseConnection() : null;
+        $pdo = \SenXify\Core\Database\Db::runtimeReady() ? \SenXify\Core\Database\Db::getDatabaseConnection() : null;
         $existing = [];
         if ($pdo instanceof PDO) {
             try {
@@ -589,7 +589,7 @@ final class ManualCrypto
 
     public static function crypto_create_invoice($userId, int $amountIrt, string $currency, string $invoiceMeta = '', bool $iranianMode = false, ?string $source = null): array
     {
-        $currencies = self::crypto_supported_currencies() + (method_exists(\Faoxima\Payments\Crypto\ManualCrypto::class, 'crypto_manual_currencies') ? self::crypto_manual_currencies() : []);
+        $currencies = self::crypto_supported_currencies() + (method_exists(\SenXify\Payments\Crypto\ManualCrypto::class, 'crypto_manual_currencies') ? self::crypto_manual_currencies() : []);
         if (!isset($currencies[$currency])) {
             return ['ok' => false, 'error' => 'currency-not-supported'];
         }
@@ -612,17 +612,17 @@ final class ManualCrypto
         }
         global $connect, $pdo;
         $userIdStr = (string) $userId;
-        $lockName = 'faoxima_crypto_init_' . substr(hash('sha256', $userIdStr . '|' . $currency), 0, 40);
+        $lockName = 'senxify_crypto_init_' . substr(hash('sha256', $userIdStr . '|' . $currency), 0, 40);
         $methodLabel = 'arze digital offline';
         $network = $currencies[$currency]['network'];
         $locked = false;
 
         try {
-            $locked = \Faoxima\Payments\Settlement\PendingInvoices::acquireCreationLock($pdo, $lockName);
+            $locked = \SenXify\Payments\Settlement\PendingInvoices::acquireCreationLock($pdo, $lockName);
             if (!$locked) {
                 return ['ok' => false, 'error' => 'invoice-busy'];
             }
-            $active = \Faoxima\Payments\Settlement\PendingInvoices::findRecentInvoice($pdo, $userIdStr, $methodLabel, null, 30, $invoiceMeta, $amountIrt, $currency);
+            $active = \SenXify\Payments\Settlement\PendingInvoices::findRecentInvoice($pdo, $userIdStr, $methodLabel, null, 30, $invoiceMeta, $amountIrt, $currency);
             if ($active !== null) {
                 return ['ok' => false, 'error' => 'invoice-pending', 'order_id' => $active];
             }
@@ -659,7 +659,7 @@ final class ManualCrypto
             return ['ok' => false, 'error' => 'db-write-failed'];
         } finally {
             if ($locked) {
-                \Faoxima\Payments\Settlement\PendingInvoices::releaseCreationLock($pdo, $lockName);
+                \SenXify\Payments\Settlement\PendingInvoices::releaseCreationLock($pdo, $lockName);
             }
         }
 
@@ -694,7 +694,7 @@ final class ManualCrypto
         if ($senderAddress === '' || $currency === '' || $telegramUserId === '') {
             return ['ok' => true, 'first_use' => false, 'locked_to' => null];
         }
-        $pdo = \Faoxima\Core\Database\Db::runtimeReady() ? \Faoxima\Core\Database\Db::getDatabaseConnection() : null;
+        $pdo = \SenXify\Core\Database\Db::runtimeReady() ? \SenXify\Core\Database\Db::getDatabaseConnection() : null;
         if (!($pdo instanceof PDO)) {
             return ['ok' => true, 'first_use' => false, 'locked_to' => null];
         }
@@ -726,7 +726,7 @@ final class ManualCrypto
         $currency = trim($currency);
         $telegramUserId = trim($telegramUserId);
         if ($senderAddress === '' || $currency === '' || $telegramUserId === '') return false;
-        $pdo = \Faoxima\Core\Database\Db::runtimeReady() ? \Faoxima\Core\Database\Db::getDatabaseConnection() : null;
+        $pdo = \SenXify\Core\Database\Db::runtimeReady() ? \SenXify\Core\Database\Db::getDatabaseConnection() : null;
         if (!($pdo instanceof PDO)) return false;
         try {
             $ins = $pdo->prepare(
@@ -746,10 +746,10 @@ final class ManualCrypto
 
     public static function crypto_record_verified_hash(string $orderId, string $source = 'auto_cron'): bool
     {
-        $pdo = \Faoxima\Core\Database\Db::runtimeReady() ? \Faoxima\Core\Database\Db::getDatabaseConnection() : null;
+        $pdo = \SenXify\Core\Database\Db::runtimeReady() ? \SenXify\Core\Database\Db::getDatabaseConnection() : null;
         if (!($pdo instanceof PDO)) return false;
         try {
-            $row = \Faoxima\Core\Database\Db::runtimeReady() ? \Faoxima\Core\Database\Db::select('Payment_report', '*', 'id_order', $orderId, 'select') : null;
+            $row = \SenXify\Core\Database\Db::runtimeReady() ? \SenXify\Core\Database\Db::select('Payment_report', '*', 'id_order', $orderId, 'select') : null;
             if (!is_array($row)) return false;
             $hash = trim((string)($row['crypto_tx_hash'] ?? ''));
             if ($hash === '') return false;
@@ -782,7 +782,7 @@ final class ManualCrypto
 
     public static function crypto_lookup_verified_hash(string $hash): ?array
     {
-        $pdo = \Faoxima\Core\Database\Db::runtimeReady() ? \Faoxima\Core\Database\Db::getDatabaseConnection() : null;
+        $pdo = \SenXify\Core\Database\Db::runtimeReady() ? \SenXify\Core\Database\Db::getDatabaseConnection() : null;
         if (!($pdo instanceof PDO) || trim($hash) === '') return null;
         try {
             $q = $pdo->prepare("SELECT * FROM crypto_verified_hashes WHERE tx_hash = :h LIMIT 1");
@@ -800,7 +800,7 @@ final class ManualCrypto
         if ($hash === null) {
             return ['ok' => false, 'error' => 'invalid-hash'];
         }
-        $pdo = \Faoxima\Core\Database\Db::runtimeReady() ? \Faoxima\Core\Database\Db::getDatabaseConnection() : null;
+        $pdo = \SenXify\Core\Database\Db::runtimeReady() ? \SenXify\Core\Database\Db::getDatabaseConnection() : null;
         if (!($pdo instanceof PDO)) {
             return ['ok' => false, 'error' => 'no-db'];
         }

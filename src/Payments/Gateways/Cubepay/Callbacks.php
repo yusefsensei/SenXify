@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Payments\Gateways\Cubepay;
+namespace SenXify\Payments\Gateways\Cubepay;
 
 use ManagePanel;
 
@@ -23,7 +23,7 @@ final class Callbacks
     {
         global $connect, $pdo;
 
-        if (!\Faoxima\Payments\Settlement\CallbackClaims::claimResumableOnline($connect, $orderId, $Payment_report)) {
+        if (!\SenXify\Payments\Settlement\CallbackClaims::claimResumableOnline($connect, $orderId, $Payment_report)) {
             self::cubepay_log_event('CUBEPAY_DUPLICATE', 'Duplicate or already-paid callback ignored', [
                 'order_id' => $orderId,
             ]);
@@ -35,7 +35,7 @@ final class Callbacks
         $setting = mysqli_fetch_assoc(mysqli_query($connect, "SELECT * FROM setting"));
         $price = $Payment_report['price'];
 
-        $datatextbotget = \Faoxima\Core\Database\Db::select("textbot", "*", null, null, "fetchAll");
+        $datatextbotget = \SenXify\Core\Database\Db::select("textbot", "*", null, null, "fetchAll");
         $datatxtbot = array();
         foreach ($datatextbotget as $row) {
             $datatxtbot[] = array(
@@ -55,15 +55,15 @@ final class Callbacks
                 $datatextbot[$item['id_text']] = $item['text'];
             }
         }
-        $GLOBALS['textbotlang'] = \Faoxima\Telegram\Conversation\ConversationData::languagechange('../text.json');
+        $GLOBALS['textbotlang'] = \SenXify\Telegram\Conversation\ConversationData::languagechange('../text.json');
         // DirectPayment() این آرایه را با global می‌خواند، پس باید در دامنه‌ی
         // سراسری باشد؛ اینجا داخل تابع ساخته می‌شود و بدون این خط، متنِ
         // «سرویس با موفقیت ایجاد شد» خالی می‌ماند و تلگرام پیام را رد می‌کند.
         $GLOBALS['datatextbot'] = $datatextbot;
 
-        $settled = \Faoxima\Payments\Settlement\CallbackClaims::settleDelivery(
-            $pdo, (string) $orderId, $Payment_report, [\Faoxima\Payments\Gateways\GatewayRuntime::class, 'DirectPayment'], '../images.jpg', 'chashbackcubepay', 'هدیه بازگشت وجه کیوب‌پی',
-            static fn ($key) => \Faoxima\Core\Database\Db::select('PaySetting', 'ValuePay', 'NamePay', $key, 'select')['ValuePay'] ?? null
+        $settled = \SenXify\Payments\Settlement\CallbackClaims::settleDelivery(
+            $pdo, (string) $orderId, $Payment_report, [\SenXify\Payments\Gateways\GatewayRuntime::class, 'DirectPayment'], '../images.jpg', 'chashbackcubepay', 'هدیه بازگشت وجه کیوب‌پی',
+            static fn ($key) => \SenXify\Core\Database\Db::select('PaySetting', 'ValuePay', 'NamePay', $key, 'select')['ValuePay'] ?? null
         );
         $Balance_id = $settled['customer'];
         if (!is_array($Balance_id)) {
@@ -76,15 +76,15 @@ final class Callbacks
         $Balance_id ??= ['id' => $Payment_report['id_user'] ?? '', 'username' => '—', 'Balance' => 0];
         $result = $settled['cashback'];
         if ($result !== null) {
-            $text_report = "🎁 کاربر عزیز مبلغ " . \Faoxima\Core\Support\Formatting::rxFormatToman($result) . " تومان به عنوان هدیه واریز به حساب شما واریز گردید.";
+            $text_report = "🎁 کاربر عزیز مبلغ " . \SenXify\Core\Support\Formatting::rxFormatToman($result) . " تومان به عنوان هدیه واریز به حساب شما واریز گردید.";
             sendmessage($Balance_id['id'], $text_report, null, 'HTML');
         }
 
-        $paymentreports = \Faoxima\Core\Database\Db::select("topicid", "idreport", "report", "paymentreport", "select")['idreport'];
+        $paymentreports = \SenXify\Core\Database\Db::select("topicid", "idreport", "report", "paymentreport", "select")['idreport'];
         $usernameEsc = htmlspecialchars((string) $Balance_id['username'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
         $userIdEsc = htmlspecialchars((string) $Balance_id['id'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
         $rlm = "\xE2\x80\x8F";
-        $rxFmtPrice = \Faoxima\Core\Support\Formatting::rxFormatToman($price);
+        $rxFmtPrice = \SenXify\Core\Support\Formatting::rxFormatToman($price);
         $text_reportpayment = "💵 پرداخت جدید
 <blockquote>- 👤 نام کاربری کاربر : @{$usernameEsc}</blockquote>
 <blockquote>- 👤 آیدی عددی کاربر : {$rlm}<code>{$userIdEsc}</code></blockquote>
@@ -171,7 +171,7 @@ final class Callbacks
             exit('Already processed');
         }
 
-        $verify = is_callable([\Faoxima\Payments\Gateways\Cubepay\Client::class, 'verifyPayment']) ? \Faoxima\Payments\Gateways\Cubepay\Client::verifyPayment($authority) : null;
+        $verify = is_callable([\SenXify\Payments\Gateways\Cubepay\Client::class, 'verifyPayment']) ? \SenXify\Payments\Gateways\Cubepay\Client::verifyPayment($authority) : null;
         if (!is_array($verify) || (string) ($verify['order_id'] ?? '') !== $orderId) {
             self::cubepay_log_event('CUBEPAY_VERIFY_MISMATCH', 'Server-side verify did not confirm this order', [
                 'order_id' => $orderId,
@@ -193,7 +193,7 @@ final class Callbacks
                 $reasonFa = (string) ($verify['message'] ?? '') !== ''
                     ? (string) $verify['message']
                     : 'مهلت تراکنش کارت‌به‌کارت کیوب‌پی تمام شده یا ناموفق بوده است';
-                \Faoxima\Payments\Settlement\ConfirmationFunctions::payment_notify_user_failed($orderId, $reasonFa);
+                \SenXify\Payments\Settlement\ConfirmationFunctions::payment_notify_user_failed($orderId, $reasonFa);
             }
             exit('Not paid');
         }
@@ -204,7 +204,7 @@ final class Callbacks
         }
         if ($backfillAuthority) {
             global $connect;
-            \Faoxima\Payments\Gateways\Cubepay\Client::backfillAuthority($connect, $orderId, $authority);
+            \SenXify\Payments\Gateways\Cubepay\Client::backfillAuthority($connect, $orderId, $authority);
         }
         self::cubepay_finalize_paid_order($orderId, $Payment_report, 'کارت به کارت');
     }
@@ -214,7 +214,7 @@ final class Callbacks
         global $ManagePanel;
         $ManagePanel = new ManagePanel();
 
-        if (!is_callable([\Faoxima\Payments\Gateways\Cubepay\Client::class, 'verifyCryptoCallbackSignature']) || !\Faoxima\Payments\Gateways\Cubepay\Client::verifyCryptoCallbackSignature($orderId, $status, $amount, $sig)) {
+        if (!is_callable([\SenXify\Payments\Gateways\Cubepay\Client::class, 'verifyCryptoCallbackSignature']) || !\SenXify\Payments\Gateways\Cubepay\Client::verifyCryptoCallbackSignature($orderId, $status, $amount, $sig)) {
             self::cubepay_log_event('CUBEPAY_CRYPTO_BAD_SIG', 'Crypto callback signature mismatch', [
                 'order_id' => $orderId,
                 'remote_ip' => $_SERVER['REMOTE_ADDR'] ?? 'unknown',
@@ -244,9 +244,9 @@ final class Callbacks
                 'status' => $status,
             ]);
             if ($status === 'expired') {
-                \Faoxima\Payments\Settlement\ConfirmationFunctions::payment_mark_expired($orderId);
+                \SenXify\Payments\Settlement\ConfirmationFunctions::payment_mark_expired($orderId);
             } elseif ($status === 'failed') {
-                \Faoxima\Payments\Settlement\ConfirmationFunctions::payment_notify_user_failed($orderId, 'پرداخت ارز دیجیتال توسط کیوب‌پی ناموفق بود');
+                \SenXify\Payments\Settlement\ConfirmationFunctions::payment_notify_user_failed($orderId, 'پرداخت ارز دیجیتال توسط کیوب‌پی ناموفق بود');
             }
             exit('Not paid');
         }

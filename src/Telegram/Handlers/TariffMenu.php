@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Telegram\Handlers;
+namespace SenXify\Telegram\Handlers;
 
 final class TariffMenu
 {

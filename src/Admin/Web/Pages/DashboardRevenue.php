@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Web\Pages;
+namespace SenXify\Admin\Web\Pages;
 
 use PDO;
 
@@ -57,16 +57,16 @@ final class DashboardRevenue
         $activity = [];
 
         try {
-            $incTrend = \Faoxima\Admin\Web\Pages\IndexRequestHelpers::faoxima_pct(\Faoxima\Admin\Web\Pages\IndexRequestHelpers::faoxima_income_between($pdo, $dayAgoTs, $nowTs), \Faoxima\Admin\Web\Pages\IndexRequestHelpers::faoxima_income_between($pdo, $twoDayTs, $dayAgoTs));
-            $ordTrend = \Faoxima\Admin\Web\Pages\IndexRequestHelpers::faoxima_pct((float)\Faoxima\Admin\Web\Pages\IndexRequestHelpers::faoxima_orders_between($pdo, $dayAgoTs, $nowTs), (float)\Faoxima\Admin\Web\Pages\IndexRequestHelpers::faoxima_orders_between($pdo, $twoDayTs, $dayAgoTs));
-            $u24Trend = \Faoxima\Admin\Web\Pages\IndexRequestHelpers::faoxima_pct((float)$resultcountday, (float)\Faoxima\Admin\Web\Pages\IndexRequestHelpers::faoxima_users_between($pdo, $twoDayTs, $dayAgoTs));
-            $newUsersWeek = \Faoxima\Admin\Web\Pages\IndexRequestHelpers::faoxima_users_between($pdo, $weekAgoTs, $nowTs);
+            $incTrend = \SenXify\Admin\Web\Pages\IndexRequestHelpers::senxify_pct(\SenXify\Admin\Web\Pages\IndexRequestHelpers::senxify_income_between($pdo, $dayAgoTs, $nowTs), \SenXify\Admin\Web\Pages\IndexRequestHelpers::senxify_income_between($pdo, $twoDayTs, $dayAgoTs));
+            $ordTrend = \SenXify\Admin\Web\Pages\IndexRequestHelpers::senxify_pct((float)\SenXify\Admin\Web\Pages\IndexRequestHelpers::senxify_orders_between($pdo, $dayAgoTs, $nowTs), (float)\SenXify\Admin\Web\Pages\IndexRequestHelpers::senxify_orders_between($pdo, $twoDayTs, $dayAgoTs));
+            $u24Trend = \SenXify\Admin\Web\Pages\IndexRequestHelpers::senxify_pct((float)$resultcountday, (float)\SenXify\Admin\Web\Pages\IndexRequestHelpers::senxify_users_between($pdo, $twoDayTs, $dayAgoTs));
+            $newUsersWeek = \SenXify\Admin\Web\Pages\IndexRequestHelpers::senxify_users_between($pdo, $weekAgoTs, $nowTs);
         } catch (\Throwable $e) { error_log('[dashboard] trends: ' . $e->getMessage()); }
 
         try {
             $st = $pdo->query("SELECT COALESCE(NULLIF(TRIM(p.category),''),'بدون دسته') AS cat, COALESCE(SUM(i.price_product),0) AS total
-        FROM " . \Faoxima\Admin\Reporting\Statistics::rx_stats_sales_source($pdo) . " i LEFT JOIN product p ON p.name_product = i.name_product
-        WHERE " . \Faoxima\Admin\Reporting\Statistics::rx_stats_historical_sale_predicate('i') . "
+        FROM " . \SenXify\Admin\Reporting\Statistics::rx_stats_sales_source($pdo) . " i LEFT JOIN product p ON p.name_product = i.name_product
+        WHERE " . \SenXify\Admin\Reporting\Statistics::rx_stats_historical_sale_predicate('i') . "
         GROUP BY cat ORDER BY total DESC");
             $catRows = [];
             foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $r) {
@@ -94,7 +94,7 @@ final class DashboardRevenue
         } catch (\Throwable $e) { error_log('[dashboard] category: ' . $e->getMessage()); }
 
         try {
-            $st = $pdo->prepare("SELECT time_sell FROM " . \Faoxima\Admin\Reporting\Statistics::rx_stats_sales_source($pdo) . " sales WHERE time_sell >= :a AND " . \Faoxima\Admin\Reporting\Statistics::rx_stats_historical_sale_predicate());
+            $st = $pdo->prepare("SELECT time_sell FROM " . \SenXify\Admin\Reporting\Statistics::rx_stats_sales_source($pdo) . " sales WHERE time_sell >= :a AND " . \SenXify\Admin\Reporting\Statistics::rx_stats_historical_sale_predicate());
             $st->bindValue(':a', (int)$weekChartStart, PDO::PARAM_INT); $st->execute();
             foreach ($st->fetchAll(PDO::FETCH_COLUMN) as $ts) {
                 $t = (int)$ts; if ($t < $weekChartStart) continue;

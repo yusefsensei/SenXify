@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
-namespace Faoxima\Api\Handlers;
+namespace SenXify\Api\Handlers;
 
 use Throwable;
 
-final class WalletTransferHandler extends \Faoxima\Api\Handlers\BaseHandler
+final class WalletTransferHandler extends \SenXify\Api\Handlers\BaseHandler
 {
 
     public ?string $mode = null;
 
     public function handle(): void
     {
-        $mode = $this->mode ?? \Faoxima\Api\Runtime\Input::string($this->data, '_mode');
+        $mode = $this->mode ?? \SenXify\Api\Runtime\Input::string($this->data, '_mode');
         if ($mode === 'quote') {
             $this->requireMethod('POST');
             $this->handleQuote();
@@ -24,7 +24,7 @@ final class WalletTransferHandler extends \Faoxima\Api\Handlers\BaseHandler
             $this->handleConfirm();
             return;
         }
-        \Faoxima\Api\Runtime\Response::badRequest('Unknown mode for wallet_transfer');
+        \SenXify\Api\Runtime\Response::badRequest('Unknown mode for wallet_transfer');
     }
 
     private const MIN_TRANSFER_AMOUNT = 1000;
@@ -36,14 +36,14 @@ final class WalletTransferHandler extends \Faoxima\Api\Handlers\BaseHandler
 
     private function resolveRecipient(): ?array
     {
-        $recipientId = \Faoxima\Api\Runtime\Input::string($this->data, 'recipient_id');
+        $recipientId = \SenXify\Api\Runtime\Input::string($this->data, 'recipient_id');
         if ($recipientId === '' || !ctype_digit($recipientId)) {
             return null;
         }
         if ($recipientId === (string)($this->user['id'] ?? '')) {
             return null;
         }
-        $recipient = \Faoxima\Core\Database\Db::select('user', '*', 'id', $recipientId, 'select');
+        $recipient = \SenXify\Core\Database\Db::select('user', '*', 'id', $recipientId, 'select');
         return is_array($recipient) && !empty($recipient) ? $recipient : null;
     }
 
@@ -51,13 +51,13 @@ final class WalletTransferHandler extends \Faoxima\Api\Handlers\BaseHandler
     {
         $recipient = $this->resolveRecipient();
         if ($recipient === null) {
-            \Faoxima\Api\Runtime\Response::badRequest('کاربر مقصد نامعتبر است');
+            \SenXify\Api\Runtime\Response::badRequest('کاربر مقصد نامعتبر است');
         }
 
-        $amount = \Faoxima\Api\Runtime\Input::int($this->data, 'amount', 0);
+        $amount = \SenXify\Api\Runtime\Input::int($this->data, 'amount', 0);
         $minAmount = $this->minAmount();
 
-        \Faoxima\Api\Runtime\Response::ok([
+        \SenXify\Api\Runtime\Response::ok([
             'recipient_id'       => (string)$recipient['id'],
             'recipient_username' => $recipient['username'] !== null && $recipient['username'] !== ''
                 ? '@' . $recipient['username']
@@ -71,10 +71,10 @@ final class WalletTransferHandler extends \Faoxima\Api\Handlers\BaseHandler
     private function operationId(): string
     {
         foreach (['operation_id', 'op_id', 'idempotency_key', '_op'] as $key) {
-            $value = \Faoxima\Api\Runtime\Input::string($this->data, $key);
+            $value = \SenXify\Api\Runtime\Input::string($this->data, $key);
             if ($value !== '') {
                 if (!preg_match('/^[A-Za-z0-9_\-]{8,64}$/', $value)) {
-                    \Faoxima\Api\Runtime\Response::badRequest('شناسه عملیات نامعتبر است');
+                    \SenXify\Api\Runtime\Response::badRequest('شناسه عملیات نامعتبر است');
                 }
                 return $value;
             }
@@ -86,33 +86,33 @@ final class WalletTransferHandler extends \Faoxima\Api\Handlers\BaseHandler
     {
         $recipient = $this->resolveRecipient();
         if ($recipient === null) {
-            \Faoxima\Api\Runtime\Response::badRequest('کاربر مقصد نامعتبر است');
+            \SenXify\Api\Runtime\Response::badRequest('کاربر مقصد نامعتبر است');
         }
 
-        $amount = \Faoxima\Api\Runtime\Input::int($this->data, 'amount', 0);
+        $amount = \SenXify\Api\Runtime\Input::int($this->data, 'amount', 0);
         $minAmount = $this->minAmount();
         if ($amount < $minAmount) {
-            \Faoxima\Api\Runtime\Response::badRequest('مبلغ باید حداقل ' . number_format($minAmount) . ' تومان باشد');
+            \SenXify\Api\Runtime\Response::badRequest('مبلغ باید حداقل ' . number_format($minAmount) . ' تومان باشد');
         }
 
         $senderId = (string)$this->user['id'];
         $recipientId = (string)$recipient['id'];
         if ($senderId === $recipientId) {
-            \Faoxima\Api\Runtime\Response::badRequest('کاربر مقصد نامعتبر است');
+            \SenXify\Api\Runtime\Response::badRequest('کاربر مقصد نامعتبر است');
         }
         $operationId = $this->operationId();
-        $transfer = \Faoxima\Wallet\Transfers\Transfers::transfer(\Faoxima\Api\Runtime\Db::pdo(), $senderId, $recipientId, $amount, $operationId);
+        $transfer = \SenXify\Wallet\Transfers\Transfers::transfer(\SenXify\Api\Runtime\Db::pdo(), $senderId, $recipientId, $amount, $operationId);
         if (empty($transfer['ok'])) {
             $this->transferFailure((string)($transfer['reason'] ?? ''), $operationId);
         }
         $newBalance = (float)$transfer['new_balance'];
         if (!empty($transfer['replayed'])) {
-            \Faoxima\Api\Runtime\Response::ok(['new_balance' => $newBalance, 'replayed' => true, 'operation_id' => $operationId]);
+            \SenXify\Api\Runtime\Response::ok(['new_balance' => $newBalance, 'replayed' => true, 'operation_id' => $operationId]);
         }
-        \Faoxima\Payments\Settlement\SettlementRuntime::rx_wallet_transfer_report($transfer['sender'], $transfer['recipient'], $amount, $operationId, $newBalance, (float)$transfer['recipient_balance']);
+        \SenXify\Payments\Settlement\SettlementRuntime::rx_wallet_transfer_report($transfer['sender'], $transfer['recipient'], $amount, $operationId, $newBalance, (float)$transfer['recipient_balance']);
         $this->notifyRecipient($recipientId, $senderId, $amount);
 
-        \Faoxima\Api\Runtime\Response::ok([
+        \SenXify\Api\Runtime\Response::ok([
             'new_balance' => $newBalance,
             'operation_id' => $operationId,
         ]);
@@ -121,12 +121,12 @@ final class WalletTransferHandler extends \Faoxima\Api\Handlers\BaseHandler
     private function transferFailure(string $reason, string $operationId): void
     {
         if ($reason === 'insufficient_balance') {
-            \Faoxima\Api\Runtime\Response::fail(422, 'موجودی کیف پول شما کافی نیست');
+            \SenXify\Api\Runtime\Response::fail(422, 'موجودی کیف پول شما کافی نیست');
         }
         if ($reason === 'operation_conflict') {
-            \Faoxima\Api\Runtime\Response::fail(409, 'شناسه این انتقال قبلاً با مبلغ یا گیرنده دیگری استفاده شده است.');
+            \SenXify\Api\Runtime\Response::fail(409, 'شناسه این انتقال قبلاً با مبلغ یا گیرنده دیگری استفاده شده است.');
         }
-        \Faoxima\Api\Runtime\Response::fail(500, 'انتقال تکمیل نشد؛ لطفاً با شناسه پیگیری با پشتیبانی در ارتباط باشید.', ['operation_id' => $operationId]);
+        \SenXify\Api\Runtime\Response::fail(500, 'انتقال تکمیل نشد؛ لطفاً با شناسه پیگیری با پشتیبانی در ارتباط باشید.', ['operation_id' => $operationId]);
     }
 
     private function notifyRecipient(string $recipientId, string $senderId, int $amount): void

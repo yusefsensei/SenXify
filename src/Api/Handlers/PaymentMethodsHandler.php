@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Faoxima\Api\Handlers;
+namespace SenXify\Api\Handlers;
 
-final class PaymentMethodsHandler extends \Faoxima\Api\Handlers\BaseHandler
+final class PaymentMethodsHandler extends \SenXify\Api\Handlers\BaseHandler
 {
     public function handle(): void
     {
@@ -78,7 +78,7 @@ final class PaymentMethodsHandler extends \Faoxima\Api\Handlers\BaseHandler
 
 
         $labels = [];
-        $rows = \Faoxima\Core\Database\Db::select('textbot', '*', null, null, 'fetchAll') ?: [];
+        $rows = \SenXify\Core\Database\Db::select('textbot', '*', null, null, 'fetchAll') ?: [];
         foreach ($rows as $r) {
             if (!isset($r['id_text'])) continue;
             $labels[$r['id_text']] = (string)($r['text'] ?? '');
@@ -89,7 +89,7 @@ final class PaymentMethodsHandler extends \Faoxima\Api\Handlers\BaseHandler
         };
 
 
-        $paymentExits = (int) \Faoxima\Api\Runtime\Db::fetchScalar(
+        $paymentExits = (int) \SenXify\Api\Runtime\Db::fetchScalar(
             "SELECT COUNT(*) FROM Payment_report WHERE id_user = :u AND payment_Status = 'paid'",
             [':u' => $user['id']]
         );
@@ -232,8 +232,8 @@ final class PaymentMethodsHandler extends \Faoxima\Api\Handlers\BaseHandler
                 'kind'  => 'form',
             ];
         }
-        $cryptoOfflineStatus = method_exists(\Faoxima\Payments\Crypto\ManualCrypto::class, 'crypto_pay_setting')
-            ? \Faoxima\Payments\Crypto\ManualCrypto::crypto_pay_setting('cryptocheck_status', 'offcrypto')
+        $cryptoOfflineStatus = method_exists(\SenXify\Payments\Crypto\ManualCrypto::class, 'crypto_pay_setting')
+            ? \SenXify\Payments\Crypto\ManualCrypto::crypto_pay_setting('cryptocheck_status', 'offcrypto')
             : 'offcrypto';
         if ($cryptoOfflineStatus === 'oncrypto') {
             $methods[] = [
@@ -271,7 +271,7 @@ final class PaymentMethodsHandler extends \Faoxima\Api\Handlers\BaseHandler
                 $mMax = (int) $mMax > 0 ? min(10000000, (int) $mMax) : 10000000;
             }
             if ($mid === 'tetraminator') {
-                [$mMin, $mMax] = \Faoxima\Payments\Gateways\Tetraminator\Client::amountRange(\Faoxima\Api\Runtime\Db::pdo());
+                [$mMin, $mMax] = \SenXify\Payments\Gateways\Tetraminator\Client::amountRange(\SenXify\Api\Runtime\Db::pdo());
             }
             $m['min'] = $mMin;
             $m['max'] = $mMax;
@@ -298,7 +298,7 @@ final class PaymentMethodsHandler extends \Faoxima\Api\Handlers\BaseHandler
             $randomWalletAmounts = $randomWalletDefaultAmounts;
         }
 
-        \Faoxima\Api\Runtime\Response::ok([
+        \SenXify\Api\Runtime\Response::ok([
             'methods'  => $methods,
             'limits'   => [
                 'min' => $displayMin,

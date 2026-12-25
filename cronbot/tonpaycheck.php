@@ -2,4 +2,4 @@
 
 require_once dirname(__DIR__) . '/src/bootstrap.php';
 
-return \Faoxima\Cron\Jobs\TonpaycheckJob::run();
+return \SenXify\Cron\Jobs\TonpaycheckJob::run();

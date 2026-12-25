@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Keyboard;
+namespace SenXify\Admin\Keyboard;
 
 final class FeatureRowsHelpers
 {
@@ -149,7 +149,7 @@ final class FeatureRowsHelpers
                  ['text' => $labels['cronremovevolumestatustext'], 'callback_data' => "editstsuts-notifremove_volume-{$status_cron['remove_volume']}"],
                  ['text' => "❌ کرون حذف‌حجم", 'callback_data' => "none"]],
                 [['text' => "⚙️ تنظیم", 'callback_data' => "set_panel_timeout"],
-                 ['text' => (method_exists(\Faoxima\Services\Panels\PanelHttp::class, 'faoxima_panel_timeout') ? \Faoxima\Services\Panels\PanelHttp::faoxima_panel_timeout() : (int)($setting['panel_curl_timeout'] ?? 20)) . " ثانیه", 'callback_data' => "none"],
+                 ['text' => (method_exists(\SenXify\Services\Panels\PanelHttp::class, 'senxify_panel_timeout') ? \SenXify\Services\Panels\PanelHttp::senxify_panel_timeout() : (int)($setting['panel_curl_timeout'] ?? 20)) . " ثانیه", 'callback_data' => "none"],
                  ['text' => "⏱ تایم پنل", 'callback_data' => "none"]],
                 [['text' => "⚙️ مدیریت", 'callback_data' => "cronjobs_settings"],
                  ['text' => "⏱ نمایش لیست", 'callback_data' => "cronjobs_settings"],

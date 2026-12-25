@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Telegram\Routing;
+namespace SenXify\Admin\Telegram\Routing;
 
 /**
  * Handler stage. Inherited by value: $adminExecution, $adminrulecheck, $backadmin, $callback_query_id, $caption, $datain, $from_id, $message_id, $pdo, $photo, $photoid, $rxRedisTestText, $setting, $text, $textbotlang, $user, $video, $videoid.
@@ -33,7 +33,7 @@ final class TicketRepliesAndDiagnostics
         $video,
         $videoid
     ) {
-        if (!isset($adminExecution) || !$adminExecution instanceof \Faoxima\Admin\Security\TelegramAccess) {
+        if (!isset($adminExecution) || !$adminExecution instanceof \SenXify\Admin\Security\TelegramAccess) {
             return;
         }
 
@@ -69,8 +69,8 @@ final class TicketRepliesAndDiagnostics
             $adminAction = 9;
         } elseif ($datain === 'glass_mode_settings' && $adminrulecheck['rule'] === 'administrator') {
             $adminAction = 10;
-        } elseif (strpos((string)$datain, 'richsec_') === 0 && method_exists(\Faoxima\Telegram\Presentation\Sections::class, 'rx_ui_sections_admin_action')
-            && \Faoxima\Telegram\Presentation\Sections::rx_ui_sections_admin_action((string)$datain, $from_id, ($adminrulecheck['rule'] ?? '') === 'administrator', $callback_query_id ?? null)) {
+        } elseif (strpos((string)$datain, 'richsec_') === 0 && method_exists(\SenXify\Telegram\Presentation\Sections::class, 'rx_ui_sections_admin_action')
+            && \SenXify\Telegram\Presentation\Sections::rx_ui_sections_admin_action((string)$datain, $from_id, ($adminrulecheck['rule'] ?? '') === 'administrator', $callback_query_id ?? null)) {
             $adminAction = 11;
         } elseif ($datain === 'run_redis_status' && $adminrulecheck['rule'] === 'administrator') {
             $adminAction = 12;
@@ -83,7 +83,7 @@ final class TicketRepliesAndDiagnostics
         }
         $adminRouteMatched = true;
 
-        return \Faoxima\Admin\Telegram\Handlers\TicketRepliesAndDiagnostics::handle(
+        return \SenXify\Admin\Telegram\Handlers\TicketRepliesAndDiagnostics::handle(
             adminAction: $adminAction ?? null,
             adminExecution: $adminExecution ?? null,
             backadmin: $backadmin ?? null,

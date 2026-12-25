@@ -116,7 +116,7 @@
         function parseAmount() {
             var raw = '';
             if (ui.amount) {
-                raw = window.FaoximaMoneyInput ? window.FaoximaMoneyInput.rawValue(ui.amount) : String(ui.amount.value).replace(/\D/g, '');
+                raw = window.SenXifyMoneyInput ? window.SenXifyMoneyInput.rawValue(ui.amount) : String(ui.amount.value).replace(/\D/g, '');
             }
             raw = raw.replace(/^0+/, '');
             if (!/^[1-9]\d{0,11}$/.test(raw)) return null;
@@ -839,7 +839,7 @@
             footEl.appendChild(row);
             footEl.appendChild(ui.summary);
 
-            if (window.FaoximaMoneyInput) window.FaoximaMoneyInput.wire(ui.amount);
+            if (window.SenXifyMoneyInput) window.SenXifyMoneyInput.wire(ui.amount);
 
             ui.amount.addEventListener('beforeinput', function (ev) {
                 if (ev.data && /[.٫٬\-−+eE\/]/.test(ev.data.replace(/[,٬]/g, ''))) {

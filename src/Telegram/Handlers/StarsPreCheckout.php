@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Telegram\Handlers;
+namespace SenXify\Telegram\Handlers;
 
 /**
  * Handler stage. Inherited by value: $telegramRoute, $update.
@@ -14,7 +14,7 @@ final class StarsPreCheckout
         $update
     ) {
         if ($telegramRoute === 'stars_pre_checkout') {
-            \Faoxima\Payments\Gateways\Stars\Settlement::starsPreCheckoutV2($update['pre_checkout_query']);
+            \SenXify\Payments\Gateways\Stars\Settlement::starsPreCheckoutV2($update['pre_checkout_query']);
             return;
         }
 

@@ -8,7 +8,7 @@ require_once __DIR__ . '/../lib/ApiCredential.php';
 
 require_once __DIR__ . '/../src/bootstrap.php';
 
-return \Faoxima\Api\Endpoints\Log::handle(
+return \SenXify\Api\Endpoints\Log::handle(
     APIKEY: $APIKEY ?? null,
     data: $data,
     headrs: $headrs,

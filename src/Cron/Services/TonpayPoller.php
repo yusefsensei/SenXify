@@ -1,13 +1,13 @@
 <?php
 
-namespace Faoxima\Cron\Services;
+namespace SenXify\Cron\Services;
 
-use Faoxima\Cron\Runtime\CronRuntime;
-use Faoxima\Cron\Runtime\TaskState;
-use Faoxima\Payments\Fulfillment\PaymentPolicy;
-use Faoxima\Payments\Gateways\Tonpay\Client;
-use Faoxima\Payments\Gateways\Tonpay\RateLimit;
-use Faoxima\Payments\Settlement\Confirmation;
+use SenXify\Cron\Runtime\CronRuntime;
+use SenXify\Cron\Runtime\TaskState;
+use SenXify\Payments\Fulfillment\PaymentPolicy;
+use SenXify\Payments\Gateways\Tonpay\Client;
+use SenXify\Payments\Gateways\Tonpay\RateLimit;
+use SenXify\Payments\Settlement\Confirmation;
 use PDO;
 use PDOStatement;
 use Throwable;

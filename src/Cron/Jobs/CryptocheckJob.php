@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Cron\Jobs;
+namespace SenXify\Cron\Jobs;
 
 use ManagePanel;
 use PDO;
@@ -14,10 +14,10 @@ final class CryptocheckJob
         global $ManagePanel, $datatextbot, $from_id, $keyboard, $message_id, $pdo, $setting, $textbotlang, $threadId, $username;
 
 require_once (dirname(__DIR__, 3) . '/cronbot') . '/_init.php';
-\Faoxima\Cron\Runtime\CronRuntime::rx_cron_boot('cryptocheck', 120);
+\SenXify\Cron\Runtime\CronRuntime::rx_cron_boot('cryptocheck', 120);
 
 ini_set('error_log', 'error_log');
-if (!\Faoxima\Cron\Runtime\CronRuntime::rx_cron_require_or_skip('cryptocheck', [
+if (!\SenXify\Cron\Runtime\CronRuntime::rx_cron_require_or_skip('cryptocheck', [
     (dirname(__DIR__, 3) . '/cronbot') . '/../config.php',
     (dirname(__DIR__, 3) . '/cronbot') . '/../botapi.php',
     (dirname(__DIR__, 3) . '/cronbot') . '/../panels.php',
@@ -27,29 +27,29 @@ if (!\Faoxima\Cron\Runtime\CronRuntime::rx_cron_require_or_skip('cryptocheck', [
 ])) {
     return;
 }
-if (!\Faoxima\Cron\Runtime\CronRuntime::rx_cron_db_ready('cryptocheck')) {
+if (!\SenXify\Cron\Runtime\CronRuntime::rx_cron_db_ready('cryptocheck')) {
     return;
 }
 @require (dirname(__DIR__, 3) . '/cronbot') . '/../vendor/autoload.php';
 
 
-if (!\Faoxima\Cron\Services\CryptoCheck::isAvailable()) {
+if (!\SenXify\Cron\Services\CryptoCheck::isAvailable()) {
     error_log('[cryptocheck] CryptoQuotes::cryptoCheckPayment is unavailable — aborting.');
-    \Faoxima\Cron\Runtime\TaskState::rx_cron_task_defer('crypto_helpers_unavailable', 300);
+    \SenXify\Cron\Runtime\TaskState::rx_cron_task_defer('crypto_helpers_unavailable', 300);
     return;
 }
 
 $ManagePanel = class_exists('ManagePanel') ? new ManagePanel() : null;
-$setting = \Faoxima\Core\Database\Db::runtimeReady() ? \Faoxima\Core\Database\Db::select('setting', '*') : [];
-$paymentreports = \Faoxima\Core\Database\Db::runtimeReady()
-    ? (\Faoxima\Core\Database\Db::select('topicid', 'idreport', 'report', 'paymentreport', 'select')['idreport'] ?? null)
+$setting = \SenXify\Core\Database\Db::runtimeReady() ? \SenXify\Core\Database\Db::select('setting', '*') : [];
+$paymentreports = \SenXify\Core\Database\Db::runtimeReady()
+    ? (\SenXify\Core\Database\Db::select('topicid', 'idreport', 'report', 'paymentreport', 'select')['idreport'] ?? null)
     : null;
 
 
-if (method_exists(\Faoxima\Telegram\Conversation\ConversationData::class, 'languagechange') && is_file((dirname(__DIR__, 3) . '/cronbot') . '/../text.json')) {
-    $textbotlang = \Faoxima\Telegram\Conversation\ConversationData::languagechange((dirname(__DIR__, 3) . '/cronbot') . '/../text.json');
+if (method_exists(\SenXify\Telegram\Conversation\ConversationData::class, 'languagechange') && is_file((dirname(__DIR__, 3) . '/cronbot') . '/../text.json')) {
+    $textbotlang = \SenXify\Telegram\Conversation\ConversationData::languagechange((dirname(__DIR__, 3) . '/cronbot') . '/../text.json');
 }
-$datatextbotget = \Faoxima\Core\Database\Db::runtimeReady() ? \Faoxima\Core\Database\Db::select('textbot', '*', null, null, 'fetchAll') : [];
+$datatextbotget = \SenXify\Core\Database\Db::runtimeReady() ? \SenXify\Core\Database\Db::select('textbot', '*', null, null, 'fetchAll') : [];
 $datatextbot = [
     'textafterpay' => '',
     'textaftertext' => '',
@@ -70,17 +70,17 @@ $keyboard = null;
 if (!isset($from_id)) $from_id = null;
 if (!isset($message_id)) $message_id = null;
 
-$pdo = \Faoxima\Core\Database\Db::runtimeReady() ? \Faoxima\Core\Database\Db::getDatabaseConnection() : null;
+$pdo = \SenXify\Core\Database\Db::runtimeReady() ? \SenXify\Core\Database\Db::getDatabaseConnection() : null;
 if (!($pdo instanceof PDO)) {
     error_log('[cryptocheck] no PDO connection');
-    if (method_exists(\Faoxima\Cron\Runtime\TaskState::class, 'rx_cron_task_defer')) {
-        \Faoxima\Cron\Runtime\TaskState::rx_cron_task_defer('pdo_unavailable', 180);
+    if (method_exists(\SenXify\Cron\Runtime\TaskState::class, 'rx_cron_task_defer')) {
+        \SenXify\Cron\Runtime\TaskState::rx_cron_task_defer('pdo_unavailable', 180);
     }
     return;
 }
 
 
-$check = new \Faoxima\Cron\Services\CryptoCheck($pdo, $setting, $paymentreports, dirname(__DIR__, 3));
+$check = new \SenXify\Cron\Services\CryptoCheck($pdo, $setting, $paymentreports, dirname(__DIR__, 3));
 $check->expireStaleUnpaid();
 $check->expireStaleAwaitingHash();
 $check->configureRetryLimit();
@@ -94,10 +94,10 @@ if ($rows === null) {
 }
 $check->processPending($rows);
 
-if (\Faoxima\Cron\Runtime\CronRuntime::rx_cron_time_up()) {
-    \Faoxima\Cron\Runtime\TaskState::rx_cron_task_defer('time_budget', 60);
+if (\SenXify\Cron\Runtime\CronRuntime::rx_cron_time_up()) {
+    \SenXify\Cron\Runtime\TaskState::rx_cron_task_defer('time_budget', 60);
 } else {
-    \Faoxima\Cron\Runtime\TaskState::rx_cron_task_complete('cryptocheck_finished');
+    \SenXify\Cron\Runtime\TaskState::rx_cron_task_complete('cryptocheck_finished');
 }
     }
 }

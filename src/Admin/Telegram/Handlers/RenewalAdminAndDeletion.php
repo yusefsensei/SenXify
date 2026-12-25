@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Telegram\Handlers;
+namespace SenXify\Admin\Telegram\Handlers;
 
 use PDO;
 
@@ -27,13 +27,13 @@ final class RenewalAdminAndDeletion
         $update,
         &$usernameconfig
     ) {
-        if (!isset($adminExecution) || !$adminExecution instanceof \Faoxima\Admin\Security\TelegramAccess) {
+        if (!isset($adminExecution) || !$adminExecution instanceof \SenXify\Admin\Security\TelegramAccess) {
             return;
         }
 
         switch ($adminAction) {
         case 1:
-            \Faoxima\Services\Renewal\AdminRenewalFlow::rxArOnCallback($ManagePanel, $from_id, $datain);
+            \SenXify\Services\Renewal\AdminRenewalFlow::rxArOnCallback($ManagePanel, $from_id, $datain);
             break;
         case 2:
             if (!in_array($from_id, $admin_ids)) {
@@ -41,36 +41,36 @@ final class RenewalAdminAndDeletion
             }
             if ($text[0] == "/") {
                 $usernameconfig = explode(" ", $text)[1] ?? '';
-                $id_invoice = \Faoxima\Core\Database\Db::select("invoice", "id_invoice", "username", $usernameconfig, 'select');
+                $id_invoice = \SenXify\Core\Database\Db::select("invoice", "id_invoice", "username", $usernameconfig, 'select');
                 if ($id_invoice == false) {
-                    \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "❌ کاربر وجو ندارد.", null, 'HTML');
+                    \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "❌ کاربر وجو ندارد.", null, 'HTML');
                     return;
                 }
                 $id_invoice = $id_invoice['id_invoice'];
             } else {
                 $id_invoice = $dataget[1];
             }
-            \Faoxima\Services\Renewal\AdminRenewalFlow::rxArStart($ManagePanel, $from_id, $id_invoice);
+            \SenXify\Services\Renewal\AdminRenewalFlow::rxArStart($ManagePanel, $from_id, $id_invoice);
             break;
         case 3:
             if (!isset($update['message']) && empty($text)) {
                 return;
             }
-            \Faoxima\Services\Renewal\AdminRenewalFlow::rxArOnText($ManagePanel, $from_id, (string) $text);
+            \SenXify\Services\Renewal\AdminRenewalFlow::rxArOnText($ManagePanel, $from_id, (string) $text);
             break;
         case 4:
-            \Faoxima\Services\Renewal\AdminRenewalFlow::rxArAnswer($callback_query_id, \Faoxima\Services\Renewal\RenewalText::rxRenewalText('button_outdated'));
+            \SenXify\Services\Renewal\AdminRenewalFlow::rxArAnswer($callback_query_id, \SenXify\Services\Renewal\RenewalText::rxRenewalText('button_outdated'));
             break;
         case 5:
             $idorder = $dataget[1];
-            if (method_exists(\Faoxima\Payments\Receipts\ReceiptActions::class, 'rxReceiptHardDelete')) {
-                \Faoxima\Payments\Receipts\Cancellation::receiptHardDelete($pdo, $idorder);
+            if (method_exists(\SenXify\Payments\Receipts\ReceiptActions::class, 'rxReceiptHardDelete')) {
+                \SenXify\Payments\Receipts\Cancellation::receiptHardDelete($pdo, $idorder);
             } else {
                 $stmt = $pdo->prepare("DELETE FROM Payment_report WHERE id_order = :id_order");
                 $stmt->bindParam(':id_order', $idorder, PDO::PARAM_STR);
                 $stmt->execute();
             }
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "✅ رسید با موفقیت حذف شد.", null, 'HTML');
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "✅ رسید با موفقیت حذف شد.", null, 'HTML');
             break;
         }
 

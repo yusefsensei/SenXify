@@ -1,9 +1,9 @@
 <?php
 
-namespace Faoxima\Api\Management;
+namespace SenXify\Api\Management;
 
 use Exception;
-use Faoxima\Api\Runtime\EndpointSupport;
+use SenXify\Api\Runtime\EndpointSupport;
 use PDO;
 
 final class PaymentManagement
@@ -82,7 +82,7 @@ final class PaymentManagement
             EndpointSupport::sendJsonResponse(false, "id_order empty", []);
         }
 
-        $payment = \Faoxima\Core\Database\Db::select("Payment_report", "*", "id_order", $data['id_order'], "select");
+        $payment = \SenXify\Core\Database\Db::select("Payment_report", "*", "id_order", $data['id_order'], "select");
         if (!$payment) {
             EndpointSupport::sendJsonResponse(false, "payment not found",[],200);
         }

@@ -1,7 +1,7 @@
 <?php
 
-if (!defined('FAOXIMA_REMAINING_SCAN_CAP')) {
-    define('FAOXIMA_REMAINING_SCAN_CAP', 1500);
+if (!defined('SENXIFY_REMAINING_SCAN_CAP')) {
+    define('SENXIFY_REMAINING_SCAN_CAP', 1500);
 }
 
 

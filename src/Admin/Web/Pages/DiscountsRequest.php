@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Web\Pages;
+namespace SenXify\Admin\Web\Pages;
 
 use PDO;
 
@@ -44,8 +44,8 @@ final class DiscountsRequest
             exit;
         }
 
-        \Faoxima\Admin\Web\Support\Csrf::fx_csrf_guard();
-        $_csrf = \Faoxima\Admin\Web\Support\Csrf::fx_csrf_token();
+        \SenXify\Admin\Web\Support\Csrf::fx_csrf_guard();
+        $_csrf = \SenXify\Admin\Web\Support\Csrf::fx_csrf_token();
 
         $flash = ['ok' => '', 'err' => ''];
 
@@ -464,27 +464,27 @@ final class DiscountsRequest
             }
             elseif ($action === 'bulk_delete') {
                 $requestedIds = $_POST['ids'] ?? [];
-                $deletedCount = \Faoxima\Admin\Web\Support\BulkDelete::fx_bulk_delete_ids($pdo, 'DiscountSell', 'id', $requestedIds);
-                \Faoxima\Admin\Web\Support\BulkDelete::fx_bulk_delete_redirect('discounts.php', count($requestedIds), $deletedCount, '1');
+                $deletedCount = \SenXify\Admin\Web\Support\BulkDelete::fx_bulk_delete_ids($pdo, 'DiscountSell', 'id', $requestedIds);
+                \SenXify\Admin\Web\Support\BulkDelete::fx_bulk_delete_redirect('discounts.php', count($requestedIds), $deletedCount, '1');
             }
             elseif ($action === 'gift_bulk_delete') {
                 $requestedIds = $_POST['ids'] ?? [];
-                $deletedCount = \Faoxima\Admin\Web\Support\BulkDelete::fx_bulk_delete_ids($pdo, 'Discount', 'id', $requestedIds);
-                \Faoxima\Admin\Web\Support\BulkDelete::fx_bulk_delete_redirect('discounts.php', count($requestedIds), $deletedCount, '2');
+                $deletedCount = \SenXify\Admin\Web\Support\BulkDelete::fx_bulk_delete_ids($pdo, 'Discount', 'id', $requestedIds);
+                \SenXify\Admin\Web\Support\BulkDelete::fx_bulk_delete_redirect('discounts.php', count($requestedIds), $deletedCount, '2');
             }
         }
 
 
-        $df1 = \Faoxima\Admin\Web\Support\DateFilter::fx_date_filter_resolve('1');
-        $df2 = \Faoxima\Admin\Web\Support\DateFilter::fx_date_filter_resolve('2');
-        $discQ = \Faoxima\Admin\Web\Support\SearchFilter::fx_search_current('q1');
-        $giftQ = \Faoxima\Admin\Web\Support\SearchFilter::fx_search_current('q2');
-        $discDateKeep = \Faoxima\Admin\Web\Support\BulkDelete::fx_filter_delete_date_params('1', $df1['active']);
-        $giftDateKeep = \Faoxima\Admin\Web\Support\BulkDelete::fx_filter_delete_date_params('2', $df2['active']);
+        $df1 = \SenXify\Admin\Web\Support\DateFilter::fx_date_filter_resolve('1');
+        $df2 = \SenXify\Admin\Web\Support\DateFilter::fx_date_filter_resolve('2');
+        $discQ = \SenXify\Admin\Web\Support\SearchFilter::fx_search_current('q1');
+        $giftQ = \SenXify\Admin\Web\Support\SearchFilter::fx_search_current('q2');
+        $discDateKeep = \SenXify\Admin\Web\Support\BulkDelete::fx_filter_delete_date_params('1', $df1['active']);
+        $giftDateKeep = \SenXify\Admin\Web\Support\BulkDelete::fx_filter_delete_date_params('2', $df2['active']);
         $discFilterActive = $discQ !== '' || $df1['active'];
         $giftFilterActive = $giftQ !== '' || $df2['active'];
-        $discFilterCriteria = \Faoxima\Admin\Web\Support\BulkDelete::fx_filter_delete_criteria('', $df1, $discQ);
-        $giftFilterCriteria = \Faoxima\Admin\Web\Support\BulkDelete::fx_filter_delete_criteria('', $df2, $giftQ);
+        $discFilterCriteria = \SenXify\Admin\Web\Support\BulkDelete::fx_filter_delete_criteria('', $df1, $discQ);
+        $giftFilterCriteria = \SenXify\Admin\Web\Support\BulkDelete::fx_filter_delete_criteria('', $df2, $giftQ);
 
         $list = [];
         $pg1 = ['page' => 1, 'perPage' => 5, 'offset' => 0, 'total' => 0, 'pages' => 1];

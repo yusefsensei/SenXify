@@ -1,23 +1,23 @@
 <?php
 
-namespace Faoxima\Admin\Web\Support;
+namespace SenXify\Admin\Web\Support;
 
 use PDO;
 use Throwable;
 
 final class Remaining
 {
-    public static function faoxima_remaining_filter_page(array $rows, int $page, int $perPage, string $mode, int $days, callable $resolve): array
+    public static function senxify_remaining_filter_page(array $rows, int $page, int $perPage, string $mode, int $days, callable $resolve): array
     {
-        $truncated = count($rows) > FAOXIMA_REMAINING_SCAN_CAP;
+        $truncated = count($rows) > SENXIFY_REMAINING_SCAN_CAP;
         if ($truncated) {
-            $rows = array_slice($rows, 0, FAOXIMA_REMAINING_SCAN_CAP);
+            $rows = array_slice($rows, 0, SENXIFY_REMAINING_SCAN_CAP);
         }
         $remaining = $resolve($rows);
         $matched = [];
         foreach ($rows as $row) {
             $value = $remaining[(int)$row['id']] ?? null;
-            if (self::faoxima_remaining_matches($value, $mode, $days)) {
+            if (self::senxify_remaining_matches($value, $mode, $days)) {
                 $matched[] = $row;
             }
         }
@@ -32,7 +32,7 @@ final class Remaining
         return [$total, $pages, $page, $matched, $remainingOf, $truncated];
     }
 
-    public static function faoxima_parse_sell_time($raw): ?int
+    public static function senxify_parse_sell_time($raw): ?int
     {
         if (is_int($raw)) {
             return $raw > 0 ? $raw : null;
@@ -81,7 +81,7 @@ final class Remaining
         return $ts === false ? null : $ts;
     }
 
-    public static function faoxima_is_test_account($username = '', $productName = ''): bool
+    public static function senxify_is_test_account($username = '', $productName = ''): bool
     {
         $u = strtolower(trim((string)$username));
         $p = strtolower(trim((string)$productName));
@@ -93,13 +93,13 @@ final class Remaining
             || strpos($p, 'تست') !== false;
     }
 
-    public static function faoxima_remaining_days($timeSell, $serviceTime, $unitOrContext = 'days', string $productName = ''): array
+    public static function senxify_remaining_days($timeSell, $serviceTime, $unitOrContext = 'days', string $productName = ''): array
     {
         $timeVal = (int)$serviceTime;
         if ($timeVal <= 0) {
             return ['state' => 'unlimited', 'days' => null, 'hours' => null, 'unit' => 'days', 'left_seconds' => null];
         }
-        $sellTs = self::faoxima_parse_sell_time($timeSell);
+        $sellTs = self::senxify_parse_sell_time($timeSell);
         if ($sellTs === null) {
             return ['state' => 'unknown', 'days' => null, 'hours' => null, 'unit' => 'days', 'left_seconds' => null];
         }
@@ -110,7 +110,7 @@ final class Remaining
         } elseif (is_string($unitOrContext)) {
             if ($unitOrContext === 'hours' || $unitOrContext === 'hour') {
                 $unit = 'hours';
-            } elseif (self::faoxima_is_test_account($unitOrContext, $productName)) {
+            } elseif (self::senxify_is_test_account($unitOrContext, $productName)) {
                 $unit = 'hours';
             }
         } elseif (is_array($unitOrContext)) {
@@ -143,7 +143,7 @@ final class Remaining
         ];
     }
 
-    public static function faoxima_remaining_label(?array $rem): string
+    public static function senxify_remaining_label(?array $rem): string
     {
         if ($rem === null) {
             return 'نامشخص';
@@ -168,7 +168,7 @@ final class Remaining
         return $d . ' روز مانده';
     }
 
-    public static function faoxima_remaining_class(?array $rem): string
+    public static function senxify_remaining_class(?array $rem): string
     {
         if ($rem === null || $rem['state'] === 'unknown' || $rem['state'] === 'unlimited') {
             return 'badge-gray';
@@ -196,15 +196,15 @@ final class Remaining
         return 'badge-active';
     }
 
-    public static function faoxima_remaining_badge(?array $rem): string
+    public static function senxify_remaining_badge(?array $rem): string
     {
-        $ico = method_exists(\Faoxima\Admin\Web\Support\Icons::class, 'icon') ? \Faoxima\Admin\Web\Support\Icons::icon('hourglass', 'svg-icon svg-sm') : '';
-        return '<span class="badge ' . self::faoxima_remaining_class($rem) . '">'
-            . $ico . ' ' . htmlspecialchars(self::faoxima_remaining_label($rem), ENT_QUOTES, 'UTF-8')
+        $ico = method_exists(\SenXify\Admin\Web\Support\Icons::class, 'icon') ? \SenXify\Admin\Web\Support\Icons::icon('hourglass', 'svg-icon svg-sm') : '';
+        return '<span class="badge ' . self::senxify_remaining_class($rem) . '">'
+            . $ico . ' ' . htmlspecialchars(self::senxify_remaining_label($rem), ENT_QUOTES, 'UTF-8')
             . '</span>';
     }
 
-    public static function faoxima_remaining_sort_key(?array $rem): array
+    public static function senxify_remaining_sort_key(?array $rem): array
     {
         if ($rem === null) {
             return [3, 0];
@@ -221,17 +221,17 @@ final class Remaining
         return [3, 0];
     }
 
-    public static function faoxima_remaining_compare(?array $a, ?array $b): int
+    public static function senxify_remaining_compare(?array $a, ?array $b): int
     {
-        $ka = self::faoxima_remaining_sort_key($a);
-        $kb = self::faoxima_remaining_sort_key($b);
+        $ka = self::senxify_remaining_sort_key($a);
+        $kb = self::senxify_remaining_sort_key($b);
         if ($ka[0] !== $kb[0]) {
             return $ka[0] <=> $kb[0];
         }
         return $ka[1] <=> $kb[1];
     }
 
-    public static function faoxima_remaining_matches(?array $rem, string $mode, ?int $days): bool
+    public static function senxify_remaining_matches(?array $rem, string $mode, ?int $days): bool
     {
         if ($days === null) {
             return true;
@@ -249,13 +249,13 @@ final class Remaining
         return $have <= $days;
     }
 
-    public static function faoxima_remaining_dmode($raw): string
+    public static function senxify_remaining_dmode($raw): string
     {
         $m = strtolower(trim((string)$raw));
         return in_array($m, ['lte', 'eq', 'gte'], true) ? $m : 'lte';
     }
 
-    public static function faoxima_remaining_fetch_rows(PDO $pdo, string $column, array $keys): array
+    public static function senxify_remaining_fetch_rows(PDO $pdo, string $column, array $keys): array
     {
         if (!in_array($column, ['username', 'id_invoice'], true)) {
             return [];
@@ -276,7 +276,7 @@ final class Remaining
             return [];
         }
 
-        $list = array_slice(array_keys($clean), 0, FAOXIMA_REMAINING_SCAN_CAP);
+        $list = array_slice(array_keys($clean), 0, SENXIFY_REMAINING_SCAN_CAP);
         $ph = implode(',', array_fill(0, count($list), '?'));
 
         $sql = "SELECT `{$column}` AS k, time_sell, Service_time, Status, name_product, username
@@ -307,13 +307,13 @@ final class Remaining
         return $out;
     }
 
-    public static function faoxima_remaining_fetch_by_username(PDO $pdo, array $usernames): array
+    public static function senxify_remaining_fetch_by_username(PDO $pdo, array $usernames): array
     {
-        return self::faoxima_remaining_fetch_rows($pdo, 'username', $usernames);
+        return self::senxify_remaining_fetch_rows($pdo, 'username', $usernames);
     }
 
-    public static function faoxima_remaining_fetch_by_invoice(PDO $pdo, array $invoiceIds): array
+    public static function senxify_remaining_fetch_by_invoice(PDO $pdo, array $invoiceIds): array
     {
-        return self::faoxima_remaining_fetch_rows($pdo, 'id_invoice', $invoiceIds);
+        return self::senxify_remaining_fetch_rows($pdo, 'id_invoice', $invoiceIds);
     }
 }

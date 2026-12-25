@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Telegram\Keyboard;
+namespace SenXify\Telegram\Keyboard;
 
 use PDO;
 
@@ -166,8 +166,8 @@ final class LayoutRuntime
             return;
         }
 
-        $setting = \Faoxima\Core\Database\Db::select("setting", "*", null, null,"select");
-        $textbotlang = \Faoxima\Telegram\Conversation\ConversationData::languagechange(REFACTORED_LEGACY_ROOT.'/text.json');
+        $setting = \SenXify\Core\Database\Db::select("setting", "*", null, null,"select");
+        $textbotlang = \SenXify\Telegram\Conversation\ConversationData::languagechange(REFACTORED_LEGACY_ROOT.'/text.json');
         if (!is_array($textbotlang)) {
             $textbotlang = [];
         }
@@ -230,7 +230,7 @@ final class LayoutRuntime
 
         );
         if ($table_exists) {
-            $textdatabot =  \Faoxima\Core\Database\Db::select("textbot", "*", null, null,"fetchAll");
+            $textdatabot =  \SenXify\Core\Database\Db::select("textbot", "*", null, null,"fetchAll");
             $data_text_bot = array();
             foreach ($textdatabot as $row) {
                 $data_text_bot[] = array(
@@ -244,13 +244,13 @@ final class LayoutRuntime
                 }
             }
         }
-        $adminrulecheck = \Faoxima\Core\Database\Db::select("admin", "*", "id_admin", $from_id,"select");
+        $adminrulecheck = \SenXify\Core\Database\Db::select("admin", "*", "id_admin", $from_id,"select");
         if (!$adminrulecheck) {
             $adminrulecheck = array(
                 'rule' => '',
             );
         }
-        $users = \Faoxima\Core\Database\Db::select("user", "*", "id", $from_id,"select");
+        $users = \SenXify\Core\Database\Db::select("user", "*", "id", $from_id,"select");
         if ($users == false) {
             $users = array();
             $users = array(
@@ -262,18 +262,18 @@ final class LayoutRuntime
                 'cardpayment' => ""
             );
         }
-        $admin_idss = \Faoxima\Core\Database\Db::select("admin", "*", "id_admin", $from_id,"count");
-        $keyboard = \Faoxima\Telegram\Keyboard\MainMenu::build(
+        $admin_idss = \SenXify\Core\Database\Db::select("admin", "*", "id_admin", $from_id,"count");
+        $keyboard = \SenXify\Telegram\Keyboard\MainMenu::build(
             $setting,
             $datatextbot,
             $textbotlang,
             $users,
             $admin_idss,
             (string) ($domainhosts ?? ($GLOBALS['domainhosts'] ?? '')),
-            method_exists(\Faoxima\Telegram\Presentation\Sections::class, 'rx_richSectionActive') ? [\Faoxima\Telegram\Presentation\Sections::class, 'rx_richSectionActive'] : null,
-            method_exists(\Faoxima\Admin\Keyboard\ProviderMenuRenderingHelpers::class, 'rx_finalizeInlineAdminKb') ? [\Faoxima\Admin\Keyboard\ProviderMenuRenderingHelpers::class, 'rx_finalizeInlineAdminKb'] : null,
+            method_exists(\SenXify\Telegram\Presentation\Sections::class, 'rx_richSectionActive') ? [\SenXify\Telegram\Presentation\Sections::class, 'rx_richSectionActive'] : null,
+            method_exists(\SenXify\Admin\Keyboard\ProviderMenuRenderingHelpers::class, 'rx_finalizeInlineAdminKb') ? [\SenXify\Admin\Keyboard\ProviderMenuRenderingHelpers::class, 'rx_finalizeInlineAdminKb'] : null,
             function_exists('rx_sanitizeKeyboardButtons') ? 'rx_sanitizeKeyboardButtons' : null,
-            method_exists(\Faoxima\Telegram\Presentation\Sections::class, 'rx_ui_mark_keyboard') ? [\Faoxima\Telegram\Presentation\Sections::class, 'rx_ui_mark_keyboard'] : null,
+            method_exists(\SenXify\Telegram\Presentation\Sections::class, 'rx_ui_mark_keyboard') ? [\SenXify\Telegram\Presentation\Sections::class, 'rx_ui_mark_keyboard'] : null,
             function_exists('rx_log_event') ? 'rx_log_event' : null,
         );
 
@@ -353,12 +353,12 @@ final class LayoutRuntime
         $GLOBALS['_rx_pedit_styles'] = $_rx_pedit_styles;
 
 
-        $dashboardMenu = \Faoxima\Admin\Keyboard\AdminDashboardMenu::build($adminrulecheck['rule'] ?? null, $textbotlang, $_rx_adm_styles, $_rx_rol_styles);
+        $dashboardMenu = \SenXify\Admin\Keyboard\AdminDashboardMenu::build($adminrulecheck['rule'] ?? null, $textbotlang, $_rx_adm_styles, $_rx_rol_styles);
         if ($dashboardMenu !== null) {
             $keyboardadmin = $dashboardMenu;
         }
         unset($dashboardMenu);
-        \Faoxima\Admin\Keyboard\PaymentGateways::handle(
+        \SenXify\Admin\Keyboard\PaymentGateways::handle(
             CartManage: $CartManage,
             NowPaymentsManage: $NowPaymentsManage,
             _rx_gw_styles: $_rx_gw_styles ?? null,
@@ -373,8 +373,8 @@ final class LayoutRuntime
             trnado: $trnado,
             variza: $variza
         );
-        [$setting_panel, $adminPanelsMenu, $adminChannelMenu, $adminUsersMenu] = \Faoxima\Admin\Keyboard\SettingsMenus::build($textbotlang, $_rx_set_styles, $_rx_adm_styles);
-        \Faoxima\Telegram\Keyboard\PaymentMethods::handle(
+        [$setting_panel, $adminPanelsMenu, $adminChannelMenu, $adminUsersMenu] = \SenXify\Admin\Keyboard\SettingsMenus::build($textbotlang, $_rx_set_styles, $_rx_adm_styles);
+        \SenXify\Telegram\Keyboard\PaymentMethods::handle(
             _rx_pay_styles: $_rx_pay_styles ?? null,
             datatextbot: $datatextbot ?? null,
             from_id: $from_id ?? null,
@@ -445,17 +445,17 @@ final class LayoutRuntime
         $usernamePromptKb = &$__fxScope['usernamePromptKb'];
         $users = &$__fxScope['users'];
 
-        $keyboardhelpadmin = \Faoxima\Admin\Keyboard\ShopMenus::help($textbotlang, $_rx_helpa_styles);
-        $shopkeyboard = \Faoxima\Admin\Keyboard\ShopMenus::shop($textbotlang, $_rx_shp_styles);
-        $keyboard_Category_manage = \Faoxima\Admin\Keyboard\ShopMenus::categories($_rx_cat_styles);
-        $keyboard_shop_manage = \Faoxima\Admin\Keyboard\ShopMenus::products($_rx_prod_styles);
-        [$confrimrolls, $request_contact] = \Faoxima\Telegram\Keyboard\NavigationLayouts::onboarding($textbotlang['users']['backbtn'], $_rx_nav_styles, [\Faoxima\Telegram\Keyboard\LayoutFunctions::class, 'rx_kb_style']);
-        $Feature_status = \Faoxima\Admin\Keyboard\ChannelAndFeatureMenusHelpers::features($textbotlang, $_rx_feat_styles);
-        $channelkeyboard = \Faoxima\Admin\Keyboard\ChannelAndFeatureMenusHelpers::channels($pdo, $textbotlang, $_rx_chan_styles ?? null);
-        [$backuser, $usernamePromptKb] = \Faoxima\Telegram\Keyboard\NavigationLayouts::username($textbotlang['users']['backbtn'], $_rx_acc_styles, $_rx_nav_styles, [\Faoxima\Telegram\Keyboard\LayoutFunctions::class, 'rx_kb_style']);
-        $backadmin = \Faoxima\Admin\Keyboard\ChannelAndFeatureMenusHelpers::back($textbotlang, $_rx_chan_styles ?? null);
-        $getNameCustomKb = \Faoxima\Telegram\Keyboard\NavigationLayouts::customUsername($textbotlang['Admin']['backadmin'], $textbotlang['Admin']['backmenu']);
-        \Faoxima\Admin\Keyboard\ProviderChannelAndCardLists::handle(
+        $keyboardhelpadmin = \SenXify\Admin\Keyboard\ShopMenus::help($textbotlang, $_rx_helpa_styles);
+        $shopkeyboard = \SenXify\Admin\Keyboard\ShopMenus::shop($textbotlang, $_rx_shp_styles);
+        $keyboard_Category_manage = \SenXify\Admin\Keyboard\ShopMenus::categories($_rx_cat_styles);
+        $keyboard_shop_manage = \SenXify\Admin\Keyboard\ShopMenus::products($_rx_prod_styles);
+        [$confrimrolls, $request_contact] = \SenXify\Telegram\Keyboard\NavigationLayouts::onboarding($textbotlang['users']['backbtn'], $_rx_nav_styles, [\SenXify\Telegram\Keyboard\LayoutFunctions::class, 'rx_kb_style']);
+        $Feature_status = \SenXify\Admin\Keyboard\ChannelAndFeatureMenusHelpers::features($textbotlang, $_rx_feat_styles);
+        $channelkeyboard = \SenXify\Admin\Keyboard\ChannelAndFeatureMenusHelpers::channels($pdo, $textbotlang, $_rx_chan_styles ?? null);
+        [$backuser, $usernamePromptKb] = \SenXify\Telegram\Keyboard\NavigationLayouts::username($textbotlang['users']['backbtn'], $_rx_acc_styles, $_rx_nav_styles, [\SenXify\Telegram\Keyboard\LayoutFunctions::class, 'rx_kb_style']);
+        $backadmin = \SenXify\Admin\Keyboard\ChannelAndFeatureMenusHelpers::back($textbotlang, $_rx_chan_styles ?? null);
+        $getNameCustomKb = \SenXify\Telegram\Keyboard\NavigationLayouts::customUsername($textbotlang['Admin']['backadmin'], $textbotlang['Admin']['backmenu']);
+        \SenXify\Admin\Keyboard\ProviderChannelAndCardLists::handle(
             button: $button,
             json_list_helpkey: $json_list_helpkey,
             json_list_marzban_panel: $json_list_marzban_panel,
@@ -468,13 +468,13 @@ final class LayoutRuntime
             table_exists: $table_exists,
             textbotlang: $textbotlang ?? null
         );
-        $statusnote = \Faoxima\Telegram\Bootstrap\LocalizationHelpers::purchaseNotesEnabled($setting, $users);
-        $json_list_helpـcategory = \Faoxima\Telegram\Keyboard\CatalogMenus::help($pdo, $textbotlang['users']['backbtn']);
-        $list_marzban_panel_user = \Faoxima\Telegram\Keyboard\CatalogMenus::purchase($pdo, $users, $from_id, $textbotlang['users']['backbtn'], $statusnote);
-        $list_marzban_panel_userom = \Faoxima\Telegram\Keyboard\CatalogMenus::alternate($pdo, $users, $from_id, $textbotlang['users']['backbtn']);
-        $list_marzban_panel_userschange = \Faoxima\Telegram\Keyboard\CatalogMenus::changeLocation($pdo, $users, $from_id, $textbotlang['users']['backbtn']);
-        $list_marzban_usertest = \Faoxima\Telegram\Keyboard\CatalogMenus::trial($pdo, $users, $from_id, $textbotlang['users']['backbtn']);
-        \Faoxima\Admin\Keyboard\TableAndDiscountLists::handle(
+        $statusnote = \SenXify\Telegram\Bootstrap\LocalizationHelpers::purchaseNotesEnabled($setting, $users);
+        $json_list_helpـcategory = \SenXify\Telegram\Keyboard\CatalogMenus::help($pdo, $textbotlang['users']['backbtn']);
+        $list_marzban_panel_user = \SenXify\Telegram\Keyboard\CatalogMenus::purchase($pdo, $users, $from_id, $textbotlang['users']['backbtn'], $statusnote);
+        $list_marzban_panel_userom = \SenXify\Telegram\Keyboard\CatalogMenus::alternate($pdo, $users, $from_id, $textbotlang['users']['backbtn']);
+        $list_marzban_panel_userschange = \SenXify\Telegram\Keyboard\CatalogMenus::changeLocation($pdo, $users, $from_id, $textbotlang['users']['backbtn']);
+        $list_marzban_usertest = \SenXify\Telegram\Keyboard\CatalogMenus::trial($pdo, $users, $from_id, $textbotlang['users']['backbtn']);
+        \SenXify\Admin\Keyboard\TableAndDiscountLists::handle(
             button: $button,
             json_list_product_list_admin: $json_list_product_list_admin,
             keyboardprotocollist: $keyboardprotocollist,
@@ -489,9 +489,9 @@ final class LayoutRuntime
             textbotlang: $textbotlang ?? null,
             users: $users ?? null
         );
-        [$payment, $paymentom] = \Faoxima\Telegram\Keyboard\CommerceLayouts::purchase($textbotlang['users']['backbtn'], $_rx_nav_styles, [\Faoxima\Telegram\Keyboard\LayoutFunctions::class, 'rx_kb_style']);
-        [$change_product, $keyboardprotocol, $MethodUsername, $MethodUsernameRemna] = \Faoxima\Admin\Keyboard\ProviderSettingsMenus::catalog($textbotlang, $_rx_pedit_styles);
-        \Faoxima\Admin\Keyboard\ProviderMenuRendering::handle(
+        [$payment, $paymentom] = \SenXify\Telegram\Keyboard\CommerceLayouts::purchase($textbotlang['users']['backbtn'], $_rx_nav_styles, [\SenXify\Telegram\Keyboard\LayoutFunctions::class, 'rx_kb_style']);
+        [$change_product, $keyboardprotocol, $MethodUsername, $MethodUsernameRemna] = \SenXify\Admin\Keyboard\ProviderSettingsMenus::catalog($textbotlang, $_rx_pedit_styles);
+        \SenXify\Admin\Keyboard\ProviderMenuRendering::handle(
             __rxDecoded: $__rxDecoded ?? null,
             optionMarzban: $optionMarzban,
             rxAdminPanelBtn: $rxAdminPanelBtn,

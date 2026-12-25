@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-if (!defined('FAOXIMA_SKIP_BOTAPI_ROUTER')) {
-    define('FAOXIMA_SKIP_BOTAPI_ROUTER', true);
+if (!defined('SENXIFY_SKIP_BOTAPI_ROUTER')) {
+    define('SENXIFY_SKIP_BOTAPI_ROUTER', true);
 }
 
 if (function_exists('opcache_invalidate') && !ini_get('opcache.validate_timestamps')) {
@@ -36,14 +36,14 @@ register_shutdown_function(static function () {
     $fatal = [E_ERROR, E_PARSE, E_COMPILE_ERROR, E_CORE_ERROR, E_USER_ERROR];
     if (is_array($err) && in_array($err['type'], $fatal, true)) {
         @error_log('[miniapp] fatal: ' . $err['message'] . ' @ ' . (string)$err['file'] . ':' . (int)$err['line']);
-        \Faoxima\Api\Runtime\MiniApp::__miniapp_emit(500, [
+        \SenXify\Api\Runtime\MiniApp::__miniapp_emit(500, [
             'status' => false,
             'msg'    => 'Internal server error',
             'obj'    => [],
         ]);
         return;
     }
-    \Faoxima\Api\Runtime\MiniApp::__miniapp_emit(500, [
+    \SenXify\Api\Runtime\MiniApp::__miniapp_emit(500, [
         'status' => false,
         'msg'    => 'miniapp.php finished without emitting a response',
         'obj'    => [],
@@ -64,18 +64,18 @@ try {
     }
     ob_start();
 
-    \Faoxima\Api\Runtime\MiniApp::dispatch(
-        \Faoxima\Api\Runtime\Input::payload(),
-        [\Faoxima\Api\Runtime\MiniApp::class, 'rx_miniapp_user'],
+    \SenXify\Api\Runtime\MiniApp::dispatch(
+        \SenXify\Api\Runtime\Input::payload(),
+        [\SenXify\Api\Runtime\MiniApp::class, 'rx_miniapp_user'],
     );
 } catch (Throwable $e) {
-    if (class_exists(\Faoxima\Api\Runtime\Logger::class)) {
+    if (class_exists(\SenXify\Api\Runtime\Logger::class)) {
         try {
-            \Faoxima\Api\Runtime\Logger::exception($e, 'miniapp.php top-level exception');
+            \SenXify\Api\Runtime\Logger::exception($e, 'miniapp.php top-level exception');
         } catch (Throwable $_) {  }
     }
     @error_log('[miniapp] exception: ' . $e->getMessage() . ' @ ' . $e->getFile() . ':' . $e->getLine());
-    \Faoxima\Api\Runtime\MiniApp::__miniapp_emit(500, [
+    \SenXify\Api\Runtime\MiniApp::__miniapp_emit(500, [
         'status' => false,
         'msg'    => 'Internal server error',
         'obj'    => [],

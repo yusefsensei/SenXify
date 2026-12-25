@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Telegram\Handlers;
+namespace SenXify\Admin\Telegram\Handlers;
 
 use RuntimeException;
 use Throwable;
@@ -38,31 +38,31 @@ final class BalanceAndCatalogManagement
         &$userjoin,
         $username
     ) {
-        if (!isset($adminExecution) || !$adminExecution instanceof \Faoxima\Admin\Security\TelegramAccess) {
+        if (!isset($adminExecution) || !$adminExecution instanceof \SenXify\Admin\Security\TelegramAccess) {
             return;
         }
 
         switch ($adminAction) {
         case 1:
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['Balance']['NegativeBalance'], $backadmin, 'HTML');
-            \Faoxima\Telegram\Navigation\Steps::step('Negative_Balance', $from_id);
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['Balance']['NegativeBalance'], $backadmin, 'HTML');
+            \SenXify\Telegram\Navigation\Steps::step('Negative_Balance', $from_id);
             break;
         case 2:
-            if (!\Faoxima\Core\Database\Db::userExists($text)) {
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['not-user'], $backadmin, 'HTML');
+            if (!\SenXify\Core\Database\Db::userExists($text)) {
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['not-user'], $backadmin, 'HTML');
                 return;
             }
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['Balance']['PriceBalancek'], $backadmin, 'HTML');
-            \Faoxima\Core\Database\Db::update("user", "Processing_value", $text, "id", $from_id);
-            \Faoxima\Telegram\Navigation\Steps::step('get_price_Negative', $from_id);
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['Balance']['PriceBalancek'], $backadmin, 'HTML');
+            \SenXify\Core\Database\Db::update("user", "Processing_value", $text, "id", $from_id);
+            \SenXify\Telegram\Navigation\Steps::step('get_price_Negative', $from_id);
             break;
         case 3:
             if (!ctype_digit($text) || intval($text) <= 0) {
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['Balance']['Invalidprice'], $backadmin, 'HTML');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['Balance']['Invalidprice'], $backadmin, 'HTML');
                 return;
             }
             if (intval($text) >= 100000000) {
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📌 حداکثر مقدار 100 میلیون ریال است.", $backadmin, 'HTML');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📌 حداکثر مقدار 100 میلیون ریال است.", $backadmin, 'HTML');
                 return;
             }
             $rxNegOk = false;
@@ -75,13 +75,13 @@ final class BalanceAndCatalogManagement
                     $pdo->rollBack();
                     return;
                 }
-                $rxNegCharge = \Faoxima\Wallet\Balance\Balances::charge($pdo, $user['Processing_value'], (int) $text, 0);
+                $rxNegCharge = \SenXify\Wallet\Balance\Balances::charge($pdo, $user['Processing_value'], (int) $text, 0);
                 if (empty($rxNegCharge['ok'])) {
                     $rxNegReason = (string) ($rxNegCharge['reason'] ?? '');
                     throw new RuntimeException('balance_atomic_charge failed: ' . $rxNegReason);
                 }
-                if (is_callable([\Faoxima\Wallet\Ledger\Ledger::class, 'record'])) {
-                    \Faoxima\Wallet\Ledger\Ledger::record($pdo, $user['Processing_value'], 'debit', $text, 'admin_debit', 'کاهش موجودی توسط ادمین');
+                if (is_callable([\SenXify\Wallet\Ledger\Ledger::class, 'record'])) {
+                    \SenXify\Wallet\Ledger\Ledger::record($pdo, $user['Processing_value'], 'debit', $text, 'admin_debit', 'کاهش موجودی توسط ادمین');
                 }
                 $pdo->commit();
                 $rxNegOk = true;
@@ -102,15 +102,15 @@ final class BalanceAndCatalogManagement
                 $rxNegMsg = $rxNegReason === 'insufficient-or-stale'
                     ? "❌ موجودی کاربر برای کسر این مبلغ کافی نیست."
                     : "❌ کسر موجودی انجام نشد. دوباره تلاش کنید.";
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $rxNegMsg, $backadmin, 'HTML');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $rxNegMsg, $backadmin, 'HTML');
                 return;
             }
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['Balance']['NegativeBalanceUser'], $keyboardadmin, 'HTML');
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['Balance']['NegativeBalanceUser'], $keyboardadmin, 'HTML');
             $balances1 = number_format($text, 0);
-            $Balance_user_afters = number_format(\Faoxima\Core\Database\Db::select("user", "*", "id", $user['Processing_value'], "select", ['cache' => false])['Balance']);
+            $Balance_user_afters = number_format(\SenXify\Core\Database\Db::select("user", "*", "id", $user['Processing_value'], "select", ['cache' => false])['Balance']);
             $textkam = "❌ کاربر عزیز مبلغ $balances1 تومان از  موجودی کیف پول تان کسر گردید.";
             sendmessage($user['Processing_value'], $textkam, null, 'HTML');
-            \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+            \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
             if (strlen($setting['Channel_Report']) > 0) {
                 $textaddbalance = "📌 یک ادمین موجودی کاربر را کم کرده است :
 
@@ -130,8 +130,8 @@ final class BalanceAndCatalogManagement
             }
             break;
         case 4:
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['ManageUser']['GetIdUserunblock'], $backadmin, 'HTML');
-            \Faoxima\Telegram\Navigation\Steps::step('show_info', $from_id);
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['ManageUser']['GetIdUserunblock'], $backadmin, 'HTML');
+            \SenXify\Telegram\Navigation\Steps::step('show_info', $from_id);
             break;
         case 5:
             $rxCardpayToggle = is_string($datain) && preg_match('/^toggle_user_cardpayment_(\d+)$/', $datain, $rxCardpayMatch);
@@ -148,8 +148,8 @@ final class BalanceAndCatalogManagement
             } else {
                 $id_user = $dataget[1];
             }
-            if (!\Faoxima\Core\Database\Db::userExists($id_user)) {
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['not-user'], null, 'HTML');
+            if (!\SenXify\Core\Database\Db::userExists($id_user)) {
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['not-user'], null, 'HTML');
                 return;
             }
             if ($rxCardpayToggle) {
@@ -162,7 +162,7 @@ final class BalanceAndCatalogManagement
                     $rxCardpayStmt->closeCursor();
                     if ($rxCardpayCurrent !== false) {
                         $rxCardpayNew = intval($rxCardpayCurrent) === 1 ? "0" : "1";
-                        \Faoxima\Core\Database\Db::update("user", "cardpayment", $rxCardpayNew, "id", $id_user);
+                        \SenXify\Core\Database\Db::update("user", "cardpayment", $rxCardpayNew, "id", $id_user);
                         $rxCardpayStmt->execute([$id_user]);
                         $rxCardpayAfter = $rxCardpayStmt->fetchColumn();
                         $rxCardpayStmt->closeCursor();
@@ -195,7 +195,7 @@ final class BalanceAndCatalogManagement
             $_stmt = $connect->prepare("SELECT SUM(price_product) FROM invoice WHERE (status = 'active' OR status = 'end_of_time' OR status = 'end_of_volume' OR status = 'sendedwarn' OR Status = 'send_on_hold') AND id_user = ?");
             $_stmt->bind_param("s", $id_user); $_stmt->execute();
             $subbuyuser = $_stmt->get_result()->fetch_assoc(); $_stmt->close();
-            $invoicecount = \Faoxima\Core\Database\Db::select("invoice", '*', "id_user", $id_user, "count");
+            $invoicecount = \SenXify\Core\Database\Db::select("invoice", '*', "id_user", $id_user, "count");
             if ($invoicecount == 0) {
                 $sumvolume['SUM(Volume)'] = 0;
             } else {
@@ -203,7 +203,7 @@ final class BalanceAndCatalogManagement
                 $_stmt->bind_param("s", $id_user); $_stmt->execute();
                 $sumvolume = $_stmt->get_result()->fetch_assoc(); $_stmt->close();
             }
-            $user = \Faoxima\Core\Database\Db::select("user", "*", "id", $id_user, "select", ['cache' => false]);
+            $user = \SenXify\Core\Database\Db::select("user", "*", "id", $id_user, "select", ['cache' => false]);
             $roll_Status = [
                 '1' => $textbotlang['Admin']['ManageUser']['Acceptedphone'],
                 '0' => $textbotlang['Admin']['ManageUser']['Failedphone'],
@@ -334,11 +334,11 @@ final class BalanceAndCatalogManagement
             } else {
                 $text_expie_agent = "";
             }
-            $rxFmtUserBalance = \Faoxima\Core\Support\Formatting::rxFormatToman($user['Balance']);
-            $rxFmtBalanceAllSum = \Faoxima\Core\Support\Formatting::rxFormatToman($balanceall['SUM(price)'] ?? 0);
-            $rxFmtSubbuyuserSum = \Faoxima\Core\Support\Formatting::rxFormatToman($subbuyuser['SUM(price_product)'] ?? 0);
-            $rxFmtSuminvoicehours = \Faoxima\Core\Support\Formatting::rxFormatToman($suminvoicehours);
-            $rxFmtSuminvoicemonth = \Faoxima\Core\Support\Formatting::rxFormatToman($suminvoicemonth);
+            $rxFmtUserBalance = \SenXify\Core\Support\Formatting::rxFormatToman($user['Balance']);
+            $rxFmtBalanceAllSum = \SenXify\Core\Support\Formatting::rxFormatToman($balanceall['SUM(price)'] ?? 0);
+            $rxFmtSubbuyuserSum = \SenXify\Core\Support\Formatting::rxFormatToman($subbuyuser['SUM(price_product)'] ?? 0);
+            $rxFmtSuminvoicehours = \SenXify\Core\Support\Formatting::rxFormatToman($suminvoicehours);
+            $rxFmtSuminvoicemonth = \SenXify\Core\Support\Formatting::rxFormatToman($suminvoicemonth);
             $textinfouser = "👀 اطلاعات کاربر:
 
 🔗 اطلاعات کاربری کاربر
@@ -394,10 +394,10 @@ $text_expie_agent
                 telegram('answerCallbackQuery', ['callback_query_id' => $callback_query_id, 'cache_time' => 0]);
                 sendmessage($from_id, $textinfouser, $keyboardmanage, 'HTML');
             } else {
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textinfouser, $keyboardmanage, 'HTML');
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['users']['selectoption'], $keyboardadmin, 'HTML');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textinfouser, $keyboardmanage, 'HTML');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['users']['selectoption'], $keyboardadmin, 'HTML');
             }
-            \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+            \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
             break;
         }
 

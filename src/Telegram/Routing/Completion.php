@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Telegram\Routing;
+namespace SenXify\Telegram\Routing;
 
 /**
  * Handler stage. Inherited by value: $ManagePanel, $codeproduct, $datain, $datakeyboard, $datatextbot, $errorreport, $extend, $first_name, $from_id, $keyboard, $location, $marzban_list_get, $message_id, $nameloc, $otherservice, $pdo, $prodcut, $query, $queryParams, $result, $setting, $statuscustom, $step_payment, $stmt, $textbotlang, $textextend, $update, $user, $username, $value.
@@ -44,7 +44,7 @@ final class Completion
         $username,
         $value
     ) {
-        $telegramRoute = \Faoxima\Telegram\Routing\CompletionRoutes::finalization($update, $datain, $dataget);
+        $telegramRoute = \SenXify\Telegram\Routing\CompletionRoutes::finalization($update, $datain, $dataget);
         $telegramHandler = match ($telegramRoute) {
             'stars_pre_checkout' => 'StarsPreCheckout',
             'renewal_start', 'renewal_product', 'renewal_confirm' => 'ExternalRenewal',
@@ -53,7 +53,7 @@ final class Completion
 
         $telegramHandlerResult = match ($telegramHandler) {
                 null => true,
-                'ExternalRenewal' => \Faoxima\Telegram\Handlers\ExternalRenewal::handle(
+                'ExternalRenewal' => \SenXify\Telegram\Handlers\ExternalRenewal::handle(
                     ManagePanel: $ManagePanel ?? null,
                     codeproduct: $codeproduct,
                     dataget: $dataget ?? null,
@@ -85,7 +85,7 @@ final class Completion
                     username: $username,
                     value: $value
                 ),
-                'StarsPreCheckout' => \Faoxima\Telegram\Handlers\StarsPreCheckout::handle(
+                'StarsPreCheckout' => \SenXify\Telegram\Handlers\StarsPreCheckout::handle(
                     telegramRoute: $telegramRoute ?? null,
                     update: $update ?? null
                 ),

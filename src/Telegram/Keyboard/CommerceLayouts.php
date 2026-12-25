@@ -1,13 +1,13 @@
 <?php
 
-namespace Faoxima\Telegram\Keyboard;
+namespace SenXify\Telegram\Keyboard;
 
 final class CommerceLayouts
 {
     public static function purchase($backLabel, array $styles, callable $style): array
     {
-        $pay = ['text' => \Faoxima\Telegram\Support\MessageTemplates::plain('service_btn_pay_and_get'), 'callback_data' => 'confirmandgetservice'];
-        $discount = ['text' => \Faoxima\Telegram\Support\MessageTemplates::plain('service_btn_discount_code'), 'callback_data' => 'aptdc'];
+        $pay = ['text' => \SenXify\Telegram\Support\MessageTemplates::plain('service_btn_pay_and_get'), 'callback_data' => 'confirmandgetservice'];
+        $discount = ['text' => \SenXify\Telegram\Support\MessageTemplates::plain('service_btn_discount_code'), 'callback_data' => 'aptdc'];
         $back = ['text' => $backLabel, 'callback_data' => 'backuser', '_rxcolor' => 'navigation:confirm_back'];
 
         return [

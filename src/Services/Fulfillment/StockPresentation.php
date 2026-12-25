@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Services\Fulfillment;
+namespace SenXify\Services\Fulfillment;
 
 use CURLFile;
 use Throwable;
@@ -10,13 +10,13 @@ final class StockPresentation
     public static function nmStockProductsForExtend(array $panel, $agent = 'all', $onlyAvailable = false)
     {
         global $pdo;
-        return \Faoxima\Services\Fulfillment\Inventory::nmStockProductsForExtend($pdo, $panel, $agent, $onlyAvailable);
+        return \SenXify\Services\Fulfillment\Inventory::nmStockProductsForExtend($pdo, $panel, $agent, $onlyAvailable);
     }
 
     public static function nmStockResolveProductToken($token, array $panel, $agent = 'all')
     {
         global $pdo;
-        return \Faoxima\Services\Fulfillment\Inventory::nmStockResolveProductToken($pdo, $token, $panel, $agent);
+        return \SenXify\Services\Fulfillment\Inventory::nmStockResolveProductToken($pdo, $token, $panel, $agent);
     }
 
     public static function nmStockStyles()
@@ -38,7 +38,7 @@ final class StockPresentation
     public static function nmStockExtendProductKeyboard(array $invoice, array $userRow, array $panel)
     {
         $invoiceId = preg_replace('/[^A-Za-z0-9_\-]/', '', (string)($invoice['id_invoice'] ?? ''));
-        $isNational = \Faoxima\Services\Fulfillment\Inventory::nmPanelNationalEnabled($panel);
+        $isNational = \SenXify\Services\Fulfillment\Inventory::nmPanelNationalEnabled($panel);
         $products = self::nmStockProductsForExtend($panel, $userRow['agent'] ?? 'all', $isNational);
         if (!$products) return false;
         $styles = self::nmStockStyles();
@@ -53,16 +53,16 @@ final class StockPresentation
             $days = trim((string)($product['Service_time'] ?? ''));
             $label = $name . " - {$price} تومان";
             if ($vol !== '' || $days !== '') $label .= " ({$volLabel} / {$days} روز)";
-            $rows[] = [\Faoxima\Telegram\Keyboard\LayoutFunctions::rx_kb_style(['text' => $label, 'callback_data' => 'nmstocksel_' . $token . '_' . $invoiceId, '_rxcolor' => 'stock_product:' . $product['id']], 'nmstock_actions', $styles)];
+            $rows[] = [\SenXify\Telegram\Keyboard\LayoutFunctions::rx_kb_style(['text' => $label, 'callback_data' => 'nmstocksel_' . $token . '_' . $invoiceId, '_rxcolor' => 'stock_product:' . $product['id']], 'nmstock_actions', $styles)];
         }
-        $rows[] = [\Faoxima\Telegram\Keyboard\LayoutFunctions::rx_kb_style(['text' => \Faoxima\Telegram\Support\MessageTemplates::plain('service_btn_stock_back_to_list'), 'callback_data' => 'backorder'], 'backorder', $styles)];
+        $rows[] = [\SenXify\Telegram\Keyboard\LayoutFunctions::rx_kb_style(['text' => \SenXify\Telegram\Support\MessageTemplates::plain('service_btn_stock_back_to_list'), 'callback_data' => 'backorder'], 'backorder', $styles)];
         return json_encode(['inline_keyboard' => $rows], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     }
 
     public static function nmStockConvertInvoiceToPanelService($chatId, array $userRow, array $invoice, array $panel, array $product)
     {
         global $ManagePanel, $errorreport, $keyboard, $pdo, $setting;
-        return \Faoxima\Services\Fulfillment\InventoryProvisioning::nmStockConvertInvoiceToPanelService($ManagePanel, $errorreport, $keyboard, $pdo, $setting, $chatId, $userRow, $invoice, $panel, $product);
+        return \SenXify\Services\Fulfillment\InventoryProvisioning::nmStockConvertInvoiceToPanelService($ManagePanel, $errorreport, $keyboard, $pdo, $setting, $chatId, $userRow, $invoice, $panel, $product);
     }
 
     public static function nmStockNotifyExtend($chatId, array $userRow, array $invoice, array $product, array $panel, $mode = 'stock', $newUsername = '', $price = 0, $action = 'extend')
@@ -109,24 +109,24 @@ final class StockPresentation
 
     public static function nmStockForInvoice(array $invoice){
     global $pdo;
-    return \Faoxima\Services\Fulfillment\Inventory::nmStockForInvoice($pdo, $invoice);
+    return \SenXify\Services\Fulfillment\Inventory::nmStockForInvoice($pdo, $invoice);
 }
 
     public static function nmStockSubLinkForInvoice(array $invoice,array $stock=null){
     global $pdo;
-    return \Faoxima\Services\Fulfillment\Inventory::nmStockSubLinkForInvoice($pdo, $invoice, $stock);
+    return \SenXify\Services\Fulfillment\Inventory::nmStockSubLinkForInvoice($pdo, $invoice, $stock);
 }
 
     public static function nmStockInvoiceText(array $invoice,array $stock=null){
     $stock=$stock?:self::nmStockForInvoice($invoice);
     $content=is_array($stock)?trim((string)($stock['content']??'')):trim((string)($invoice['user_info']??''));
     $sub=self::nmStockSubLinkForInvoice($invoice,is_array($stock)?$stock:null);
-    $startTs=\Faoxima\Services\Fulfillment\Inventory::nmInvoiceTimestamp($invoice); $days=(int)($invoice['Service_time']??0);
-    $vol=trim((string)($invoice['Volume']??'')); if($vol!==''&&is_numeric($vol))$vol=\Faoxima\Core\Support\Formatting::formatInvoiceVolume($invoice);
+    $startTs=\SenXify\Services\Fulfillment\Inventory::nmInvoiceTimestamp($invoice); $days=(int)($invoice['Service_time']??0);
+    $vol=trim((string)($invoice['Volume']??'')); if($vol!==''&&is_numeric($vol))$vol=\SenXify\Core\Support\Formatting::formatInvoiceVolume($invoice);
 
 
     $shelfName='';
-    if(is_array($stock) && !empty($stock['shelf_id']) && method_exists(\Faoxima\Services\Fulfillment\StockPresentation::class, 'nmStockShelfById')){
+    if(is_array($stock) && !empty($stock['shelf_id']) && method_exists(\SenXify\Services\Fulfillment\StockPresentation::class, 'nmStockShelfById')){
         $shelf=self::nmStockShelfById($stock['shelf_id']);
         if(is_array($shelf)) $shelfName=(string)($shelf['name']??'');
     }
@@ -148,7 +148,7 @@ final class StockPresentation
     public static function nmMaybeShowStockInvoiceDetails($chatId,$messageId,$invoice){
     if(!is_array($invoice))return false; $stock=self::nmStockForInvoice($invoice); if(!$stock)return false;
     $content=trim((string)($stock['content']??($invoice['user_info']??''))); $sub=self::nmStockSubLinkForInvoice($invoice,$stock);
-    $panel=\Faoxima\Core\Database\Db::select('marzban_panel','*','name_panel',$invoice['Service_location']??'','select'); if(!is_array($panel)&&!empty($invoice['source_panel_code']))$panel=\Faoxima\Core\Database\Db::select('marzban_panel','*','code_panel',$invoice['source_panel_code'],'select'); if(!is_array($panel))$panel=null;
+    $panel=\SenXify\Core\Database\Db::select('marzban_panel','*','name_panel',$invoice['Service_location']??'','select'); if(!is_array($panel)&&!empty($invoice['source_panel_code']))$panel=\SenXify\Core\Database\Db::select('marzban_panel','*','code_panel',$invoice['source_panel_code'],'select'); if(!is_array($panel))$panel=null;
     $kbd=self::nmStockDeliveryKeyboard($content,$invoice['id_invoice']??'',$sub,$panel); $txt=self::nmStockInvoiceText($invoice,$stock);
     try{ if(!empty($messageId)&&function_exists('Editmessagetext')) Editmessagetext($chatId,$messageId,$txt,$kbd,'HTML'); else sendmessage($chatId,$txt,$kbd,'HTML'); }catch(Throwable $e){ sendmessage($chatId,$txt,$kbd,'HTML'); }
     return true;
@@ -178,7 +178,7 @@ final class StockPresentation
     elseif(preg_match('/^configget_([A-Za-z0-9_\-]+)_(1520|sub)$/',$datain,$m)){ $action=$m[2]==='sub'?'sub':'config'; $iid=$m[1]; }
     else return false;
 
-    try{$invoice=\Faoxima\Core\Database\Db::select('invoice','*','id_invoice',$iid,'select');}catch(Throwable $e){$invoice=false;}
+    try{$invoice=\SenXify\Core\Database\Db::select('invoice','*','id_invoice',$iid,'select');}catch(Throwable $e){$invoice=false;}
     if(!is_array($invoice)||(string)($invoice['id_user']??'')!==(string)$chatId){
         if($callbackQueryId&&function_exists('telegram'))telegram('answerCallbackQuery',['callback_query_id'=>$callbackQueryId,'text'=>'سرویس مورد نظر یافت نشد.','show_alert'=>true,'cache_time'=>3]);
         return true;
@@ -211,7 +211,7 @@ final class StockPresentation
         }
         $defaultRefund=(float)($invoice['price_product']??0);
 
-        \Faoxima\Core\Database\Db::update('invoice','Status','nm_refund_pending','id_invoice',$invoice['id_invoice']);
+        \SenXify\Core\Database\Db::update('invoice','Status','nm_refund_pending','id_invoice',$invoice['id_invoice']);
         try{ self::nmStockLog($stock['id']??null,$chatId,$invoice['id_invoice'],'refund_request_by_user',['default_refund'=>$defaultRefund]); }catch(Throwable $e){}
         sendmessage($chatId,'⏳ درخواست بازگشت وجه شما برای ادمین ارسال شد. پس از بررسی و تأیید ادمین، مبلغ به کیف‌پول شما اضافه خواهد شد.',$keyboard??null,'HTML');
 
@@ -247,11 +247,11 @@ final class StockPresentation
         return true;
     }
 
-    $panel=\Faoxima\Services\Fulfillment\Inventory::nmStockPanelForInvoice($invoice);
+    $panel=\SenXify\Services\Fulfillment\Inventory::nmStockPanelForInvoice($invoice);
     if(!is_array($panel)){ sendmessage($chatId,'❌ پنل اصلی این سرویس پیدا نشد.',$keyboard??null,'HTML'); return true; }
 
     if($action==='extend'){
-        $userRow=is_array($user)?$user:\Faoxima\Core\Database\Db::select('user','*','id',$chatId,'select');
+        $userRow=is_array($user)?$user:\SenXify\Core\Database\Db::select('user','*','id',$chatId,'select');
 
         // Always let the user pick a product for renewal (no silent auto-renew on
         // the previous product) — for both national-net and main-panel services.
@@ -261,7 +261,7 @@ final class StockPresentation
             if($callbackQueryId&&function_exists('telegram'))telegram('answerCallbackQuery',['callback_query_id'=>$callbackQueryId,'text'=>'محصولی پیدا نشد','show_alert'=>true,'cache_time'=>2]);
             return true;
         }
-        $title = \Faoxima\Services\Fulfillment\Inventory::nmPanelNationalEnabled($panel)
+        $title = \SenXify\Services\Fulfillment\Inventory::nmPanelNationalEnabled($panel)
             ? '📦 وضعیت نت ملی فعال است؛ محصول موردنظر برای تمدید را از لیست زیر انتخاب کنید:'
             : '🛍 محصول موردنظر برای تمدید را از لیست محصولات موجود انتخاب کنید:';
         if(!empty($messageId)&&function_exists('Editmessagetext')) Editmessagetext($chatId,$messageId,$title,$kbd,'HTML'); else sendmessage($chatId,$title,$kbd,'HTML');
@@ -270,7 +270,7 @@ final class StockPresentation
     }
 
     if($action==='select_extend' || $action==='confirm_extend'){
-        $userRow=is_array($user)?$user:\Faoxima\Core\Database\Db::select('user','*','id',$chatId,'select');
+        $userRow=is_array($user)?$user:\SenXify\Core\Database\Db::select('user','*','id',$chatId,'select');
         $product=self::nmStockResolveProductToken($token,$panel,$userRow['agent']??'all');
         if(!$product){ sendmessage($chatId,'❌ محصول تمدید پیدا نشد.',$keyboard??null,'HTML'); return true; }
         if($action==='select_extend'){
@@ -282,38 +282,38 @@ final class StockPresentation
 💰 مبلغ: {$price} تومان
 ⏳ مدت: {$product['Service_time']} روز
 🗜 حجم: {$product['Volume_constraint']} گیگ";
-            $kbd=json_encode(['inline_keyboard'=>[[['text'=>'✅ تایید تمدید','callback_data'=>'nmstockok_'.$token.'_'.$iid]],[['text'=>\Faoxima\Telegram\Support\MessageTemplates::plain('service_btn_stock_back_to_list'),'callback_data'=>'backorder']]]],JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES);
+            $kbd=json_encode(['inline_keyboard'=>[[['text'=>'✅ تایید تمدید','callback_data'=>'nmstockok_'.$token.'_'.$iid]],[['text'=>\SenXify\Telegram\Support\MessageTemplates::plain('service_btn_stock_back_to_list'),'callback_data'=>'backorder']]]],JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES);
             if(!empty($messageId)&&function_exists('Editmessagetext')) Editmessagetext($chatId,$messageId,$txt,$kbd,'HTML'); else sendmessage($chatId,$txt,$kbd,'HTML');
             return true;
         }
         $price=(float)($product['price_product']??0);
         if((float)($userRow['Balance']??0)<$price && ($userRow['agent']??'')!=='n2'){ sendmessage($chatId,'❌ موجودی کیف پول برای تمدید کافی نیست.',$keyboard??null,'HTML'); return true; }
-        if(\Faoxima\Services\Fulfillment\Inventory::nmPanelNationalEnabled($panel)){
+        if(\SenXify\Services\Fulfillment\Inventory::nmPanelNationalEnabled($panel)){
             $stockNew=self::nmStockReserveForProduct($panel,$product,$chatId,$invoice['id_invoice'],'stock_service_extend');
-            if(!$stockNew){ sendmessage($chatId,\Faoxima\Telegram\Support\Texts::faoxima_textbot_get('dyn_errors_stock_depleted_no_charge','❌ موجودی انبار برای این محصول تمام شده است. مبلغی کسر نشد.'),$keyboard??null,'HTML'); return true; }
-            if (is_callable([\Faoxima\Wallet\Balance\Balances::class, 'charge'])) {
+            if(!$stockNew){ sendmessage($chatId,\SenXify\Telegram\Support\Texts::senxify_textbot_get('dyn_errors_stock_depleted_no_charge','❌ موجودی انبار برای این محصول تمام شده است. مبلغی کسر نشد.'),$keyboard??null,'HTML'); return true; }
+            if (is_callable([\SenXify\Wallet\Balance\Balances::class, 'charge'])) {
                 $__allowNegRb=(($userRow['agent']??'')==='n2')?(int)($userRow['maxbuyagent']??0):0;
-                $__chargeRb=\Faoxima\Wallet\Balance\Balances::charge($pdo, $chatId,(float)$price,$__allowNegRb);
-                if (!empty($__chargeRb['ok']) && is_callable([\Faoxima\Wallet\Ledger\Ledger::class, 'record'])) {
-                    \Faoxima\Wallet\Ledger\Ledger::record($pdo, $chatId, 'debit', $price, 'service_action', 'تمدید سرویس (انبار ملی)', null, 'invoice', (string)$invoice['id_invoice']);
+                $__chargeRb=\SenXify\Wallet\Balance\Balances::charge($pdo, $chatId,(float)$price,$__allowNegRb);
+                if (!empty($__chargeRb['ok']) && is_callable([\SenXify\Wallet\Ledger\Ledger::class, 'record'])) {
+                    \SenXify\Wallet\Ledger\Ledger::record($pdo, $chatId, 'debit', $price, 'service_action', 'تمدید سرویس (انبار ملی)', null, 'invoice', (string)$invoice['id_invoice']);
                 }
             } else {
-                \Faoxima\Core\Database\Db::update('user','Balance',(float)($userRow['Balance']??0)-$price,'id',$chatId);
+                \SenXify\Core\Database\Db::update('user','Balance',(float)($userRow['Balance']??0)-$price,'id',$chatId);
             }
-            \Faoxima\Core\Database\Db::update('invoice','name_product',$product['name_product'],'id_invoice',$invoice['id_invoice']);
-            \Faoxima\Core\Database\Db::update('invoice','price_product',$product['price_product'],'id_invoice',$invoice['id_invoice']);
-            \Faoxima\Core\Database\Db::update('invoice','Volume',$product['Volume_constraint'],'id_invoice',$invoice['id_invoice']);
-            \Faoxima\Core\Database\Db::update('invoice','Service_time',$product['Service_time'],'id_invoice',$invoice['id_invoice']);
-            \Faoxima\Core\Database\Db::update('invoice','Status','active','id_invoice',$invoice['id_invoice']);
-            \Faoxima\Core\Database\Db::update('invoice','time_sell',time(),'id_invoice',$invoice['id_invoice']);
-            \Faoxima\Core\Database\Db::update('invoice','user_info',$stockNew['content'],'id_invoice',$invoice['id_invoice']);
-            try{ \Faoxima\Core\Database\Db::update('invoice','source_panel_code',$panel['code_panel']??'','id_invoice',$invoice['id_invoice']); }catch(Throwable $e){}
-            \Faoxima\Services\Fulfillment\DeliveryState::notificationCycleReset($invoice['id_invoice'], array('volume_cycle', 'time_cycle'), array('volume', 'volume_report', 'time', 'time_report'));
+            \SenXify\Core\Database\Db::update('invoice','name_product',$product['name_product'],'id_invoice',$invoice['id_invoice']);
+            \SenXify\Core\Database\Db::update('invoice','price_product',$product['price_product'],'id_invoice',$invoice['id_invoice']);
+            \SenXify\Core\Database\Db::update('invoice','Volume',$product['Volume_constraint'],'id_invoice',$invoice['id_invoice']);
+            \SenXify\Core\Database\Db::update('invoice','Service_time',$product['Service_time'],'id_invoice',$invoice['id_invoice']);
+            \SenXify\Core\Database\Db::update('invoice','Status','active','id_invoice',$invoice['id_invoice']);
+            \SenXify\Core\Database\Db::update('invoice','time_sell',time(),'id_invoice',$invoice['id_invoice']);
+            \SenXify\Core\Database\Db::update('invoice','user_info',$stockNew['content'],'id_invoice',$invoice['id_invoice']);
+            try{ \SenXify\Core\Database\Db::update('invoice','source_panel_code',$panel['code_panel']??'','id_invoice',$invoice['id_invoice']); }catch(Throwable $e){}
+            \SenXify\Services\Fulfillment\DeliveryState::notificationCycleReset($invoice['id_invoice'], array('volume_cycle', 'time_cycle'), array('volume', 'volume_report', 'time', 'time_report'));
             $invoiceNew=array_merge($invoice,['name_product'=>$product['name_product'],'price_product'=>$product['price_product'],'Volume'=>$product['Volume_constraint'],'Service_time'=>$product['Service_time'],'time_sell'=>time(),'user_info'=>$stockNew['content'],'source_panel_code'=>$panel['code_panel']??'']);
             self::nmStockDeliverConfig($stockNew,$invoiceNew,'✅ تمدید سرویس از انبار شبکه‌ملی با موفقیت انجام شد');
-            sendmessage($chatId,\Faoxima\Telegram\Support\Texts::faoxima_textbot_get('dyn_errors_stock_extend_success','✅ تمدید انباری انجام شد و موجودی انبار یک عدد کم شد.'),$keyboard??null,'HTML');
+            sendmessage($chatId,\SenXify\Telegram\Support\Texts::senxify_textbot_get('dyn_errors_stock_extend_success','✅ تمدید انباری انجام شد و موجودی انبار یک عدد کم شد.'),$keyboard??null,'HTML');
 
-            if(method_exists(\Faoxima\Services\Fulfillment\StockPresentation::class, 'nmStockNotifyExtend')) self::nmStockNotifyExtend($chatId,$userRow,$invoice,$product,$panel,'stock',(string)($invoice['username']??''),$price);
+            if(method_exists(\SenXify\Services\Fulfillment\StockPresentation::class, 'nmStockNotifyExtend')) self::nmStockNotifyExtend($chatId,$userRow,$invoice,$product,$panel,'stock',(string)($invoice['username']??''),$price);
         }else{
             self::nmStockConvertInvoiceToPanelService($chatId,$userRow,$invoice,$panel,$product);
         }
@@ -333,8 +333,8 @@ final class StockPresentation
 
         $caption = $captionPrefix . "\n\nبرای دریافت کانفیگ و لینک اشتراک، از دکمه‌های زیر استفاده کنید.";
         $panel = null;
-        if (!empty($invoice['Service_location'])) { $panel = \Faoxima\Core\Database\Db::select('marzban_panel', '*', 'name_panel', $invoice['Service_location'], 'select'); }
-        if ((!is_array($panel)) && !empty($invoice['source_panel_code'])) { $panel = \Faoxima\Core\Database\Db::select('marzban_panel', '*', 'code_panel', $invoice['source_panel_code'], 'select'); }
+        if (!empty($invoice['Service_location'])) { $panel = \SenXify\Core\Database\Db::select('marzban_panel', '*', 'name_panel', $invoice['Service_location'], 'select'); }
+        if ((!is_array($panel)) && !empty($invoice['source_panel_code'])) { $panel = \SenXify\Core\Database\Db::select('marzban_panel', '*', 'code_panel', $invoice['source_panel_code'], 'select'); }
         if (!is_array($panel)) { $panel = null; }
         $deliveryKeyboard = self::nmStockDeliveryKeyboard($content, $invoiceId, $subLink, $panel);
         try {
@@ -350,28 +350,28 @@ final class StockPresentation
     public static function nmStockLog($stockId, $userId, $invoiceId, $action, $payload = null)
     {
         global $pdo;
-        return \Faoxima\Services\Fulfillment\Inventory::nmStockLog($pdo, $stockId, $userId, $invoiceId, $action, $payload);
+        return \SenXify\Services\Fulfillment\Inventory::nmStockLog($pdo, $stockId, $userId, $invoiceId, $action, $payload);
     }
 
     public static function nmStockMarkDelivered($stockId, $userId, $invoiceId, $payload = null)
     {
         global $pdo;
-        return \Faoxima\Services\Fulfillment\Inventory::nmStockMarkDelivered($pdo, $stockId, $userId, $invoiceId, $payload);
+        return \SenXify\Services\Fulfillment\Inventory::nmStockMarkDelivered($pdo, $stockId, $userId, $invoiceId, $payload);
     }
 
     public static function nmStockHasAvailableForProduct(array $panel, array $product)
     {
         global $pdo;
-        return \Faoxima\Services\Fulfillment\Inventory::nmStockHasAvailableForProduct($pdo, $panel, $product);
+        return \SenXify\Services\Fulfillment\Inventory::nmStockHasAvailableForProduct($pdo, $panel, $product);
     }
 
     public static function nmStockSendQr($chatId, $qrPayload, $fullText, $shortCaption = '📥 کیو‌آر کد')
     {
         $qrPayload = trim((string)$qrPayload);
         $sent = false;
-        if (!(method_exists(\Faoxima\Telegram\Support\InfoCardRenderer::class, 'isQrDisabled') && \Faoxima\Telegram\Support\InfoCardRenderer::isQrDisabled()) && $qrPayload !== '' && method_exists(\Faoxima\Telegram\Support\QrAndKeys::class, 'createqrcode') && function_exists('telegram')) {
+        if (!(method_exists(\SenXify\Telegram\Support\InfoCardRenderer::class, 'isQrDisabled') && \SenXify\Telegram\Support\InfoCardRenderer::isQrDisabled()) && $qrPayload !== '' && method_exists(\SenXify\Telegram\Support\QrAndKeys::class, 'createqrcode') && function_exists('telegram')) {
             try {
-                $qrCode = \Faoxima\Telegram\Support\QrAndKeys::createqrcode($qrPayload);
+                $qrCode = \SenXify\Telegram\Support\QrAndKeys::createqrcode($qrPayload);
                 if ($qrCode === null) {
                     if (function_exists('sendmessage')) {
                         sendmessage($chatId, "❌ ساخت QR کد برای این محتوا ممکن نیست — طولانی‌تر از ظرفیت QR کد است. از متن زیر کپی کنید.", null, 'HTML');
@@ -379,7 +379,7 @@ final class StockPresentation
                 } else {
                     $urlimage = $chatId . bin2hex(random_bytes(3)) . '.png';
                     file_put_contents($urlimage, $qrCode->getString());
-                    if (method_exists(\Faoxima\Telegram\Support\QrAndKeys::class, 'addBackgroundImage')) @\Faoxima\Telegram\Support\QrAndKeys::addBackgroundImage($urlimage, $qrCode, 'images.jpg');
+                    if (method_exists(\SenXify\Telegram\Support\QrAndKeys::class, 'addBackgroundImage')) @\SenXify\Telegram\Support\QrAndKeys::addBackgroundImage($urlimage, $qrCode, 'images.jpg');
                     rxSendMediaWithCaption('sendphoto', ['chat_id' => $chatId, 'photo' => new CURLFile($urlimage), 'caption' => $shortCaption, 'parse_mode' => 'HTML'], null, $stockDelivery);
                     $sent = $stockDelivery['delivery_status'] === 'completed';
                     @unlink($urlimage);
@@ -389,7 +389,7 @@ final class StockPresentation
             }
         }
         if (trim((string)$fullText) !== '') {
-            if (method_exists(\Faoxima\Services\Fulfillment\StockPresentation::class, 'nmSendLongStockMessage')) self::nmSendLongStockMessage($chatId, $fullText);
+            if (method_exists(\SenXify\Services\Fulfillment\StockPresentation::class, 'nmSendLongStockMessage')) self::nmSendLongStockMessage($chatId, $fullText);
             else sendmessage($chatId, $fullText, null, 'HTML');
         }
         return $sent;
@@ -407,53 +407,53 @@ final class StockPresentation
             $hasConfig = ($cfg !== '' && $cfg !== $sub);
             $row1 = [];
             if ((string)($panel['status_extend'] ?? 'on_extend') !== 'off_extend') {
-                $row1[] = \Faoxima\Telegram\Keyboard\LayoutFunctions::rx_kb_style(['text' => \Faoxima\Telegram\Support\MessageTemplates::plain('service_btn_stock_extend'), 'callback_data' => 'nmstockextend_' . $invoiceId], 'nmstock_actions', $styles);
+                $row1[] = \SenXify\Telegram\Keyboard\LayoutFunctions::rx_kb_style(['text' => \SenXify\Telegram\Support\MessageTemplates::plain('service_btn_stock_extend'), 'callback_data' => 'nmstockextend_' . $invoiceId], 'nmstock_actions', $styles);
             }
-            if (!method_exists(\Faoxima\Services\Panels\PanelFeatures::class, 'panel_feature_enabled') || \Faoxima\Services\Panels\PanelFeatures::panel_feature_enabled($panel, 'refund')) {
-                $row1[] = \Faoxima\Telegram\Keyboard\LayoutFunctions::rx_kb_style(['text' => \Faoxima\Telegram\Support\MessageTemplates::plain('service_btn_stock_refund'), 'callback_data' => 'nmstockrefund_' . $invoiceId], 'nmstock_actions', $styles);
+            if (!method_exists(\SenXify\Services\Panels\PanelFeatures::class, 'panel_feature_enabled') || \SenXify\Services\Panels\PanelFeatures::panel_feature_enabled($panel, 'refund')) {
+                $row1[] = \SenXify\Telegram\Keyboard\LayoutFunctions::rx_kb_style(['text' => \SenXify\Telegram\Support\MessageTemplates::plain('service_btn_stock_refund'), 'callback_data' => 'nmstockrefund_' . $invoiceId], 'nmstock_actions', $styles);
             }
             if ($row1) $buttons[] = $row1;
             $row2 = [];
-            if ((!method_exists(\Faoxima\Services\Panels\PanelFeatures::class, 'panel_feature_enabled') || \Faoxima\Services\Panels\PanelFeatures::panel_feature_enabled($panel, 'configbtn')) && $hasConfig) {
-                $row2[] = \Faoxima\Telegram\Keyboard\LayoutFunctions::rx_kb_style(['text' => \Faoxima\Telegram\Support\MessageTemplates::plain('service_btn_stock_get_config'), 'callback_data' => 'nmstockcfg_' . $invoiceId], 'nmstock_actions', $styles);
+            if ((!method_exists(\SenXify\Services\Panels\PanelFeatures::class, 'panel_feature_enabled') || \SenXify\Services\Panels\PanelFeatures::panel_feature_enabled($panel, 'configbtn')) && $hasConfig) {
+                $row2[] = \SenXify\Telegram\Keyboard\LayoutFunctions::rx_kb_style(['text' => \SenXify\Telegram\Support\MessageTemplates::plain('service_btn_stock_get_config'), 'callback_data' => 'nmstockcfg_' . $invoiceId], 'nmstock_actions', $styles);
             }
             if ($hasLink) {
-                $row2[] = \Faoxima\Telegram\Keyboard\LayoutFunctions::rx_kb_style(['text' => \Faoxima\Telegram\Support\MessageTemplates::plain('service_btn_stock_sub_link'), 'callback_data' => 'nmstocksub_' . $invoiceId], 'nmstock_actions', $styles);
+                $row2[] = \SenXify\Telegram\Keyboard\LayoutFunctions::rx_kb_style(['text' => \SenXify\Telegram\Support\MessageTemplates::plain('service_btn_stock_sub_link'), 'callback_data' => 'nmstocksub_' . $invoiceId], 'nmstock_actions', $styles);
             }
             if ($row2) $buttons[] = $row2;
         } elseif ($invoiceId !== '') {
             $buttons[] = [
-                \Faoxima\Telegram\Keyboard\LayoutFunctions::rx_kb_style(['text' => \Faoxima\Telegram\Support\MessageTemplates::plain('service_btn_stock_extend'), 'callback_data' => 'nmstockextend_' . $invoiceId], 'nmstock_actions', $styles),
-                \Faoxima\Telegram\Keyboard\LayoutFunctions::rx_kb_style(['text' => \Faoxima\Telegram\Support\MessageTemplates::plain('service_btn_stock_refund'), 'callback_data' => 'nmstockrefund_' . $invoiceId], 'nmstock_actions', $styles),
+                \SenXify\Telegram\Keyboard\LayoutFunctions::rx_kb_style(['text' => \SenXify\Telegram\Support\MessageTemplates::plain('service_btn_stock_extend'), 'callback_data' => 'nmstockextend_' . $invoiceId], 'nmstock_actions', $styles),
+                \SenXify\Telegram\Keyboard\LayoutFunctions::rx_kb_style(['text' => \SenXify\Telegram\Support\MessageTemplates::plain('service_btn_stock_refund'), 'callback_data' => 'nmstockrefund_' . $invoiceId], 'nmstock_actions', $styles),
             ];
             $buttons[] = [
-                \Faoxima\Telegram\Keyboard\LayoutFunctions::rx_kb_style(['text' => \Faoxima\Telegram\Support\MessageTemplates::plain('service_btn_stock_get_config'), 'callback_data' => 'nmstockcfg_' . $invoiceId], 'nmstock_actions', $styles),
-                \Faoxima\Telegram\Keyboard\LayoutFunctions::rx_kb_style(['text' => \Faoxima\Telegram\Support\MessageTemplates::plain('service_btn_stock_sub_link'), 'callback_data' => 'nmstocksub_' . $invoiceId], 'nmstock_actions', $styles),
+                \SenXify\Telegram\Keyboard\LayoutFunctions::rx_kb_style(['text' => \SenXify\Telegram\Support\MessageTemplates::plain('service_btn_stock_get_config'), 'callback_data' => 'nmstockcfg_' . $invoiceId], 'nmstock_actions', $styles),
+                \SenXify\Telegram\Keyboard\LayoutFunctions::rx_kb_style(['text' => \SenXify\Telegram\Support\MessageTemplates::plain('service_btn_stock_sub_link'), 'callback_data' => 'nmstocksub_' . $invoiceId], 'nmstock_actions', $styles),
             ];
         } else {
-            $buttons[] = [['text' => \Faoxima\Telegram\Support\MessageTemplates::plain('service_btn_stock_get_config'), 'callback_data' => 'none', '_rxcolor' => 'service_template:stock_config']];
+            $buttons[] = [['text' => \SenXify\Telegram\Support\MessageTemplates::plain('service_btn_stock_get_config'), 'callback_data' => 'none', '_rxcolor' => 'service_template:stock_config']];
             $link = trim((string)$subLink) !== '' ? trim((string)$subLink) : trim((string)$content);
-            if (preg_match('/^https?:\/\//i', $link)) $buttons[] = [['text' => \Faoxima\Telegram\Support\MessageTemplates::plain('service_btn_stock_sub_link'), 'url' => $link, '_rxcolor' => 'service_template:stock_subscription']];
-            else $buttons[] = [['text' => \Faoxima\Telegram\Support\MessageTemplates::plain('service_btn_stock_sub_link'), 'callback_data' => 'none', '_rxcolor' => 'service_template:stock_subscription']];
+            if (preg_match('/^https?:\/\//i', $link)) $buttons[] = [['text' => \SenXify\Telegram\Support\MessageTemplates::plain('service_btn_stock_sub_link'), 'url' => $link, '_rxcolor' => 'service_template:stock_subscription']];
+            else $buttons[] = [['text' => \SenXify\Telegram\Support\MessageTemplates::plain('service_btn_stock_sub_link'), 'callback_data' => 'none', '_rxcolor' => 'service_template:stock_subscription']];
         }
-        $buttons[] = [\Faoxima\Telegram\Keyboard\LayoutFunctions::rx_kb_style(['text' => \Faoxima\Telegram\Support\MessageTemplates::plain('service_btn_stock_back_to_list'), 'callback_data' => 'backorder'], 'backorder', $styles)];
+        $buttons[] = [\SenXify\Telegram\Keyboard\LayoutFunctions::rx_kb_style(['text' => \SenXify\Telegram\Support\MessageTemplates::plain('service_btn_stock_back_to_list'), 'callback_data' => 'backorder'], 'backorder', $styles)];
         return json_encode(['inline_keyboard' => $buttons], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     }
 
     public static function nmPanelNationalEnabled(array $panel = null) {
-    return \Faoxima\Services\Fulfillment\Inventory::nmPanelNationalEnabled($panel);
+    return \SenXify\Services\Fulfillment\Inventory::nmPanelNationalEnabled($panel);
 }
 
     public static function nmStockReserveForProduct(array $panel, array $product, $userId, $invoiceId, $mode = 'national_buy')
     {
         global $pdo;
-        return \Faoxima\Services\Fulfillment\Inventory::nmStockReserveForProduct($pdo, $panel, $product, $userId, $invoiceId, $mode);
+        return \SenXify\Services\Fulfillment\Inventory::nmStockReserveForProduct($pdo, $panel, $product, $userId, $invoiceId, $mode);
     }
 
     public static function nmStockShelfById($id)
     {
         global $pdo;
-        return \Faoxima\Services\Fulfillment\Inventory::nmStockShelfById($pdo, $id);
+        return \SenXify\Services\Fulfillment\Inventory::nmStockShelfById($pdo, $id);
     }
 
     public static function nmServiceRestrictedNotice()
@@ -463,7 +463,7 @@ final class StockPresentation
 
     public static function nmStopIfServicePanelBlocked($invoice, $userId = null, $keyboard = null)
     {
-        if (!is_array($invoice) || !\Faoxima\Services\Fulfillment\Inventory::nmServicePanelAccessBlocked($invoice)) return false;
+        if (!is_array($invoice) || !\SenXify\Services\Fulfillment\Inventory::nmServicePanelAccessBlocked($invoice)) return false;
         if ($keyboard === null) {
             $back = $GLOBALS['textbotlang']['users']['stateus']['backlist'] ?? '🏠 بازگشت به لیست سرویس ها';
             $keyboard = json_encode(['inline_keyboard' => [[['text' => $back, 'callback_data' => 'backorder']]]], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);

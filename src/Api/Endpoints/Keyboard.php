@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Api\Endpoints;
+namespace SenXify\Api\Endpoints;
 
 /**
  * Handler stage. Inherited by value: none.
@@ -17,9 +17,9 @@ final class Keyboard
         ini_set('default_charset', 'UTF-8');
         ini_set('error_log', 'error_log');
         
-        $textRows = \Faoxima\Core\Database\Db::select('textbot', '*', null, null, 'fetchAll');
-        $layoutRow = \Faoxima\Core\Database\Db::select('setting', 'keyboardmain', null, null, 'select');
-        echo json_encode(\Faoxima\Api\Handlers\KeyboardLayoutHandler::describe($textRows, $layoutRow['keyboardmain'] ?? null));
+        $textRows = \SenXify\Core\Database\Db::select('textbot', '*', null, null, 'fetchAll');
+        $layoutRow = \SenXify\Core\Database\Db::select('setting', 'keyboardmain', null, null, 'select');
+        echo json_encode(\SenXify\Api\Handlers\KeyboardLayoutHandler::describe($textRows, $layoutRow['keyboardmain'] ?? null));
 
         return 1;
     }

@@ -1,10 +1,10 @@
 <?php
 
-namespace Faoxima\Payments\Settlement;
+namespace SenXify\Payments\Settlement;
 
 use PDO;
-use Faoxima\Payments\Fulfillment\Claims;
-use Faoxima\Payments\Fulfillment\Store;
+use SenXify\Payments\Fulfillment\Claims;
+use SenXify\Payments\Fulfillment\Store;
 
 final class CallbackClaims
 {
@@ -105,16 +105,16 @@ final class CallbackClaims
     {
         $percentage = $setting($key);
         if (!is_numeric($percentage) || (float) $percentage <= 0
-            || !\Faoxima\Cashback\Eligibility::cashbackTargetEligible(
+            || !\SenXify\Cashback\Eligibility::cashbackTargetEligible(
                 $pdo, (string) ($setting($key . '_target') ?? 'all'), $user['register'] ?? null, $user['id'], $report['id_order']
             )
-            || !\Faoxima\Cashback\Eligibility::cashbackScopeEligible(
+            || !\SenXify\Cashback\Eligibility::cashbackScopeEligible(
                 (string) ($setting($key . '_scope') ?? 'all'), $report['id_invoice'] ?? ''
             )) {
             return null;
         }
         $amount = (int) floor(($report['price'] * $percentage) / 100);
-        return \Faoxima\Cashback\Credits::creditOnce($pdo, $report['id_order'], $user['id'], $amount, $key, $description) === 'credited'
+        return \SenXify\Cashback\Credits::creditOnce($pdo, $report['id_order'], $user['id'], $amount, $key, $description) === 'credited'
             ? $amount
             : null;
     }
@@ -159,7 +159,7 @@ final class CallbackClaims
         $customer->execute([$report['id_user']]);
         $result['customer'] = $customer->fetch(PDO::FETCH_ASSOC) ?: null;
         if ($cashbackKey !== null && $fetchSetting !== null && $result['customer'] !== null
-            && \Faoxima\Services\Fulfillment\Delivery::deliveryCompleted($result['delivery'])) {
+            && \SenXify\Services\Fulfillment\Delivery::deliveryCompleted($result['delivery'])) {
             $result['cashback'] = self::creditCashback(
                 $pdo, $report, $result['customer'], $cashbackKey, $fetchSetting, $cashbackNote
             );

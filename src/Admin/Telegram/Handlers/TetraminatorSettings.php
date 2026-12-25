@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Telegram\Handlers;
+namespace SenXify\Admin\Telegram\Handlers;
 
 use PDO;
 use Throwable;
@@ -30,7 +30,7 @@ final class TetraminatorSettings
 
     private static function menuText($pdo): string
     {
-        $callbackBase = \Faoxima\Payments\Gateways\Tetraminator\Client::callbackBaseUrl();
+        $callbackBase = \SenXify\Payments\Gateways\Tetraminator\Client::callbackBaseUrl();
         $text = "💎 تنظیمات درگاه تترامیناتور\n\nیکی از گزینه‌ها را انتخاب کنید.";
         if ($callbackBase !== '') {
             $text .= "\n\n🌐 آدرس وب‌هوک (برای هر فاکتور به‌صورت خودکار و با شناسه اختصاصی ساخته می‌شود و نیازی به ثبت دستی ندارد):\n<code>" . self::escape($callbackBase) . "</code>";
@@ -40,16 +40,16 @@ final class TetraminatorSettings
 
     public static function showMenu($from_id, $pdo): void
     {
-        \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
-        if (method_exists(\Faoxima\Telegram\Navigation\NavParents::class, 'rxNavSetState')) {
-            \Faoxima\Telegram\Navigation\NavParents::rxNavSetState($from_id, 'gw_tetraminator');
+        \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
+        if (method_exists(\SenXify\Telegram\Navigation\NavParents::class, 'rxNavSetState')) {
+            \SenXify\Telegram\Navigation\NavParents::rxNavSetState($from_id, 'gw_tetraminator');
         }
-        \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, self::menuText($pdo), self::menuKeyboard(), 'HTML');
+        \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, self::menuText($pdo), self::menuKeyboard(), 'HTML');
     }
 
     private static function statusText($pdo): string
     {
-        $client = \Faoxima\Payments\Gateways\Tetraminator\Client::class;
+        $client = \SenXify\Payments\Gateways\Tetraminator\Client::class;
         $enabled = $client::enabled($pdo) ? '✅ فعال' : '⚪ غیرفعال';
         $key = $client::maskSecret($client::apiKey($pdo));
         [$min, $max] = $client::amountRange($pdo);
@@ -102,13 +102,13 @@ final class TetraminatorSettings
         $video,
         $videoid
     ) {
-        if (!isset($adminExecution) || !$adminExecution instanceof \Faoxima\Admin\Security\TelegramAccess) {
+        if (!isset($adminExecution) || !$adminExecution instanceof \SenXify\Admin\Security\TelegramAccess) {
             return;
         }
-        $client = \Faoxima\Payments\Gateways\Tetraminator\Client::class;
+        $client = \SenXify\Payments\Gateways\Tetraminator\Client::class;
         $menu = self::menuKeyboard();
         $reply = static function ($message, $keyboard) use ($from_id) {
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $message, $keyboard, 'HTML');
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $message, $keyboard, 'HTML');
         };
 
         switch ($adminAction) {
@@ -117,7 +117,7 @@ final class TetraminatorSettings
             break;
         case 2:
             $reply("🏷️ نام نمایشی فعلی: <b>" . self::escape($client::displayName()) . "</b>\n\nنام نمایشی جدید را ارسال کنید.", $backadmin);
-            \Faoxima\Telegram\Navigation\Steps::step('tmset_name', $from_id);
+            \SenXify\Telegram\Navigation\Steps::step('tmset_name', $from_id);
             break;
         case 3:
             $newName = trim((string) $text);
@@ -125,14 +125,14 @@ final class TetraminatorSettings
                 $reply("❌ نام نمایشی نامعتبر است (حداکثر ۱۰۰ نویسه).", $backadmin);
                 return;
             }
-            \Faoxima\Core\Database\Db::update("textbot", "text", $newName, "id_text", "tetraminator");
+            \SenXify\Core\Database\Db::update("textbot", "text", $newName, "id_text", "tetraminator");
             $reply("✅ نام نمایشی تترامیناتور ذخیره شد.", $menu);
-            \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+            \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
             break;
         case 4:
             $currentKey = $client::maskSecret($client::apiKey($pdo));
             $reply("🔑 کلید API تترامیناتور خود را اینجا وارد کنید.\n\nکلید فعلی شما: " . ($currentKey !== '' ? self::escape($currentKey) : 'ثبت نشده') . "\n\nکلید فقط در سرور ذخیره می‌شود و در مینی‌اپ یا کد سمت کاربر نمایش داده نمی‌شود.", $backadmin);
-            \Faoxima\Telegram\Navigation\Steps::step('tmset_apikey', $from_id);
+            \SenXify\Telegram\Navigation\Steps::step('tmset_apikey', $from_id);
             break;
         case 5:
             $newKey = trim((string) $text);
@@ -145,27 +145,27 @@ final class TetraminatorSettings
             } else {
                 $reply($textbotlang['Admin']['SettingnowPayment']['Savaapi'] ?? '✅ ذخیره شد', $menu);
             }
-            \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+            \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
             break;
         case 6:
             $reply("📌 در این بخش می توانید تعیین کنید کاربر پس از پرداخت چه درصدی به عنوان هدیه به حسابش واریز شود. ( برای غیرفعال کردن این قابلیت عدد صفر ارسال کنید)", $backadmin);
-            \Faoxima\Telegram\Navigation\Steps::step("tmset_cashback", $from_id);
+            \SenXify\Telegram\Navigation\Steps::step("tmset_cashback", $from_id);
             break;
         case 7:
             if (!ctype_digit((string) $text) || (int) $text > 100) {
                 $reply($textbotlang['Admin']['agent']['invalidvlue'] ?? '❌ مقدار نامعتبر است', $backadmin);
                 return;
             }
-            \Faoxima\Telegram\Conversation\ConversationData::savedata("clear", "cashback_percent", $text);
-            \Faoxima\Telegram\Conversation\ConversationData::savedata("save", "cashback_key", "chashbacktetraminator");
-            \Faoxima\Telegram\Conversation\ConversationData::savedata("save", "cashback_menu", "tetraminator");
-            $reply("📌 جامعه هدف این کش‌بک را انتخاب نمایید", \Faoxima\Admin\Telegram\AgentCashbackKeyboards::rx_cashbackTargetKeyboard());
-            \Faoxima\Telegram\Navigation\Steps::step("getcashtarget", $from_id);
+            \SenXify\Telegram\Conversation\ConversationData::savedata("clear", "cashback_percent", $text);
+            \SenXify\Telegram\Conversation\ConversationData::savedata("save", "cashback_key", "chashbacktetraminator");
+            \SenXify\Telegram\Conversation\ConversationData::savedata("save", "cashback_menu", "tetraminator");
+            $reply("📌 جامعه هدف این کش‌بک را انتخاب نمایید", \SenXify\Admin\Telegram\AgentCashbackKeyboards::rx_cashbackTargetKeyboard());
+            \SenXify\Telegram\Navigation\Steps::step("getcashtarget", $from_id);
             break;
         case 8:
             [$minNow] = $client::amountRange($pdo);
             $reply("📌 حداقل مبلغ واریزی تترامیناتور را به تومان ارسال نمایید.\n\nمقدار فعلی: " . number_format($minNow) . " تومان\nپیش‌فرض تترامیناتور: از ۵۰,۰۰۰ تا ۱۰,۰۰۰,۰۰۰ تومان (ممکن است برای فروشگاه شما متفاوت تعریف شده باشد)", $backadmin);
-            \Faoxima\Telegram\Navigation\Steps::step("tmset_min", $from_id);
+            \SenXify\Telegram\Navigation\Steps::step("tmset_min", $from_id);
             break;
         case 9:
             if (!ctype_digit((string) $text) || (int) $text < 1000 || (int) $text > 1000000000) {
@@ -179,12 +179,12 @@ final class TetraminatorSettings
             }
             $client::saveSetting($pdo, 'minbalancetetraminator', (string) (int) $text);
             $reply("✅ حداقل مبلغ واریزی تترامیناتور تنظیم گردید.", $menu);
-            \Faoxima\Telegram\Navigation\Steps::step("home", $from_id);
+            \SenXify\Telegram\Navigation\Steps::step("home", $from_id);
             break;
         case 10:
             [, $maxNow] = $client::amountRange($pdo);
             $reply("📌 حداکثر مبلغ واریزی تترامیناتور را به تومان ارسال نمایید.\n\nمقدار فعلی: " . number_format($maxNow) . " تومان\nپیش‌فرض تترامیناتور: از ۵۰,۰۰۰ تا ۱۰,۰۰۰,۰۰۰ تومان (ممکن است برای فروشگاه شما متفاوت تعریف شده باشد)", $backadmin);
-            \Faoxima\Telegram\Navigation\Steps::step("tmset_max", $from_id);
+            \SenXify\Telegram\Navigation\Steps::step("tmset_max", $from_id);
             break;
         case 11:
             if (!ctype_digit((string) $text) || (int) $text < 1000 || (int) $text > 1000000000) {
@@ -198,11 +198,11 @@ final class TetraminatorSettings
             }
             $client::saveSetting($pdo, 'maxbalancetetraminator', (string) (int) $text);
             $reply("✅ حداکثر مبلغ واریزی تترامیناتور تنظیم گردید.", $menu);
-            \Faoxima\Telegram\Navigation\Steps::step("home", $from_id);
+            \SenXify\Telegram\Navigation\Steps::step("home", $from_id);
             break;
         case 12:
             $reply("📌آموزش خود را ارسال نمایید .\n۱ - در صورتی که میخواید اموزشی نشان داده نشود عدد 2 را ارسال کنید\n۲ - شما می توانید آموزش بصورت فیلم ُ  متن ُ تصویر ارسال نمایید", $backadmin);
-            \Faoxima\Telegram\Navigation\Steps::step("tmset_edu", $from_id);
+            \SenXify\Telegram\Navigation\Steps::step("tmset_edu", $from_id);
             break;
         case 13:
             if ($text) {
@@ -219,15 +219,15 @@ final class TetraminatorSettings
                 $reply("❌ محتوای ارسال نامعتبر است.", $backadmin);
                 return;
             }
-            \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+            \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
             $reply("✅ آموزش با موفقیت ذخیره گردید.", $menu);
             break;
         case 14:
             $reply(self::statusText($pdo), $menu);
             break;
         case 15:
-            \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
-            \Faoxima\Admin\Keyboard\AdminBuildersHelpers::sendAdminFinanceMenu($from_id);
+            \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
+            \SenXify\Admin\Keyboard\AdminBuildersHelpers::sendAdminFinanceMenu($from_id);
             break;
         }
 

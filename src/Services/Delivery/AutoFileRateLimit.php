@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Services\Delivery;
+namespace SenXify\Services\Delivery;
 
 final class AutoFileRateLimit extends \RuntimeException
 {

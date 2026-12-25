@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Keyboard;
+namespace SenXify\Admin\Keyboard;
 
 final class ProviderSettingsMenus
 {
@@ -9,33 +9,33 @@ final class ProviderSettingsMenus
         $change_product = json_encode([
             'keyboard' => [
                 [
-                    \Faoxima\Telegram\Keyboard\LayoutFunctions::rx_kb_style(['text' => "قیمت"], 'قیمت', $_rx_pedit_styles),
-                    \Faoxima\Telegram\Keyboard\LayoutFunctions::rx_kb_style(['text' => "حجم"], 'حجم', $_rx_pedit_styles),
-                    \Faoxima\Telegram\Keyboard\LayoutFunctions::rx_kb_style(['text' => "زمان"], 'زمان', $_rx_pedit_styles),
+                    \SenXify\Telegram\Keyboard\LayoutFunctions::rx_kb_style(['text' => "قیمت"], 'قیمت', $_rx_pedit_styles),
+                    \SenXify\Telegram\Keyboard\LayoutFunctions::rx_kb_style(['text' => "حجم"], 'حجم', $_rx_pedit_styles),
+                    \SenXify\Telegram\Keyboard\LayoutFunctions::rx_kb_style(['text' => "زمان"], 'زمان', $_rx_pedit_styles),
                 ],
                 [
-                    \Faoxima\Telegram\Keyboard\LayoutFunctions::rx_kb_style(['text' => "نام محصول"], 'نام محصول', $_rx_pedit_styles),
-                    \Faoxima\Telegram\Keyboard\LayoutFunctions::rx_kb_style(['text' => "نوع کاربری"], 'نوع کاربری', $_rx_pedit_styles),
+                    \SenXify\Telegram\Keyboard\LayoutFunctions::rx_kb_style(['text' => "نام محصول"], 'نام محصول', $_rx_pedit_styles),
+                    \SenXify\Telegram\Keyboard\LayoutFunctions::rx_kb_style(['text' => "نوع کاربری"], 'نوع کاربری', $_rx_pedit_styles),
                 ],
                 [
-                    \Faoxima\Telegram\Keyboard\LayoutFunctions::rx_kb_style(['text' => "نوع ریست حجم"], 'نوع ریست حجم', $_rx_pedit_styles),
-                    \Faoxima\Telegram\Keyboard\LayoutFunctions::rx_kb_style(['text' => "یادداشت"], 'یادداشت', $_rx_pedit_styles),
+                    \SenXify\Telegram\Keyboard\LayoutFunctions::rx_kb_style(['text' => "نوع ریست حجم"], 'نوع ریست حجم', $_rx_pedit_styles),
+                    \SenXify\Telegram\Keyboard\LayoutFunctions::rx_kb_style(['text' => "یادداشت"], 'یادداشت', $_rx_pedit_styles),
                 ],
                 [
-                    \Faoxima\Telegram\Keyboard\LayoutFunctions::rx_kb_style(['text' => "موقعیت محصول"], 'موقعیت محصول', $_rx_pedit_styles),
-                    \Faoxima\Telegram\Keyboard\LayoutFunctions::rx_kb_style(['text' => "دسته بندی"], 'دسته بندی', $_rx_pedit_styles),
+                    \SenXify\Telegram\Keyboard\LayoutFunctions::rx_kb_style(['text' => "موقعیت محصول"], 'موقعیت محصول', $_rx_pedit_styles),
+                    \SenXify\Telegram\Keyboard\LayoutFunctions::rx_kb_style(['text' => "دسته بندی"], 'دسته بندی', $_rx_pedit_styles),
                 ],
                 [
-                    \Faoxima\Telegram\Keyboard\LayoutFunctions::rx_kb_style(['text' => "🎛 تنظیم اینباند"], '🎛 تنظیم اینباند', $_rx_pedit_styles),
-                    \Faoxima\Telegram\Keyboard\LayoutFunctions::rx_kb_style(['text' => "نمایش برای خرید اول"], 'نمایش برای خرید اول', $_rx_pedit_styles),
+                    \SenXify\Telegram\Keyboard\LayoutFunctions::rx_kb_style(['text' => "🎛 تنظیم اینباند"], '🎛 تنظیم اینباند', $_rx_pedit_styles),
+                    \SenXify\Telegram\Keyboard\LayoutFunctions::rx_kb_style(['text' => "نمایش برای خرید اول"], 'نمایش برای خرید اول', $_rx_pedit_styles),
                 ],
                 [
-                    \Faoxima\Telegram\Keyboard\LayoutFunctions::rx_kb_style(['text' => "مخفی کردن پنل"], 'مخفی کردن پنل', $_rx_pedit_styles),
-                    \Faoxima\Telegram\Keyboard\LayoutFunctions::rx_kb_style(['text' => "حذف کلی پنل های مخفی"], 'حذف کلی پنل های مخفی', $_rx_pedit_styles),
+                    \SenXify\Telegram\Keyboard\LayoutFunctions::rx_kb_style(['text' => "مخفی کردن پنل"], 'مخفی کردن پنل', $_rx_pedit_styles),
+                    \SenXify\Telegram\Keyboard\LayoutFunctions::rx_kb_style(['text' => "حذف کلی پنل های مخفی"], 'حذف کلی پنل های مخفی', $_rx_pedit_styles),
                 ],
                 [
-                    \Faoxima\Telegram\Keyboard\LayoutFunctions::rx_kb_style(['text' => $textbotlang['Admin']['backadmin']], 'backadmin', $_rx_pedit_styles),
-                    \Faoxima\Telegram\Keyboard\LayoutFunctions::rx_kb_style(['text' => $textbotlang['Admin']['backmenu'], 'callback_data' => 'adm_backmenu'], 'backmenu', $_rx_pedit_styles),
+                    \SenXify\Telegram\Keyboard\LayoutFunctions::rx_kb_style(['text' => $textbotlang['Admin']['backadmin']], 'backadmin', $_rx_pedit_styles),
+                    \SenXify\Telegram\Keyboard\LayoutFunctions::rx_kb_style(['text' => $textbotlang['Admin']['backmenu'], 'callback_data' => 'adm_backmenu'], 'backmenu', $_rx_pedit_styles),
                 ]
             ],
             'resize_keyboard' => true

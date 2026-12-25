@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Telegram\Support;
+namespace SenXify\Telegram\Support;
 
 use PDO;
 use Throwable;
@@ -36,16 +36,16 @@ final class AdminInput
         if (function_exists('rx_restorePremiumReplyText')) {
             $restored = rx_restorePremiumReplyText($rawInput);
             if ($restored !== '' && $restored !== $rawInput) {
-                if (\Faoxima\Core\Database\Db::runtimeReady()) {
-                    $direct = \Faoxima\Core\Database\Db::select("marzban_panel", "*", "name_panel", $restored, "select");
+                if (\SenXify\Core\Database\Db::runtimeReady()) {
+                    $direct = \SenXify\Core\Database\Db::select("marzban_panel", "*", "name_panel", $restored, "select");
                     if (is_array($direct) && !empty($direct)) {
                         return $direct;
                     }
                 }
             }
         }
-        if (\Faoxima\Core\Database\Db::runtimeReady()) {
-            $direct = \Faoxima\Core\Database\Db::select("marzban_panel", "*", "name_panel", $rawInput, "select");
+        if (\SenXify\Core\Database\Db::runtimeReady()) {
+            $direct = \SenXify\Core\Database\Db::select("marzban_panel", "*", "name_panel", $rawInput, "select");
             if (is_array($direct) && !empty($direct)) {
                 return $direct;
             }
@@ -68,7 +68,7 @@ final class AdminInput
             if (!is_array($allPanels) || empty($allPanels)) {
                 return null;
             }
-            return \Faoxima\Orders\Catalog\CatalogLookups::nmMatchingPanelRow($allPanels, self::rx_cleanEmojiAndSymbols($rawInput));
+            return \SenXify\Orders\Catalog\CatalogLookups::nmMatchingPanelRow($allPanels, self::rx_cleanEmojiAndSymbols($rawInput));
         } catch (Throwable $e) {
             return null;
         }
@@ -129,6 +129,7 @@ final class AdminInput
                 'set_features'          => "⚙️ وضعیت قابلیت ها",
                 'set_reports'           => "📣 گزارشات ربات",
                 'set_channel'           => "📯 تنظیمات کانال",
+                'set_miniapp_channel'   => "📱 کانال رسمی مینی‌اپ",
                 'set_webpanel'          => "✅ پنل تحت وب",
                 'set_optimize'          => "🗑 بهینه سازی ربات",
                 'set_text'              => "📝 تنظیم متن ربات",

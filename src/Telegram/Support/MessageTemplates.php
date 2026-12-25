@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Telegram\Support;
+namespace SenXify\Telegram\Support;
 
 final class MessageTemplates
 {
@@ -82,7 +82,7 @@ final class MessageTemplates
         if ($definition === null) {
             return '';
         }
-        return (string) Texts::faoxima_textbot_get($key, $definition['default']);
+        return (string) Texts::senxify_textbot_get($key, $definition['default']);
     }
 
     private static function resolve(string $key, array $vars, array $raw, bool $escape): string
@@ -91,7 +91,7 @@ final class MessageTemplates
         if ($definition === null) {
             return '';
         }
-        $template = (string) Texts::faoxima_textbot_get($key, $definition['default']);
+        $template = (string) Texts::senxify_textbot_get($key, $definition['default']);
         $replacements = [];
         foreach (array_keys($definition['vars']) as $name) {
             if (array_key_exists($name, $raw)) {

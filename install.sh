@@ -10,10 +10,8 @@ fi
 
 readonly SENXIFY_VERSION="1.1.0"
 readonly SENXIFY_REPO="yusefsensei/SenXify"
-readonly FAOXIMA_VERSION="$SENXIFY_VERSION"
-readonly FAOXIMA_REPO="$SENXIFY_REPO"
-readonly FAOXIMA_GITHUB="https://github.com/${SENXIFY_REPO}"
-readonly FAOXIMA_TELEGRAM="https://t.me/yusefsensei"
+readonly SENXIFY_GITHUB="https://github.com/${SENXIFY_REPO}"
+readonly SENXIFY_TELEGRAM="https://t.me/yusefsensei"
 
 readonly DEFAULT_PROJECT_DIR="/opt/senxify"
 readonly DEFAULT_URL_PATH="senxify"
@@ -24,10 +22,8 @@ else
     _script_dir=""
 fi
 readonly STAGING_SOURCE_DIR="$_script_dir"
-if [ -n "$_script_dir" ] && { [ "$_script_dir" = "$DEFAULT_PROJECT_DIR" ] || [ "$_script_dir" = "/opt/faoxima" ]; } && { [ -f "${_script_dir}/docker-compose.yml" ] || [ -f "${_script_dir}/config.php" ]; }; then
+if [ -n "$_script_dir" ] && [ "$_script_dir" = "$DEFAULT_PROJECT_DIR" ] && { [ -f "${_script_dir}/docker-compose.yml" ] || [ -f "${_script_dir}/config.php" ]; }; then
     readonly PROJECT_DIR="$_script_dir"
-elif [ ! -f "${DEFAULT_PROJECT_DIR}/.env" ] && [ -f "/opt/faoxima/.env" ] && [ -f "/opt/faoxima/docker-compose.yml" ]; then
-    readonly PROJECT_DIR="/opt/faoxima"
 else
     readonly PROJECT_DIR="$DEFAULT_PROJECT_DIR"
 fi
@@ -43,8 +39,8 @@ readonly TMP_UPDATE="/tmp/senxify_update"
 readonly CACHE_DIR="/tmp/senxify_menu_cache"
 readonly DEFAULT_DB_NAME="senxify"
 readonly INSTALL_SCRIPT_PATH="${PROJECT_DIR}/install.sh"
-readonly INSTALL_SCRIPT_LINK="/usr/local/bin/senxify"
 readonly SENXIFY_SCRIPT_LINK="/usr/local/bin/senxify"
+readonly INSTALL_SCRIPT_LINK="$SENXIFY_SCRIPT_LINK"
 readonly NGINX_CONF_DIR="${PROJECT_DIR}/nginx/conf.d"
 readonly NGINX_TEMPLATE="${PROJECT_DIR}/docker/nginx/nginx.conf.template"
 readonly BOT_NGINX_TEMPLATE="${PROJECT_DIR}/docker/nginx/bot.conf.template"
@@ -401,15 +397,15 @@ log_warn()   { log_message "WARN"   "$@"; }
 log_error()  { log_message "ERROR"  "$@"; }
 
 init_logging
-log_info "SenXify installer ${FAOXIMA_VERSION} initialized (PID $$)"
+log_info "SenXify installer ${SENXIFY_VERSION} initialized (PID $$)"
 
 get_installed_version() {
     local installed_version
-    installed_version=$(env_get FAOXIMA_INSTALLED_VERSION 2>/dev/null)
+    installed_version=$(env_get SENXIFY_INSTALLED_VERSION 2>/dev/null)
     if [ -z "$installed_version" ] && [ -f "${PROJECT_DIR}/version" ]; then
         installed_version=$(tr -d '[:space:]' < "${PROJECT_DIR}/version")
     fi
-    [ -n "$installed_version" ] && printf '%s' "$installed_version" || printf '%s' "$FAOXIMA_VERSION"
+    [ -n "$installed_version" ] && printf '%s' "$installed_version" || printf '%s' "$SENXIFY_VERSION"
 }
 
 resolve_source_version() {
@@ -425,7 +421,7 @@ resolve_source_version() {
     elif [ -f "${code_dir}/version" ]; then
         resolved=$(tr -d '[:space:]' < "${code_dir}/version")
     fi
-    [[ -z "$resolved" || "$resolved" == "unknown" ]] && resolved="$FAOXIMA_VERSION"
+    [[ -z "$resolved" || "$resolved" == "unknown" ]] && resolved="$SENXIFY_VERSION"
     printf '%s' "$resolved"
 }
 
@@ -463,15 +459,9 @@ write_source_version_marker() {
 }
 
 read_source_version_marker() {
-    local code_dir="$1" version="" marker=""
-    if [ -f "${code_dir}/.senxify-version" ]; then
-        marker="${code_dir}/.senxify-version"
-    elif [ -f "${code_dir}/.faoxima-version" ]; then
-        marker="${code_dir}/.faoxima-version"
-    else
-        return 1
-    fi
-    version=$(head -n 1 "$marker" 2>/dev/null | tr -d '[:space:]')
+    local code_dir="$1" version=""
+    [ -f "${code_dir}/.senxify-version" ] || return 1
+    version=$(head -n 1 "${code_dir}/.senxify-version" 2>/dev/null | tr -d '[:space:]')
     normalize_version_value "$version"
 }
 
@@ -494,8 +484,8 @@ show_animated_logo() {
     ui_box_blank "$C_MAGENTA" "$width"
     ui_box_line "$C_MAGENTA" "$width" "${C_CYAN}Installed${C_RESET} : ${C_GREEN}${installed_version}${C_RESET}"
     [ -n "$latest_line" ] && ui_box_line "$C_MAGENTA" "$width" "$latest_line"
-    ui_box_line "$C_MAGENTA" "$width" "${C_CYAN}GitHub${C_RESET}    : ${C_WHITE}${FAOXIMA_GITHUB}${C_RESET}"
-    ui_box_line "$C_MAGENTA" "$width" "${C_CYAN}Telegram${C_RESET}  : ${C_WHITE}${FAOXIMA_TELEGRAM}${C_RESET}"
+    ui_box_line "$C_MAGENTA" "$width" "${C_CYAN}GitHub${C_RESET}    : ${C_WHITE}${SENXIFY_GITHUB}${C_RESET}"
+    ui_box_line "$C_MAGENTA" "$width" "${C_CYAN}Telegram${C_RESET}  : ${C_WHITE}${SENXIFY_TELEGRAM}${C_RESET}"
     ui_box_bottom "$C_MAGENTA" "$width"
     printf '\n'
 }
@@ -1698,8 +1688,8 @@ verify_runtime_permissions() {
 
 prompt_version_selection() {
     local tags=() prereleases=() release_json latest_tag current_tag line
-    release_json=$(curl -fsSL "https://api.github.com/repos/${FAOXIMA_REPO}/releases?per_page=100" 2>/dev/null)
-    latest_tag=$(curl -fsSL "https://api.github.com/repos/${FAOXIMA_REPO}/releases/latest" 2>/dev/null \
+    release_json=$(curl -fsSL "https://api.github.com/repos/${SENXIFY_REPO}/releases?per_page=100" 2>/dev/null)
+    latest_tag=$(curl -fsSL "https://api.github.com/repos/${SENXIFY_REPO}/releases/latest" 2>/dev/null \
         | grep -m1 '"tag_name"' | cut -d'"' -f4)
 
     while IFS= read -r line; do
@@ -1787,13 +1777,13 @@ prompt_version_selection() {
 resolve_zip_url() {
     local arg1="$1" arg2="$2" zip_url
     if [[ "$arg1" == "-v" && "$arg2" == "beta" ]] || [[ "$arg1" == "-beta" ]] || [[ "$arg1" == "--beta" ]] || [[ "$arg1" == "-" && "$arg2" == "beta" ]]; then
-        zip_url="${FAOXIMA_GITHUB}/archive/refs/heads/main.zip"
+        zip_url="${SENXIFY_GITHUB}/archive/refs/heads/main.zip"
     elif [[ "$arg1" == "-v" && -n "$arg2" ]]; then
-        zip_url="${FAOXIMA_GITHUB}/archive/refs/tags/${arg2}.zip"
+        zip_url="${SENXIFY_GITHUB}/archive/refs/tags/${arg2}.zip"
     else
         zip_url=$(curl -fsSL --max-time 8 "https://api.github.com/repos/${SENXIFY_REPO}/releases/latest" 2>/dev/null | grep -m1 '"zipball_url"' | cut -d '"' -f 4)
         if [[ -z "$zip_url" || "$zip_url" != *"${SENXIFY_REPO}"* ]]; then
-            zip_url="${FAOXIMA_GITHUB}/archive/refs/heads/main.zip"
+            zip_url="${SENXIFY_GITHUB}/archive/refs/heads/main.zip"
         fi
     fi
     printf '%s' "$zip_url"
@@ -2007,9 +1997,9 @@ install_bot() {
     env_set "PGID" "33"
     env_set "BOTS_DIR" "$BOTS_DIR"
     env_set "INSTALL_SOURCE" "$install_source"
-    env_set "FAOXIMA_INSTALLED_VERSION" "$(resolve_source_version "$install_source" "$version_arg1" "$version_arg2" "$PROJECT_DIR")"
-    env_set "FAOXIMA_SOURCE_VERSION" "$(resolve_source_version "$install_source" "$version_arg1" "$version_arg2" "$PROJECT_DIR")"
-    env_set "FAOXIMA_UPDATE_STATE" "complete"
+    env_set "SENXIFY_INSTALLED_VERSION" "$(resolve_source_version "$install_source" "$version_arg1" "$version_arg2" "$PROJECT_DIR")"
+    env_set "SENXIFY_SOURCE_VERSION" "$(resolve_source_version "$install_source" "$version_arg1" "$version_arg2" "$PROJECT_DIR")"
+    env_set "SENXIFY_UPDATE_STATE" "complete"
     [ -z "$(env_get PMA_ENABLED)" ] && env_set "PMA_ENABLED" "0"
     env_set "PMA_DISABLE_MIGRATION_DONE" "1"
     ui_ok "Wrote ${ENV_FILE}"
@@ -2082,7 +2072,7 @@ install_bot() {
 
     ui_action "Registering Telegram webhook..."
     local secret_token
-    secret_token=$(printf '%s' "${YOUR_BOT_TOKEN}_faoxima_webhook_secret" | sha256sum | awk '{print $1}')
+    secret_token=$(printf '%s' "${YOUR_BOT_TOKEN}_senxify_webhook_secret" | sha256sum | awk '{print $1}')
     curl -s -F "url=https://${domainname}/${DEFAULT_URL_PATH}/index.php" \
         -F "secret_token=${secret_token}" \
         "https://api.telegram.org/bot${YOUR_BOT_TOKEN}/setWebhook" || {
@@ -2160,7 +2150,7 @@ install_additional_bot() {
     printf '\n  %s❯%s Bot name — this becomes its URL path (e.g. bot1 -> https://%s/bot1): ' "$C_YELLOW" "$C_RESET" "$domainname"
     read -r botname
     while [[ ! "$botname" =~ ^[a-zA-Z0-9_-]+$ ]] \
-        || [[ "$botname" =~ ^(app|cron|db|nginx|certbot|phpmyadmin|faoxima|senxify)$ ]] \
+        || [[ "$botname" =~ ^(app|cron|db|nginx|certbot|phpmyadmin|senxify)$ ]] \
         || [ -d "${BOTS_DIR}/${botname}" ]; do
         ui_err "Invalid or already-used bot name. Please try again."
         printf '  %s❯%s Bot name: ' "$C_YELLOW" "$C_RESET"
@@ -2261,17 +2251,17 @@ TELEGRAM_BOT_TOKEN=${YOUR_BOT_TOKEN}
 TELEGRAM_ADMIN_ID=${YOUR_CHAT_ID}
 PUID=$(env_get PUID)
 PGID=$(env_get PGID)
-FAOXIMA_INSTALLED_VERSION=$(resolve_source_version "$main_install_source" "$version_arg1" "$version_arg2" "$bot_dir")
-FAOXIMA_SOURCE_VERSION=$(resolve_source_version "$main_install_source" "$version_arg1" "$version_arg2" "$bot_dir")
-FAOXIMA_UPDATE_STATE=complete
+SENXIFY_INSTALLED_VERSION=$(resolve_source_version "$main_install_source" "$version_arg1" "$version_arg2" "$bot_dir")
+SENXIFY_SOURCE_VERSION=$(resolve_source_version "$main_install_source" "$version_arg1" "$version_arg2" "$bot_dir")
+SENXIFY_UPDATE_STATE=complete
 EOF
 
     local initial_bot_version
     initial_bot_version=$(resolve_source_version "$main_install_source" "$version_arg1" "$version_arg2" "$bot_dir")
     initial_bot_version=$(normalize_version_value "$initial_bot_version" 2>/dev/null || printf '%s' "$initial_bot_version")
     write_source_version_marker "$bot_dir" "$initial_bot_version" || { ui_err "Failed to save version metadata for '${botname}'."; return 1; }
-    file_env_set "${bot_dir}/.env" "FAOXIMA_SOURCE_VERSION" "$initial_bot_version" || return 1
-    file_env_set "${bot_dir}/.env" "FAOXIMA_INSTALLED_VERSION" "$initial_bot_version" || return 1
+    file_env_set "${bot_dir}/.env" "SENXIFY_SOURCE_VERSION" "$initial_bot_version" || return 1
+    file_env_set "${bot_dir}/.env" "SENXIFY_INSTALLED_VERSION" "$initial_bot_version" || return 1
 
     cat > "${BOT_COMPOSE_PREFIX}${botname}.yml" <<EOF
 services:
@@ -2341,7 +2331,7 @@ EOF
 
     ui_action "Registering Telegram webhook for '${botname}'..."
     local secret_token
-    secret_token=$(printf '%s' "${YOUR_BOT_TOKEN}_faoxima_webhook_secret" | sha256sum | awk '{print $1}')
+    secret_token=$(printf '%s' "${YOUR_BOT_TOKEN}_senxify_webhook_secret" | sha256sum | awk '{print $1}')
     curl -s -F "url=https://${domainname}/${botname}/index.php" \
         -F "secret_token=${secret_token}" \
         "https://api.telegram.org/bot${YOUR_BOT_TOKEN}/setWebhook" || ui_warn "Failed to set webhook."
@@ -2544,7 +2534,7 @@ detect_legacy_additional_bot_version() {
     tags_file="${cache_dir}/tags"
 
     if [ ! -s "$tags_file" ]; then
-        curl -fsSL --max-time 8 "https://api.github.com/repos/${FAOXIMA_REPO}/releases?per_page=20" 2>/dev/null             | grep '"tag_name"'             | sed -E 's/.*"tag_name"[[:space:]]*:[[:space:]]*"([^"]+)".*/\1/'             | head -20 > "${tags_file}.tmp" 2>/dev/null || true
+        curl -fsSL --max-time 8 "https://api.github.com/repos/${SENXIFY_REPO}/releases?per_page=20" 2>/dev/null             | grep '"tag_name"'             | sed -E 's/.*"tag_name"[[:space:]]*:[[:space:]]*"([^"]+)".*/\1/'             | head -20 > "${tags_file}.tmp" 2>/dev/null || true
         if [ -s "${tags_file}.tmp" ]; then
             mv "${tags_file}.tmp" "$tags_file"
         else
@@ -2563,10 +2553,10 @@ detect_legacy_additional_bot_version() {
         remote_index="${cache_dir}/${tag//\//_}.index.php"
 
         if [ ! -f "$remote_table" ]; then
-            curl -fsSL --max-time 8 "https://raw.githubusercontent.com/${FAOXIMA_REPO}/${tag}/table.php" -o "${remote_table}.tmp" 2>/dev/null                 && mv "${remote_table}.tmp" "$remote_table"                 || rm -f "${remote_table}.tmp"
+            curl -fsSL --max-time 8 "https://raw.githubusercontent.com/${SENXIFY_REPO}/${tag}/table.php" -o "${remote_table}.tmp" 2>/dev/null                 && mv "${remote_table}.tmp" "$remote_table"                 || rm -f "${remote_table}.tmp"
         fi
         if [ ! -f "$remote_index" ]; then
-            curl -fsSL --max-time 8 "https://raw.githubusercontent.com/${FAOXIMA_REPO}/${tag}/index.php" -o "${remote_index}.tmp" 2>/dev/null                 && mv "${remote_index}.tmp" "$remote_index"                 || rm -f "${remote_index}.tmp"
+            curl -fsSL --max-time 8 "https://raw.githubusercontent.com/${SENXIFY_REPO}/${tag}/index.php" -o "${remote_index}.tmp" 2>/dev/null                 && mv "${remote_index}.tmp" "$remote_index"                 || rm -f "${remote_index}.tmp"
         fi
 
         [ -f "$remote_table" ] || continue
@@ -2589,15 +2579,15 @@ get_additional_bot_version() {
     local version="" recovered="0" current_installed=""
     version=$(read_source_version_marker "$bot_dir" 2>/dev/null || true)
     if [ -z "$version" ] && [ -f "${bot_dir}/.env" ]; then
-        version=$(file_env_get "${bot_dir}/.env" "FAOXIMA_SOURCE_VERSION" 2>/dev/null)
-        [ -z "$version" ] && version=$(file_env_get "${bot_dir}/.env" "FAOXIMA_INSTALLED_VERSION" 2>/dev/null)
+        version=$(file_env_get "${bot_dir}/.env" "SENXIFY_SOURCE_VERSION" 2>/dev/null)
+        [ -z "$version" ] && version=$(file_env_get "${bot_dir}/.env" "SENXIFY_INSTALLED_VERSION" 2>/dev/null)
     fi
     if [ -z "$version" ] && [ -f "${bot_dir}/version" ]; then
         version=$(tr -d '[:space:]' < "${bot_dir}/version")
         [ -n "$version" ] && recovered="1"
     fi
     if [ -z "$version" ] && [ -f "${bot_dir}/install.sh" ]; then
-        version=$(awk -F'"' '/^[[:space:]]*readonly[[:space:]]+FAOXIMA_VERSION="/{print $2; exit}' "${bot_dir}/install.sh" | tr -d '[:space:]')
+        version=$(awk -F'"' '/^[[:space:]]*readonly[[:space:]]+SENXIFY_VERSION="/{print $2; exit}' "${bot_dir}/install.sh" | tr -d '[:space:]')
         [ -n "$version" ] && recovered="1"
     fi
     if [ -z "$version" ]; then
@@ -2614,10 +2604,10 @@ get_additional_bot_version() {
             write_source_version_marker "$bot_dir" "$version" >/dev/null 2>&1 || true
         fi
         if [ -f "${bot_dir}/.env" ]; then
-            file_env_set "${bot_dir}/.env" "FAOXIMA_SOURCE_VERSION" "$version" >/dev/null 2>&1 || true
-            current_installed=$(file_env_get "${bot_dir}/.env" "FAOXIMA_INSTALLED_VERSION" 2>/dev/null)
+            file_env_set "${bot_dir}/.env" "SENXIFY_SOURCE_VERSION" "$version" >/dev/null 2>&1 || true
+            current_installed=$(file_env_get "${bot_dir}/.env" "SENXIFY_INSTALLED_VERSION" 2>/dev/null)
             if [ -z "$current_installed" ] && [ "$recovered" = "1" ]; then
-                file_env_set "${bot_dir}/.env" "FAOXIMA_INSTALLED_VERSION" "$version" >/dev/null 2>&1 || true
+                file_env_set "${bot_dir}/.env" "SENXIFY_INSTALLED_VERSION" "$version" >/dev/null 2>&1 || true
             fi
         fi
         printf '%s' "$version"
@@ -3085,12 +3075,12 @@ update_bot_source() {
         ui_err "Failed to save the source version marker for '${label}'."
         return 1
     }
-    file_env_set "$env_path" "FAOXIMA_SOURCE_VERSION" "$source_version" || {
+    file_env_set "$env_path" "SENXIFY_SOURCE_VERSION" "$source_version" || {
         rm -rf "$work_dir" "$temp_config" "$temp_env"
         ui_err "Failed to save the source version for '${label}'."
         return 1
     }
-    file_env_set "$env_path" "FAOXIMA_UPDATE_STATE" "pending" || {
+    file_env_set "$env_path" "SENXIFY_UPDATE_STATE" "pending" || {
         rm -rf "$work_dir" "$temp_config" "$temp_env"
         ui_err "Failed to save the update state for '${label}'."
         return 1
@@ -3136,15 +3126,15 @@ update_bot_source() {
         ui_err "Failed to save the source version marker for '${label}'."
         return 1
     }
-    file_env_set "${code_dir}/.env" "FAOXIMA_SOURCE_VERSION" "$installed_version" || {
+    file_env_set "${code_dir}/.env" "SENXIFY_SOURCE_VERSION" "$installed_version" || {
         ui_err "Failed to save the source version for '${label}'."
         return 1
     }
-    file_env_set "${code_dir}/.env" "FAOXIMA_INSTALLED_VERSION" "$installed_version" || {
+    file_env_set "${code_dir}/.env" "SENXIFY_INSTALLED_VERSION" "$installed_version" || {
         ui_err "Failed to save the installed version for '${label}'."
         return 1
     }
-    file_env_set "${code_dir}/.env" "FAOXIMA_UPDATE_STATE" "complete" || {
+    file_env_set "${code_dir}/.env" "SENXIFY_UPDATE_STATE" "complete" || {
         ui_err "Failed to save the update state for '${label}'."
         return 1
     }
@@ -3864,9 +3854,9 @@ ensure_bot_pool_mount() {
     local mount="${PROJECT_DIR}/docker/php/pool.d/www.conf:/usr/local/etc/php-fpm.d/zz-pool.conf:ro"
     [ -f "$file" ] || return 1
     grep -qF "docker/php/pool.d/www.conf:/usr/local/etc/php-fpm.d/" "$file" && return 0
-    grep -qE '^      - .+:/var/www/(senxify|faoxima)$' "$file" || return 1
+    grep -qE '^      - .+:/var/www/senxify$' "$file" || return 1
     local tmp="${file}.tmp.$$"
-    awk -v m="$mount" '{ print } !done && /^      - .+:\/var\/www\/(senxify|faoxima)$/ { print "      - " m; done = 1 }' "$file" > "$tmp" \
+    awk -v m="$mount" '{ print } !done && /^      - .+:\/var\/www\/senxify$/ { print "      - " m; done = 1 }' "$file" > "$tmp" \
         && mv -f "$tmp" "$file" || { rm -f "$tmp"; return 1; }
     grep -qF "$mount" "$file"
 }
@@ -4138,7 +4128,6 @@ optimize_database() {
     user_count=$(count_db_users_total)
 
     local ini="${PROJECT_DIR}/docker/php/conf.d/senxify.ini"
-    [ ! -f "$ini" ] && [ -f "${PROJECT_DIR}/docker/php/conf.d/faoxima.ini" ] && ini="${PROJECT_DIR}/docker/php/conf.d/faoxima.ini"
     local pool_file="${PROJECT_DIR}/docker/php/pool.d/www.conf"
     local mysql_cnf="${PROJECT_DIR}/docker/mysql/conf.d/senxify.cnf"
     local redis_conf="${PROJECT_DIR}/docker/redis/redis.conf"
@@ -4361,7 +4350,7 @@ optimize_database() {
 
     if [ -n "$mem_mb" ] && [ "$current_mem_limit" != "${mem_mb}M" ]; then
         ui_action "Setting PHP memory_limit to ${mem_mb}M in docker/php/conf.d/senxify.ini..."
-        if faoxima_set_ini "memory_limit" "${mem_mb}M" "$ini"; then
+        if senxify_set_ini "memory_limit" "${mem_mb}M" "$ini"; then
             ini_changed=1
         else
             ui_err "Failed to update memory_limit in ${ini}."
@@ -4651,7 +4640,7 @@ change_domain() {
     fi
     webhook_url="https://${new_domain}/${main_url_path}/index.php"
     local secret_token
-    secret_token=$(printf '%s' "${bot_token}_faoxima_webhook_secret" | sha256sum | awk '{print $1}')
+    secret_token=$(printf '%s' "${bot_token}_senxify_webhook_secret" | sha256sum | awk '{print $1}')
     webhook_response=$(curl -s -X POST "https://api.telegram.org/bot${bot_token}/setWebhook" -F "url=${webhook_url}" -F "secret_token=${secret_token}")
     if echo "$webhook_response" | grep -q '"ok":true'; then
         log_info "Telegram webhook updated successfully for ${new_domain}."
@@ -4690,7 +4679,7 @@ change_domain() {
                 bot_token_extra=$(grep -E '^TELEGRAM_BOT_TOKEN=' "${d}.env" | tail -1 | cut -d'=' -f2-)
                 bot_webhook_url="https://${new_domain}/${name}/index.php"
                 if [ -n "$bot_token_extra" ]; then
-                    bot_secret_token=$(printf '%s' "${bot_token_extra}_faoxima_webhook_secret" | sha256sum | awk '{print $1}')
+                    bot_secret_token=$(printf '%s' "${bot_token_extra}_senxify_webhook_secret" | sha256sum | awk '{print $1}')
                     bot_webhook_response=$(curl -s -F "url=${bot_webhook_url}" -F "secret_token=${bot_secret_token}" "https://api.telegram.org/bot${bot_token_extra}/setWebhook")
                     if ! echo "$bot_webhook_response" | grep -q '"ok":true'; then
                         ui_warn "Failed to update webhook for additional bot '${name}': ${bot_webhook_response}"
@@ -4900,7 +4889,7 @@ delete_error_logs() {
     done
 }
 
-faoxima_set_ini() {
+senxify_set_ini() {
     local key="$1" val="$2" file="$3"
     if grep -qE "^[[:space:]]*;?[[:space:]]*${key}[[:space:]]*=" "$file"; then
         sed -i -E "s|^[[:space:]]*;?[[:space:]]*${key}[[:space:]]*=.*|${key} = ${val}|" "$file" || return 1
@@ -4922,7 +4911,6 @@ increase_upload_limit() {
         "${C_DIM}Requires rebuilding the app image and recreating phpMyAdmin — brief restart.${C_RESET}"
 
     local ini="${PROJECT_DIR}/docker/php/conf.d/senxify.ini"
-    [ ! -f "$ini" ] && [ -f "${PROJECT_DIR}/docker/php/conf.d/faoxima.ini" ] && ini="${PROJECT_DIR}/docker/php/conf.d/faoxima.ini"
     local current_bot_limit="unknown"
     [ -f "$ini" ] && current_bot_limit=$(read_ini_value "upload_max_filesize" "$ini")
     local current_pma_limit
@@ -4948,11 +4936,11 @@ increase_upload_limit() {
         return 1
     fi
     cp "$ini" "${ini}.bak" 2>/dev/null || true
-    if ! faoxima_set_ini "upload_max_filesize" "${size_mb}M" "$ini" \
-        || ! faoxima_set_ini "post_max_size"       "${post_mb}M" "$ini" \
-        || ! faoxima_set_ini "memory_limit"        "${mem_mb}M"  "$ini" \
-        || ! faoxima_set_ini "max_execution_time"  "600"         "$ini" \
-        || ! faoxima_set_ini "max_input_time"      "600"         "$ini"; then
+    if ! senxify_set_ini "upload_max_filesize" "${size_mb}M" "$ini" \
+        || ! senxify_set_ini "post_max_size"       "${post_mb}M" "$ini" \
+        || ! senxify_set_ini "memory_limit"        "${mem_mb}M"  "$ini" \
+        || ! senxify_set_ini "max_execution_time"  "600"         "$ini" \
+        || ! senxify_set_ini "max_input_time"      "600"         "$ini"; then
         ui_err "Failed to update one or more settings in ${ini}."
         return 1
     fi
@@ -5321,7 +5309,7 @@ pma_run_update_migration() {
 pma_finish_pending_migration() {
     [ -f "$ENV_FILE" ] && [ -f "$COMPOSE_FILE" ] || return 0
     [ "$(env_get PMA_DISABLE_MIGRATION_DONE 2>/dev/null)" = "1" ] && return 0
-    [ "$(env_get FAOXIMA_UPDATE_STATE 2>/dev/null)" = "complete" ] || return 0
+    [ "$(env_get SENXIFY_UPDATE_STATE 2>/dev/null)" = "complete" ] || return 0
     pma_compose_has_profile || return 0
     pma_run_update_migration || true
     printf '\n  %s❯%s Press Enter to continue... ' "$C_YELLOW" "$C_RESET"; read -r

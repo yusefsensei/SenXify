@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Wallet\Transfers;
+namespace SenXify\Wallet\Transfers;
 
 use PDO;
 use Throwable;
@@ -71,9 +71,9 @@ final class Transfers
             self::writeLedger($pdo, $hasKey, $senderId, $recipientId, $amount, $operationId, $senderAfter, $recipientAfter);
             $pdo->commit();
             try {
-                if (method_exists(\Faoxima\Core\Database\SelectCache::class, 'clearSelectCacheRow')) {
-                    \Faoxima\Core\Database\SelectCache::clearSelectCacheRow('user', 'id', $senderId);
-                    \Faoxima\Core\Database\SelectCache::clearSelectCacheRow('user', 'id', $recipientId);
+                if (method_exists(\SenXify\Core\Database\SelectCache::class, 'clearSelectCacheRow')) {
+                    \SenXify\Core\Database\SelectCache::clearSelectCacheRow('user', 'id', $senderId);
+                    \SenXify\Core\Database\SelectCache::clearSelectCacheRow('user', 'id', $recipientId);
                 }
             } catch (Throwable $cacheError) {
                 error_log('Wallet transfer cache refresh failed: ' . $operationId);

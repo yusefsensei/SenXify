@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Payments\Gateways\Tronado;
+namespace SenXify\Payments\Gateways\Tronado;
 
 final class DisputeCallbacks
 {

@@ -4,13 +4,13 @@ require_once __DIR__ . '/../src/bootstrap.php';
 $adminWebPage = 'textbot.php';
 
 // legacy runtime bootstrap (global scope): session settings, config.php, ad_boot.php and library loads
-if (!defined('FAOXIMA_SKIP_BOTAPI_ROUTER')) {
-    define('FAOXIMA_SKIP_BOTAPI_ROUTER', true);
+if (!defined('SENXIFY_SKIP_BOTAPI_ROUTER')) {
+    define('SENXIFY_SKIP_BOTAPI_ROUTER', true);
 }
 
 
-if (!defined('FAOXIMA_SKIP_BOTAPI_ROUTER')) {
-    define('FAOXIMA_SKIP_BOTAPI_ROUTER', true);
+if (!defined('SENXIFY_SKIP_BOTAPI_ROUTER')) {
+    define('SENXIFY_SKIP_BOTAPI_ROUTER', true);
 }
 ini_set('session.cookie_samesite', 'Lax');
 ini_set('session.cookie_httponly', '1');
@@ -22,7 +22,7 @@ require_once __DIR__ . '/../config.php';
 if (!@include_once __DIR__ . '/lib/ad_boot.php') { http_response_code(503); header('Retry-After: 3600'); exit; }
 require_once __DIR__ . '/lib/csrf.php';
 
-if (\Faoxima\Admin\Web\Pages\TextbotRequest::handle(
+if (\SenXify\Admin\Web\Pages\TextbotRequest::handle(
         action: $action,
         addedKey: $addedKey,
         categories: $categories,
@@ -887,7 +887,7 @@ unset($adminWebPage);
             <div class="page-head">
                 <div>
                     <div class="page-head__title">
-                        <?php echo \Faoxima\Admin\Web\Support\Icons::icon('text', 'svg-icon svg-lg'); ?>
+                        <?php echo \SenXify\Admin\Web\Support\Icons::icon('text', 'svg-icon svg-lg'); ?>
                         ویرایش متن‌های ربات
                     </div>
                     <div class="page-head__sub">تمام برچسب‌های نمایشی و پیام‌های ربات در یک‌جا</div>
@@ -896,7 +896,7 @@ unset($adminWebPage);
 
             <?php if ($savedNum > 0): ?>
                 <div class="alert alert-success">
-                    <?php echo \Faoxima\Admin\Web\Support\Icons::icon('circle-check', 'svg-icon'); ?>
+                    <?php echo \SenXify\Admin\Web\Support\Icons::icon('circle-check', 'svg-icon'); ?>
                     <span><?php echo $savedNum; ?> متن به‌روزرسانی شد.</span>
                 </div>
             <?php elseif ($savedNum === 0): ?>
@@ -916,9 +916,9 @@ unset($adminWebPage);
             <?php endif; ?>
             <?php if (!empty($edgeRejectedKeys)): ?>
                 <div class="alert alert-danger">
-                    <?php echo \Faoxima\Admin\Web\Support\Icons::icon('circle-exclamation', 'svg-icon'); ?>
+                    <?php echo \SenXify\Admin\Web\Support\Icons::icon('circle-exclamation', 'svg-icon'); ?>
                     <span>
-                        <?php echo htmlspecialchars(\Faoxima\Admin\Web\Support\TextbotEdge::fx_textbot_edge_error_message(), ENT_QUOTES, 'UTF-8'); ?>
+                        <?php echo htmlspecialchars(\SenXify\Admin\Web\Support\TextbotEdge::fx_textbot_edge_error_message(), ENT_QUOTES, 'UTF-8'); ?>
                         ذخیره نشد:
                         <?php foreach ($edgeRejectedKeys as $rk): ?>
                             <code><?php echo htmlspecialchars($rk, ENT_QUOTES, 'UTF-8'); ?></code>
@@ -928,7 +928,7 @@ unset($adminWebPage);
             <?php endif; ?>
             <?php if (!empty($richRejectedKeys)): ?>
                 <div class="alert alert-danger">
-                    <?php echo \Faoxima\Admin\Web\Support\Icons::icon('circle-exclamation', 'svg-icon'); ?>
+                    <?php echo \SenXify\Admin\Web\Support\Icons::icon('circle-exclamation', 'svg-icon'); ?>
                     <span>
                         متن‌های زیر ذخیره نشدند و نسخهٔ قبلی آن‌ها حفظ شد:
                         <?php foreach ($richRejectedKeys as $rk): ?>
@@ -940,7 +940,7 @@ unset($adminWebPage);
             <?php endif; ?>
             <?php foreach ($tonpayTemplateFlash as $tplKey => $tplIssue): ?>
                 <div class="alert alert-danger">
-                    <?php echo \Faoxima\Admin\Web\Support\Icons::icon('circle-exclamation', 'svg-icon'); ?>
+                    <?php echo \SenXify\Admin\Web\Support\Icons::icon('circle-exclamation', 'svg-icon'); ?>
                     <span><code><?php echo htmlspecialchars((string)$tplKey, ENT_QUOTES, 'UTF-8'); ?></code> ذخیره نشد: <?php echo htmlspecialchars((string)$tplIssue, ENT_QUOTES, 'UTF-8'); ?></span>
                 </div>
             <?php endforeach; ?>
@@ -962,21 +962,21 @@ unset($adminWebPage);
             </div>
 
             <form method="POST" action="textbot.php" id="textForm" autocomplete="off">
-                <?php echo \Faoxima\Admin\Web\Support\Csrf::fx_csrf_field(); ?>
+                <?php echo \SenXify\Admin\Web\Support\Csrf::fx_csrf_field(); ?>
                 <input type="hidden" name="_action" value="save">
                 <input type="hidden" name="_text_payload" id="textSavePayload" value="">
 
                 <div class="cat-select" id="catSelect">
                     <button type="button" class="cat-select__box" id="catSelectBox">
-                        <?php echo \Faoxima\Admin\Web\Support\Icons::icon('list', 'svg-icon'); ?>
+                        <?php echo \SenXify\Admin\Web\Support\Icons::icon('list', 'svg-icon'); ?>
                         <span class="cat-select__label" id="catSelectLabel"></span>
-                        <?php echo \Faoxima\Admin\Web\Support\Icons::icon('chevron-down', 'svg-icon cat-select__chevron'); ?>
+                        <?php echo \SenXify\Admin\Web\Support\Icons::icon('chevron-down', 'svg-icon cat-select__chevron'); ?>
                     </button>
                     <div class="cat-select__dd" id="catSelectDd" role="listbox">
                         <?php $rxFirstTab = true; foreach ($orderedGrouped as $tabKey => $items): ?>
                             <button type="button" class="cat-select__item<?php echo $rxFirstTab ? ' active' : ''; ?>" data-tab="tab-<?php echo htmlspecialchars($tabKey, ENT_QUOTES); ?>" role="option">
-                                <?php echo \Faoxima\Admin\Web\Support\Icons::icon(\Faoxima\Admin\Web\Pages\TextbotRequestHelpers::faoxima_tab_icon($tabKey, $categories), 'svg-icon'); ?>
-                                <span><?php echo htmlspecialchars(\Faoxima\Admin\Web\Pages\TextbotRequestHelpers::faoxima_tab_title($tabKey, $categories), ENT_QUOTES, 'UTF-8'); ?></span>
+                                <?php echo \SenXify\Admin\Web\Support\Icons::icon(\SenXify\Admin\Web\Pages\TextbotRequestHelpers::senxify_tab_icon($tabKey, $categories), 'svg-icon'); ?>
+                                <span><?php echo htmlspecialchars(\SenXify\Admin\Web\Pages\TextbotRequestHelpers::senxify_tab_title($tabKey, $categories), ENT_QUOTES, 'UTF-8'); ?></span>
                                 <span class="chip"><?php echo count($items); ?></span>
                             </button>
                         <?php $rxFirstTab = false; endforeach; ?>
@@ -986,24 +986,24 @@ unset($adminWebPage);
                 <?php $rxFirstPanel = true; foreach ($orderedGrouped as $tabKey => $items): ?>
                     <div class="text-tabpanel<?php echo $rxFirstPanel ? ' active' : ''; ?>" id="tab-<?php echo htmlspecialchars($tabKey, ENT_QUOTES); ?>">
                         <div class="text-tabpanel__searchhead">
-                            <?php echo \Faoxima\Admin\Web\Support\Icons::icon(\Faoxima\Admin\Web\Pages\TextbotRequestHelpers::faoxima_tab_icon($tabKey, $categories), 'svg-icon'); ?>
-                            <?php echo htmlspecialchars(\Faoxima\Admin\Web\Pages\TextbotRequestHelpers::faoxima_tab_title($tabKey, $categories), ENT_QUOTES, 'UTF-8'); ?>
+                            <?php echo \SenXify\Admin\Web\Support\Icons::icon(\SenXify\Admin\Web\Pages\TextbotRequestHelpers::senxify_tab_icon($tabKey, $categories), 'svg-icon'); ?>
+                            <?php echo htmlspecialchars(\SenXify\Admin\Web\Pages\TextbotRequestHelpers::senxify_tab_title($tabKey, $categories), ENT_QUOTES, 'UTF-8'); ?>
                         </div>
                         <?php foreach ($items as $row):
                             $k = (string)$row['id_text'];
                             $v = (string)$row['text'];
-                            $richEligibility = \Faoxima\Admin\Web\Support\TextbotEdge::fx_textbot_rich_eligibility($k);
-                            $richJson = isset($richStates[$k]) ? \Faoxima\Admin\Web\Support\TextbotEdge::fx_textbot_rich_state_decode_storage((string)$richStates[$k]) : '';
+                            $richEligibility = \SenXify\Admin\Web\Support\TextbotEdge::fx_textbot_rich_eligibility($k);
+                            $richJson = isset($richStates[$k]) ? \SenXify\Admin\Web\Support\TextbotEdge::fx_textbot_rich_state_decode_storage((string)$richStates[$k]) : '';
                         ?>
                             <div class="text-row"
                                  data-search-key="<?php echo htmlspecialchars($k . ($k === 'text_custom_price_summary' ? ' خلاصه قیمت سرویس دلخواه مبلغ کل قیمت هر گیگ افزایش قیمت بر اساس مدت خرید تمدید تحویل' : ''), ENT_QUOTES, 'UTF-8'); ?>"
                                  data-search-text="<?php echo htmlspecialchars($v, ENT_QUOTES, 'UTF-8'); ?>"
-                                 data-search-category="<?php echo htmlspecialchars(\Faoxima\Admin\Web\Pages\TextbotRequestHelpers::faoxima_tab_title($tabKey, $categories), ENT_QUOTES, 'UTF-8'); ?>">
+                                 data-search-category="<?php echo htmlspecialchars(\SenXify\Admin\Web\Pages\TextbotRequestHelpers::senxify_tab_title($tabKey, $categories), ENT_QUOTES, 'UTF-8'); ?>">
                                 <code class="text-key">
                                     <span class="text-key__id"><?php echo htmlspecialchars($k, ENT_QUOTES); ?></span>
-                                    <?php if (\Faoxima\Admin\Web\Pages\TextbotRequestHelpers::faoxima_text_has_placeholder($v)): ?>
+                                    <?php if (\SenXify\Admin\Web\Pages\TextbotRequestHelpers::senxify_text_has_placeholder($v)): ?>
                                         <span class="text-key__badge" title="این متن دارای متغیر جایگزین‌شونده است؛ در ویرایش حذف نکنید">
-                                            <?php echo \Faoxima\Admin\Web\Support\Icons::icon('circle-exclamation', 'svg-icon'); ?> متغیر
+                                            <?php echo \SenXify\Admin\Web\Support\Icons::icon('circle-exclamation', 'svg-icon'); ?> متغیر
                                         </span>
                                     <?php endif; ?>
                                     <?php if ($k === 'text_custom_price_summary'): ?>
@@ -1016,32 +1016,32 @@ unset($adminWebPage);
                                         <span class="text-key__hint">برای تعیین جای خلاصهٔ قیمت، متغیر زیر را در متن یا جدول قرار دهید:</span>
                                         <span class="text-key__hint" dir="ltr">{custom_price_summary}</span>
                                     <?php endif; ?>
-                                    <?php if (\Faoxima\Telegram\Support\MessageTemplates::has($k)): ?>
-                                        <span class="text-key__hint"><?php echo htmlspecialchars(\Faoxima\Telegram\Support\MessageTemplates::label($k), ENT_QUOTES, 'UTF-8'); ?></span>
-                                        <?php $rxMsgVars = array_keys(\Faoxima\Telegram\Support\MessageTemplates::variables($k)); if ($rxMsgVars): ?>
+                                    <?php if (\SenXify\Telegram\Support\MessageTemplates::has($k)): ?>
+                                        <span class="text-key__hint"><?php echo htmlspecialchars(\SenXify\Telegram\Support\MessageTemplates::label($k), ENT_QUOTES, 'UTF-8'); ?></span>
+                                        <?php $rxMsgVars = array_keys(\SenXify\Telegram\Support\MessageTemplates::variables($k)); if ($rxMsgVars): ?>
                                             <span class="text-key__hint" dir="ltr"><?php echo htmlspecialchars(implode(", ", array_map(static function ($n) { return "{" . $n . "}"; }, $rxMsgVars)), ENT_QUOTES, 'UTF-8'); ?></span>
                                         <?php endif; ?>
                                     <?php endif; ?>
                                     <?php if ($k === 'text_start'): ?>
                                         <span class="text-key__hint" dir="ltr"><?php echo '{name}, {first_name}, {last_name}, {username}, {shanase}, {referral_code}, {phone}, {register_date}, {balance}, {order_count}, {payment_count}, {affiliate_count}, {group}, {date_now}, {time_now}, {time}, {version}'; ?></span>
                                     <?php endif; ?>
-                                    <?php if (\Faoxima\Payments\Gateways\Tonpay\Templates::tonpayTemplateIsKnown($k)): ?>
-                                        <span class="text-key__hint" dir="ltr"><?php echo htmlspecialchars(\Faoxima\Payments\Gateways\Tonpay\Templates::tonpayTemplatePlaceholderHint($k) !== '' ? \Faoxima\Payments\Gateways\Tonpay\Templates::tonpayTemplatePlaceholderHint($k) : 'بدون متغیر', ENT_QUOTES, 'UTF-8'); ?></span>
+                                    <?php if (\SenXify\Payments\Gateways\Tonpay\Templates::tonpayTemplateIsKnown($k)): ?>
+                                        <span class="text-key__hint" dir="ltr"><?php echo htmlspecialchars(\SenXify\Payments\Gateways\Tonpay\Templates::tonpayTemplatePlaceholderHint($k) !== '' ? \SenXify\Payments\Gateways\Tonpay\Templates::tonpayTemplatePlaceholderHint($k) : 'بدون متغیر', ENT_QUOTES, 'UTF-8'); ?></span>
                                     <?php endif; ?>
-                                    <?php if (\Faoxima\Admin\Web\Support\TextbotEdge::fx_textbot_is_routing_key($k)): ?>
-                                        <span class="text-key__edge-error" id="edge-err-<?php echo htmlspecialchars($k, ENT_QUOTES); ?>" hidden><?php echo htmlspecialchars(\Faoxima\Admin\Web\Support\TextbotEdge::fx_textbot_edge_error_message(), ENT_QUOTES, 'UTF-8'); ?></span>
+                                    <?php if (\SenXify\Admin\Web\Support\TextbotEdge::fx_textbot_is_routing_key($k)): ?>
+                                        <span class="text-key__edge-error" id="edge-err-<?php echo htmlspecialchars($k, ENT_QUOTES); ?>" hidden><?php echo htmlspecialchars(\SenXify\Admin\Web\Support\TextbotEdge::fx_textbot_edge_error_message(), ENT_QUOTES, 'UTF-8'); ?></span>
                                     <?php endif; ?>
                                 </code>
                                 <textarea id="ta-<?php echo htmlspecialchars($k, ENT_QUOTES); ?>"
                                         class="text-edit-source"
                                         data-key="<?php echo htmlspecialchars($k, ENT_QUOTES); ?>"
                                         data-orig="<?php echo htmlspecialchars($v, ENT_QUOTES, 'UTF-8'); ?>"
-                                        data-ver="<?php echo htmlspecialchars(\Faoxima\Admin\Web\Support\TextbotSavePlanner::versionToken($v, isset($richStates[$k]) ? (string)$richStates[$k] : null), ENT_QUOTES, 'UTF-8'); ?>"
+                                        data-ver="<?php echo htmlspecialchars(\SenXify\Admin\Web\Support\TextbotSavePlanner::versionToken($v, isset($richStates[$k]) ? (string)$richStates[$k] : null), ENT_QUOTES, 'UTF-8'); ?>"
                                         data-rich-allowed="<?php echo $richEligibility['allowed'] ? '1' : '0'; ?>"
                                         data-rich-tables="<?php echo $richEligibility['tables'] ? '1' : '0'; ?>"
                                         data-rich-kind="<?php echo htmlspecialchars($richEligibility['kind'], ENT_QUOTES, 'UTF-8'); ?>"
                                         data-rich-reason="<?php echo htmlspecialchars($richEligibility['reason'], ENT_QUOTES, 'UTF-8'); ?>"
-                                        data-vars="<?php echo htmlspecialchars(json_encode(\Faoxima\Telegram\Support\MessageTemplates::variables($k), JSON_UNESCAPED_UNICODE | JSON_FORCE_OBJECT), ENT_QUOTES, 'UTF-8'); ?>"
+                                        data-vars="<?php echo htmlspecialchars(json_encode(\SenXify\Telegram\Support\MessageTemplates::variables($k), JSON_UNESCAPED_UNICODE | JSON_FORCE_OBJECT), ENT_QUOTES, 'UTF-8'); ?>"
                                         rows="1" readonly autocomplete="off" onfocus="openTextEditor(this.dataset.key)" onclick="openTextEditor(this.dataset.key)">
 <?php echo htmlspecialchars($v, ENT_QUOTES, 'UTF-8'); ?></textarea>
                                 <input type="hidden" id="rich-<?php echo htmlspecialchars($k, ENT_QUOTES); ?>" data-rich-key="<?php echo htmlspecialchars($k, ENT_QUOTES); ?>" data-orig="<?php echo htmlspecialchars($richJson, ENT_QUOTES, 'UTF-8'); ?>" value="<?php echo htmlspecialchars($richJson, ENT_QUOTES, 'UTF-8'); ?>">
@@ -1049,7 +1049,7 @@ unset($adminWebPage);
                                     <button type="button" class="btn btn-sm btn-soft-danger text-row__delete" aria-pressed="false"
                                             onclick='deleteKey(<?php echo json_encode($k, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_QUOT); ?>)'
                                             title="حذف این کلید">
-                                        <?php echo \Faoxima\Admin\Web\Support\Icons::icon('trash', 'svg-icon'); ?>
+                                        <?php echo \SenXify\Admin\Web\Support\Icons::icon('trash', 'svg-icon'); ?>
                                     </button>
                                 </div>
                             </div>
@@ -1185,7 +1185,7 @@ unset($adminWebPage);
             <button type="button" class="modal-close" onclick="closeModal('modal-add-text')">&times;</button>
         </div>
         <form method="POST" action="textbot.php">
-            <?php echo \Faoxima\Admin\Web\Support\Csrf::fx_csrf_field(); ?>
+            <?php echo \SenXify\Admin\Web\Support\Csrf::fx_csrf_field(); ?>
             <input type="hidden" name="_action" value="add">
             <div class="form-group">
                 <label class="form-label">کلید (انگلیسی، بدون فاصله)</label>
@@ -1232,7 +1232,7 @@ unset($adminWebPage);
         <div class="form-group">
             <div class="edit-vars" id="editVars" hidden></div>
             <textarea id="editTextArea" class="form-control" rows="10"></textarea>
-            <div class="edit-edge-error" id="editEdgeError" hidden><?php echo htmlspecialchars(\Faoxima\Admin\Web\Support\TextbotEdge::fx_textbot_edge_error_message(), ENT_QUOTES, 'UTF-8'); ?></div>
+            <div class="edit-edge-error" id="editEdgeError" hidden><?php echo htmlspecialchars(\SenXify\Admin\Web\Support\TextbotEdge::fx_textbot_edge_error_message(), ENT_QUOTES, 'UTF-8'); ?></div>
         </div>
         <div class="edit-rich-note" id="editRichNote" hidden></div>
         <div class="modal-foot">
@@ -1298,7 +1298,7 @@ unset($adminWebPage);
 
 
 <form method="POST" action="textbot.php" id="deleteForm" style="display:none;">
-    <?php echo \Faoxima\Admin\Web\Support\Csrf::fx_csrf_field(); ?>
+    <?php echo \SenXify\Admin\Web\Support\Csrf::fx_csrf_field(); ?>
     <input type="hidden" name="_action" value="delete">
     <input type="hidden" name="key" id="deleteKey">
 </form>
@@ -1332,7 +1332,7 @@ function deleteKey(k) {
     if (area) area.dispatchEvent(new Event('input', { bubbles: true }));
 }
 
-var TEXT_EDGE = <?php echo \Faoxima\Admin\Web\Support\TextbotEdge::fx_textbot_edge_js_config(); ?>;
+var TEXT_EDGE = <?php echo \SenXify\Admin\Web\Support\TextbotEdge::fx_textbot_edge_js_config(); ?>;
 var TEXT_EDGE_LEAD = null;
 var TEXT_EDGE_TRAIL = null;
 try {

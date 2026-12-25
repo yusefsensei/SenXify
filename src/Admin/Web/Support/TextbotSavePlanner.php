@@ -1,8 +1,8 @@
 <?php
 
-namespace Faoxima\Admin\Web\Support;
+namespace SenXify\Admin\Web\Support;
 
-use Faoxima\Core\Database\TextbotTemporary;
+use SenXify\Core\Database\TextbotTemporary;
 use PDO;
 use Throwable;
 
@@ -114,7 +114,7 @@ final class TextbotSavePlanner
                 $result['unchanged'][] = $key;
                 continue;
             }
-            $tonpayIssue = \Faoxima\Payments\Gateways\Tonpay\Templates::tonpayTemplateValidate($key, $val);
+            $tonpayIssue = \SenXify\Payments\Gateways\Tonpay\Templates::tonpayTemplateValidate($key, $val);
             if ($tonpayIssue !== '') {
                 $result['tonpayErrors'][$key] = $tonpayIssue;
                 continue;

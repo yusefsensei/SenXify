@@ -4,8 +4,8 @@ require_once __DIR__ . '/../src/bootstrap.php';
 $adminWebPage = 'miscsettings.php';
 
 // legacy runtime bootstrap (global scope): session settings, config.php, ad_boot.php and library loads
-if (!defined('FAOXIMA_SKIP_BOTAPI_ROUTER')) {
-    define('FAOXIMA_SKIP_BOTAPI_ROUTER', true);
+if (!defined('SENXIFY_SKIP_BOTAPI_ROUTER')) {
+    define('SENXIFY_SKIP_BOTAPI_ROUTER', true);
 }
 
 ini_set('session.cookie_samesite', 'Lax');
@@ -14,7 +14,7 @@ session_start();
 require_once __DIR__ . '/../config.php';
 if (!@include_once __DIR__ . '/lib/ad_boot.php') { http_response_code(503); header('Retry-After: 3600'); exit; }
 
-if (\Faoxima\Admin\Web\Pages\MiscsettingsRequest::handle(
+if (\SenXify\Admin\Web\Pages\MiscsettingsRequest::handle(
         fieldHints: $fieldHints,
         fields: $fields,
         key: $key,
@@ -56,7 +56,7 @@ unset($adminWebPage);
             <div class="page-head">
                 <div>
                     <div class="page-head__title">
-                        <?php echo \Faoxima\Admin\Web\Support\Icons::icon('sliders', 'svg-icon svg-lg'); ?>
+                        <?php echo \SenXify\Admin\Web\Support\Icons::icon('sliders', 'svg-icon svg-lg'); ?>
                         تنظیمات متفرقه
                     </div>
                     <div class="page-head__sub">تنظیم رفتار گزارش رسید و تحویل لینک سرویس</div>
@@ -64,7 +64,7 @@ unset($adminWebPage);
             </div>
             <?php if (isset($_GET['saved'])): ?>
                 <div class="alert alert-success">
-                    <?php echo \Faoxima\Admin\Web\Support\Icons::icon('circle-check', 'svg-icon'); ?>
+                    <?php echo \SenXify\Admin\Web\Support\Icons::icon('circle-check', 'svg-icon'); ?>
                     <span>تنظیمات با موفقیت ذخیره شد.</span>
                 </div>
             <?php endif; ?>
@@ -74,7 +74,7 @@ unset($adminWebPage);
                     <div class="card misc-settings-card">
                         <div class="card__head">
                             <div class="card__title">
-                                <?php echo \Faoxima\Admin\Web\Support\Icons::icon('sliders', 'svg-icon svg-md'); ?>
+                                <?php echo \SenXify\Admin\Web\Support\Icons::icon('sliders', 'svg-icon svg-md'); ?>
                                 <span>رفتارهای اختیاری</span>
                             </div>
                         </div>
@@ -86,7 +86,7 @@ unset($adminWebPage);
                                 </label>
                                 <div class="setting-row__control">
                                     <label class="switch">
-                                        <input type="checkbox" role="switch" aria-describedby="hint_<?php echo htmlspecialchars($key, ENT_QUOTES, 'UTF-8'); ?>" id="f_<?php echo htmlspecialchars($key, ENT_QUOTES, 'UTF-8'); ?>" name="f_<?php echo htmlspecialchars($key, ENT_QUOTES, 'UTF-8'); ?>" <?php echo \Faoxima\Admin\Web\Pages\MiscsettingsRequestHelpers::faoxima_misc_enabled($values[$key]) ? 'checked' : ''; ?>>
+                                        <input type="checkbox" role="switch" aria-describedby="hint_<?php echo htmlspecialchars($key, ENT_QUOTES, 'UTF-8'); ?>" id="f_<?php echo htmlspecialchars($key, ENT_QUOTES, 'UTF-8'); ?>" name="f_<?php echo htmlspecialchars($key, ENT_QUOTES, 'UTF-8'); ?>" <?php echo \SenXify\Admin\Web\Pages\MiscsettingsRequestHelpers::senxify_misc_enabled($values[$key]) ? 'checked' : ''; ?>>
                                         <span class="switch__slot"></span>
                                     </label>
                                 </div>
@@ -96,30 +96,30 @@ unset($adminWebPage);
                 </div>
                 <div class="save-bar">
                     <button type="reset" class="btn btn-outline">
-                        <?php echo \Faoxima\Admin\Web\Support\Icons::icon('rotate-left', 'svg-icon svg-sm'); ?>
+                        <?php echo \SenXify\Admin\Web\Support\Icons::icon('rotate-left', 'svg-icon svg-sm'); ?>
                         <span>بازنشانی</span>
                     </button>
                     <button type="submit" class="btn btn-primary">
-                        <?php echo \Faoxima\Admin\Web\Support\Icons::icon('check', 'svg-icon svg-sm'); ?>
+                        <?php echo \SenXify\Admin\Web\Support\Icons::icon('check', 'svg-icon svg-sm'); ?>
                         <span>ذخیره تغییرات</span>
                     </button>
                 </div>
             </form>
             <a class="lv-entry" href="logviewer.php">
-                <span class="lv-entry__icon"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('circle-exclamation', 'svg-icon svg-lg'); ?></span>
+                <span class="lv-entry__icon"><?php echo \SenXify\Admin\Web\Support\Icons::icon('circle-exclamation', 'svg-icon svg-lg'); ?></span>
                 <span class="lv-entry__text">
                     <strong>مشاهده ارور‌ها</strong>
                     <small>بررسی خطاها و لاگ‌های برنامه، جستجو، دانلود و حذف فایل‌های لاگ بدون ورود به هاست</small>
                 </span>
-                <span class="lv-entry__go"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('chevron-left', 'svg-icon svg-md'); ?></span>
+                <span class="lv-entry__go"><?php echo \SenXify\Admin\Web\Support\Icons::icon('chevron-left', 'svg-icon svg-md'); ?></span>
             </a>
             <a class="lv-entry" href="filenaming.php">
-                <span class="lv-entry__icon"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('package', 'svg-icon svg-lg'); ?></span>
+                <span class="lv-entry__icon"><?php echo \SenXify\Admin\Web\Support\Icons::icon('package', 'svg-icon svg-lg'); ?></span>
                 <span class="lv-entry__text">
                     <strong>تنظیمات ارسال فایل توسط ربات</strong>
                     <small>نام فایل و کپشن سفارشی برای کانفیگ‌های ارسالی ربات، به‌تفکیک پنل و کانفیگ</small>
                 </span>
-                <span class="lv-entry__go"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('chevron-left', 'svg-icon svg-md'); ?></span>
+                <span class="lv-entry__go"><?php echo \SenXify\Admin\Web\Support\Icons::icon('chevron-left', 'svg-icon svg-md'); ?></span>
             </a>
         </div>
     </section>

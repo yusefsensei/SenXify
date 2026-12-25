@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Web\Pages;
+namespace SenXify\Admin\Web\Pages;
 
 use PDO;
 
@@ -33,8 +33,8 @@ final class ForappRequestHelpers
 
     public static function fxForappErrorText(string $reason): string
     {
-        if (method_exists(\Faoxima\Admin\Telegram\ReceiptVerificationAdmin::class, 'rx_sbv_error_text')) {
-            return \Faoxima\Admin\Telegram\ReceiptVerificationAdmin::rx_sbv_error_text($reason);
+        if (method_exists(\SenXify\Admin\Telegram\ReceiptVerificationAdmin::class, 'rx_sbv_error_text')) {
+            return \SenXify\Admin\Telegram\ReceiptVerificationAdmin::rx_sbv_error_text($reason);
         }
         return 'عملیات انجام نشد.';
     }
@@ -114,10 +114,10 @@ final class ForappRequestHelpers
     if ($fxAction === 'refresh') {
         $fxFlash = ['type' => 'ok', 'text' => 'فهرست پیشنهادهای پرداخت و واریز بازخوانی شد.'];
     } elseif ($fxAction === 'approve' && $fxPostOrder !== '') {
-        if (!method_exists(\Faoxima\Payments\Receipts\ReceiptRuntime::class, 'rx_sbv_admin_approve')) {
+        if (!method_exists(\SenXify\Payments\Receipts\ReceiptRuntime::class, 'rx_sbv_admin_approve')) {
             $fxFlash = ['type' => 'err', 'text' => 'سامانه پرداخت فوراپ در دسترس نیست.'];
         } else {
-            $res = \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_admin_approve($fxPostOrder, $fxActor, $fxPostReason);
+            $res = \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_admin_approve($fxPostOrder, $fxActor, $fxPostReason);
             $fxFlash = !empty($res['ok'])
                 ? ['type' => 'ok', 'text' => 'پرداخت فوراپ با موفقیت تأیید و تسویه شد.']
                 : ['type' => 'err', 'text' => self::fxForappErrorText((string) ($res['reason'] ?? 'error'))];
@@ -125,10 +125,10 @@ final class ForappRequestHelpers
     } elseif ($fxAction === 'reject' && $fxPostOrder !== '') {
         if ($fxPostReason === '') {
             $fxFlash = ['type' => 'err', 'text' => 'برای رد کردن پرداخت، ثبت دلیل الزامی است.'];
-        } elseif (!method_exists(\Faoxima\Payments\Receipts\ReceiptRuntime::class, 'rx_sbv_admin_reject')) {
+        } elseif (!method_exists(\SenXify\Payments\Receipts\ReceiptRuntime::class, 'rx_sbv_admin_reject')) {
             $fxFlash = ['type' => 'err', 'text' => 'سامانه پرداخت فوراپ در دسترس نیست.'];
         } else {
-            $res = \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_admin_reject($fxPostOrder, $fxActor, $fxPostReason, false, $fxPostDeposit > 0 ? $fxPostDeposit : null);
+            $res = \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_admin_reject($fxPostOrder, $fxActor, $fxPostReason, false, $fxPostDeposit > 0 ? $fxPostDeposit : null);
             if (!empty($res['ok'])) {
                 $fxFlash = ['type' => 'ok', 'text' => !empty($res['already_rejected']) ? 'این پرداخت قبلاً رد شده بود و گزارش تصمیم بازگردانی شد.' : 'پرداخت فوراپ رد شد.'];
             } else {
@@ -141,10 +141,10 @@ final class ForappRequestHelpers
             $fxFlash = ['type' => 'err', 'text' => 'مبلغ دریافتی واردشده معتبر نیست.'];
         } elseif ($fxPostReason === '') {
             $fxFlash = ['type' => 'err', 'text' => 'برای اصلاح مبلغ دریافتی، ثبت دلیل الزامی است.'];
-        } elseif (!method_exists(\Faoxima\Payments\Receipts\ReceiptRuntime::class, 'rx_sbv_admin_set_received')) {
+        } elseif (!method_exists(\SenXify\Payments\Receipts\ReceiptRuntime::class, 'rx_sbv_admin_set_received')) {
             $fxFlash = ['type' => 'err', 'text' => 'سامانه پرداخت فوراپ در دسترس نیست.'];
         } else {
-            $res = \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_admin_set_received($fxPostOrder, $fxActor, $fxReceived, $fxPostReason);
+            $res = \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_admin_set_received($fxPostOrder, $fxActor, $fxReceived, $fxPostReason);
             $fxFlash = !empty($res['ok'])
                 ? ['type' => 'ok', 'text' => 'مبلغ دریافتی پرداخت اصلاح شد.']
                 : ['type' => 'err', 'text' => self::fxForappErrorText((string) ($res['reason'] ?? 'error'))];
@@ -152,19 +152,19 @@ final class ForappRequestHelpers
     } elseif ($fxAction === 'credit' && $fxPostOrder !== '') {
         if ($fxPostReason === '') {
             $fxFlash = ['type' => 'err', 'text' => 'برای واریز مبلغ دریافتی به کیف پول، ثبت دلیل الزامی است.'];
-        } elseif (!method_exists(\Faoxima\Payments\Receipts\ReceiptRuntime::class, 'rx_sbv_admin_credit')) {
+        } elseif (!method_exists(\SenXify\Payments\Receipts\ReceiptRuntime::class, 'rx_sbv_admin_credit')) {
             $fxFlash = ['type' => 'err', 'text' => 'سامانه پرداخت فوراپ در دسترس نیست.'];
         } else {
-            $res = \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_admin_credit($fxPostOrder, $fxActor, $fxPostReason);
+            $res = \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_admin_credit($fxPostOrder, $fxActor, $fxPostReason);
             $fxFlash = !empty($res['ok'])
                 ? ['type' => 'ok', 'text' => 'مبلغ دریافتی به کیف پول کاربر واریز شد.']
                 : ['type' => 'err', 'text' => self::fxForappErrorText((string) ($res['reason'] ?? 'error'))];
         }
     } elseif ($fxAction === 'cancel_expired' && $fxPostOrder !== '') {
-        if (!method_exists(\Faoxima\Payments\Receipts\ReceiptRuntime::class, 'rx_sbv_admin_delete_expired_payment')) {
+        if (!method_exists(\SenXify\Payments\Receipts\ReceiptRuntime::class, 'rx_sbv_admin_delete_expired_payment')) {
             $fxFlash = ['type' => 'err', 'text' => 'سامانه پرداخت فوراپ در دسترس نیست.'];
         } else {
-            $res = \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_admin_delete_expired_payment($fxPostOrder, $fxActor, $fxPostDeposit > 0 ? $fxPostDeposit : null);
+            $res = \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_admin_delete_expired_payment($fxPostOrder, $fxActor, $fxPostDeposit > 0 ? $fxPostDeposit : null);
             if (!empty($res['ok'])) {
                 $fxFlash = ['type' => 'ok', 'text' => !empty($res['already_removed']) ? 'این پرداخت منقضی قبلاً از فهرست حذف شده بود.' : 'پرداخت منقضی لغو و از فهرست پیشنهادها حذف شد.'];
             } else {
@@ -172,7 +172,7 @@ final class ForappRequestHelpers
             }
         }
     } elseif ($fxAction === 'link_deposit' && $fxPostOrder !== '' && $fxPostDeposit > 0) {
-        $cand = method_exists(\Faoxima\Payments\Receipts\ReceiptRuntime::class, 'rx_sbv_order_deposit_candidates') ? \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_order_deposit_candidates($fxPostOrder, 5, $fxPostCpage, $fxPostDeposit) : ['ok' => false];
+        $cand = method_exists(\SenXify\Payments\Receipts\ReceiptRuntime::class, 'rx_sbv_order_deposit_candidates') ? \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_order_deposit_candidates($fxPostOrder, 5, $fxPostCpage, $fxPostDeposit) : ['ok' => false];
         $found = false;
         foreach ((array) ($cand['rows'] ?? []) as $candRow) {
             if ((int) ($candRow['id'] ?? 0) === $fxPostDeposit) {
@@ -184,16 +184,16 @@ final class ForappRequestHelpers
             $fxFlash = ['type' => 'err', 'text' => self::fxForappErrorText((string) $cand['blocked'])];
         } elseif (empty($cand['ok']) || !$found) {
             $fxFlash = ['type' => 'err', 'text' => 'شرایط تطبیق این واریز تغییر کرده است؛ فهرست پیشنهادها را دوباره بررسی کنید.'];
-        } elseif (!method_exists(\Faoxima\Payments\Receipts\ReceiptRuntime::class, 'rx_sbv_link')) {
+        } elseif (!method_exists(\SenXify\Payments\Receipts\ReceiptRuntime::class, 'rx_sbv_link')) {
             $fxFlash = ['type' => 'err', 'text' => 'سامانه اتصال واریز در دسترس نیست.'];
         } else {
-            $res = \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_link($fxPostDeposit, $fxPostOrder, $fxActor);
+            $res = \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_link($fxPostDeposit, $fxPostOrder, $fxActor);
             $fxFlash = !empty($res['ok'])
                 ? ['type' => 'ok', 'text' => 'واریز بانکی به پرداخت متصل شد؛ نتیجه را تأیید یا رد کنید.']
                 : ['type' => 'err', 'text' => self::fxForappErrorText((string) ($res['reason'] ?? 'error'))];
         }
     } elseif ($fxAction === 'link_payment' && $fxPostOrder !== '' && $fxPostDeposit > 0) {
-        $cand = method_exists(\Faoxima\Payments\Receipts\ReceiptRuntime::class, 'rx_sbv_report_candidates') ? \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_report_candidates($fxPostDeposit, 5, $fxPostCpage, $fxPostOrder) : ['ok' => false];
+        $cand = method_exists(\SenXify\Payments\Receipts\ReceiptRuntime::class, 'rx_sbv_report_candidates') ? \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_report_candidates($fxPostDeposit, 5, $fxPostCpage, $fxPostOrder) : ['ok' => false];
         $found = false;
         foreach ((array) ($cand['rows'] ?? []) as $candRow) {
             if ((string) ($candRow['id_order'] ?? '') === $fxPostOrder) {
@@ -203,31 +203,31 @@ final class ForappRequestHelpers
         }
         if (empty($cand['ok']) || !$found) {
             $fxFlash = ['type' => 'err', 'text' => 'شرایط تطبیق این پرداخت تغییر کرده است؛ فهرست پیشنهادها را دوباره بررسی کنید.'];
-        } elseif (!method_exists(\Faoxima\Payments\Receipts\ReceiptRuntime::class, 'rx_sbv_link')) {
+        } elseif (!method_exists(\SenXify\Payments\Receipts\ReceiptRuntime::class, 'rx_sbv_link')) {
             $fxFlash = ['type' => 'err', 'text' => 'سامانه اتصال واریز در دسترس نیست.'];
         } else {
-            $res = \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_link($fxPostDeposit, $fxPostOrder, $fxActor);
+            $res = \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_link($fxPostDeposit, $fxPostOrder, $fxActor);
             $fxFlash = !empty($res['ok'])
                 ? ['type' => 'ok', 'text' => 'واریز بانکی به پرداخت متصل شد؛ نتیجه را تأیید یا رد کنید.']
                 : ['type' => 'err', 'text' => self::fxForappErrorText((string) ($res['reason'] ?? 'error'))];
         }
     } elseif ($fxAction === 'delete_deposit' && $fxPostDeposit > 0) {
-        if (!method_exists(\Faoxima\Payments\Receipts\ReceiptRuntime::class, 'rx_sbv_delete_deposit')) {
+        if (!method_exists(\SenXify\Payments\Receipts\ReceiptRuntime::class, 'rx_sbv_delete_deposit')) {
             $fxFlash = ['type' => 'err', 'text' => 'سامانه حذف واریز در دسترس نیست.'];
         } else {
-            $res = \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_delete_deposit($fxPostDeposit, $fxActor);
+            $res = \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_delete_deposit($fxPostDeposit, $fxActor);
             $fxFlash = !empty($res['ok'])
                 ? ['type' => 'ok', 'text' => 'واریز بانکی با موفقیت حذف شد.']
                 : ['type' => 'err', 'text' => self::fxForappErrorText((string) ($res['reason'] ?? 'error'))];
         }
     } elseif ($fxAction === 'bulk_cancel') {
-        $fxRequestedIds = \Faoxima\Admin\Web\Support\BulkDelete::fx_bulk_string_ids($post['ids'] ?? []);
+        $fxRequestedIds = \SenXify\Admin\Web\Support\BulkDelete::fx_bulk_string_ids($post['ids'] ?? []);
         $fxCancelledCount = 0;
         foreach ($fxRequestedIds as $fxBulkOrderId) {
-            if (!method_exists(\Faoxima\Payments\Receipts\ReceiptRuntime::class, 'rx_sbv_admin_delete_expired_payment')) {
+            if (!method_exists(\SenXify\Payments\Receipts\ReceiptRuntime::class, 'rx_sbv_admin_delete_expired_payment')) {
                 break;
             }
-            $res = \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_admin_delete_expired_payment($fxBulkOrderId, $fxActor);
+            $res = \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_admin_delete_expired_payment($fxBulkOrderId, $fxActor);
             if (!empty($res['ok'])) {
                 $fxCancelledCount++;
             }
@@ -363,7 +363,7 @@ final class ForappRequestHelpers
 
     public static function fxForappReceiptPage(PDO $pdo, string $fxRFrom, string $fxRWhere, array $fxRParams): array
 {
-    $fxPg = \Faoxima\Admin\Web\Support\Pagination::fx_paginate($pdo, "SELECT COUNT(*)" . $fxRFrom . $fxRWhere, $fxRParams, 20);
+    $fxPg = \SenXify\Admin\Web\Support\Pagination::fx_paginate($pdo, "SELECT COUNT(*)" . $fxRFrom . $fxRWhere, $fxRParams, 20);
     $fxRSelect = "SELECT pr.*, csp.id AS csp_id, csp.principal_toman, csp.fee_toman, csp.payable_toman, csp.payable_rial, csp.created_at AS csp_created_at, csp.receipt_after, csp.expires_at, csp.state AS csp_state, csp.deposit_id, csp.received_rial, csp.resolution, csp.resolved_by, csp.resolved_at, csp.resolution_note, csp.updated_at AS csp_updated_at, u.username, u.namecustom, d.amount_rial AS deposit_amount_rial, d.bank AS deposit_bank, d.sender AS deposit_sender, d.stored_at AS deposit_stored_at, d.state AS deposit_state";
     $fxListStmt = $pdo->prepare($fxRSelect . $fxRFrom . $fxRWhere . " ORDER BY CASE WHEN pr.payment_Status = 'waiting' THEN 0 ELSE 1 END, pr.id DESC LIMIT :perPage OFFSET :offset");
     foreach ($fxRParams as $k => $v) $fxListStmt->bindValue($k, $v, is_int($v) ? PDO::PARAM_INT : PDO::PARAM_STR);
@@ -376,7 +376,7 @@ final class ForappRequestHelpers
 
     public static function fxForappDepositPage(PDO $pdo, string $fxDFrom, string $fxDWhere, array $fxDParams): array
 {
-    $fxDpg = \Faoxima\Admin\Web\Support\Pagination::fx_paginate($pdo, "SELECT COUNT(*)" . $fxDFrom . $fxDWhere, $fxDParams, 20);
+    $fxDpg = \SenXify\Admin\Web\Support\Pagination::fx_paginate($pdo, "SELECT COUNT(*)" . $fxDFrom . $fxDWhere, $fxDParams, 20);
     $fxDSelect = "SELECT d.*, csp.id_order AS csp_order, csp.id_user AS csp_user, csp.state AS csp_state";
     $fxDStmt = $pdo->prepare($fxDSelect . $fxDFrom . $fxDWhere . " ORDER BY d.id DESC LIMIT :perPage OFFSET :offset");
     foreach ($fxDParams as $k => $v) $fxDStmt->bindValue($k, $v, is_int($v) ? PDO::PARAM_INT : PDO::PARAM_STR);

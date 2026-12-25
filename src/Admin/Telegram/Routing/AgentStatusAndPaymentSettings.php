@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Telegram\Routing;
+namespace SenXify\Admin\Telegram\Routing;
 
 /**
  * Handler stage. Inherited by value: $abangateway, $adminExecution, $adminrulecheck, $atlaspay, $backadmin, $blupal, $callback_query_id, $cubepay, $datain, $from_id, $message_id, $pdo, $rialit, $text, $textbotlang, $tonpay, $tonpayMode, $trnado, $user, $variza.
@@ -36,7 +36,7 @@ final class AgentStatusAndPaymentSettings
         $user,
         $variza
     ) {
-        if (!isset($adminExecution) || !$adminExecution instanceof \Faoxima\Admin\Security\TelegramAccess) {
+        if (!isset($adminExecution) || !$adminExecution instanceof \SenXify\Admin\Security\TelegramAccess) {
             return;
         }
 
@@ -102,7 +102,7 @@ final class AgentStatusAndPaymentSettings
         }
         $adminRouteMatched = true;
 
-        return \Faoxima\Admin\Telegram\Handlers\AgentStatusAndPaymentSettings::handle(
+        return \SenXify\Admin\Telegram\Handlers\AgentStatusAndPaymentSettings::handle(
             abangateway: $abangateway ?? null,
             adminAction: $adminAction ?? null,
             adminExecution: $adminExecution ?? null,

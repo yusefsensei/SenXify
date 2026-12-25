@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Telegram\Handlers;
+namespace SenXify\Admin\Telegram\Handlers;
 
 /**
  * Handler stage. Inherited by value: $adminAction, $adminExecution, $adminPanelsMenu, $backadmin, $connect, $dataget, $datagetr, $datain, $from_id, $keyboardadmin, $message_id, $pdo, $text, $textbotlang, $update, $user.
@@ -32,7 +32,7 @@ final class ProviderApiModeAndUserSearch
         $update,
         $user
     ) {
-        if (!isset($adminExecution) || !$adminExecution instanceof \Faoxima\Admin\Security\TelegramAccess) {
+        if (!isset($adminExecution) || !$adminExecution instanceof \SenXify\Admin\Security\TelegramAccess) {
             return;
         }
 
@@ -40,55 +40,55 @@ final class ProviderApiModeAndUserSearch
         case 1:
             $xuiEditMode = $dataget[1];
             if ($xuiEditMode === 'token') {
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['managepanel']['getxuiapitoken'], $backadmin, 'HTML');
-                \Faoxima\Telegram\Navigation\Steps::step('edit_xui_api_token', $from_id);
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['managepanel']['getxuiapitoken'], $backadmin, 'HTML');
+                \SenXify\Telegram\Navigation\Steps::step('edit_xui_api_token', $from_id);
             } else {
-                \Faoxima\Core\Database\Db::update("marzban_panel", "xui_api_mode", "legacy", "name_panel", $user['Processing_value']);
-                \Faoxima\Services\Panels\PanelSetup::outtypepanel('x-ui_single', $textbotlang['Admin']['managepanel']['saveddata']);
+                \SenXify\Core\Database\Db::update("marzban_panel", "xui_api_mode", "legacy", "name_panel", $user['Processing_value']);
+                \SenXify\Services\Panels\PanelSetup::outtypepanel('x-ui_single', $textbotlang['Admin']['managepanel']['saveddata']);
             }
             break;
         case 2:
             if (!isset($update['message']) && empty($text)) { return; }
             $xuiEditToken = trim($text);
             if ($xuiEditToken === '') {
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['managepanel']['invalidxuiapitoken'], $backadmin, 'HTML');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['managepanel']['invalidxuiapitoken'], $backadmin, 'HTML');
                 return;
             }
-            \Faoxima\Core\Database\Db::update("marzban_panel", "xui_api_token", $xuiEditToken, "name_panel", $user['Processing_value']);
-            \Faoxima\Core\Database\Db::update("marzban_panel", "xui_api_mode", "token", "name_panel", $user['Processing_value']);
-            \Faoxima\Services\Panels\PanelSetup::outtypepanel('x-ui_single', $textbotlang['Admin']['managepanel']['saveddata']);
+            \SenXify\Core\Database\Db::update("marzban_panel", "xui_api_token", $xuiEditToken, "name_panel", $user['Processing_value']);
+            \SenXify\Core\Database\Db::update("marzban_panel", "xui_api_mode", "token", "name_panel", $user['Processing_value']);
+            \SenXify\Services\Panels\PanelSetup::outtypepanel('x-ui_single', $textbotlang['Admin']['managepanel']['saveddata']);
             break;
         case 3:
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['managepanel']['getpasswordnew'], $backadmin, 'HTML');
-            \Faoxima\Telegram\Navigation\Steps::step('GetpaawordNew', $from_id);
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['managepanel']['getpasswordnew'], $backadmin, 'HTML');
+            \SenXify\Telegram\Navigation\Steps::step('GetpaawordNew', $from_id);
             break;
         case 4:
             if (!isset($update['message']) && empty($text)) { return; }
-            $typepanel = \Faoxima\Core\Database\Db::select("marzban_panel", "*", "name_panel", $user['Processing_value'], "select");
-            \Faoxima\Services\Panels\PanelSetup::outtypepanel($typepanel['type'], $textbotlang['Admin']['managepanel']['ChangedpasswordPanel']);
-            \Faoxima\Core\Database\Db::update("marzban_panel", "password_panel", $text, "name_panel", $user['Processing_value']);
-            \Faoxima\Core\Database\Db::update("marzban_panel", "datelogin", null, "name_panel", $user['Processing_value']);
-            \Faoxima\Telegram\Navigation\Steps::step('PanelMenu', $from_id);
+            $typepanel = \SenXify\Core\Database\Db::select("marzban_panel", "*", "name_panel", $user['Processing_value'], "select");
+            \SenXify\Services\Panels\PanelSetup::outtypepanel($typepanel['type'], $textbotlang['Admin']['managepanel']['ChangedpasswordPanel']);
+            \SenXify\Core\Database\Db::update("marzban_panel", "password_panel", $text, "name_panel", $user['Processing_value']);
+            \SenXify\Core\Database\Db::update("marzban_panel", "datelogin", null, "name_panel", $user['Processing_value']);
+            \SenXify\Telegram\Navigation\Steps::step('PanelMenu', $from_id);
             break;
         case 5:
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "در صورت تایید کلمه زیر را ارسال کنید.
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "در صورت تایید کلمه زیر را ارسال کنید.
 <code>تایید</code>", $backadmin, 'HTML');
-            \Faoxima\Telegram\Navigation\Steps::step('confirmremovepanel', $from_id);
+            \SenXify\Telegram\Navigation\Steps::step('confirmremovepanel', $from_id);
             break;
         case 6:
             if (!isset($update['message']) && empty($text)) { return; }
             if ($text == "تایید") {
                 $rxPanelsHubKb = isset($adminPanelsMenu) ? $adminPanelsMenu : $keyboardadmin;
-                $marzban = \Faoxima\Core\Database\Db::select("marzban_panel", "*", "name_panel", $user['Processing_value'], "select");
-                if (!\Faoxima\Orders\Catalog\NameCascades::rxPanelNameCascade($pdo, (string) $user['Processing_value'], null)) {
-                    \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['users']['stateus']['error'], $rxPanelsHubKb, 'HTML');
-                    \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+                $marzban = \SenXify\Core\Database\Db::select("marzban_panel", "*", "name_panel", $user['Processing_value'], "select");
+                if (!\SenXify\Orders\Catalog\NameCascades::rxPanelNameCascade($pdo, (string) $user['Processing_value'], null)) {
+                    \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['users']['stateus']['error'], $rxPanelsHubKb, 'HTML');
+                    \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
                     return;
                 }
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['managepanel']['RemovedPanel'], $rxPanelsHubKb, 'HTML');
-                \Faoxima\Core\Database\Db::update("user", "Processing_value", "0", "id", $from_id);
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['managepanel']['RemovedPanel'], $rxPanelsHubKb, 'HTML');
+                \SenXify\Core\Database\Db::update("user", "Processing_value", "0", "id", $from_id);
             }
-            \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+            \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
             break;
         case 7:
             $keyboardtypelistuser = json_encode([
@@ -133,11 +133,11 @@ final class ProviderApiModeAndUserSearch
             if ($datain == "backlistuser") {
                 Editmessagetext($from_id, $message_id, $text_list_users, $keyboardtypelistuser);
             } else {
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $text_list_users, $keyboardtypelistuser, 'html');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $text_list_users, $keyboardtypelistuser, 'html');
             }
             break;
         case 8:
-            \Faoxima\Core\Database\Db::update("user", "pagenumber", "1", "id", $from_id);
+            \SenXify\Core\Database\Db::update("user", "pagenumber", "1", "id", $from_id);
             $page = 1;
             $items_per_page = 10;
             $start_index = ($page - 1) * $items_per_page;
@@ -146,11 +146,11 @@ final class ProviderApiModeAndUserSearch
             while ($row = mysqli_fetch_assoc($result)) {
                 $rows[] = $row;
             }
-            $keyboard_json = \Faoxima\Admin\Keyboard\AdminBuildersHelpers::buildUserListKeyboard($rows, $textbotlang, 'next_pageuser', 'previous_pageuser', true, true);
+            $keyboard_json = \SenXify\Admin\Keyboard\AdminBuildersHelpers::buildUserListKeyboard($rows, $textbotlang, 'next_pageuser', 'previous_pageuser', true, true);
             Editmessagetext($from_id, $message_id, $textbotlang['Admin']['ManageUser']['mangebtnuserdec'], $keyboard_json);
             break;
         case 9:
-            $numpage = \Faoxima\Core\Database\Db::select("user", "*", null, null, "count");
+            $numpage = \SenXify\Core\Database\Db::select("user", "*", null, null, "count");
             $page = $user['pagenumber'];
             $items_per_page = 10;
             $sum = $user['pagenumber'] * $items_per_page;
@@ -165,8 +165,8 @@ final class ProviderApiModeAndUserSearch
             while ($row = mysqli_fetch_assoc($result)) {
                 $rows[] = $row;
             }
-            $keyboard_json = \Faoxima\Admin\Keyboard\AdminBuildersHelpers::buildUserListKeyboard($rows, $textbotlang, 'next_pageuser', 'previous_pageuser', true, true);
-            \Faoxima\Core\Database\Db::update("user", "pagenumber", $next_page, "id", $from_id);
+            $keyboard_json = \SenXify\Admin\Keyboard\AdminBuildersHelpers::buildUserListKeyboard($rows, $textbotlang, 'next_pageuser', 'previous_pageuser', true, true);
+            \SenXify\Core\Database\Db::update("user", "pagenumber", $next_page, "id", $from_id);
             Editmessagetext($from_id, $message_id, $textbotlang['Admin']['ManageUser']['mangebtnuserdec'], $keyboard_json);
             break;
         case 10:
@@ -183,8 +183,8 @@ final class ProviderApiModeAndUserSearch
             while ($row = mysqli_fetch_assoc($result)) {
                 $rows[] = $row;
             }
-            $keyboard_json = \Faoxima\Admin\Keyboard\AdminBuildersHelpers::buildUserListKeyboard($rows, $textbotlang, 'next_pageuser', 'previous_pageuser', true, true);
-            \Faoxima\Core\Database\Db::update("user", "pagenumber", $next_page, "id", $from_id);
+            $keyboard_json = \SenXify\Admin\Keyboard\AdminBuildersHelpers::buildUserListKeyboard($rows, $textbotlang, 'next_pageuser', 'previous_pageuser', true, true);
+            \SenXify\Core\Database\Db::update("user", "pagenumber", $next_page, "id", $from_id);
             Editmessagetext($from_id, $message_id, $textbotlang['Admin']['ManageUser']['mangebtnuserdec'], $keyboard_json);
             break;
         case 11:
@@ -206,7 +206,7 @@ final class ProviderApiModeAndUserSearch
             break;
         case 13:
             $typeagent = $datagetr[1];
-            \Faoxima\Core\Database\Db::update("user", "pagenumber", "1", "id", $from_id);
+            \SenXify\Core\Database\Db::update("user", "pagenumber", "1", "id", $from_id);
             $page = 1;
             $items_per_page = 10;
             $start_index = ($page - 1) * $items_per_page;
@@ -224,12 +224,12 @@ final class ProviderApiModeAndUserSearch
             while ($row = mysqli_fetch_assoc($result)) {
                 $rows[] = $row;
             }
-            $keyboard_json = \Faoxima\Admin\Keyboard\AdminBuildersHelpers::buildUserListKeyboard($rows, $textbotlang, "next_pageuseragent_$typeagent", null, true);
+            $keyboard_json = \SenXify\Admin\Keyboard\AdminBuildersHelpers::buildUserListKeyboard($rows, $textbotlang, "next_pageuseragent_$typeagent", null, true);
             Editmessagetext($from_id, $message_id, $textbotlang['Admin']['ManageUser']['mangebtnuserdec'], $keyboard_json);
             break;
         case 14:
             $typeagent = $datagetr[1];
-            $numpage = \Faoxima\Core\Database\Db::select("user", "*", null, null, "count");
+            $numpage = \SenXify\Core\Database\Db::select("user", "*", null, null, "count");
             $page = $user['pagenumber'];
             $items_per_page = 10;
             $sum = $user['pagenumber'] * $items_per_page;
@@ -253,8 +253,8 @@ final class ProviderApiModeAndUserSearch
             while ($row = mysqli_fetch_assoc($result)) {
                 $rows[] = $row;
             }
-            $keyboard_json = \Faoxima\Admin\Keyboard\AdminBuildersHelpers::buildUserListKeyboard($rows, $textbotlang, "next_pageuseragent_$typeagent", "previous_pageuseragent_$typeagent", true);
-            \Faoxima\Core\Database\Db::update("user", "pagenumber", $next_page, "id", $from_id);
+            $keyboard_json = \SenXify\Admin\Keyboard\AdminBuildersHelpers::buildUserListKeyboard($rows, $textbotlang, "next_pageuseragent_$typeagent", "previous_pageuseragent_$typeagent", true);
+            \SenXify\Core\Database\Db::update("user", "pagenumber", $next_page, "id", $from_id);
             Editmessagetext($from_id, $message_id, $textbotlang['Admin']['ManageUser']['mangebtnuserdec'], $keyboard_json);
             break;
         case 15:
@@ -281,8 +281,8 @@ final class ProviderApiModeAndUserSearch
             while ($row = mysqli_fetch_assoc($result)) {
                 $rows[] = $row;
             }
-            $keyboard_json = \Faoxima\Admin\Keyboard\AdminBuildersHelpers::buildUserListKeyboard($rows, $textbotlang, "next_pageuseragent_$typeagent", "previous_pageuseragent_$typeagent", true);
-            \Faoxima\Core\Database\Db::update("user", "pagenumber", $next_page, "id", $from_id);
+            $keyboard_json = \SenXify\Admin\Keyboard\AdminBuildersHelpers::buildUserListKeyboard($rows, $textbotlang, "next_pageuseragent_$typeagent", "previous_pageuseragent_$typeagent", true);
+            \SenXify\Core\Database\Db::update("user", "pagenumber", $next_page, "id", $from_id);
             Editmessagetext($from_id, $message_id, $textbotlang['Admin']['ManageUser']['mangebtnuserdec'], $keyboard_json);
             break;
         }

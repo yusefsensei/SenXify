@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Payments\Fulfillment;
+namespace SenXify\Payments\Fulfillment;
 
 use PDO;
 use Throwable;
@@ -43,7 +43,7 @@ final class Claims
     public static function result(string $status, string $reason = '', array $extra = []): array
     {
         return array_merge([
-            'success' => \Faoxima\Services\Fulfillment\Delivery::deliveryCompleted($status),
+            'success' => \SenXify\Services\Fulfillment\Delivery::deliveryCompleted($status),
             'completed' => $status === 'completed',
             'already_completed' => $status === 'already_completed',
             'retryable' => in_array($status, ['retryable', 'already_processing'], true),
@@ -102,23 +102,23 @@ final class Claims
         if (!self::validOrderId($orderId)) {
             return ['status' => 'error', 'reason' => 'invalid_order_id'];
         }
-        if (!\Faoxima\Payments\Fulfillment\Schema::ensureSchema($runtimePdo)) {
+        if (!\SenXify\Payments\Fulfillment\Schema::ensureSchema($runtimePdo)) {
             return ['status' => 'error', 'reason' => 'schema_unavailable'];
         }
         try {
-            $out = \Faoxima\Payments\Fulfillment\Store::tx($runtimePdo, function (PDO $pdo) use ($orderId, $from, $to, $decNote, $minAge, $maxAge) {
+            $out = \SenXify\Payments\Fulfillment\Store::tx($runtimePdo, function (PDO $pdo) use ($orderId, $from, $to, $decNote, $minAge, $maxAge) {
                 $now = time();
-                $payment = \Faoxima\Payments\Fulfillment\Store::lockPayment($pdo, $orderId);
+                $payment = \SenXify\Payments\Fulfillment\Store::lockPayment($pdo, $orderId);
                 if ($payment === null) {
                     return ['status' => 'not_found'];
                 }
-                if (!\Faoxima\Payments\Fulfillment\PaymentPolicy::cronPaymentAllowed($payment, $now)) {
+                if (!\SenXify\Payments\Fulfillment\PaymentPolicy::cronPaymentAllowed($payment, $now)) {
                     return ['status' => 'not_eligible', 'reason' => 'cron_window_elapsed'];
                 }
                 if ((int) ($payment['direct_payment_done'] ?? 0) === 1) {
                     return ['status' => 'already_completed', 'report' => $payment];
                 }
-                $record = \Faoxima\Payments\Fulfillment\Store::lockRecord($pdo, $orderId);
+                $record = \SenXify\Payments\Fulfillment\Store::lockRecord($pdo, $orderId);
                 if ($record !== null) {
                     $state = (string) $record['state'];
                     $leaseActive = (int) ($record['lease_expires_at'] ?? 0) > $now;
@@ -171,10 +171,10 @@ final class Claims
                 return ['status' => 'claimed', 'token' => $token, 'report' => $payment];
             });
         } catch (Throwable $e) {
-            \Faoxima\Payments\Fulfillment\PaymentPolicy::log('PAYMENT_FULFILLMENT_CLAIM_FAILED', $e->getMessage(), ['id_order' => $orderId]);
+            \SenXify\Payments\Fulfillment\PaymentPolicy::log('PAYMENT_FULFILLMENT_CLAIM_FAILED', $e->getMessage(), ['id_order' => $orderId]);
             return ['status' => 'error', 'reason' => 'db_error', 'error' => $e->getMessage()];
         }
-        \Faoxima\Payments\Fulfillment\Store::clearCache();
+        \SenXify\Payments\Fulfillment\Store::clearCache();
         return $out;
     }
 
@@ -186,23 +186,23 @@ final class Claims
         if (!self::validOrderId($orderId)) {
             return $deny(self::result('failed', 'invalid_order_id'));
         }
-        if (!\Faoxima\Payments\Fulfillment\Schema::ensureSchema($runtimePdo)) {
+        if (!\SenXify\Payments\Fulfillment\Schema::ensureSchema($runtimePdo)) {
             return $deny(self::result('retryable', 'fulfillment_schema_unavailable'));
         }
         try {
-            $out = \Faoxima\Payments\Fulfillment\Store::tx($runtimePdo, function (PDO $pdo) use ($orderId, $token, $deny) {
+            $out = \SenXify\Payments\Fulfillment\Store::tx($runtimePdo, function (PDO $pdo) use ($orderId, $token, $deny) {
                 $now = time();
-                $payment = \Faoxima\Payments\Fulfillment\Store::lockPayment($pdo, $orderId);
+                $payment = \SenXify\Payments\Fulfillment\Store::lockPayment($pdo, $orderId);
                 if ($payment === null) {
                     return $deny(self::result('failed', 'payment_not_found'));
                 }
-                if (!\Faoxima\Payments\Fulfillment\PaymentPolicy::cronPaymentAllowed($payment, $now)) {
+                if (!\SenXify\Payments\Fulfillment\PaymentPolicy::cronPaymentAllowed($payment, $now)) {
                     return $deny(self::result('manual_review', 'cron_window_elapsed'));
                 }
                 if ((int) ($payment['direct_payment_done'] ?? 0) === 1) {
                     return $deny(self::result('already_completed', 'direct_payment_done'));
                 }
-                $record = \Faoxima\Payments\Fulfillment\Store::lockRecord($pdo, $orderId);
+                $record = \SenXify\Payments\Fulfillment\Store::lockRecord($pdo, $orderId);
                 if ($record === null && defined('RX_CRON_INIT_LOADED') && strtolower((string) ($payment['payment_Status'] ?? '')) === 'paid') {
                     return $deny(self::result('manual_review', 'legacy_payment_requires_review'));
                 }
@@ -244,7 +244,7 @@ final class Claims
                 return ['proceed' => true, 'phase' => 'fresh', 'token' => $newToken, 'record' => ['state' => 'claimed', 'processing_token' => $newToken]];
             });
         } catch (Throwable $e) {
-            \Faoxima\Payments\Fulfillment\PaymentPolicy::log('PAYMENT_FULFILLMENT_BEGIN_FAILED', $e->getMessage(), ['id_order' => $orderId]);
+            \SenXify\Payments\Fulfillment\PaymentPolicy::log('PAYMENT_FULFILLMENT_BEGIN_FAILED', $e->getMessage(), ['id_order' => $orderId]);
             return $deny(self::result('retryable', 'fulfillment_claim_failed'));
         }
         return $out;

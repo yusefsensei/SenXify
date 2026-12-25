@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Telegram\Routing;
+namespace SenXify\Admin\Telegram\Routing;
 
 /**
  * Handler stage. Inherited by value: $adminExecution, $adminrulecheck, $backadmin, $datain, $datatextbot, $from_id, $keyboardadmin, $message_id, $pdo, $rxPemBase, $rxPemButtons, $rxPemMode, $rxPemSettingsCb, $rxPemSuccessMsg, $text, $textbot, $update, $user.
@@ -32,7 +32,7 @@ final class TextAndHelpSettings
         $update,
         $user
     ) {
-        if (!isset($adminExecution) || !$adminExecution instanceof \Faoxima\Admin\Security\TelegramAccess) {
+        if (!isset($adminExecution) || !$adminExecution instanceof \SenXify\Admin\Security\TelegramAccess) {
             return;
         }
 
@@ -55,6 +55,16 @@ final class TextAndHelpSettings
             $adminAction = 6;
         } elseif ($user['step'] == "premium_emoji_edit_id" && $adminrulecheck['rule'] == "administrator") {
             $adminAction = 7;
+        } elseif (($text == "📱 کانال رسمی مینی‌اپ" || $datain == "set_miniapp_channel") && $adminrulecheck['rule'] == "administrator") {
+            $adminAction = 8;
+        } elseif ($datain == "miniapp_channel_edit" && $adminrulecheck['rule'] == "administrator") {
+            $adminAction = 9;
+        } elseif ($user['step'] == "miniapp_channel_set_name" && $adminrulecheck['rule'] == "administrator") {
+            $adminAction = 10;
+        } elseif ($user['step'] == "miniapp_channel_set_link" && $adminrulecheck['rule'] == "administrator") {
+            $adminAction = 11;
+        } elseif ($datain == "miniapp_channel_clear" && $adminrulecheck['rule'] == "administrator") {
+            $adminAction = 12;
         }
 
         if (!isset($adminAction)) {
@@ -62,7 +72,7 @@ final class TextAndHelpSettings
         }
         $adminRouteMatched = true;
 
-        return \Faoxima\Admin\Telegram\Handlers\TextAndHelpSettings::handle(
+        return \SenXify\Admin\Telegram\Handlers\TextAndHelpSettings::handle(
             adminAction: $adminAction ?? null,
             adminExecution: $adminExecution ?? null,
             backadmin: $backadmin ?? null,

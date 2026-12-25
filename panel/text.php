@@ -13,7 +13,7 @@ if (!@include_once __DIR__ . '/lib/ad_boot.php') {
 }
 
 $sessionUser = $_SESSION['user'] ?? null;
-if (!is_string($sessionUser) || !\Faoxima\Admin\Security\WebAccess::findByUsername($pdo, $sessionUser)) {
+if (!is_string($sessionUser) || !\SenXify\Admin\Security\WebAccess::findByUsername($pdo, $sessionUser)) {
     header('Location: login.php');
     return;
 }
@@ -24,14 +24,14 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
     exit;
 }
 
-$faoximaLiveText = \Faoxima\Admin\Web\Pages\TextRequestHelpers::liveOverlay($pdo, __DIR__ . '/../text.json');
+$senxifyLiveText = \SenXify\Admin\Web\Pages\TextRequestHelpers::liveOverlay($pdo, __DIR__ . '/../text.json');
 ?>
 <!DOCTYPE html>
 <html lang="fa" dir="rtl" data-theme="dark" data-color="blue">
 <head>
     <script>
-    (function(){try{document.documentElement.setAttribute('data-theme','dark'); localStorage.setItem('faoxima_theme','dark');
-    var c=localStorage.getItem('faoxima_color');
+    (function(){try{document.documentElement.setAttribute('data-theme','dark'); localStorage.setItem('senxify_theme','dark');
+    var c=localStorage.getItem('senxify_color');
     if(c)document.documentElement.setAttribute('data-color',c);}catch(e){}})();
     </script>
     <meta charset="utf-8">
@@ -256,9 +256,9 @@ $faoximaLiveText = \Faoxima\Admin\Web\Pages\TextRequestHelpers::liveOverlay($pdo
     }
 
 
-    const faoximaLiveTextData = <?php echo json_encode($faoximaLiveText, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG); ?>;
+    const senxifyLiveTextData = <?php echo json_encode($senxifyLiveText, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG); ?>;
 
-    createForm(faoximaLiveTextData);
+    createForm(senxifyLiveTextData);
 
     const search = document.getElementById('textSearchBox');
     search.addEventListener('input', () => {

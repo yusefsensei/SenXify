@@ -1,13 +1,13 @@
 <?php
 
-namespace Faoxima\Wallet\Balance;
+namespace SenXify\Wallet\Balance;
 
 final class ChargePrompts
 {
     public static function rx_randomWalletAmounts()
     {
         $default = [50000, 75000, 100000, 150000, 200000, 250000, 500000, 1000000];
-        $row = \Faoxima\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "randomwallet_amounts", "select");
+        $row = \SenXify\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "randomwallet_amounts", "select");
         $raw = is_array($row) ? (string)($row['ValuePay'] ?? '') : '';
         $decoded = $raw !== '' ? json_decode($raw, true) : null;
         if (!is_array($decoded) || count($decoded) !== 8) {
@@ -20,8 +20,8 @@ final class ChargePrompts
     {
         global $textbotlang, $datatextbot, $setting;
 
-        $minRow = \Faoxima\Core\Database\Db::select("PaySetting", "*", "NamePay", "minbalance", "select");
-        $maxRow = \Faoxima\Core\Database\Db::select("PaySetting", "*", "NamePay", "maxbalance", "select");
+        $minRow = \SenXify\Core\Database\Db::select("PaySetting", "*", "NamePay", "minbalance", "select");
+        $maxRow = \SenXify\Core\Database\Db::select("PaySetting", "*", "NamePay", "maxbalance", "select");
         $minMap = is_array($minRow) ? json_decode((string)($minRow['ValuePay'] ?? ''), true) : null;
         $maxMap = is_array($maxRow) ? json_decode((string)($maxRow['ValuePay'] ?? ''), true) : null;
         $minVal = is_array($minMap) ? (int)($minMap[$user['agent']] ?? $minMap['f'] ?? 1000) : (is_numeric($minRow['ValuePay'] ?? null) ? (int)$minRow['ValuePay'] : 1000);
@@ -41,14 +41,14 @@ final class ChargePrompts
         $bakinfos = json_encode([
             'inline_keyboard' => [
                 [
-                    \Faoxima\Telegram\Keyboard\LayoutFunctions::rx_kb_style(['text' => $textbotlang['users']['stateus']['backinfo'], 'callback_data' => "account"], 'backinfo', $_rx_acc_styles),
+                    \SenXify\Telegram\Keyboard\LayoutFunctions::rx_kb_style(['text' => $textbotlang['users']['stateus']['backinfo'], 'callback_data' => "account"], 'backinfo', $_rx_acc_styles),
                 ]
             ]
         ]);
         $rxWalletAmountPromptTpl = $datatextbot['dyn_wallet_prompt_amount_prompt'] ?? "💸 مبلغ را  به تومان وارد کنید:\n✅  حداقل مبلغ %s حداکثر مبلغ %s تومان می باشد";
         Editmessagetext($from_id, $message_id, sprintf($rxWalletAmountPromptTpl, $minbalance, $maxbalance), $bakinfos, 'HTML');
-        \Faoxima\Telegram\Navigation\Steps::step('getprice', $from_id);
-        \Faoxima\Core\Database\Db::update("user", 'Processing_value', $message_id, "id", $from_id);
+        \SenXify\Telegram\Navigation\Steps::step('getprice', $from_id);
+        \SenXify\Core\Database\Db::update("user", 'Processing_value', $message_id, "id", $from_id);
     }
 
     public static function rx_walletChargeAmountAccepted($from_id, $user, $amount)
@@ -60,8 +60,8 @@ final class ChargePrompts
             return false;
         }
 
-        $minRow = \Faoxima\Core\Database\Db::select("PaySetting", "*", "NamePay", "minbalance", "select");
-        $maxRow = \Faoxima\Core\Database\Db::select("PaySetting", "*", "NamePay", "maxbalance", "select");
+        $minRow = \SenXify\Core\Database\Db::select("PaySetting", "*", "NamePay", "minbalance", "select");
+        $maxRow = \SenXify\Core\Database\Db::select("PaySetting", "*", "NamePay", "maxbalance", "select");
         $minMap = is_array($minRow) ? json_decode((string)($minRow['ValuePay'] ?? ''), true) : null;
         $maxMap = is_array($maxRow) ? json_decode((string)($maxRow['ValuePay'] ?? ''), true) : null;
         $minbalance = is_array($minMap) ? (int)($minMap[$user['agent']] ?? $minMap['f'] ?? 1000) : (is_numeric($minRow['ValuePay'] ?? null) ? (int)$minRow['ValuePay'] : 1000);
@@ -85,16 +85,16 @@ final class ChargePrompts
             }
         }
 
-        \Faoxima\Core\Database\Db::update("user", "Processing_value", $amount, "id", $from_id);
-        \Faoxima\Core\Database\Db::update("user", "Processing_value_one", "", "id", $from_id);
-        \Faoxima\Core\Database\Db::update("user", "Processing_value_tow", "", "id", $from_id);
-        \Faoxima\Core\Database\Db::update("user", "Processing_value_four", "", "id", $from_id);
+        \SenXify\Core\Database\Db::update("user", "Processing_value", $amount, "id", $from_id);
+        \SenXify\Core\Database\Db::update("user", "Processing_value_one", "", "id", $from_id);
+        \SenXify\Core\Database\Db::update("user", "Processing_value_tow", "", "id", $from_id);
+        \SenXify\Core\Database\Db::update("user", "Processing_value_four", "", "id", $from_id);
 
-        $__discEligibleCharge = class_exists('Faoxima\Orders\Discounts\DiscountRules') ? \Faoxima\Orders\Discounts\DiscountRules::hasEligible(\Faoxima\Api\Runtime\Db::pdo(), 'charge', '', '', '', $user) : false;
+        $__discEligibleCharge = class_exists('SenXify\Orders\Discounts\DiscountRules') ? \SenXify\Orders\Discounts\DiscountRules::hasEligible(\SenXify\Api\Runtime\Db::pdo(), 'charge', '', '', '', $user) : false;
         if (!$__discEligibleCharge) {
             global $step_payment;
             sendmessage($from_id, $textbotlang['users']['Balance']['selectPatment'], $step_payment, 'HTML');
-            \Faoxima\Telegram\Navigation\Steps::step('get_step_payment', $from_id);
+            \SenXify\Telegram\Navigation\Steps::step('get_step_payment', $from_id);
             return true;
         }
 
@@ -109,7 +109,7 @@ final class ChargePrompts
             ]
         ]);
         sendmessage($from_id, $datatextbot['dyn_wallet_prompt_ask_has_discount'] ?? "🎁 آیا برای شارژ کیف پول کد تخفیف دارید؟", $__askdisc, 'HTML');
-        \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+        \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
         return true;
     }
 }

@@ -2,4 +2,4 @@
 
 require_once dirname(__DIR__) . '/src/bootstrap.php';
 
-return \Faoxima\Cron\Jobs\BackupbotJob::run();
+return \SenXify\Cron\Jobs\BackupbotJob::run();

@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Web\Pages;
+namespace SenXify\Admin\Web\Pages;
 
 use PDO;
 
@@ -48,7 +48,7 @@ final class ManualInventoryResults
 
         $daysRaw = isset($_GET['days']) ? trim((string)$_GET['days']) : '';
         $daysFilter = ($daysRaw !== '' && ctype_digit($daysRaw)) ? (int)$daysRaw : null;
-        $daysMode = \Faoxima\Admin\Web\Support\Remaining::faoxima_remaining_dmode($_GET['dmode'] ?? '');
+        $daysMode = \SenXify\Admin\Web\Support\Remaining::senxify_remaining_dmode($_GET['dmode'] ?? '');
         $daysActive = ($daysFilter !== null && !$invoiceTableMissing);
 
         $msQ = trim((string)($_GET['q'] ?? ''));
@@ -113,19 +113,19 @@ final class ManualInventoryResults
                     $configs = $r->fetchAll(PDO::FETCH_ASSOC);
                 } catch (\Throwable $e) {
                 }
-                $remainingOf = \Faoxima\Admin\Web\Pages\ManualServiceRequestHelpers::faoxima_ms_resolve_remaining($pdo, $configs, $invoiceTableMissing);
+                $remainingOf = \SenXify\Admin\Web\Pages\ManualServiceRequestHelpers::senxify_ms_resolve_remaining($pdo, $configs, $invoiceTableMissing);
             } else {
                 $scan = [];
-                $cap = FAOXIMA_REMAINING_SCAN_CAP;
+                $cap = SENXIFY_REMAINING_SCAN_CAP;
                 try {
                     $r = $pdo->prepare("SELECT * FROM manualsell WHERE {$whereSql} ORDER BY id DESC LIMIT " . ($cap + 1));
                     $r->execute($params);
                     $scan = $r->fetchAll(PDO::FETCH_ASSOC);
                 } catch (\Throwable $e) {
                 }
-                [$total, $pages, $page, $configs, $remainingOf, $scanTruncated] = \Faoxima\Admin\Web\Support\Remaining::faoxima_remaining_filter_page(
+                [$total, $pages, $page, $configs, $remainingOf, $scanTruncated] = \SenXify\Admin\Web\Support\Remaining::senxify_remaining_filter_page(
                     $scan, $page, $perPage, $daysMode, $daysFilter,
-                    static fn (array $rows) => \Faoxima\Admin\Web\Pages\ManualServiceRequestHelpers::faoxima_ms_resolve_remaining($pdo, $rows, $invoiceTableMissing)
+                    static fn (array $rows) => \SenXify\Admin\Web\Pages\ManualServiceRequestHelpers::senxify_ms_resolve_remaining($pdo, $rows, $invoiceTableMissing)
                 );
             }
         } else {

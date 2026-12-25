@@ -139,5 +139,5 @@
     window.addEventListener('resize', function () { closeAll(); });
 
     document.addEventListener('DOMContentLoaded', function () { init(document); });
-    window.faoximaInitCompactBadges = init;
+    window.senxifyInitCompactBadges = init;
 })();

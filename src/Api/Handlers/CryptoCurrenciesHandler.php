@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Faoxima\Api\Handlers;
+namespace SenXify\Api\Handlers;
 
-final class CryptoCurrenciesHandler extends \Faoxima\Api\Handlers\BaseHandler
+final class CryptoCurrenciesHandler extends \SenXify\Api\Handlers\BaseHandler
 {
 
     private const CURRENCY_META = [
@@ -18,14 +18,14 @@ final class CryptoCurrenciesHandler extends \Faoxima\Api\Handlers\BaseHandler
     {
         $this->requireMethod('GET');
 
-        if (!method_exists(\Faoxima\Payments\Crypto\ManualCrypto::class, 'crypto_active_wallets') || !method_exists(\Faoxima\Payments\Crypto\ManualCrypto::class, 'crypto_supported_currencies')) {
-            \Faoxima\Api\Runtime\Response::fail(503, 'crypto offline درگاه روی این سرور تنظیم نشده است');
+        if (!method_exists(\SenXify\Payments\Crypto\ManualCrypto::class, 'crypto_active_wallets') || !method_exists(\SenXify\Payments\Crypto\ManualCrypto::class, 'crypto_supported_currencies')) {
+            \SenXify\Api\Runtime\Response::fail(503, 'crypto offline درگاه روی این سرور تنظیم نشده است');
         }
 
-        $autoSupported = \Faoxima\Payments\Crypto\ManualCrypto::crypto_supported_currencies();
-        $manualSupported = method_exists(\Faoxima\Payments\Crypto\ManualCrypto::class, 'crypto_manual_currencies') ? \Faoxima\Payments\Crypto\ManualCrypto::crypto_manual_currencies() : [];
+        $autoSupported = \SenXify\Payments\Crypto\ManualCrypto::crypto_supported_currencies();
+        $manualSupported = method_exists(\SenXify\Payments\Crypto\ManualCrypto::class, 'crypto_manual_currencies') ? \SenXify\Payments\Crypto\ManualCrypto::crypto_manual_currencies() : [];
         $supported = $autoSupported + $manualSupported;
-        $activeWallets = \Faoxima\Payments\Crypto\ManualCrypto::crypto_active_wallets();
+        $activeWallets = \SenXify\Payments\Crypto\ManualCrypto::crypto_active_wallets();
 
         $currencies = [];
         $hasAuto = false;
@@ -58,8 +58,8 @@ final class CryptoCurrenciesHandler extends \Faoxima\Api\Handlers\BaseHandler
             ];
         }
 
-        $minRow = method_exists(\Faoxima\Payments\Crypto\ManualCrypto::class, 'crypto_pay_setting') ? (int) \Faoxima\Payments\Crypto\ManualCrypto::crypto_pay_setting('cryptocheck_min_irt', '0') : 0;
-        $maxRow = method_exists(\Faoxima\Payments\Crypto\ManualCrypto::class, 'crypto_pay_setting') ? (int) \Faoxima\Payments\Crypto\ManualCrypto::crypto_pay_setting('cryptocheck_max_irt', '0') : 0;
+        $minRow = method_exists(\SenXify\Payments\Crypto\ManualCrypto::class, 'crypto_pay_setting') ? (int) \SenXify\Payments\Crypto\ManualCrypto::crypto_pay_setting('cryptocheck_min_irt', '0') : 0;
+        $maxRow = method_exists(\SenXify\Payments\Crypto\ManualCrypto::class, 'crypto_pay_setting') ? (int) \SenXify\Payments\Crypto\ManualCrypto::crypto_pay_setting('cryptocheck_max_irt', '0') : 0;
 
         if ($hasAuto && $hasManual) {
             $hint = 'برای شبکه‌های خودکار فقط هش تراکنش کافی است. برای شبکه‌های دستی، بعد از هش باید عکس رسید نیز ارسال شود و تایید نهایی توسط ادمین انجام می‌شود.';
@@ -69,7 +69,7 @@ final class CryptoCurrenciesHandler extends \Faoxima\Api\Handlers\BaseHandler
             $hint = 'پس از پرداخت، فقط هش (Hash / TxID) تراکنش کافی است — نیازی به ارسال عکس نیست.';
         }
 
-        \Faoxima\Api\Runtime\Response::ok([
+        \SenXify\Api\Runtime\Response::ok([
             'currencies'           => $currencies,
             'min_amount_toman'     => $minRow,
             'max_amount_toman'     => $maxRow,

@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Telegram\Support;
+namespace SenXify\Telegram\Support;
 
 use FxTelegramCallbackScope;
 use Throwable;
@@ -18,9 +18,9 @@ final class Replies
         $value = null;
         if (is_array($setting ?? null) && array_key_exists($key, $setting)) {
             $value = $setting[$key];
-        } elseif (\Faoxima\Core\Database\Db::runtimeReady()) {
+        } elseif (\SenXify\Core\Database\Db::runtimeReady()) {
             try {
-                $row = \Faoxima\Core\Database\Db::select('setting', $key, null, null, 'select');
+                $row = \SenXify\Core\Database\Db::select('setting', $key, null, null, 'select');
                 if (is_array($row) && array_key_exists($key, $row)) {
                     $value = $row[$key];
                 } elseif (is_string($row) || is_numeric($row)) {
@@ -62,7 +62,7 @@ final class Replies
                     if ($rx_edit_description !== '' && strpos($rx_edit_description, 'message is not modified') !== false) {
                         return true;
                     }
-                    if (is_callable([\Faoxima\Services\Fulfillment\DeliveryState::class, 'deliveryResultState']) && \Faoxima\Services\Fulfillment\DeliveryState::deliveryResultState($rx_edit_result) === 'unknown') {
+                    if (is_callable([\SenXify\Services\Fulfillment\DeliveryState::class, 'deliveryResultState']) && \SenXify\Services\Fulfillment\DeliveryState::deliveryResultState($rx_edit_result) === 'unknown') {
                         error_log('nm_replyOrEdit Editmessagetext outcome unknown; fallback suppressed to avoid duplicate delivery');
                         return false;
                     }
@@ -94,8 +94,8 @@ final class Replies
         } elseif (is_array($keyboard) && isset($keyboard['inline_keyboard'])) {
             $isInlineKbd = true;
         }
-        if (method_exists(\Faoxima\Telegram\Navigation\NavParents::class, 'rxNavTrackKeyboard') && (string) $chatId === (string) ($GLOBALS['from_id'] ?? '') && function_exists('rx_isAdminChat') && rx_isAdminChat($chatId)) {
-            \Faoxima\Telegram\Navigation\NavParents::rxNavTrackKeyboard($chatId, $keyboard);
+        if (method_exists(\SenXify\Telegram\Navigation\NavParents::class, 'rxNavTrackKeyboard') && (string) $chatId === (string) ($GLOBALS['from_id'] ?? '') && function_exists('rx_isAdminChat') && rx_isAdminChat($chatId)) {
+            \SenXify\Telegram\Navigation\NavParents::rxNavTrackKeyboard($chatId, $keyboard);
         }
         $rx_edit_failed = false;
         $rxCallbackAnswered = false;

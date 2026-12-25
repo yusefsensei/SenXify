@@ -101,7 +101,7 @@
         }
     }
 
-    window.FaoximaMoneyInput = {
+    window.SenXifyMoneyInput = {
         init: init,
         wire: wireInput,
         unwire: unwireInput,

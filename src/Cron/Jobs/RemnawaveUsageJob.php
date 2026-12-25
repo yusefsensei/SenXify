@@ -1,9 +1,9 @@
 <?php
 
-namespace Faoxima\Cron\Jobs;
+namespace SenXify\Cron\Jobs;
 
-use Faoxima\Cron\Runtime\CronRuntime;
-use Faoxima\Cron\Services\RemnawaveUsageSync;
+use SenXify\Cron\Runtime\CronRuntime;
+use SenXify\Cron\Services\RemnawaveUsageSync;
 use ManagePanel;
 
 final class RemnawaveUsageJob

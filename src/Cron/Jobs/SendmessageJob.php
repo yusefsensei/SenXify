@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Faoxima\Cron\Jobs;
+namespace SenXify\Cron\Jobs;
 
-use Faoxima\Cron\Broadcast\BroadcastWorker;
+use SenXify\Cron\Broadcast\BroadcastWorker;
 
 final class SendmessageJob
 {
@@ -16,7 +16,7 @@ final class SendmessageJob
 
         $baseDir = dirname((dirname(__DIR__, 3) . '/cronbot/sendmessage.php'));
         require_once $baseDir . '/_init.php';
-        \Faoxima\Cron\Runtime\CronRuntime::rx_cron_verify_web_access();
+        \SenXify\Cron\Runtime\CronRuntime::rx_cron_verify_web_access();
 
         $requiredFiles = [
             $baseDir . '/../config.php',
@@ -30,14 +30,14 @@ final class SendmessageJob
             require_once $requiredFile;
         }
 
-        if (!\Faoxima\Cron\Runtime\CronRuntime::rx_cron_db_ready('sendmessage')) {
+        if (!\SenXify\Cron\Runtime\CronRuntime::rx_cron_db_ready('sendmessage')) {
             BroadcastWorker::pauseForDatabaseOutage($baseDir);
             return;
         }
 
         $worker = new BroadcastWorker($baseDir, $pdo);
         $worker->acquireLock();
-        \Faoxima\Cron\Runtime\TaskState::rx_cron_task_attach('sendmessage', 120);
+        \SenXify\Cron\Runtime\TaskState::rx_cron_task_attach('sendmessage', 120);
         $worker->registerFatalHandler();
         $worker->run();
     }

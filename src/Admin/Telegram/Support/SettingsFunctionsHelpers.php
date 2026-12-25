@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Telegram\Support;
+namespace SenXify\Admin\Telegram\Support;
 
 use PDO;
 
@@ -112,9 +112,9 @@ final class SettingsFunctionsHelpers
 
     public static function rxAdminSaveGatewayLabel($adminId, $text, string $key, $keyboard): void
     {
-        \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($adminId, "✅  متن با موفقیت تنظیم گردید.", $keyboard, 'HTML');
-        \Faoxima\Core\Database\Db::update("textbot", "text", $text, "id_text", $key);
-        \Faoxima\Telegram\Navigation\Steps::step("home", $adminId);
+        \SenXify\Telegram\Support\Replies::nm_adminInstantReply($adminId, "✅  متن با موفقیت تنظیم گردید.", $keyboard, 'HTML');
+        \SenXify\Core\Database\Db::update("textbot", "text", $text, "id_text", $key);
+        \SenXify\Telegram\Navigation\Steps::step("home", $adminId);
     }
 
     public static function rx_iranpay_label($datatextbot, $key, $fallback)

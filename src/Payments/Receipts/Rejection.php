@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Payments\Receipts;
+namespace SenXify\Payments\Receipts;
 
 use PDO;
 use Throwable;
@@ -10,7 +10,7 @@ final class Rejection
 {
     public static function rejectionAuditRow($runtimePdo, string $orderId, ?int $depositId): ?array
     {
-        $pdo = \Faoxima\Payments\Receipts\Settings::pdo($runtimePdo);
+        $pdo = \SenXify\Payments\Receipts\Settings::pdo($runtimePdo);
         if ($pdo === null) {
             return null;
         }
@@ -26,7 +26,7 @@ final class Rejection
 
     public static function rejectionAuditFind($runtimePdo, string $orderId, ?int $preferredDepositId = null): ?array
     {
-        $pdo = \Faoxima\Payments\Receipts\Settings::pdo($runtimePdo);
+        $pdo = \SenXify\Payments\Receipts\Settings::pdo($runtimePdo);
         if ($pdo === null) {
             return null;
         }
@@ -61,13 +61,13 @@ final class Rejection
         if (trim($reason) === '') {
             return ['ok' => false, 'reason' => 'reason_required'];
         }
-        $pdo = \Faoxima\Payments\Receipts\Settings::pdo($runtimePdo);
+        $pdo = \SenXify\Payments\Receipts\Settings::pdo($runtimePdo);
         if ($pdo === null) {
             return ['ok' => false, 'reason' => 'db_error'];
         }
         $retryPreferred = $expectedDepositId;
         if ($retryPreferred === null) {
-            $cspHead = \Faoxima\Payments\Receipts\ReceiptOrders::get($runtimePdo, $orderId);
+            $cspHead = \SenXify\Payments\Receipts\ReceiptOrders::get($runtimePdo, $orderId);
             if (is_array($cspHead) && $cspHead['deposit_id'] !== null) {
                 $retryPreferred = (int) $cspHead['deposit_id'];
             }
@@ -76,7 +76,7 @@ final class Rejection
         if ($existingAudit !== null) {
             $auditDepositId = $existingAudit['deposit_id'] !== null ? (int) $existingAudit['deposit_id'] : null;
             $retryDepositId = $auditDepositId !== null ? $auditDepositId : $retryPreferred;
-            $existingReport = \Faoxima\Payments\Receipts\ReceiptOrders::paymentReport($runtimePdo, $orderId);
+            $existingReport = \SenXify\Payments\Receipts\ReceiptOrders::paymentReport($runtimePdo, $orderId);
             if (is_array($existingReport) && (string) ($existingReport['payment_Status'] ?? '') === 'reject') {
                 $storedReason = trim((string) ($existingAudit['reason'] ?? ''));
                 $storedActor = trim((string) ($existingAudit['actor'] ?? ''));
@@ -89,10 +89,10 @@ final class Rejection
                         $pdo->prepare("UPDATE card_sms_payment SET deposit_id = ?, received_rial = COALESCE(received_rial, ?), updated_at = ? WHERE id_order = ? AND (deposit_id IS NULL OR deposit_id = ?)")
                             ->execute([$retryDepositId, $auditReceived, time(), $orderId, $retryDepositId]);
                     } catch (Throwable $e) {
-                        \Faoxima\Payments\Receipts\Settings::log('SBV_REJECT_DEPOSIT_RECONCILE_FAILED', $e->getMessage(), ['id_order' => $orderId, 'deposit_id' => $retryDepositId]);
+                        \SenXify\Payments\Receipts\Settings::log('SBV_REJECT_DEPOSIT_RECONCILE_FAILED', $e->getMessage(), ['id_order' => $orderId, 'deposit_id' => $retryDepositId]);
                     }
                 }
-                $delivery = \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_send_rejection_report($orderId, $retryDepositId, $storedActor !== '' ? $storedActor : $actor, $storedReason !== '' ? $storedReason : $reason, $decisionAt);
+                $delivery = \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_send_rejection_report($orderId, $retryDepositId, $storedActor !== '' ? $storedActor : $actor, $storedReason !== '' ? $storedReason : $reason, $decisionAt);
                 return [
                     'ok' => true,
                     'already_rejected' => true,
@@ -104,13 +104,13 @@ final class Rejection
                 ];
             }
         }
-        $guard = \Faoxima\Payments\Receipts\ReviewQueries::paymentRejectGuard($runtimePdo, $orderId);
+        $guard = \SenXify\Payments\Receipts\ReviewQueries::paymentRejectGuard($runtimePdo, $orderId);
         if ($guard !== null) {
             return ['ok' => false, 'reason' => $guard];
         }
         $depositHint = $expectedDepositId;
         if ($depositHint === null) {
-            $hintCsp = \Faoxima\Payments\Receipts\ReceiptOrders::get($runtimePdo, $orderId);
+            $hintCsp = \SenXify\Payments\Receipts\ReceiptOrders::get($runtimePdo, $orderId);
             if (is_array($hintCsp) && $hintCsp['deposit_id'] !== null) {
                 $depositHint = (int) $hintCsp['deposit_id'];
             }
@@ -118,7 +118,7 @@ final class Rejection
         $now = time();
         $blocked = false;
         try {
-            $out = \Faoxima\Payments\Receipts\DepositMatching::tx($runtimePdo, function (PDO $pdo) use ($orderId, $actor, $reason, $block, $expectedDepositId, $depositHint, $now, &$blocked) {
+            $out = \SenXify\Payments\Receipts\DepositMatching::tx($runtimePdo, function (PDO $pdo) use ($orderId, $actor, $reason, $block, $expectedDepositId, $depositHint, $now, &$blocked) {
                 $fail = function (string $reason) {
                     throw new RuntimeException('sbv_reject:' . $reason);
                 };
@@ -183,7 +183,7 @@ final class Rejection
                 if ($csp === false) {
                     $fail('not_verify');
                 }
-                $expired = \Faoxima\Payments\Receipts\ReceiptOrders::paymentIsExpired($csp, $pr);
+                $expired = \SenXify\Payments\Receipts\ReceiptOrders::paymentIsExpired($csp, $pr);
                 $cspState = (string) $csp['state'];
                 if (!in_array($cspState, ['open', 'matched', 'review'], true) && !($cspState === 'closed' && $expired)) {
                     $fail('not_eligible');
@@ -241,14 +241,14 @@ final class Rejection
                         $fail('deposit_state_changed');
                     }
                 }
-                \Faoxima\Payments\Receipts\ReceiptOrders::releaseAmount($pdo, $csp, false);
+                \SenXify\Payments\Receipts\ReceiptOrders::releaseAmount($pdo, $csp, false);
                 if ($block) {
                     try {
                         $pdo->prepare("UPDATE user SET User_Status = 'block', description_blocking = ? WHERE id = ?")->execute([$reason, (string) $pr['id_user']]);
                         $blocked = true;
                     } catch (Throwable $e) {
                         $blocked = false;
-                        \Faoxima\Payments\Receipts\Settings::log('SBV_BLOCK_FAILED', $e->getMessage(), ['id_order' => $orderId]);
+                        \SenXify\Payments\Receipts\Settings::log('SBV_BLOCK_FAILED', $e->getMessage(), ['id_order' => $orderId]);
                     }
                 }
                 $receivedRial = $depositId !== null ? $depositReceivedRial : ($csp['received_rial'] !== null ? (int) $csp['received_rial'] : (is_array($deposit) && $deposit['amount_rial'] !== null ? (int) $deposit['amount_rial'] : null));
@@ -280,7 +280,7 @@ final class Rejection
             if (strpos($message, 'sbv_reject:') === 0) {
                 return ['ok' => false, 'reason' => substr($message, 11)];
             }
-            \Faoxima\Payments\Receipts\Settings::log('SBV_REJECT_FAILED', $message, ['id_order' => $orderId, 'deposit_id' => $expectedDepositId]);
+            \SenXify\Payments\Receipts\Settings::log('SBV_REJECT_FAILED', $message, ['id_order' => $orderId, 'deposit_id' => $expectedDepositId]);
             return ['ok' => false, 'reason' => 'db_error'];
         }
         if (empty($out['ok']) || !is_array($out['report'] ?? null)) {
@@ -289,25 +289,25 @@ final class Rejection
         $report = $out['report'];
         $depositId = isset($out['deposit_id']) ? (int) $out['deposit_id'] : null;
         $decisionAt = (int) ($out['decision_at'] ?? $now);
-        if (method_exists(\Faoxima\Core\Database\SelectCache::class, 'clearSelectCache')) {
-            \Faoxima\Core\Database\SelectCache::clearSelectCache('Payment_report');
+        if (method_exists(\SenXify\Core\Database\SelectCache::class, 'clearSelectCache')) {
+            \SenXify\Core\Database\SelectCache::clearSelectCache('Payment_report');
             if ($blocked) {
-                \Faoxima\Core\Database\SelectCache::clearSelectCache('user');
+                \SenXify\Core\Database\SelectCache::clearSelectCache('user');
             }
         }
-        if (method_exists(\Faoxima\Core\Cache\RedisCache::class, 'rx_redis_del')) {
-            \Faoxima\Core\Cache\RedisCache::rx_redis_del(\Faoxima\Core\Cache\RedisCache::rx_payment_status_cache_key($orderId, $report['id_user']));
+        if (method_exists(\SenXify\Core\Cache\RedisCache::class, 'rx_redis_del')) {
+            \SenXify\Core\Cache\RedisCache::rx_redis_del(\SenXify\Core\Cache\RedisCache::rx_payment_status_cache_key($orderId, $report['id_user']));
         }
         $notified = false;
-        if (method_exists(\Faoxima\Payments\Receipts\ReceiptActions::class, 'rxReceiptRejectSideEffects')) {
+        if (method_exists(\SenXify\Payments\Receipts\ReceiptActions::class, 'rxReceiptRejectSideEffects')) {
             try {
-                $side = \Faoxima\Payments\Receipts\ReceiptActions::rxReceiptRejectSideEffects($report, $orderId, $reason, $actor, false, true);
+                $side = \SenXify\Payments\Receipts\ReceiptActions::rxReceiptRejectSideEffects($report, $orderId, $reason, $actor, false, true);
                 $notified = !empty($side['notified']);
             } catch (Throwable $e) {
-                \Faoxima\Payments\Receipts\Settings::log('SBV_REJECT_NOTIFY_FAILED', $e->getMessage(), ['id_order' => $orderId]);
+                \SenXify\Payments\Receipts\Settings::log('SBV_REJECT_NOTIFY_FAILED', $e->getMessage(), ['id_order' => $orderId]);
             }
         }
-        $delivery = \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_send_rejection_report($orderId, $depositId, $actor, $reason, $decisionAt);
+        $delivery = \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_send_rejection_report($orderId, $depositId, $actor, $reason, $decisionAt);
         return [
             'ok' => true,
             'blocked' => $blocked,

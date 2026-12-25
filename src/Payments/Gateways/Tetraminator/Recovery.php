@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Payments\Gateways\Tetraminator;
+namespace SenXify\Payments\Gateways\Tetraminator;
 
 use PDO;
 use Throwable;
@@ -27,12 +27,12 @@ final class Recovery
                     AND payment_Status = 'cancelled'"
             );
             $stmt->execute([(string) $orderId]);
-            if ($stmt->rowCount() > 0 && method_exists(\Faoxima\Core\Database\SelectCache::class, 'clearSelectCacheRow')) {
-                \Faoxima\Core\Database\SelectCache::clearSelectCacheRow('Payment_report', 'id_order', (string) $orderId);
+            if ($stmt->rowCount() > 0 && method_exists(\SenXify\Core\Database\SelectCache::class, 'clearSelectCacheRow')) {
+                \SenXify\Core\Database\SelectCache::clearSelectCacheRow('Payment_report', 'id_order', (string) $orderId);
             }
             return $stmt->rowCount() > 0;
         } catch (Throwable $e) {
-            \Faoxima\Payments\Gateways\Tetraminator\Client::logEvent('TETRAMINATOR_REOPEN_CANCELLED_FAILED', $e->getMessage(), ['order_id' => (string) $orderId]);
+            \SenXify\Payments\Gateways\Tetraminator\Client::logEvent('TETRAMINATOR_REOPEN_CANCELLED_FAILED', $e->getMessage(), ['order_id' => (string) $orderId]);
             return false;
         }
     }
@@ -65,7 +65,7 @@ final class Recovery
         if ($orderId === '' || !($pdo instanceof PDO)) {
             return ['state' => 'error', 'reason' => 'unavailable'];
         }
-        $report = \Faoxima\Payments\Gateways\Tetraminator\PaymentOrders::fetchReport($runtimePdo, $orderId);
+        $report = \SenXify\Payments\Gateways\Tetraminator\PaymentOrders::fetchReport($runtimePdo, $orderId);
         if ($report === null) {
             return ['state' => 'not_found', 'reason' => 'order_not_found'];
         }
@@ -87,7 +87,7 @@ final class Recovery
                 $lock = null;
                 return ['state' => 'busy', 'reason' => 'locked'];
             }
-            $report = \Faoxima\Payments\Gateways\Tetraminator\PaymentOrders::fetchReport($runtimePdo, $orderId);
+            $report = \SenXify\Payments\Gateways\Tetraminator\PaymentOrders::fetchReport($runtimePdo, $orderId);
             if ($report === null) {
                 return ['state' => 'retry', 'reason' => 'report_unavailable'];
             }
@@ -96,7 +96,7 @@ final class Recovery
             if ($expectedAmount <= 0) {
                 return ['state' => 'error', 'reason' => 'amount_missing'];
             }
-            if ($payId === '' || !\Faoxima\Payments\Gateways\Tetraminator\Client::validPayId($payId)) {
+            if ($payId === '' || !\SenXify\Payments\Gateways\Tetraminator\Client::validPayId($payId)) {
                 return ['state' => 'no_invoice', 'reason' => 'invoice_identifier_missing'];
             }
 
@@ -108,18 +108,18 @@ final class Recovery
 
             $paidAmount = $expectedAmount;
             if (!$alreadyVerified) {
-                $check = \Faoxima\Payments\Gateways\Tetraminator\Client::inquire($runtimePdo, $payId, $timeout, $attempts);
+                $check = \SenXify\Payments\Gateways\Tetraminator\Client::inquire($runtimePdo, $payId, $timeout, $attempts);
                 if (!is_array($check) || (isset($check['success']) && $check['success'] === false)) {
                     $code = is_array($check) ? (string) ($check['error_code'] ?? 'ERROR') : 'ERROR';
                     if ($code === 'AUTH_FAILED' || $code === 'FORBIDDEN' || $code === 'MISSING_API_KEY') {
-                        \Faoxima\Payments\Gateways\Tetraminator\PaymentOrders::updateColumns($runtimePdo, $orderId, [
+                        \SenXify\Payments\Gateways\Tetraminator\PaymentOrders::updateColumns($runtimePdo, $orderId, [
                             'tetraminator_local_state' => 'auth_error',
                             'tetraminator_last_checked_at' => time(),
                         ]);
                         return ['state' => 'auth_error', 'reason' => strtolower($code)];
                     }
                     if ($code === 'NOT_FOUND') {
-                        \Faoxima\Payments\Gateways\Tetraminator\PaymentOrders::updateColumns($runtimePdo, $orderId, [
+                        \SenXify\Payments\Gateways\Tetraminator\PaymentOrders::updateColumns($runtimePdo, $orderId, [
                             'tetraminator_local_state' => 'remote_not_found',
                             'tetraminator_last_checked_at' => time(),
                         ]);
@@ -141,11 +141,11 @@ final class Recovery
 
                 if ($remotePayId === '' || !hash_equals($payId, $remotePayId)) {
                     if ((string) ($report['tetraminator_local_state'] ?? '') !== 'identity_mismatch') {
-                        \Faoxima\Payments\Gateways\Tetraminator\Client::logEvent('TETRAMINATOR_VERIFY_IDENTITY_MISMATCH', 'Tetraminator inquiry did not return the stored invoice identifier', [
+                        \SenXify\Payments\Gateways\Tetraminator\Client::logEvent('TETRAMINATOR_VERIFY_IDENTITY_MISMATCH', 'Tetraminator inquiry did not return the stored invoice identifier', [
                             'order_id' => $orderId,
                         ]);
                     }
-                    \Faoxima\Payments\Gateways\Tetraminator\PaymentOrders::updateColumns($runtimePdo, $orderId, [
+                    \SenXify\Payments\Gateways\Tetraminator\PaymentOrders::updateColumns($runtimePdo, $orderId, [
                         'tetraminator_last_checked_at' => time(),
                         'tetraminator_local_state' => 'identity_mismatch',
                     ]);
@@ -157,13 +157,13 @@ final class Recovery
                 $remotePaid = $statusFlag === true && $remoteStatusRaw === 'paid';
                 if (($statusFlag === true) !== ($remoteStatusRaw === 'paid')) {
                     if ((string) ($report['tetraminator_local_state'] ?? '') !== 'status_conflict') {
-                        \Faoxima\Payments\Gateways\Tetraminator\Client::logEvent('TETRAMINATOR_VERIFY_STATUS_CONFLICT', 'Tetraminator inquiry status flag and payment status disagree', [
+                        \SenXify\Payments\Gateways\Tetraminator\Client::logEvent('TETRAMINATOR_VERIFY_STATUS_CONFLICT', 'Tetraminator inquiry status flag and payment status disagree', [
                             'order_id' => $orderId,
                             'status_flag' => $statusFlag ? 'true' : 'false',
                             'payment_status' => $remoteStatus,
                         ]);
                     }
-                    \Faoxima\Payments\Gateways\Tetraminator\PaymentOrders::updateColumns($runtimePdo, $orderId, [
+                    \SenXify\Payments\Gateways\Tetraminator\PaymentOrders::updateColumns($runtimePdo, $orderId, [
                         'tetraminator_last_checked_at' => time(),
                         'tetraminator_local_state' => 'status_conflict',
                     ]);
@@ -171,13 +171,13 @@ final class Recovery
                 }
                 if (($remotePaid && $remoteAmount === null) || ($remoteAmount !== null && $remoteAmount !== $expectedAmount)) {
                     if ((string) ($report['tetraminator_local_state'] ?? '') !== 'amount_mismatch') {
-                        \Faoxima\Payments\Gateways\Tetraminator\Client::logEvent('TETRAMINATOR_VERIFY_AMOUNT_MISMATCH', 'Tetraminator inquiry amount does not match the local order', [
+                        \SenXify\Payments\Gateways\Tetraminator\Client::logEvent('TETRAMINATOR_VERIFY_AMOUNT_MISMATCH', 'Tetraminator inquiry amount does not match the local order', [
                             'order_id' => $orderId,
                             'expected' => $expectedAmount,
                             'received' => $remoteAmount === null ? 'missing' : $remoteAmount,
                         ]);
                     }
-                    \Faoxima\Payments\Gateways\Tetraminator\PaymentOrders::updateColumns($runtimePdo, $orderId, [
+                    \SenXify\Payments\Gateways\Tetraminator\PaymentOrders::updateColumns($runtimePdo, $orderId, [
                         'tetraminator_status' => $remoteStatus,
                         'tetraminator_last_checked_at' => time(),
                         'tetraminator_local_state' => 'amount_mismatch',
@@ -190,14 +190,14 @@ final class Recovery
                 }
 
                 $paidAmount = (int) $remoteAmount;
-                \Faoxima\Payments\Gateways\Tetraminator\PaymentOrders::updateColumns($runtimePdo, $orderId, [
+                \SenXify\Payments\Gateways\Tetraminator\PaymentOrders::updateColumns($runtimePdo, $orderId, [
                     'tetraminator_status' => 'paid',
                     'tetraminator_amount' => $paidAmount,
                     'tetraminator_confirmed_at' => time(),
                     'tetraminator_last_checked_at' => time(),
                     'tetraminator_local_state' => 'paid_verified',
                 ]);
-                $persisted = \Faoxima\Payments\Gateways\Tetraminator\PaymentOrders::fetchReport($runtimePdo, $orderId);
+                $persisted = \SenXify\Payments\Gateways\Tetraminator\PaymentOrders::fetchReport($runtimePdo, $orderId);
                 if ($persisted === null || strtolower((string) ($persisted['tetraminator_status'] ?? '')) !== 'paid' || (int) ($persisted['tetraminator_confirmed_at'] ?? 0) <= 0) {
                     return ['state' => 'retry', 'reason' => 'status_persistence_failed'];
                 }
@@ -208,7 +208,7 @@ final class Recovery
             if ($previousStatus === 'cancelled') {
                 self::reopenCancelledForConfirmation($runtimePdo, $orderId);
             }
-            if (!method_exists(\Faoxima\Payments\Settlement\ConfirmationFunctions::class, 'payment_confirm_paid')) {
+            if (!method_exists(\SenXify\Payments\Settlement\ConfirmationFunctions::class, 'payment_confirm_paid')) {
                 require_once dirname(__DIR__, 4) . '/src/bootstrap.php';
             }
 
@@ -219,24 +219,24 @@ final class Recovery
             if (in_array($previousStatus, ['cancelled', 'expire'], true)) {
                 $lines[] = '⏰ تأیید دیرهنگام پس از ' . ($previousStatus === 'cancelled' ? 'لغو محلی فاکتور' : 'پایان مهلت محلی');
             }
-            $threadRow = \Faoxima\Core\Database\Db::runtimeReady() ? \Faoxima\Core\Database\Db::select('topicid', 'idreport', 'report', 'paymentreport', 'select') : null;
-            $result = \Faoxima\Payments\Settlement\Confirmation::confirmPaid($runtimePdo, $runtimeSetting, $orderId, (int) ($report['tetraminator_abandoned_at'] ?? 0) > 0 ? '' : 'chashbacktetraminator', [
-                'method' => \Faoxima\Payments\Gateways\Tetraminator\Client::displayName(),
+            $threadRow = \SenXify\Core\Database\Db::runtimeReady() ? \SenXify\Core\Database\Db::select('topicid', 'idreport', 'report', 'paymentreport', 'select') : null;
+            $result = \SenXify\Payments\Settlement\Confirmation::confirmPaid($runtimePdo, $runtimeSetting, $orderId, (int) ($report['tetraminator_abandoned_at'] ?? 0) > 0 ? '' : 'chashbacktetraminator', [
+                'method' => \SenXify\Payments\Gateways\Tetraminator\Client::displayName(),
                 'thread_id' => is_array($threadRow) ? ($threadRow['idreport'] ?? null) : null,
                 'extra_lines' => $lines,
             ]);
             $fulfilled = !empty($result['ok']);
             $confirmReason = (string) ($result['reason'] ?? '');
-            $confirmedReport = \Faoxima\Payments\Gateways\Tetraminator\PaymentOrders::fetchReport($runtimePdo, $orderId);
+            $confirmedReport = \SenXify\Payments\Gateways\Tetraminator\PaymentOrders::fetchReport($runtimePdo, $orderId);
             if ($confirmedReport === null || strtolower((string) ($confirmedReport['payment_Status'] ?? '')) !== 'paid') {
-                \Faoxima\Payments\Gateways\Tetraminator\Client::logEvent('TETRAMINATOR_CONFIRM_BLOCKED', 'Tetraminator paid verification could not be applied to the local payment', [
+                \SenXify\Payments\Gateways\Tetraminator\Client::logEvent('TETRAMINATOR_CONFIRM_BLOCKED', 'Tetraminator paid verification could not be applied to the local payment', [
                     'order_id' => $orderId,
                     'source' => $source,
                     'reason' => $confirmReason,
                 ]);
                 return ['state' => 'retry', 'reason' => $confirmReason !== '' ? $confirmReason : 'confirmation_not_persisted'];
             }
-            \Faoxima\Payments\Gateways\Tetraminator\PaymentOrders::updateColumns($runtimePdo, $orderId, [
+            \SenXify\Payments\Gateways\Tetraminator\PaymentOrders::updateColumns($runtimePdo, $orderId, [
                 'tetraminator_local_state' => $fulfilled ? 'completed' : 'paid_pending_fulfillment',
             ]);
             return [
@@ -247,7 +247,7 @@ final class Recovery
                 'result' => $result,
             ];
         } catch (Throwable $e) {
-            \Faoxima\Payments\Gateways\Tetraminator\Client::logEvent('TETRAMINATOR_VERIFY_FAILED', $e->getMessage(), ['order_id' => $orderId, 'source' => $source]);
+            \SenXify\Payments\Gateways\Tetraminator\Client::logEvent('TETRAMINATOR_VERIFY_FAILED', $e->getMessage(), ['order_id' => $orderId, 'source' => $source]);
             return ['state' => 'error', 'reason' => 'exception'];
         } finally {
             if ($lock !== null) {
@@ -269,13 +269,13 @@ final class Recovery
             'tetraminator_last_checked_at' => $now,
             'tetraminator_local_state' => 'remote_' . ($remoteStatus !== '' ? $remoteStatus : 'unknown'),
         ];
-        \Faoxima\Payments\Gateways\Tetraminator\PaymentOrders::updateColumns($runtimePdo, $orderId, $columns);
+        \SenXify\Payments\Gateways\Tetraminator\PaymentOrders::updateColumns($runtimePdo, $orderId, $columns);
         $localStatus = strtolower(trim((string) ($report['payment_Status'] ?? '')));
-        $created = \Faoxima\Payments\Gateways\Tetraminator\PaymentOrders::reportCreatedAt($report);
+        $created = \SenXify\Payments\Gateways\Tetraminator\PaymentOrders::reportCreatedAt($report);
         $expired = $created > 0 && $now >= $created + TETRAMINATOR_LINK_TTL_SECONDS + self::LOCAL_EXPIRY_GRACE_SECONDS;
         if ($expired && in_array($localStatus, ['unpaid', 'pending', 'waiting'], true) && (int) ($report['direct_payment_done'] ?? 0) === 0) {
-            \Faoxima\Payments\Settlement\Confirmation::markUnsettledTerminal($runtimePdo, $orderId, 'expire');
-            \Faoxima\Payments\Gateways\Tetraminator\PaymentOrders::updateColumns($runtimePdo, $orderId, ['tetraminator_local_state' => 'expired_local']);
+            \SenXify\Payments\Settlement\Confirmation::markUnsettledTerminal($runtimePdo, $orderId, 'expire');
+            \SenXify\Payments\Gateways\Tetraminator\PaymentOrders::updateColumns($runtimePdo, $orderId, ['tetraminator_local_state' => 'expired_local']);
             return ['state' => 'expired', 'reason' => 'not_paid'];
         }
         return ['state' => $expired ? 'expired' : 'pending', 'reason' => 'not_paid'];
@@ -283,12 +283,12 @@ final class Recovery
 
     public static function handleCallback($runtimePdo, $runtimeSetting, $callbackToken): array
     {
-        $report = \Faoxima\Payments\Gateways\Tetraminator\PaymentOrders::fetchByCallbackToken($runtimePdo, $callbackToken);
+        $report = \SenXify\Payments\Gateways\Tetraminator\PaymentOrders::fetchByCallbackToken($runtimePdo, $callbackToken);
         if ($report === null) {
             return ['http' => 404, 'body' => 'not found', 'state' => 'not_found'];
         }
         $orderId = (string) ($report['id_order'] ?? '');
-        \Faoxima\Payments\Gateways\Tetraminator\PaymentOrders::updateColumns($runtimePdo, $orderId, ['tetraminator_webhook_at' => time()]);
+        \SenXify\Payments\Gateways\Tetraminator\PaymentOrders::updateColumns($runtimePdo, $orderId, ['tetraminator_webhook_at' => time()]);
         $result = self::verifyPayment($runtimePdo, $runtimeSetting, $orderId, [
             'source' => 'webhook',
             'lock_wait' => 8,
@@ -300,7 +300,7 @@ final class Recovery
             return ['http' => 200, 'body' => !empty($result['fulfilled']) ? 'ok' : 'ok pending fulfillment', 'state' => $state];
         }
         if ($state === 'pending' || $state === 'expired') {
-            \Faoxima\Payments\Gateways\Tetraminator\PaymentOrders::updateColumns($runtimePdo, $orderId, ['tetraminator_last_checked_at' => 0]);
+            \SenXify\Payments\Gateways\Tetraminator\PaymentOrders::updateColumns($runtimePdo, $orderId, ['tetraminator_last_checked_at' => 0]);
             return ['http' => 200, 'body' => 'not paid yet', 'state' => $state];
         }
         if ($state === 'mismatch') {
@@ -312,13 +312,13 @@ final class Recovery
         if ($state === 'auth_error') {
             return ['http' => 500, 'body' => 'misconfigured', 'state' => $state];
         }
-        \Faoxima\Payments\Gateways\Tetraminator\PaymentOrders::updateColumns($runtimePdo, $orderId, ['tetraminator_last_checked_at' => 0]);
+        \SenXify\Payments\Gateways\Tetraminator\PaymentOrders::updateColumns($runtimePdo, $orderId, ['tetraminator_last_checked_at' => 0]);
         return ['http' => 503, 'body' => 'retry later', 'state' => $state];
     }
 
     public static function pollThrottled($runtimePdo, $runtimeSetting, $orderId, $userId = null)
     {
-        $report = \Faoxima\Payments\Gateways\Tetraminator\PaymentOrders::fetchReport($runtimePdo, $orderId);
+        $report = \SenXify\Payments\Gateways\Tetraminator\PaymentOrders::fetchReport($runtimePdo, $orderId);
         if ($report === null) {
             return null;
         }
@@ -338,9 +338,9 @@ final class Recovery
         if ((int) ($report['tetraminator_last_checked_at'] ?? 0) > time() - TETRAMINATOR_USER_CHECK_THROTTLE_SECONDS) {
             return $report;
         }
-        \Faoxima\Payments\Gateways\Tetraminator\PaymentOrders::updateColumns($runtimePdo, $orderId, ['tetraminator_last_checked_at' => time()], false);
+        \SenXify\Payments\Gateways\Tetraminator\PaymentOrders::updateColumns($runtimePdo, $orderId, ['tetraminator_last_checked_at' => time()], false);
         self::verifyPayment($runtimePdo, $runtimeSetting, $orderId, ['source' => 'user', 'timeout' => 10, 'attempts' => 1]);
-        return \Faoxima\Payments\Gateways\Tetraminator\PaymentOrders::fetchReport($runtimePdo, $orderId) ?? $report;
+        return \SenXify\Payments\Gateways\Tetraminator\PaymentOrders::fetchReport($runtimePdo, $orderId) ?? $report;
     }
 
     public static function closeStale($runtimePdo): array
@@ -362,8 +362,8 @@ final class Recovery
             );
             $stmt->execute([$now - self::INCOMPLETE_INVOICE_SECONDS]);
             foreach ((array) $stmt->fetchAll(PDO::FETCH_COLUMN, 0) as $orderId) {
-                \Faoxima\Payments\Settlement\Confirmation::markUnsettledTerminal($runtimePdo, (string) $orderId, 'expire');
-                \Faoxima\Payments\Gateways\Tetraminator\PaymentOrders::updateColumns($runtimePdo, (string) $orderId, ['tetraminator_local_state' => 'closed']);
+                \SenXify\Payments\Settlement\Confirmation::markUnsettledTerminal($runtimePdo, (string) $orderId, 'expire');
+                \SenXify\Payments\Gateways\Tetraminator\PaymentOrders::updateColumns($runtimePdo, (string) $orderId, ['tetraminator_local_state' => 'closed']);
                 $stats['incomplete']++;
             }
 
@@ -378,8 +378,8 @@ final class Recovery
             );
             $stmt->execute([$now - TETRAMINATOR_RECONCILE_SECONDS]);
             foreach ((array) $stmt->fetchAll(PDO::FETCH_COLUMN, 0) as $orderId) {
-                \Faoxima\Payments\Settlement\Confirmation::markUnsettledTerminal($runtimePdo, (string) $orderId, 'expire');
-                \Faoxima\Payments\Gateways\Tetraminator\PaymentOrders::updateColumns($runtimePdo, (string) $orderId, ['tetraminator_local_state' => 'closed']);
+                \SenXify\Payments\Settlement\Confirmation::markUnsettledTerminal($runtimePdo, (string) $orderId, 'expire');
+                \SenXify\Payments\Gateways\Tetraminator\PaymentOrders::updateColumns($runtimePdo, (string) $orderId, ['tetraminator_local_state' => 'closed']);
                 $stats['stale']++;
             }
 
@@ -394,11 +394,11 @@ final class Recovery
             );
             $close->execute([$now - TETRAMINATOR_RECONCILE_SECONDS]);
             $stats['closed'] = $close->rowCount();
-            if (($stats['incomplete'] + $stats['stale'] + $stats['closed']) > 0 && method_exists(\Faoxima\Core\Database\SelectCache::class, 'clearSelectCache')) {
-                \Faoxima\Core\Database\SelectCache::clearSelectCache('Payment_report');
+            if (($stats['incomplete'] + $stats['stale'] + $stats['closed']) > 0 && method_exists(\SenXify\Core\Database\SelectCache::class, 'clearSelectCache')) {
+                \SenXify\Core\Database\SelectCache::clearSelectCache('Payment_report');
             }
         } catch (Throwable $e) {
-            \Faoxima\Payments\Gateways\Tetraminator\Client::logEvent('TETRAMINATOR_CLOSE_STALE_FAILED', $e->getMessage());
+            \SenXify\Payments\Gateways\Tetraminator\Client::logEvent('TETRAMINATOR_CLOSE_STALE_FAILED', $e->getMessage());
         }
         return $stats;
     }
@@ -439,11 +439,11 @@ final class Recovery
             ]);
             $rows = $stmt->fetchAll(PDO::FETCH_COLUMN, 0);
         } catch (Throwable $e) {
-            \Faoxima\Payments\Gateways\Tetraminator\Client::logEvent('TETRAMINATOR_POLL_SELECT_FAILED', $e->getMessage());
+            \SenXify\Payments\Gateways\Tetraminator\Client::logEvent('TETRAMINATOR_POLL_SELECT_FAILED', $e->getMessage());
             return $stats;
         }
         foreach ((array) $rows as $orderId) {
-            if (method_exists(\Faoxima\Cron\Runtime\CronRuntime::class, 'rx_cron_time_up') && \Faoxima\Cron\Runtime\CronRuntime::rx_cron_time_up()) {
+            if (method_exists(\SenXify\Cron\Runtime\CronRuntime::class, 'rx_cron_time_up') && \SenXify\Cron\Runtime\CronRuntime::rx_cron_time_up()) {
                 break;
             }
             $orderId = (string) $orderId;
@@ -451,7 +451,7 @@ final class Recovery
                 continue;
             }
             $stats['checked']++;
-            \Faoxima\Payments\Gateways\Tetraminator\PaymentOrders::updateColumns($runtimePdo, $orderId, ['tetraminator_last_checked_at' => time()], false);
+            \SenXify\Payments\Gateways\Tetraminator\PaymentOrders::updateColumns($runtimePdo, $orderId, ['tetraminator_last_checked_at' => time()], false);
             $result = self::verifyPayment($runtimePdo, $runtimeSetting, $orderId, ['source' => 'poll']);
             $state = (string) ($result['state'] ?? '');
             if ($state === 'paid') {
@@ -492,7 +492,7 @@ final class Recovery
         }
         $recovered = 0;
         foreach ((array) $rows as $row) {
-            if (method_exists(\Faoxima\Cron\Runtime\CronRuntime::class, 'rx_cron_time_up') && \Faoxima\Cron\Runtime\CronRuntime::rx_cron_time_up()) {
+            if (method_exists(\SenXify\Cron\Runtime\CronRuntime::class, 'rx_cron_time_up') && \SenXify\Cron\Runtime\CronRuntime::rx_cron_time_up()) {
                 break;
             }
             $orderId = (string) ($row['id_order'] ?? '');
@@ -506,15 +506,15 @@ final class Recovery
                 }
                 continue;
             }
-            if (!method_exists(\Faoxima\Payments\Fulfillment\FulfillmentRuntime::class, 'rx_pf_recover')) {
+            if (!method_exists(\SenXify\Payments\Fulfillment\FulfillmentRuntime::class, 'rx_pf_recover')) {
                 continue;
             }
-            $result = \Faoxima\Payments\Fulfillment\Recovery::recover($runtimePdo, $orderId);
+            $result = \SenXify\Payments\Fulfillment\Recovery::recover($runtimePdo, $orderId);
             $status = (string) ($result['status'] ?? '');
             if ($status === 'claimed' || $status === 'reconcile') {
                 $token = (string) ($result['token'] ?? '');
-                if ($token !== '' && is_callable([\Faoxima\Services\Fulfillment\Delivery::class, 'runClaimed'])) {
-                    \Faoxima\Services\Fulfillment\Delivery::runClaimed($runtimePdo, $orderId, $token, dirname(__DIR__, 4) . '/images.jpg', 'waiting');
+                if ($token !== '' && is_callable([\SenXify\Services\Fulfillment\Delivery::class, 'runClaimed'])) {
+                    \SenXify\Services\Fulfillment\Delivery::runClaimed($runtimePdo, $orderId, $token, dirname(__DIR__, 4) . '/images.jpg', 'waiting');
                 }
             }
             if (in_array($status, ['claimed', 'reconcile', 'finalized'], true)) {

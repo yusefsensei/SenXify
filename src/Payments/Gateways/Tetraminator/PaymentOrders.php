@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Payments\Gateways\Tetraminator;
+namespace SenXify\Payments\Gateways\Tetraminator;
 
 use PDO;
 use Throwable;
@@ -19,7 +19,7 @@ final class PaymentOrders
             $row = $stmt->fetch(PDO::FETCH_ASSOC);
             return is_array($row) ? $row : null;
         } catch (Throwable $e) {
-            \Faoxima\Payments\Gateways\Tetraminator\Client::logEvent('TETRAMINATOR_FETCH_FAILED', $e->getMessage(), ['order_id' => (string) $orderId]);
+            \SenXify\Payments\Gateways\Tetraminator\Client::logEvent('TETRAMINATOR_FETCH_FAILED', $e->getMessage(), ['order_id' => (string) $orderId]);
             return null;
         }
     }
@@ -28,7 +28,7 @@ final class PaymentOrders
     {
         $pdo = $runtimePdo;
         $callbackToken = (string) $callbackToken;
-        if (!($pdo instanceof PDO) || !\Faoxima\Payments\Gateways\Tetraminator\Client::validCallbackToken($callbackToken)) {
+        if (!($pdo instanceof PDO) || !\SenXify\Payments\Gateways\Tetraminator\Client::validCallbackToken($callbackToken)) {
             return null;
         }
         try {
@@ -37,7 +37,7 @@ final class PaymentOrders
             $row = $stmt->fetch(PDO::FETCH_ASSOC);
             return is_array($row) ? $row : null;
         } catch (Throwable $e) {
-            \Faoxima\Payments\Gateways\Tetraminator\Client::logEvent('TETRAMINATOR_FETCH_BY_TOKEN_FAILED', $e->getMessage());
+            \SenXify\Payments\Gateways\Tetraminator\Client::logEvent('TETRAMINATOR_FETCH_BY_TOKEN_FAILED', $e->getMessage());
             return null;
         }
     }
@@ -69,12 +69,12 @@ final class PaymentOrders
         try {
             $stmt = $pdo->prepare($sql);
             $stmt->execute($params);
-            if ($stmt->rowCount() > 0 && method_exists(\Faoxima\Core\Database\SelectCache::class, 'clearSelectCacheRow')) {
-                \Faoxima\Core\Database\SelectCache::clearSelectCacheRow('Payment_report', 'id_order', (string) $orderId);
+            if ($stmt->rowCount() > 0 && method_exists(\SenXify\Core\Database\SelectCache::class, 'clearSelectCacheRow')) {
+                \SenXify\Core\Database\SelectCache::clearSelectCacheRow('Payment_report', 'id_order', (string) $orderId);
             }
             return $stmt->rowCount();
         } catch (Throwable $e) {
-            \Faoxima\Payments\Gateways\Tetraminator\Client::logEvent('TETRAMINATOR_UPDATE_FAILED', $e->getMessage(), ['order_id' => (string) $orderId]);
+            \SenXify\Payments\Gateways\Tetraminator\Client::logEvent('TETRAMINATOR_UPDATE_FAILED', $e->getMessage(), ['order_id' => (string) $orderId]);
             return 0;
         }
     }
@@ -94,24 +94,24 @@ final class PaymentOrders
                   WHERE id_order = ? AND Payment_Method = 'tetraminator'"
             );
             $stmt->execute([
-                \Faoxima\Payments\Gateways\Tetraminator\Client::newCallbackToken(),
+                \SenXify\Payments\Gateways\Tetraminator\Client::newCallbackToken(),
                 time(),
                 (string) $orderId,
             ]);
-            if (method_exists(\Faoxima\Core\Database\SelectCache::class, 'clearSelectCacheRow')) {
-                \Faoxima\Core\Database\SelectCache::clearSelectCacheRow('Payment_report', 'id_order', (string) $orderId);
+            if (method_exists(\SenXify\Core\Database\SelectCache::class, 'clearSelectCacheRow')) {
+                \SenXify\Core\Database\SelectCache::clearSelectCacheRow('Payment_report', 'id_order', (string) $orderId);
             }
             $report = self::fetchReport($runtimePdo, $orderId);
             if ($report === null
                 || (int) ($report['tetraminator_created_at'] ?? 0) <= 0
                 || (int) ($report['price'] ?? 0) !== (int) $amount
                 || (string) ($report['id_user'] ?? '') !== (string) $payerId
-                || !\Faoxima\Payments\Gateways\Tetraminator\Client::validCallbackToken((string) ($report['tetraminator_callback_token'] ?? ''))) {
+                || !\SenXify\Payments\Gateways\Tetraminator\Client::validCallbackToken((string) ($report['tetraminator_callback_token'] ?? ''))) {
                 return null;
             }
             return $report;
         } catch (Throwable $e) {
-            \Faoxima\Payments\Gateways\Tetraminator\Client::logEvent('TETRAMINATOR_PREPARE_FAILED', $e->getMessage(), ['order_id' => (string) $orderId]);
+            \SenXify\Payments\Gateways\Tetraminator\Client::logEvent('TETRAMINATOR_PREPARE_FAILED', $e->getMessage(), ['order_id' => (string) $orderId]);
             return null;
         }
     }
@@ -120,16 +120,16 @@ final class PaymentOrders
     {
         $report = self::prepareOrder($runtimePdo, $orderId, $amount, $payerId);
         if ($report === null) {
-            return \Faoxima\Payments\Gateways\Tetraminator\Client::error('PREPARE_FAILED', 'ثبت سفارش ناموفق بود', 0, true);
+            return \SenXify\Payments\Gateways\Tetraminator\Client::error('PREPARE_FAILED', 'ثبت سفارش ناموفق بود', 0, true);
         }
-        $callbackUrl = \Faoxima\Payments\Gateways\Tetraminator\Client::callbackUrl(null, (string) $report['tetraminator_callback_token']);
-        $created = \Faoxima\Payments\Gateways\Tetraminator\Client::createInvoice($runtimePdo, (int) $amount, $callbackUrl, (int) $payerId);
+        $callbackUrl = \SenXify\Payments\Gateways\Tetraminator\Client::callbackUrl(null, (string) $report['tetraminator_callback_token']);
+        $created = \SenXify\Payments\Gateways\Tetraminator\Client::createInvoice($runtimePdo, (int) $amount, $callbackUrl, (int) $payerId);
         if (empty($created['success'])) {
             return $created;
         }
         if (!self::storeInvoice($runtimePdo, $orderId, (string) $created['pay_id'], (string) $created['url'])) {
-            \Faoxima\Payments\Gateways\Tetraminator\Client::logEvent('TETRAMINATOR_STORE_INVOICE_UNRESOLVED', 'Tetraminator invoice was created but could not be stored locally', ['order_id' => (string) $orderId]);
-            return \Faoxima\Payments\Gateways\Tetraminator\Client::error('STORE_FAILED', 'ثبت فاکتور ناموفق بود', 0, true);
+            \SenXify\Payments\Gateways\Tetraminator\Client::logEvent('TETRAMINATOR_STORE_INVOICE_UNRESOLVED', 'Tetraminator invoice was created but could not be stored locally', ['order_id' => (string) $orderId]);
+            return \SenXify\Payments\Gateways\Tetraminator\Client::error('STORE_FAILED', 'ثبت فاکتور ناموفق بود', 0, true);
         }
         return $created;
     }
@@ -137,7 +137,7 @@ final class PaymentOrders
     public static function storeInvoice($runtimePdo, $orderId, $payId, $url): bool
     {
         $pdo = $runtimePdo;
-        if (!($pdo instanceof PDO) || !\Faoxima\Payments\Gateways\Tetraminator\Client::validPayId((string) $payId)) {
+        if (!($pdo instanceof PDO) || !\SenXify\Payments\Gateways\Tetraminator\Client::validPayId((string) $payId)) {
             return false;
         }
         $now = time();
@@ -153,13 +153,13 @@ final class PaymentOrders
                     AND (tetraminator_pay_id IS NULL OR tetraminator_pay_id = '' OR BINARY tetraminator_pay_id = BINARY ?)"
             );
             $stmt->execute([(string) $payId, mb_substr((string) $url, 0, 500), $now, (string) $orderId, (string) $payId]);
-            if (method_exists(\Faoxima\Core\Database\SelectCache::class, 'clearSelectCacheRow')) {
-                \Faoxima\Core\Database\SelectCache::clearSelectCacheRow('Payment_report', 'id_order', (string) $orderId);
+            if (method_exists(\SenXify\Core\Database\SelectCache::class, 'clearSelectCacheRow')) {
+                \SenXify\Core\Database\SelectCache::clearSelectCacheRow('Payment_report', 'id_order', (string) $orderId);
             }
             $stored = self::fetchReport($runtimePdo, $orderId);
             return $stored !== null && hash_equals((string) $payId, (string) ($stored['tetraminator_pay_id'] ?? ''));
         } catch (Throwable $e) {
-            \Faoxima\Payments\Gateways\Tetraminator\Client::logEvent('TETRAMINATOR_STORE_INVOICE_FAILED', $e->getMessage(), ['order_id' => (string) $orderId]);
+            \SenXify\Payments\Gateways\Tetraminator\Client::logEvent('TETRAMINATOR_STORE_INVOICE_FAILED', $e->getMessage(), ['order_id' => (string) $orderId]);
             return false;
         }
     }
@@ -246,7 +246,7 @@ final class PaymentOrders
 
     public static function userLockName($userId): string
     {
-        return 'faoxima_payment_user_' . preg_replace('/[^0-9A-Za-z_\-]/', '', (string) $userId);
+        return 'senxify_payment_user_' . preg_replace('/[^0-9A-Za-z_\-]/', '', (string) $userId);
     }
 
     public static function holdUserLock($runtimePdo, $userId, $wait = 5): bool
@@ -299,7 +299,7 @@ final class PaymentOrders
             $row = $stmt->fetch(PDO::FETCH_ASSOC);
             return is_array($row) ? $row : null;
         } catch (Throwable $e) {
-            \Faoxima\Payments\Gateways\Tetraminator\Client::logEvent('TETRAMINATOR_ACTIVE_LOOKUP_FAILED', $e->getMessage(), ['user_id' => (string) $userId]);
+            \SenXify\Payments\Gateways\Tetraminator\Client::logEvent('TETRAMINATOR_ACTIVE_LOOKUP_FAILED', $e->getMessage(), ['user_id' => (string) $userId]);
             return false;
         }
     }
@@ -316,7 +316,7 @@ final class PaymentOrders
         $ambiguous = false;
         $expires = self::linkExpiresAt($report);
         if ($expires > 0 && time() >= $expires) {
-            $result = \Faoxima\Payments\Gateways\Tetraminator\Recovery::verifyPayment($runtimePdo, $runtimeSetting, (string) $report['id_order'], [
+            $result = \SenXify\Payments\Gateways\Tetraminator\Recovery::verifyPayment($runtimePdo, $runtimeSetting, (string) $report['id_order'], [
                 'source' => 'guard',
                 'timeout' => 10,
                 'attempts' => 1,
@@ -403,7 +403,7 @@ final class PaymentOrders
             $row = $stmt->fetch(PDO::FETCH_ASSOC);
             return is_array($row) ? $row : null;
         } catch (Throwable $e) {
-            \Faoxima\Payments\Gateways\Tetraminator\Client::logEvent('TETRAMINATOR_FIND_PENDING_FAILED', $e->getMessage(), ['user_id' => (string) $userId]);
+            \SenXify\Payments\Gateways\Tetraminator\Client::logEvent('TETRAMINATOR_FIND_PENDING_FAILED', $e->getMessage(), ['user_id' => (string) $userId]);
             return null;
         }
     }
@@ -419,7 +419,7 @@ final class PaymentOrders
             && (string) ($current['id_user'] ?? '') === (string) $userId
             && (int) ($current['tetraminator_abandoned_at'] ?? 0) === 0
             && trim((string) ($current['tetraminator_pay_id'] ?? '')) !== '') {
-            $reconciled = \Faoxima\Payments\Gateways\Tetraminator\Recovery::verifyPayment(
+            $reconciled = \SenXify\Payments\Gateways\Tetraminator\Recovery::verifyPayment(
                 $runtimePdo,
                 $runtimeSetting ?? ($GLOBALS['setting'] ?? null),
                 (string) $orderId,
@@ -435,7 +435,7 @@ final class PaymentOrders
         }
         $locks = [
             self::userLockName($userId),
-            'faoxima_payment_init_' . $userId . '_tetraminator',
+            'senxify_payment_init_' . $userId . '_tetraminator',
             'tetraminator_verify_' . substr(md5((string) $orderId), 0, 24),
         ];
         $acquired = [];
@@ -466,18 +466,18 @@ final class PaymentOrders
             $pdo->prepare("UPDATE Payment_report SET payment_Status = 'cancelled', tetraminator_abandoned_at = COALESCE(tetraminator_abandoned_at, ?), tetraminator_local_state = 'locally_cancelled' WHERE id_order = ? AND id_user = ? AND Payment_Method = 'tetraminator'")
                 ->execute([time(), (string) $orderId, (string) $userId]);
             $pdo->commit();
-            if (method_exists(\Faoxima\Core\Database\SelectCache::class, 'clearSelectCacheRow')) {
-                \Faoxima\Core\Database\SelectCache::clearSelectCacheRow('Payment_report', 'id_order', (string) $orderId);
+            if (method_exists(\SenXify\Core\Database\SelectCache::class, 'clearSelectCacheRow')) {
+                \SenXify\Core\Database\SelectCache::clearSelectCacheRow('Payment_report', 'id_order', (string) $orderId);
             }
-            if (method_exists(\Faoxima\Core\Cache\RedisCache::class, 'rx_redis_del')) {
-                \Faoxima\Core\Cache\RedisCache::rx_redis_del(\Faoxima\Core\Cache\RedisCache::rx_payment_status_cache_key($orderId, $userId));
+            if (method_exists(\SenXify\Core\Cache\RedisCache::class, 'rx_redis_del')) {
+                \SenXify\Core\Cache\RedisCache::rx_redis_del(\SenXify\Core\Cache\RedisCache::rx_payment_status_cache_key($orderId, $userId));
             }
             return ['ok' => true, 'message' => 'انصراف ثبت شد؛ می‌توانید پرداخت جدید بسازید. این کار لینک تترامیناتور را باطل نمی‌کند؛ اگر پرداخت قبلی بعداً تأیید شود، مبلغ سفارش به کیف پول اضافه می‌شود.'];
         } catch (Throwable $e) {
             if ($pdo->inTransaction()) {
                 $pdo->rollBack();
             }
-            \Faoxima\Payments\Gateways\Tetraminator\Client::logEvent('TETRAMINATOR_LOCAL_CANCEL_FAILED', $e->getMessage(), ['order_id' => (string) $orderId]);
+            \SenXify\Payments\Gateways\Tetraminator\Client::logEvent('TETRAMINATOR_LOCAL_CANCEL_FAILED', $e->getMessage(), ['order_id' => (string) $orderId]);
             return ['ok' => false, 'message' => 'ثبت انصراف ناموفق بود؛ دوباره تلاش کنید.'];
         } finally {
             foreach (array_reverse($acquired) as $name) {

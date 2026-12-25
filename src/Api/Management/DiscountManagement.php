@@ -1,9 +1,9 @@
 <?php
 
-namespace Faoxima\Api\Management;
+namespace SenXify\Api\Management;
 
 use Exception;
-use Faoxima\Api\Runtime\EndpointSupport;
+use SenXify\Api\Runtime\EndpointSupport;
 use PDO;
 
 final class DiscountManagement
@@ -95,7 +95,7 @@ final class DiscountManagement
         }
 
         try {
-            $discount = \Faoxima\Core\Database\Db::select("Discount", "*", "id", $data['id'], "select");
+            $discount = \SenXify\Core\Database\Db::select("Discount", "*", "id", $data['id'], "select");
             if (!$discount) {
                 EndpointSupport::sendJsonResponse(true, "Successful", [
                     'discount' => [],
@@ -118,7 +118,7 @@ final class DiscountManagement
         if (!empty($missing_fields)) {
             EndpointSupport::sendJsonResponse(false, "Missing required fields: " . implode(', ', $missing_fields), []);
         }
-        $discount = \Faoxima\Core\Database\Db::select("Discount", "*", "code", $data['code'], "count");
+        $discount = \SenXify\Core\Database\Db::select("Discount", "*", "code", $data['code'], "count");
         if ($discount != 0) {
             EndpointSupport::sendJsonResponse(false, "Discount code exits", [], 200);
         }
@@ -161,7 +161,7 @@ final class DiscountManagement
         if (!empty($missing_fields)) {
             EndpointSupport::sendJsonResponse(false, "Missing required fields: " . implode(', ', $missing_fields), []);
         }
-        $product = \Faoxima\Core\Database\Db::select("Discount", "*", "id", $data['id'], "select");
+        $product = \SenXify\Core\Database\Db::select("Discount", "*", "id", $data['id'], "select");
         if (!$product) {
             EndpointSupport::sendJsonResponse(false, "Discount not found", [], 200);
         }
@@ -206,8 +206,8 @@ final class DiscountManagement
             $stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
             $stmt->execute();
             $discount = $stmt->fetchAll(PDO::FETCH_ASSOC);
-            $product = \Faoxima\Core\Database\Db::select("product", "code_product as id,name_product", null, null, "fetchAll");
-            $panel = \Faoxima\Core\Database\Db::select("marzban_panel", "code_panel,name_panel", "status", "active", "fetchAll");
+            $product = \SenXify\Core\Database\Db::select("product", "code_product as id,name_product", null, null, "fetchAll");
+            $panel = \SenXify\Core\Database\Db::select("marzban_panel", "code_panel,name_panel", "status", "active", "fetchAll");
             EndpointSupport::sendJsonResponse(true, "Successful", [
                 'discount' => $discount,
                 'product' => $product,
@@ -236,11 +236,11 @@ final class DiscountManagement
         }
 
         try {
-            $discount = \Faoxima\Core\Database\Db::select("DiscountSell", "*", "id", $data['id'], "select");
+            $discount = \SenXify\Core\Database\Db::select("DiscountSell", "*", "id", $data['id'], "select");
             if($discount['code_product'] != "all")
-             $discount['code_product'] = \Faoxima\Core\Database\Db::select('product',"*","code_product",$discount['code_product'],"select")['name_product'];
+             $discount['code_product'] = \SenXify\Core\Database\Db::select('product',"*","code_product",$discount['code_product'],"select")['name_product'];
             if($discount['code_panel'] != "/all")
-             $discount['code_panel'] = \Faoxima\Core\Database\Db::select('marzban_panel',"*","code_panel",$discount['code_panel'],"select")['name_panel'];
+             $discount['code_panel'] = \SenXify\Core\Database\Db::select('marzban_panel',"*","code_panel",$discount['code_panel'],"select")['name_panel'];
             if (!$discount) {
                 EndpointSupport::sendJsonResponse(true, "Successful", [
                     'discount' => [],
@@ -263,7 +263,7 @@ final class DiscountManagement
         if (!empty($missing_fields)) {
             EndpointSupport::sendJsonResponse(false, "Missing required fields: " . implode(', ', $missing_fields), []);
         }
-        $product = \Faoxima\Core\Database\Db::select("DiscountSell", "*", "id", $data['id'], "select");
+        $product = \SenXify\Core\Database\Db::select("DiscountSell", "*", "id", $data['id'], "select");
         if (!$product) {
             EndpointSupport::sendJsonResponse(false, "DiscountSell not found", [], 200);
         }
@@ -288,7 +288,7 @@ final class DiscountManagement
         if (!empty($missing_fields)) {
             EndpointSupport::sendJsonResponse(false, "Missing required fields: " . implode(', ', $missing_fields), []);
         }
-        $discount = \Faoxima\Core\Database\Db::select("DiscountSell", "*", "codeDiscount", $data['code'], "count");
+        $discount = \SenXify\Core\Database\Db::select("DiscountSell", "*", "codeDiscount", $data['code'], "count");
         if ($discount != 0) {
             EndpointSupport::sendJsonResponse(false, "Discount code exits", [], 200);
         }

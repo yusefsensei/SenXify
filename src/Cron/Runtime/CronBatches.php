@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Cron\Runtime;
+namespace SenXify\Cron\Runtime;
 
 use PDO;
 
@@ -32,7 +32,7 @@ final class CronBatches
                 $defaults  = array_merge($defaults, array_intersect_key($rxOptData, array_flip($rxAllowed)));
             }
         }
-        $path = \Faoxima\Cron\Runtime\CronRuntime::rx_cron_runtime_dir() . DIRECTORY_SEPARATOR . 'host_profile.json';
+        $path = \SenXify\Cron\Runtime\CronRuntime::rx_cron_runtime_dir() . DIRECTORY_SEPARATOR . 'host_profile.json';
         if (@is_file($path)) {
             $raw     = @file_get_contents($path);
             $decoded = ($raw !== false) ? json_decode($raw, true) : null;
@@ -45,10 +45,10 @@ final class CronBatches
 
     public static function rx_cron_batch_size(int $cap = 50): int
     {
-        $profile = method_exists(\Faoxima\Cron\Runtime\CronBatches::class, 'rx_cron_read_profile') ? self::rx_cron_read_profile() : [];
+        $profile = method_exists(\SenXify\Cron\Runtime\CronBatches::class, 'rx_cron_read_profile') ? self::rx_cron_read_profile() : [];
         $size    = isset($profile['batch_size']) ? (int) $profile['batch_size'] : 30;
         $size    = max(1, min($cap, $size));
-        list(, $workers) = method_exists(\Faoxima\Cron\Runtime\CronRuntime::class, 'rx_cron_shard') ? \Faoxima\Cron\Runtime\CronRuntime::rx_cron_shard() : [0, 1];
+        list(, $workers) = method_exists(\SenXify\Cron\Runtime\CronRuntime::class, 'rx_cron_shard') ? \SenXify\Cron\Runtime\CronRuntime::rx_cron_shard() : [0, 1];
         if ($workers > 1) {
             $size = max(1, (int) ceil($size / $workers));
         }
@@ -71,7 +71,7 @@ final class CronBatches
 
     public static function rx_cron_write_invoice_cursor(string $job, string $invoiceId): bool
     {
-        $file = \Faoxima\Cron\Runtime\CronRuntime::rx_cron_runtime_dir() . DIRECTORY_SEPARATOR . 'invoice_cursor_' . hash('sha256', $job) . '.json';
+        $file = \SenXify\Cron\Runtime\CronRuntime::rx_cron_runtime_dir() . DIRECTORY_SEPARATOR . 'invoice_cursor_' . hash('sha256', $job) . '.json';
         $encoded = json_encode($invoiceId, JSON_UNESCAPED_UNICODE);
         $tmp = $file . '.tmp';
         if ($encoded === false || @file_put_contents($tmp, $encoded, LOCK_EX) === false || !@rename($tmp, $file)) {
@@ -88,7 +88,7 @@ final class CronBatches
             self::rx_cron_write_invoice_cursor($job, $invoiceId);
             return $invoiceId;
         }
-        $file = \Faoxima\Cron\Runtime\CronRuntime::rx_cron_runtime_dir() . DIRECTORY_SEPARATOR . 'invoice_cursor_' . hash('sha256', $job) . '.json';
+        $file = \SenXify\Cron\Runtime\CronRuntime::rx_cron_runtime_dir() . DIRECTORY_SEPARATOR . 'invoice_cursor_' . hash('sha256', $job) . '.json';
         if (!is_file($file)) return '';
         $raw = @file_get_contents($file, false, null, 0, 4096);
         if ($raw === false) return '';
@@ -172,7 +172,7 @@ final class CronBatches
             $root . '/keyboard.php',
             $root . '/jdf.php',
         ];
-        if (!\Faoxima\Cron\Runtime\CronRuntime::rx_cron_require_or_skip('payment_context', $required)) {
+        if (!\SenXify\Cron\Runtime\CronRuntime::rx_cron_require_or_skip('payment_context', $required)) {
             return $cached = $unavailable;
         }
         if (is_file($root . '/vendor/autoload.php')) {
@@ -185,16 +185,16 @@ final class CronBatches
         if (!$hasPdo && !$hasConn) {
             return $cached = $unavailable;
         }
-        if (method_exists(\Faoxima\Cron\Runtime\CronRuntime::class, 'rx_cron_tables_ready') && !\Faoxima\Cron\Runtime\CronRuntime::rx_cron_tables_ready('payment_context')) {
+        if (method_exists(\SenXify\Cron\Runtime\CronRuntime::class, 'rx_cron_tables_ready') && !\SenXify\Cron\Runtime\CronRuntime::rx_cron_tables_ready('payment_context')) {
             return $cached = $unavailable;
         }
 
-        $setting = \Faoxima\Core\Database\Db::select('setting', '*');
+        $setting = \SenXify\Core\Database\Db::select('setting', '*');
 
-        $reportRow = \Faoxima\Core\Database\Db::select('topicid', 'idreport', 'report', 'paymentreport', 'select');
+        $reportRow = \SenXify\Core\Database\Db::select('topicid', 'idreport', 'report', 'paymentreport', 'select');
         $paymentreports = is_array($reportRow) ? ($reportRow['idreport'] ?? null) : null;
 
-        $datatextbotget = \Faoxima\Core\Database\Db::select('textbot', '*', null, null, 'fetchAll');
+        $datatextbotget = \SenXify\Core\Database\Db::select('textbot', '*', null, null, 'fetchAll');
         $datatextbot = [
             'textafterpay'       => '',
             'textaftertext'      => '',
@@ -227,8 +227,8 @@ final class CronBatches
         if (!empty($context['db_ready'])) {
             return $context;
         }
-        if (method_exists(\Faoxima\Cron\Runtime\TaskState::class, 'rx_cron_task_defer')) {
-            \Faoxima\Cron\Runtime\TaskState::rx_cron_task_defer('payment_context_unavailable', 180);
+        if (method_exists(\SenXify\Cron\Runtime\TaskState::class, 'rx_cron_task_defer')) {
+            \SenXify\Cron\Runtime\TaskState::rx_cron_task_defer('payment_context_unavailable', 180);
         }
         return null;
     }
@@ -237,7 +237,7 @@ final class CronBatches
     {
         $attempted = 0;
         foreach (array_keys($pending) as $key) {
-            if (\Faoxima\Cron\Runtime\CronRuntime::rx_cron_time_up() || $attempted >= $limit) {
+            if (\SenXify\Cron\Runtime\CronRuntime::rx_cron_time_up() || $attempted >= $limit) {
                 break;
             }
             if (($pending[$key]['state'] ?? 'uncertain') === 'pending' && (int) ($pending[$key]['next_attempt_at'] ?? 0) <= time()) {
@@ -253,7 +253,7 @@ final class CronBatches
         if (is_array($entry) && ($entry['state'] ?? '') === 'sent') {
             return true;
         }
-        if (!is_array($entry) || ($entry['state'] ?? 'uncertain') !== 'pending' || (int) ($entry['next_attempt_at'] ?? 0) > time() || ($checkBudget && \Faoxima\Cron\Runtime\CronRuntime::rx_cron_time_up())) {
+        if (!is_array($entry) || ($entry['state'] ?? 'uncertain') !== 'pending' || (int) ($entry['next_attempt_at'] ?? 0) > time() || ($checkBudget && \SenXify\Cron\Runtime\CronRuntime::rx_cron_time_up())) {
             return false;
         }
         $persistState = static function (string $state) use ($persist): void {
@@ -264,7 +264,7 @@ final class CronBatches
                 throw $e;
             }
         };
-        if (!\Faoxima\Cron\Runtime\TaskState::rx_cron_catchup_allowed((int) ($entry['created_at'] ?? 0))) {
+        if (!\SenXify\Cron\Runtime\TaskState::rx_cron_catchup_allowed((int) ($entry['created_at'] ?? 0))) {
             $pending[$key]['state'] = 'expired';
             $pending[$key]['next_attempt_at'] = 0;
             $pending[$key]['last_error'] = 'catchup_window_elapsed';
@@ -298,7 +298,7 @@ final class CronBatches
     public static function rx_cron_run_poll_batch(array $rows, callable $poll, callable $onError, callable $advance): void
     {
         foreach ($rows as $row) {
-            if (\Faoxima\Cron\Runtime\CronRuntime::rx_cron_budget_exhausted()) {
+            if (\SenXify\Cron\Runtime\CronRuntime::rx_cron_budget_exhausted()) {
                 break;
             }
             try {
@@ -319,12 +319,12 @@ final class CronBatches
         $finishedUsers = $finished->fetchAll(PDO::FETCH_COLUMN);
         $clear = $pdo->prepare("UPDATE user SET checkstatus = '0' WHERE id = ? AND checkstatus = ? AND NOT EXISTS (SELECT 1 FROM invoice WHERE id_user = user.id AND ($eligible))");
         foreach ($finishedUsers as $userId) {
-            if (\Faoxima\Cron\Runtime\CronRuntime::rx_cron_time_up()) {
+            if (\SenXify\Cron\Runtime\CronRuntime::rx_cron_time_up()) {
                 break;
             }
             $clear->execute([$userId, $request]);
         }
-        if (\Faoxima\Cron\Runtime\CronRuntime::rx_cron_budget_exhausted()) {
+        if (\SenXify\Cron\Runtime\CronRuntime::rx_cron_budget_exhausted()) {
             return false;
         }
 
@@ -338,7 +338,7 @@ final class CronBatches
                     return;
                 }
                 if (self::rx_cron_service_target_reached($managePanel, $invoice, $providerBefore, $providerAfter)) {
-                    \Faoxima\Core\Database\Db::update('invoice', 'Status', $invoiceAfter, 'id_invoice', $invoice['id_invoice']);
+                    \SenXify\Core\Database\Db::update('invoice', 'Status', $invoiceAfter, 'id_invoice', $invoice['id_invoice']);
                 }
             },
             static function (array $invoice, Throwable $e) use ($job): void {
@@ -361,7 +361,7 @@ final class CronBatches
         if ($status === $after) {
             return true;
         }
-        if ($status !== $before || \Faoxima\Cron\Runtime\CronRuntime::rx_cron_time_up()) {
+        if ($status !== $before || \SenXify\Cron\Runtime\CronRuntime::rx_cron_time_up()) {
             return false;
         }
         $managePanel->Change_status($invoice['username'], $invoice['Service_location']);

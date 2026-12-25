@@ -1,10 +1,10 @@
 <?php
 
-namespace Faoxima\Cron\Services;
+namespace SenXify\Cron\Services;
 
-use Faoxima\Core\Database\Db;
-use Faoxima\Cron\Runtime\CronRuntime;
-use Faoxima\Cron\Runtime\TaskState;
+use SenXify\Core\Database\Db;
+use SenXify\Cron\Runtime\CronRuntime;
+use SenXify\Cron\Runtime\TaskState;
 use PDO;
 use RuntimeException;
 use Throwable;

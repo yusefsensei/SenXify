@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Web\Pages;
+namespace SenXify\Admin\Web\Pages;
 
 use PDO;
 
@@ -315,7 +315,7 @@ final class ServiceKeyboardRequest
             'tonpay_payment' => [
                 'title' => 'دکمه‌های پرداخت کارت‌به‌کارت', 'icon' => 'receipt', 'type' => 'inline',
                 'desc'  => 'رنگ دکمه‌های صفحه پرداخت کارت‌به‌کارت تون‌پی و اطلس‌پی.',
-                'buttons' => \Faoxima\Payments\Gateways\Tonpay\Templates::tonpayButtonStyleLabels(),
+                'buttons' => \SenXify\Payments\Gateways\Tonpay\Templates::tonpayButtonStyleLabels(),
             ],
             'config_list' => [
                 'title' => 'لیست کانفیگ (اطلاعات سرویس)', 'icon' => 'key-round', 'type' => 'inline',
@@ -359,7 +359,7 @@ final class ServiceKeyboardRequest
             'text_help'               => ['helpbtns', 'آموزش'],
         ];
 
-        $tonpayFactoryStyles = \Faoxima\Payments\Gateways\Tonpay\Templates::tonpayButtonStyleDefaults();
+        $tonpayFactoryStyles = \SenXify\Payments\Gateways\Tonpay\Templates::tonpayButtonStyleDefaults();
 
         $userStylesRaw = [];
 

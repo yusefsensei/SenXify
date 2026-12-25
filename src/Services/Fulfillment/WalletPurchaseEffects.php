@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Services\Fulfillment;
+namespace SenXify\Services\Fulfillment;
 
 use PDO;
 use Throwable;
@@ -69,7 +69,7 @@ final class WalletPurchaseEffects
             return null;
         }
         try {
-            $commission = \Faoxima\Cashback\AffiliateCommissions::walletPurchaseCommission(
+            $commission = \SenXify\Cashback\AffiliateCommissions::walletPurchaseCommission(
                 $pdo, $user, (string) $terms['referrer'], $invoice, (float) $terms['price'], $terms, $note, true
             );
             $pdo->prepare("UPDATE service_other SET status = 'done' WHERE id_user = ? AND value = ? AND username = 'commission'

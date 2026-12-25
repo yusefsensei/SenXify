@@ -1,9 +1,9 @@
 <?php
 
-namespace Faoxima\Services\Panels\Drivers;
+namespace SenXify\Services\Panels\Drivers;
 
 use PDO;
-use Faoxima\Core\Http\CurlRequest;
+use SenXify\Core\Http\CurlRequest;
 use Throwable;
 
 final class PasarGuard
@@ -36,7 +36,7 @@ final class PasarGuard
 
     public static function findPasarGuardPanelByName($location)
 {
-    $panel = \Faoxima\Core\Database\Db::select("marzban_panel", "*", "name_panel", $location, "select");
+    $panel = \SenXify\Core\Database\Db::select("marzban_panel", "*", "name_panel", $location, "select");
     if (!is_array($panel) || empty($panel)) {
         return null;
     }
@@ -68,7 +68,7 @@ final class PasarGuard
     public static function pasarguardTokenTtl($token, $ttlSeconds = 3000)
 {
     $ttlSeconds = (int) $ttlSeconds;
-    $exp = method_exists(\Faoxima\Services\Panels\PanelSetup::class, 'rx_panel_token_jwt_exp') ? \Faoxima\Services\Panels\PanelSetup::rx_panel_token_jwt_exp($token) : null;
+    $exp = method_exists(\SenXify\Services\Panels\PanelSetup::class, 'rx_panel_token_jwt_exp') ? \SenXify\Services\Panels\PanelSetup::rx_panel_token_jwt_exp($token) : null;
     if ($exp !== null) {
         $ttlSeconds = min($ttlSeconds, $exp - time() - 60);
     }
@@ -78,17 +78,17 @@ final class PasarGuard
     public static function pasarguardCachedToken($baseUrl, $username)
 {
     $key = self::pasarguardTokenCacheKey($baseUrl, $username);
-    if (method_exists(\Faoxima\Core\Cache\RedisCache::class, 'rx_redis_get')) {
-        $token = \Faoxima\Core\Cache\RedisCache::rx_redis_get($key);
+    if (method_exists(\SenXify\Core\Cache\RedisCache::class, 'rx_redis_get')) {
+        $token = \SenXify\Core\Cache\RedisCache::rx_redis_get($key);
         if ($token !== null && $token !== false && $token !== '') {
             return (string) $token;
         }
     }
-    $entry = $GLOBALS['__faoxima_panel_token_cache']['pasarguard'][$key] ?? null;
+    $entry = $GLOBALS['__senxify_panel_token_cache']['pasarguard'][$key] ?? null;
     if (is_array($entry) && isset($entry['token'], $entry['expires_at']) && $entry['expires_at'] > time()) {
         return (string) $entry['token'];
     }
-    unset($GLOBALS['__faoxima_panel_token_cache']['pasarguard'][$key]);
+    unset($GLOBALS['__senxify_panel_token_cache']['pasarguard'][$key]);
     return null;
 }
 
@@ -103,10 +103,10 @@ final class PasarGuard
         return;
     }
     $key = self::pasarguardTokenCacheKey($baseUrl, $username);
-    if (method_exists(\Faoxima\Core\Cache\RedisCache::class, 'rx_redis_set')) {
-        \Faoxima\Core\Cache\RedisCache::rx_redis_set($key, $token, $ttlSeconds);
+    if (method_exists(\SenXify\Core\Cache\RedisCache::class, 'rx_redis_set')) {
+        \SenXify\Core\Cache\RedisCache::rx_redis_set($key, $token, $ttlSeconds);
     }
-    $GLOBALS['__faoxima_panel_token_cache']['pasarguard'][$key] = [
+    $GLOBALS['__senxify_panel_token_cache']['pasarguard'][$key] = [
         'token' => $token,
         'expires_at' => time() + $ttlSeconds,
     ];
@@ -116,24 +116,24 @@ final class PasarGuard
 {
     $key = self::pasarguardTokenCacheKey($baseUrl, $username);
     if ($onlyToken === null) {
-        if (method_exists(\Faoxima\Core\Cache\RedisCache::class, 'rx_redis_del')) {
-            \Faoxima\Core\Cache\RedisCache::rx_redis_del($key);
+        if (method_exists(\SenXify\Core\Cache\RedisCache::class, 'rx_redis_del')) {
+            \SenXify\Core\Cache\RedisCache::rx_redis_del($key);
         }
-        unset($GLOBALS['__faoxima_panel_token_cache']['pasarguard'][$key]);
+        unset($GLOBALS['__senxify_panel_token_cache']['pasarguard'][$key]);
         return;
     }
-    if (method_exists(\Faoxima\Core\Cache\RedisCache::class, 'rx_redis_release_lock')) {
-        \Faoxima\Core\Cache\RedisCache::rx_redis_release_lock($key, (string) $onlyToken);
+    if (method_exists(\SenXify\Core\Cache\RedisCache::class, 'rx_redis_release_lock')) {
+        \SenXify\Core\Cache\RedisCache::rx_redis_release_lock($key, (string) $onlyToken);
     }
-    $entry = $GLOBALS['__faoxima_panel_token_cache']['pasarguard'][$key] ?? null;
+    $entry = $GLOBALS['__senxify_panel_token_cache']['pasarguard'][$key] ?? null;
     if (is_array($entry) && ($entry['token'] ?? null) === (string) $onlyToken) {
-        unset($GLOBALS['__faoxima_panel_token_cache']['pasarguard'][$key]);
+        unset($GLOBALS['__senxify_panel_token_cache']['pasarguard'][$key]);
     }
 }
 
     public static function pasarguardPanelPdo()
 {
-    $pdo = \Faoxima\Core\Database\Db::runtimeReady() ? \Faoxima\Core\Database\Db::getDatabaseConnection() : ($GLOBALS['pdo'] ?? null);
+    $pdo = \SenXify\Core\Database\Db::runtimeReady() ? \SenXify\Core\Database\Db::getDatabaseConnection() : ($GLOBALS['pdo'] ?? null);
     return $pdo instanceof PDO ? $pdo : null;
 }
 
@@ -273,8 +273,8 @@ final class PasarGuard
             return ['status' => true, 'access_token' => $reusable];
         }
     }
-    $canLock = method_exists(\Faoxima\Services\Panels\PanelSetup::class, 'rx_panel_token_lock_acquire');
-    $lock = $canLock ? \Faoxima\Services\Panels\PanelSetup::rx_panel_token_lock_acquire('pasarguard', $baseUrl . '|' . $username) : null;
+    $canLock = method_exists(\SenXify\Services\Panels\PanelSetup::class, 'rx_panel_token_lock_acquire');
+    $lock = $canLock ? \SenXify\Services\Panels\PanelSetup::rx_panel_token_lock_acquire('pasarguard', $baseUrl . '|' . $username) : null;
     try {
         if ($mayReuse || ($canLock && $lock === null)) {
             $reusable = self::pasarguardReusableToken($panel, $rejectedToken);
@@ -293,8 +293,8 @@ final class PasarGuard
         self::pasarguardSavePanelToken($panel, $loginResult['access_token']);
         return $loginResult;
     } finally {
-        if ($lock !== null && method_exists(\Faoxima\Services\Panels\PanelSetup::class, 'rx_panel_token_lock_release')) {
-            \Faoxima\Services\Panels\PanelSetup::rx_panel_token_lock_release($lock);
+        if ($lock !== null && method_exists(\SenXify\Services\Panels\PanelSetup::class, 'rx_panel_token_lock_release')) {
+            \SenXify\Services\Panels\PanelSetup::rx_panel_token_lock_release($lock);
         }
     }
 }
@@ -469,7 +469,7 @@ final class PasarGuard
     if ($path === '') {
         return '';
     }
-    return implode('/', array_map([\Faoxima\Services\Panels\Drivers\PasarGuard::class, 'pasarguardMaskSegment'], explode('/', $path)));
+    return implode('/', array_map([\SenXify\Services\Panels\Drivers\PasarGuard::class, 'pasarguardMaskSegment'], explode('/', $path)));
 }
 
     public static function pasarguardTruncate($text, $limit)
@@ -511,7 +511,7 @@ final class PasarGuard
 
     public static function pasarguardFetchSubscription($url, $accept)
 {
-    $timeoutInfo = \Faoxima\Services\Panels\PanelHttp::faoxima_panel_timeout_info();
+    $timeoutInfo = \SenXify\Services\Panels\PanelHttp::senxify_panel_timeout_info();
     $timeout = (int) $timeoutInfo['timeout'];
     $connectTimeout = (int) $timeoutInfo['connect_timeout'];
     $verifyTls = defined('BOT_CURL_VERIFY_TLS') && BOT_CURL_VERIFY_TLS === true;
@@ -542,8 +542,8 @@ final class PasarGuard
         if (defined('CURLOPT_REDIR_PROTOCOLS') && defined('CURLPROTO_HTTP') && defined('CURLPROTO_HTTPS')) {
             @curl_setopt($ch, CURLOPT_REDIR_PROTOCOLS, CURLPROTO_HTTP | CURLPROTO_HTTPS);
         }
-        if (function_exists('faoxima_apply_curl_proxy')) {
-            faoxima_apply_curl_proxy($ch, 'panel');
+        if (function_exists('senxify_apply_curl_proxy')) {
+            senxify_apply_curl_proxy($ch, 'panel');
         }
         $startedAt = microtime(true);
         $body = curl_exec($ch);
@@ -573,8 +573,8 @@ final class PasarGuard
             $errno ? ', curl errno ' . $errno . ': ' . self::pasarguardSanitizeText($error, 160) : '',
             ($httpCode >= 200 && $httpCode < 300 && $emptyBody) ? ', empty body' : ''
         );
-        if (method_exists(\Faoxima\Services\Panels\PanelHttp::class, 'faoxima_dedup_error_log')) {
-            \Faoxima\Services\Panels\PanelHttp::faoxima_dedup_error_log('pgsub|' . $host . '|' . $httpCode . '|' . $errno . '|' . ($emptyBody ? 1 : 0), $message);
+        if (method_exists(\SenXify\Services\Panels\PanelHttp::class, 'senxify_dedup_error_log')) {
+            \SenXify\Services\Panels\PanelHttp::senxify_dedup_error_log('pgsub|' . $host . '|' . $httpCode . '|' . $errno . '|' . ($emptyBody ? 1 : 0), $message);
         } else {
             error_log($message);
         }
@@ -836,7 +836,7 @@ final class PasarGuard
     $product = null;
     if (!empty($panel['inbounds']) && $panel['inbounds'] != "null") {
         if ($name_product != false && $name_product != "usertest") {
-            $product = \Faoxima\Core\Database\Db::select("product", "*", "name_product", $name_product, "select");
+            $product = \SenXify\Core\Database\Db::select("product", "*", "name_product", $name_product, "select");
             if ($product == false || $product['inbounds'] == false) {
                 $inbounds = json_decode($panel['inbounds'], true);
             } else {
@@ -849,7 +849,7 @@ final class PasarGuard
     }
     if ($hwid_limit === null && $name_product != false && $name_product != "usertest") {
         if ($product === null) {
-            $product = \Faoxima\Core\Database\Db::select("product", "*", "name_product", $name_product, "select");
+            $product = \SenXify\Core\Database\Db::select("product", "*", "name_product", $name_product, "select");
         }
         if (is_array($product) && isset($product['hwid_limit'])) {
             $hwid_limit = (int) $product['hwid_limit'];
@@ -1085,49 +1085,49 @@ final class PasarGuard
     public static function pasarguardCapabilityReport(array $panel, array &$report)
 {
     $authMode = self::pasarguardAuthMode($panel);
-    \Faoxima\Services\Panels\PanelCapability::rx_cap_info($report, 'روش احراز هویت', $authMode === 'password' ? 'نام کاربری و رمز عبور' : 'کلید API');
+    \SenXify\Services\Panels\PanelCapability::rx_cap_info($report, 'روش احراز هویت', $authMode === 'password' ? 'نام کاربری و رمز عبور' : 'کلید API');
     if ($authMode === 'password') {
         $username = trim((string) ($panel['username_panel'] ?? ''));
         $password = trim((string) ($panel['password_panel'] ?? ''));
         if ($username === '' || $password === '' || strtolower($username) === 'null' || strtolower($password) === 'null') {
-            \Faoxima\Services\Panels\PanelCapability::rx_cap_set($report, 'connection', 'failed', 'نام کاربری یا رمز عبور برای این پنل تنظیم نشده است.');
-            \Faoxima\Services\Panels\PanelCapability::rx_cap_mark_untested_after_connection_failure($report);
+            \SenXify\Services\Panels\PanelCapability::rx_cap_set($report, 'connection', 'failed', 'نام کاربری یا رمز عبور برای این پنل تنظیم نشده است.');
+            \SenXify\Services\Panels\PanelCapability::rx_cap_mark_untested_after_connection_failure($report);
             return;
         }
     } else {
         $apiKey = trim((string) ($panel['api_key'] ?? ''));
         if ($apiKey === '' || strtolower($apiKey) === 'null') {
-            \Faoxima\Services\Panels\PanelCapability::rx_cap_set($report, 'connection', 'failed', 'کلید API برای این پنل تنظیم نشده است.');
-            \Faoxima\Services\Panels\PanelCapability::rx_cap_mark_untested_after_connection_failure($report);
+            \SenXify\Services\Panels\PanelCapability::rx_cap_set($report, 'connection', 'failed', 'کلید API برای این پنل تنظیم نشده است.');
+            \SenXify\Services\Panels\PanelCapability::rx_cap_mark_untested_after_connection_failure($report);
             return;
         }
     }
     $adminResponse = self::pasarguardRequest($panel, 'GET', '/api/admin');
     $adminStatus = (int) ($adminResponse['status'] ?? 0);
-    $admin = \Faoxima\Services\Panels\PanelCapability::rx_cap_json($adminResponse);
+    $admin = \SenXify\Services\Panels\PanelCapability::rx_cap_json($adminResponse);
     if (!empty($adminResponse['error']) || $adminStatus < 200 || $adminStatus >= 300 || $admin === null) {
         $note = !empty($adminResponse['error'])
-            ? \Faoxima\Services\Panels\PanelCapability::rx_cap_clean_text((string) $adminResponse['error'], 160)
-            : ($admin === null && $adminStatus >= 200 && $adminStatus < 300 ? 'پاسخ /api/admin JSON معتبر نبود.' : \Faoxima\Services\Panels\PanelCapability::rx_cap_http_read($adminResponse)[1]);
-        \Faoxima\Services\Panels\PanelCapability::rx_cap_set($report, 'connection', 'failed', $note);
-        \Faoxima\Services\Panels\PanelCapability::rx_cap_mark_untested_after_connection_failure($report);
+            ? \SenXify\Services\Panels\PanelCapability::rx_cap_clean_text((string) $adminResponse['error'], 160)
+            : ($admin === null && $adminStatus >= 200 && $adminStatus < 300 ? 'پاسخ /api/admin JSON معتبر نبود.' : \SenXify\Services\Panels\PanelCapability::rx_cap_http_read($adminResponse)[1]);
+        \SenXify\Services\Panels\PanelCapability::rx_cap_set($report, 'connection', 'failed', $note);
+        \SenXify\Services\Panels\PanelCapability::rx_cap_mark_untested_after_connection_failure($report);
         return;
     }
-    \Faoxima\Services\Panels\PanelCapability::rx_cap_set($report, 'connection', 'verified', 'GET /api/admin موفق بود.');
-    \Faoxima\Services\Panels\PanelCapability::rx_cap_info($report, 'ادمین متصل', (string) ($admin['username'] ?? ''));
-    $perm = \Faoxima\Services\Panels\PanelCapability::rx_cap_apply_marzban_family($report, $admin);
+    \SenXify\Services\Panels\PanelCapability::rx_cap_set($report, 'connection', 'verified', 'GET /api/admin موفق بود.');
+    \SenXify\Services\Panels\PanelCapability::rx_cap_info($report, 'ادمین متصل', (string) ($admin['username'] ?? ''));
+    $perm = \SenXify\Services\Panels\PanelCapability::rx_cap_apply_marzban_family($report, $admin);
 
     $listResponse = self::pasarguardRequest($panel, 'GET', '/api/users?limit=1');
-    $list = \Faoxima\Services\Panels\PanelCapability::rx_cap_http_read($listResponse);
+    $list = \SenXify\Services\Panels\PanelCapability::rx_cap_http_read($listResponse);
     if ($list[0] === 'verified') {
-        $listData = \Faoxima\Services\Panels\PanelCapability::rx_cap_json($listResponse);
+        $listData = \SenXify\Services\Panels\PanelCapability::rx_cap_json($listResponse);
         $total = is_array($listData) && isset($listData['total']) ? (int) $listData['total'] : null;
         $scope = $perm['actions']['list_users'][1] ?? null;
         $list[1] = 'GET /api/users موفق بود' . ($total !== null ? '؛ تعداد قابل مشاهده: ' . $total : '') . ($scope === 'own' ? '؛ فقط کاربران متعلق به این ادمین.' : '.');
     }
-    \Faoxima\Services\Panels\PanelCapability::rx_cap_set($report, 'list_users', $list[0], $list[1]);
+    \SenXify\Services\Panels\PanelCapability::rx_cap_set($report, 'list_users', $list[0], $list[1]);
 
-    $candidates = \Faoxima\Services\Panels\PanelCapability::rx_cap_sample_usernames($panel['name_panel'] ?? '');
+    $candidates = \SenXify\Services\Panels\PanelCapability::rx_cap_sample_usernames($panel['name_panel'] ?? '');
     $sampleResponse = null;
     $sampleUser = null;
     $lastRead = null;
@@ -1145,34 +1145,34 @@ final class PasarGuard
         }
     }
     if (empty($candidates)) {
-        \Faoxima\Services\Panels\PanelCapability::rx_cap_no_sample_user($report);
+        \SenXify\Services\Panels\PanelCapability::rx_cap_no_sample_user($report);
     } elseif ($sampleResponse === null) {
-        $read = \Faoxima\Services\Panels\PanelCapability::rx_cap_http_read(is_array($lastRead) ? $lastRead : []);
+        $read = \SenXify\Services\Panels\PanelCapability::rx_cap_http_read(is_array($lastRead) ? $lastRead : []);
         if ((int) ($lastRead['status'] ?? 0) === 404) {
             $read = ['failed', 'هیچ‌کدام از ' . count($candidates) . ' کاربر نمونه در پنل یافت نشد (HTTP 404).'];
         }
-        \Faoxima\Services\Panels\PanelCapability::rx_cap_set($report, 'read_user', $read[0], $read[1]);
-        \Faoxima\Services\Panels\PanelCapability::rx_cap_set($report, 'configs', 'not_tested', 'چون خواندن کاربر نمونه ناموفق بود، دریافت کانفیگ بررسی نشد.');
+        \SenXify\Services\Panels\PanelCapability::rx_cap_set($report, 'read_user', $read[0], $read[1]);
+        \SenXify\Services\Panels\PanelCapability::rx_cap_set($report, 'configs', 'not_tested', 'چون خواندن کاربر نمونه ناموفق بود، دریافت کانفیگ بررسی نشد.');
     } else {
-        \Faoxima\Services\Panels\PanelCapability::rx_cap_set($report, 'read_user', 'verified', 'کاربر نمونه ' . $sampleUser . ' خوانده شد؛ فقط دسترسی به همین کاربر تأیید شده است.');
+        \SenXify\Services\Panels\PanelCapability::rx_cap_set($report, 'read_user', 'verified', 'کاربر نمونه ' . $sampleUser . ' خوانده شد؛ فقط دسترسی به همین کاربر تأیید شده است.');
         $links = self::pasarguardGetSubscriptionLinks($sampleUser, $panel['name_panel'], 'links', $sampleResponse);
         $outcome = (string) ($links['outcome'] ?? (!empty($links['error']) ? 'failed' : 'ok'));
         if ($outcome === 'ok' && !empty($links['links'])) {
-            \Faoxima\Services\Panels\PanelCapability::rx_cap_set($report, 'configs', 'verified', count($links['links']) . ' کانفیگ از لینک اشتراک کاربر نمونه دریافت شد.');
+            \SenXify\Services\Panels\PanelCapability::rx_cap_set($report, 'configs', 'verified', count($links['links']) . ' کانفیگ از لینک اشتراک کاربر نمونه دریافت شد.');
         } elseif ($outcome === 'empty') {
-            \Faoxima\Services\Panels\PanelCapability::rx_cap_set($report, 'configs', 'unknown', 'درخواست اشتراک موفق بود اما پنل برای کاربر نمونه کانفیگی تولید نکرد (پاسخ خالی).');
+            \SenXify\Services\Panels\PanelCapability::rx_cap_set($report, 'configs', 'unknown', 'درخواست اشتراک موفق بود اما پنل برای کاربر نمونه کانفیگی تولید نکرد (پاسخ خالی).');
         } else {
             $stage = (string) ($links['stage'] ?? '');
             $reason = (string) ($links['reason'] ?? '');
             $denied = in_array((int) ($links['http_status'] ?? 0), [403], true);
-            \Faoxima\Services\Panels\PanelCapability::rx_cap_set($report, 'configs', $denied ? 'denied' : 'failed', 'مرحله: ' . $stage . '، علت: ' . $reason);
+            \SenXify\Services\Panels\PanelCapability::rx_cap_set($report, 'configs', $denied ? 'denied' : 'failed', 'مرحله: ' . $stage . '، علت: ' . $reason);
         }
     }
 
     $groupsResponse = self::pasarguardRequest($panel, 'GET', '/api/groups');
-    $groupsRead = \Faoxima\Services\Panels\PanelCapability::rx_cap_http_read($groupsResponse);
+    $groupsRead = \SenXify\Services\Panels\PanelCapability::rx_cap_http_read($groupsResponse);
     if ($groupsRead[0] === 'verified') {
-        $groupsData = \Faoxima\Services\Panels\PanelCapability::rx_cap_json($groupsResponse);
+        $groupsData = \SenXify\Services\Panels\PanelCapability::rx_cap_json($groupsResponse);
         $groups = is_array($groupsData['groups'] ?? null) ? $groupsData['groups'] : (is_array($groupsData) && array_keys($groupsData) === range(0, count($groupsData) - 1) ? $groupsData : []);
         $groupIds = [];
         foreach ($groups as $group) {
@@ -1191,9 +1191,9 @@ final class PasarGuard
         } else {
             $note .= ' گروهی در تنظیمات ربات برای این پنل ثبت نشده است.';
         }
-        \Faoxima\Services\Panels\PanelCapability::rx_cap_set($report, 'resources', empty($missing) ? 'verified' : 'failed', $note);
+        \SenXify\Services\Panels\PanelCapability::rx_cap_set($report, 'resources', empty($missing) ? 'verified' : 'failed', $note);
     } else {
-        \Faoxima\Services\Panels\PanelCapability::rx_cap_set($report, 'resources', $groupsRead[0], 'GET /api/groups: ' . $groupsRead[1]);
+        \SenXify\Services\Panels\PanelCapability::rx_cap_set($report, 'resources', $groupsRead[0], 'GET /api/groups: ' . $groupsRead[1]);
     }
 }
 }

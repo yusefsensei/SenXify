@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Cron\Services;
+namespace SenXify\Cron\Services;
 
 use ManagePanel;
 use PDO;
@@ -26,11 +26,11 @@ final class ServiceMonitor
         global $pdo;
         $this->pdo = $pdo;
         $this->Panel = new ManagePanel();
-        $this->reportCron = \Faoxima\Core\Database\Db::select("topicid", "idreport", "report", "reportcron", "select")['idreport'];
-        $this->setting = \Faoxima\Core\Database\Db::select("setting", "*");
+        $this->reportCron = \SenXify\Core\Database\Db::select("topicid", "idreport", "report", "reportcron", "select")['idreport'];
+        $this->setting = \SenXify\Core\Database\Db::select("setting", "*");
         $this->status_cron = json_decode($this->setting['cron_status'], true);
-        $this->text_Purchased_services = \Faoxima\Core\Database\Db::select("textbot", "text", "id_text", "text_Purchased_services", "select")['text'];
-        $this->textBotLang = \Faoxima\Telegram\Conversation\ConversationData::languagechange('../text.json');
+        $this->text_Purchased_services = \SenXify\Core\Database\Db::select("textbot", "text", "id_text", "text_Purchased_services", "select")['text'];
+        $this->textBotLang = \SenXify\Telegram\Conversation\ConversationData::languagechange('../text.json');
     }
 
     public function RunNotifactions()
@@ -39,7 +39,7 @@ final class ServiceMonitor
         if ($invoices == false) return;
         $this->deletionAttempts = 0;
         foreach ($invoices as $invoice) {
-            if (\Faoxima\Cron\Runtime\CronRuntime::rx_cron_budget_exhausted()) {
+            if (\SenXify\Cron\Runtime\CronRuntime::rx_cron_budget_exhausted()) {
                 break;
             }
             if ($invoice['time_cron'] != null) {
@@ -71,9 +71,9 @@ final class ServiceMonitor
         }
         $volumeCycle = (int) ($initialState['volume_cycle'] ?? 0);
         $timeCycle = (int) ($initialState['time_cycle'] ?? 0);
-        \Faoxima\Core\Database\Db::update("invoice", "time_cron", time(), "id_invoice", $invoice['id_invoice']);
+        \SenXify\Core\Database\Db::update("invoice", "time_cron", time(), "id_invoice", $invoice['id_invoice']);
         $data = $this->persistProviderState($data, $invoice);
-        $freshInvoice = \Faoxima\Core\Database\Db::select("invoice", "id_invoice,id_user,username,Service_location,name_product,bottype,Status,notifctions,uuid", "id_invoice", $invoice['id_invoice']);
+        $freshInvoice = \SenXify\Core\Database\Db::select("invoice", "id_invoice,id_user,username,Service_location,name_product,bottype,Status,notifctions,uuid", "id_invoice", $invoice['id_invoice']);
         if (is_array($freshInvoice)) {
             $invoice = $freshInvoice;
         }
@@ -99,18 +99,18 @@ final class ServiceMonitor
             $data['userData']['status'] = 'limited';
         }
         try {
-            \Faoxima\Core\Database\Db::update("invoice", "user_info", json_encode($data['userData'], JSON_UNESCAPED_UNICODE), "id_invoice", $invoice['id_invoice']);
+            \SenXify\Core\Database\Db::update("invoice", "user_info", json_encode($data['userData'], JSON_UNESCAPED_UNICODE), "id_invoice", $invoice['id_invoice']);
         } catch (Throwable $e) {
             error_log('[cron:notifications] provider snapshot persistence failed for invoice ' . $invoice['id_invoice'] . ': ' . get_class($e));
         }
         if ($currentUStatus === 'expired' && ($data['invoice']['Status'] ?? '') !== 'end_of_time') {
-            \Faoxima\Core\Database\Db::update("invoice", "Status", "end_of_time", "id_invoice", $invoice['id_invoice']);
+            \SenXify\Core\Database\Db::update("invoice", "Status", "end_of_time", "id_invoice", $invoice['id_invoice']);
             $data['invoice']['Status'] = 'end_of_time';
         } elseif ($currentUStatus === 'limited' && ($data['invoice']['Status'] ?? '') !== 'end_of_volume') {
-            \Faoxima\Core\Database\Db::update("invoice", "Status", "end_of_volume", "id_invoice", $invoice['id_invoice']);
+            \SenXify\Core\Database\Db::update("invoice", "Status", "end_of_volume", "id_invoice", $invoice['id_invoice']);
             $data['invoice']['Status'] = 'end_of_volume';
         } elseif ($currentUStatus === 'on_hold' && ($data['invoice']['Status'] ?? '') !== 'send_on_hold') {
-            \Faoxima\Core\Database\Db::update("invoice", "Status", "send_on_hold", "id_invoice", $invoice['id_invoice']);
+            \SenXify\Core\Database\Db::update("invoice", "Status", "send_on_hold", "id_invoice", $invoice['id_invoice']);
             $data['invoice']['Status'] = 'send_on_hold';
         }
         return $data;
@@ -138,21 +138,21 @@ final class ServiceMonitor
         if ($removalResult === null) {
             $this->rescheduleInvoiceCheck($invoice['id_invoice'], self::FAILED_CHECK_DELAY);
         }
-        if ($removalResult === false && !\Faoxima\Cron\Runtime\CronRuntime::rx_cron_time_up() && $data['panel']['inboundstatus'] == "oninbounddisable" && $data['panel']['type'] == "marzban") $this->active_inbound_expire($data['invoice'],  $data['userData'], $data['panel']);
+        if ($removalResult === false && !\SenXify\Cron\Runtime\CronRuntime::rx_cron_time_up() && $data['panel']['inboundstatus'] == "oninbounddisable" && $data['panel']['type'] == "marzban") $this->active_inbound_expire($data['invoice'],  $data['userData'], $data['panel']);
     }
 
     private function rescheduleInvoiceCheck($invoiceId, int $delay): void
     {
-        \Faoxima\Core\Database\Db::update("invoice", "time_cron", time() - 3600 + $delay, "id_invoice", $invoiceId);
+        \SenXify\Core\Database\Db::update("invoice", "time_cron", time() - 3600 + $delay, "id_invoice", $invoiceId);
     }
 
 
     private function getActiveInvoices()
     {
         $time_hours = time() - 3600;
-        list($w, $n) = method_exists(\Faoxima\Cron\Runtime\CronRuntime::class, 'rx_cron_shard') ? \Faoxima\Cron\Runtime\CronRuntime::rx_cron_shard() : [0, 1];
+        list($w, $n) = method_exists(\SenXify\Cron\Runtime\CronRuntime::class, 'rx_cron_shard') ? \SenXify\Cron\Runtime\CronRuntime::rx_cron_shard() : [0, 1];
         $shard = ($n > 1) ? " AND MOD(id_invoice, $n) = $w " : "";
-        $limit = method_exists(\Faoxima\Cron\Runtime\CronBatches::class, 'rx_cron_batch_size') ? \Faoxima\Cron\Runtime\CronBatches::rx_cron_batch_size(50) : 30;
+        $limit = method_exists(\SenXify\Cron\Runtime\CronBatches::class, 'rx_cron_batch_size') ? \SenXify\Cron\Runtime\CronBatches::rx_cron_batch_size(50) : 30;
         $QUERY = "SELECT id_invoice, id_user, username, Service_location, name_product, bottype, Status, time_cron, notifctions, uuid FROM invoice WHERE Status IN ('active', 'end_of_time', 'end_of_volume', 'sendedwarn', 'send_on_hold') AND name_product != 'سرویس تست' AND (time_cron <= '$time_hours' OR time_cron IS NULL)$shard ORDER BY time_cron LIMIT " . (int) $limit;
         $stmt = $this->pdo->prepare($QUERY);
         $stmt->execute();
@@ -164,11 +164,11 @@ final class ServiceMonitor
         $username = $invoice['username'];
 
 
-        $panelInfo = \Faoxima\Core\Database\Db::select("marzban_panel", "*", "name_panel", $invoice['Service_location'], "select");
+        $panelInfo = \SenXify\Core\Database\Db::select("marzban_panel", "*", "name_panel", $invoice['Service_location'], "select");
         if (!$panelInfo) return false;
 
 
-        $user = \Faoxima\Core\Database\Db::select("user", "id,status_cron", "id", $invoice['id_user'], "select");
+        $user = \SenXify\Core\Database\Db::select("user", "id,status_cron", "id", $invoice['id_user'], "select");
         if ($user == false) return false;
 
 
@@ -199,14 +199,14 @@ final class ServiceMonitor
         $isVolumeWarning = $remainingVolume <= $volumeWarningThreshold && $remainingVolume > 0 && in_array($userData['status'], ['active', 'Unknown']);
 
         if ($isVolumeWarning) {
-            $formattedVolume = \Faoxima\Core\Support\Formatting::formatBytes($remainingVolume);
-            $message = \Faoxima\Telegram\Support\Texts::faoxima_render_text(\Faoxima\Telegram\Support\Texts::faoxima_textbot_get('dyn_cron_volume_warning_tpl', "با سلام خدمت شما کاربر گرامی 👋\n🚨 از حجم سرویس «{plan}» شما تنها {volume} باقی مانده است (شناسه سرویس: {username}). لطفاً در صورت تمایل برای خرید حجم اضافه و یا تمدید سرویستون از طریق بخش «{purchased_services}» اقدام بفرمایین"), [
+            $formattedVolume = \SenXify\Core\Support\Formatting::formatBytes($remainingVolume);
+            $message = \SenXify\Telegram\Support\Texts::senxify_render_text(\SenXify\Telegram\Support\Texts::senxify_textbot_get('dyn_cron_volume_warning_tpl', "با سلام خدمت شما کاربر گرامی 👋\n🚨 از حجم سرویس «{plan}» شما تنها {volume} باقی مانده است (شناسه سرویس: {username}). لطفاً در صورت تمایل برای خرید حجم اضافه و یا تمدید سرویستون از طریق بخش «{purchased_services}» اقدام بفرمایین"), [
                 'username' => $username,
                 'plan' => $this->getServiceLabel($invoice, $username),
                 'volume' => $formattedVolume,
                 'purchased_services' => $this->text_Purchased_services,
             ]);
-            $reportMessage = \Faoxima\Telegram\Support\Texts::faoxima_render_text(\Faoxima\Telegram\Support\Texts::faoxima_textbot_get('dyn_cron_volume_warning_report_tpl', "📌 اطلاعیه کرون حجم\n\n<blockquote>نام کاربری سرویس :‌ <code>{username}</code></blockquote>\n<blockquote>وضعیت سرویس : {status}</blockquote>\n<blockquote>حجم باقی مانده : {volume}</blockquote>"), [
+            $reportMessage = \SenXify\Telegram\Support\Texts::senxify_render_text(\SenXify\Telegram\Support\Texts::senxify_textbot_get('dyn_cron_volume_warning_report_tpl', "📌 اطلاعیه کرون حجم\n\n<blockquote>نام کاربری سرویس :‌ <code>{username}</code></blockquote>\n<blockquote>وضعیت سرویس : {status}</blockquote>\n<blockquote>حجم باقی مانده : {volume}</blockquote>"), [
                 'username' => $username,
                 'status' => $userData['status'],
                 'volume' => $formattedVolume,
@@ -215,13 +215,13 @@ final class ServiceMonitor
             if (!$userDone) {
                 $sent = $this->send_notifactions($invoice, $shouldNotify, $message, true, $invoice['bottype']);
                 if ($sent === 'confirmed') {
-                    \Faoxima\Services\Fulfillment\DeliveryState::notificationDelivered($invoice['id_invoice'], 'volume', 'volume_cycle', $cycle);
+                    \SenXify\Services\Fulfillment\DeliveryState::notificationDelivered($invoice['id_invoice'], 'volume', 'volume_cycle', $cycle);
                 }
             }
             if (!$reportDone) {
                 $reportSent = $this->sendReportNotification($reportMessage);
                 if ($reportSent === 'confirmed') {
-                    \Faoxima\Services\Fulfillment\DeliveryState::notificationDelivered($invoice['id_invoice'], 'volume_report', 'volume_cycle', $cycle);
+                    \SenXify\Services\Fulfillment\DeliveryState::notificationDelivered($invoice['id_invoice'], 'volume_report', 'volume_cycle', $cycle);
                 }
             }
             return true;
@@ -250,18 +250,18 @@ final class ServiceMonitor
             'on_hold' => $this->textBotLang['users']['stateus']['on_hold'],
             'Unknown' => $this->textBotLang['users']['stateus']['Unknown']
         ][$userData['status']];
-        $remainingVolume = \Faoxima\Core\Support\Formatting::formatBytes($userData['data_limit'] - $userData['used_traffic']);
+        $remainingVolume = \SenXify\Core\Support\Formatting::formatBytes($userData['data_limit'] - $userData['used_traffic']);
         if ($result) {
-            if (\Faoxima\Cron\Runtime\CronRuntime::rx_cron_time_up()) return null;
+            if (\SenXify\Cron\Runtime\CronRuntime::rx_cron_time_up()) return null;
             if ($this->hasPendingQueuedRenewal($username)) return false;
             $this->deletionAttempts++;
             $removeRes = $this->Panel->RemoveUser($invoice['Service_location'], $username);
             if (!empty($removeRes['status']) && $removeRes['status'] === 'successful') {
-                \Faoxima\Core\Database\Db::update("invoice", "status", "removeTime", "id_invoice", $invoice['id_invoice']);
-                $message = \Faoxima\Telegram\Support\Texts::faoxima_render_text(\Faoxima\Telegram\Support\Texts::faoxima_textbot_get('dyn_cron_removal_notice_tpl', "📌 کاربر گرامی بدلیل عدم تمدید، سرویس {username} از لیست سرویس های شما حذف گردید\n\n🌟 جهت تهیه سرویس جدید از بخش خرید سرویس اقدام فرمایید"), [
+                \SenXify\Core\Database\Db::update("invoice", "status", "removeTime", "id_invoice", $invoice['id_invoice']);
+                $message = \SenXify\Telegram\Support\Texts::senxify_render_text(\SenXify\Telegram\Support\Texts::senxify_textbot_get('dyn_cron_removal_notice_tpl', "📌 کاربر گرامی بدلیل عدم تمدید، سرویس {username} از لیست سرویس های شما حذف گردید\n\n🌟 جهت تهیه سرویس جدید از بخش خرید سرویس اقدام فرمایید"), [
                     'username' => $invoice['username'],
                 ]);
-                $reportMessage = \Faoxima\Telegram\Support\Texts::faoxima_render_text(\Faoxima\Telegram\Support\Texts::faoxima_textbot_get('dyn_cron_removal_report_tpl', "📌 اطلاعیه کرون حذف\n\n<blockquote>نام کاربری سرویس :‌ <code>{username}</code></blockquote>\n<blockquote>وضعیت سرویس : {status}</blockquote>\n<blockquote>تعداد روز باقی مانده ‌:‌{days}</blockquote>\n<blockquote>حجم باقی مانده : {volume}</blockquote>"), [
+                $reportMessage = \SenXify\Telegram\Support\Texts::senxify_render_text(\SenXify\Telegram\Support\Texts::senxify_textbot_get('dyn_cron_removal_report_tpl', "📌 اطلاعیه کرون حذف\n\n<blockquote>نام کاربری سرویس :‌ <code>{username}</code></blockquote>\n<blockquote>وضعیت سرویس : {status}</blockquote>\n<blockquote>تعداد روز باقی مانده ‌:‌{days}</blockquote>\n<blockquote>حجم باقی مانده : {volume}</blockquote>"), [
                     'username' => $invoice['username'],
                     'status' => $statusText,
                     'days' => $daysRemaining,
@@ -283,7 +283,7 @@ final class ServiceMonitor
     private function shouldRemoveServiceـvolume($invoice, $user, $userData, $username, $panelInfo = null)
     {
         if (!in_array($userData['status'], ['limited', 'expired'])) return false;
-        $panel = is_array($panelInfo) ? $panelInfo : \Faoxima\Core\Database\Db::select("marzban_panel", "*", "name_panel", $invoice['Service_location'], "select");
+        $panel = is_array($panelInfo) ? $panelInfo : \SenXify\Core\Database\Db::select("marzban_panel", "*", "name_panel", $invoice['Service_location'], "select");
         if (!in_array($panel['type'], ["marzban", "rebecca", "pasarguard"], true)) return false;
         if ($userData['data_limit_reset'] != "no_reset") return false;
         if ($userData['status'] == "Unsuccessful") return false;
@@ -307,18 +307,18 @@ final class ServiceMonitor
             'on_hold' => $this->textBotLang['users']['stateus']['on_hold'],
             'Unknown' => $this->textBotLang['users']['stateus']['Unknown']
         ][$userData['status']];
-        $remainingVolume = \Faoxima\Core\Support\Formatting::formatBytes($userData['data_limit'] - $userData['used_traffic']);
+        $remainingVolume = \SenXify\Core\Support\Formatting::formatBytes($userData['data_limit'] - $userData['used_traffic']);
         if ($result) {
-            if (\Faoxima\Cron\Runtime\CronRuntime::rx_cron_time_up()) return null;
+            if (\SenXify\Cron\Runtime\CronRuntime::rx_cron_time_up()) return null;
             if ($this->hasPendingQueuedRenewal($username)) return false;
             $this->deletionAttempts++;
             $removeRes = $this->Panel->RemoveUser($invoice['Service_location'], $username);
             if (!empty($removeRes['status']) && $removeRes['status'] === 'successful') {
-                \Faoxima\Core\Database\Db::update("invoice", "status", "removevolume", "id_invoice", $invoice['id_invoice']);
-                $message = \Faoxima\Telegram\Support\Texts::faoxima_render_text(\Faoxima\Telegram\Support\Texts::faoxima_textbot_get('dyn_cron_removal_volume_notice_tpl', "📌 کاربر گرامی بدلیل عدم تمدید، سرویس {username} از لیست سرویس های شما حذف گردید\n\n🌟 جهت تهیه سرویس جدید از بخش خرید سرویس اقدام فرمایید"), [
+                \SenXify\Core\Database\Db::update("invoice", "status", "removevolume", "id_invoice", $invoice['id_invoice']);
+                $message = \SenXify\Telegram\Support\Texts::senxify_render_text(\SenXify\Telegram\Support\Texts::senxify_textbot_get('dyn_cron_removal_volume_notice_tpl', "📌 کاربر گرامی بدلیل عدم تمدید، سرویس {username} از لیست سرویس های شما حذف گردید\n\n🌟 جهت تهیه سرویس جدید از بخش خرید سرویس اقدام فرمایید"), [
                     'username' => $username,
                 ]);
-                $reportMessage = \Faoxima\Telegram\Support\Texts::faoxima_render_text(\Faoxima\Telegram\Support\Texts::faoxima_textbot_get('dyn_cron_removal_volume_report_tpl', "📌  اطلاعیه کرون حذف حجم \n<blockquote>نام کاربری سرویس : {username} </blockquote>\n<blockquote> وضعیت سرویس : {status} </blockquote>\n<blockquote>تعداد روز باقی مانده :{days} </blockquote>\n<blockquote> حجم باقی مانده : {volume}</blockquote>\n<blockquote>آخرین اتصال کاربر : {last_online}</blockquote>"), [
+                $reportMessage = \SenXify\Telegram\Support\Texts::senxify_render_text(\SenXify\Telegram\Support\Texts::senxify_textbot_get('dyn_cron_removal_volume_report_tpl', "📌  اطلاعیه کرون حذف حجم \n<blockquote>نام کاربری سرویس : {username} </blockquote>\n<blockquote> وضعیت سرویس : {status} </blockquote>\n<blockquote>تعداد روز باقی مانده :{days} </blockquote>\n<blockquote> حجم باقی مانده : {volume}</blockquote>\n<blockquote>آخرین اتصال کاربر : {last_online}</blockquote>"), [
                     'username' => $username,
                     'status' => $statusText,
                     'days' => $daysRemaining,
@@ -342,7 +342,7 @@ final class ServiceMonitor
     {
         if ($invoice['uuid'] != null || $userData['data_limit_reset'] != "no_reset") return;
         $inbound = explode("*", $panel_info['inbound_deactive']);
-        \Faoxima\Core\Database\Db::update("invoice", "uuid", json_encode($userData['uuid']), "id_invoice", $invoice['id_invoice']);
+        \SenXify\Core\Database\Db::update("invoice", "uuid", json_encode($userData['uuid']), "id_invoice", $invoice['id_invoice']);
         $proxies = [];
         $proxies[$inbound[0]] = new stdClass();;
         $inbounds[$inbound[0]][] = $inbound[1];
@@ -357,9 +357,9 @@ final class ServiceMonitor
         $validStatuses = ['expired', 'on_hold', 'limited'];
         if (in_array($userData['status'], $validStatuses)) {
             if ($userData['status'] === 'expired' && ($invoice['Status'] ?? '') !== 'end_of_time') {
-                \Faoxima\Core\Database\Db::update("invoice", "Status", "end_of_time", "id_invoice", $invoice['id_invoice']);
+                \SenXify\Core\Database\Db::update("invoice", "Status", "end_of_time", "id_invoice", $invoice['id_invoice']);
             } elseif ($userData['status'] === 'limited' && ($invoice['Status'] ?? '') !== 'end_of_volume') {
-                \Faoxima\Core\Database\Db::update("invoice", "Status", "end_of_volume", "id_invoice", $invoice['id_invoice']);
+                \SenXify\Core\Database\Db::update("invoice", "Status", "end_of_volume", "id_invoice", $invoice['id_invoice']);
             }
             return;
         }
@@ -370,14 +370,14 @@ final class ServiceMonitor
         $isTimeWarning = $timeRemaining <= $warningThreshold && $timeRemaining > 0;
 
         if ($isTimeWarning) {
-            $message = \Faoxima\Telegram\Support\Texts::faoxima_render_text(\Faoxima\Telegram\Support\Texts::faoxima_textbot_get('dyn_cron_time_warning_tpl', "با سلام خدمت شما کاربر گرامی 👋\n📌 از مهلت زمانی سرویس «{plan}» شما فقط {days_display} روز باقی مانده است (شناسه سرویس: {username}). لطفاً در صورت تمایل برای تمدید این سرویس، از طریق بخش «{purchased_services}» اقدام بفرمایین. با تشکر از همراهی شما"), [
+            $message = \SenXify\Telegram\Support\Texts::senxify_render_text(\SenXify\Telegram\Support\Texts::senxify_textbot_get('dyn_cron_time_warning_tpl', "با سلام خدمت شما کاربر گرامی 👋\n📌 از مهلت زمانی سرویس «{plan}» شما فقط {days_display} روز باقی مانده است (شناسه سرویس: {username}). لطفاً در صورت تمایل برای تمدید این سرویس، از طریق بخش «{purchased_services}» اقدام بفرمایین. با تشکر از همراهی شما"), [
                 'username' => $username,
                 'plan' => $this->getServiceLabel($invoice, $username),
                 'days' => $daysRemaining,
                 'days_display' => $daysRemaining < 1 ? 'کمتر از ۱' : $daysRemaining,
                 'purchased_services' => $this->text_Purchased_services,
             ]);
-            $reportMessage = \Faoxima\Telegram\Support\Texts::faoxima_render_text(\Faoxima\Telegram\Support\Texts::faoxima_textbot_get('dyn_cron_time_warning_report_tpl', "📌 اطلاعیه کرون زمان\n\n<blockquote>نام کاربری سرویس :‌ <code>{username}</code></blockquote>\n<blockquote>وضعیت سرویس : {status}</blockquote>\n<blockquote>تعداد روز باقی مانده ‌:‌{days}</blockquote>"), [
+            $reportMessage = \SenXify\Telegram\Support\Texts::senxify_render_text(\SenXify\Telegram\Support\Texts::senxify_textbot_get('dyn_cron_time_warning_report_tpl', "📌 اطلاعیه کرون زمان\n\n<blockquote>نام کاربری سرویس :‌ <code>{username}</code></blockquote>\n<blockquote>وضعیت سرویس : {status}</blockquote>\n<blockquote>تعداد روز باقی مانده ‌:‌{days}</blockquote>"), [
                 'username' => $invoice['username'],
                 'status' => $userData['status'],
                 'days' => $daysRemaining,
@@ -386,13 +386,13 @@ final class ServiceMonitor
             if (!$userDone) {
                 $sent = $this->send_notifactions($invoice, $shouldNotify, $message, true, $invoice['bottype']);
                 if ($sent === 'confirmed') {
-                    \Faoxima\Services\Fulfillment\DeliveryState::notificationDelivered($invoice['id_invoice'], 'time', 'time_cycle', $cycle);
+                    \SenXify\Services\Fulfillment\DeliveryState::notificationDelivered($invoice['id_invoice'], 'time', 'time_cycle', $cycle);
                 }
             }
             if (!$reportDone) {
                 $reportSent = $this->sendReportNotification($reportMessage);
                 if ($reportSent === 'confirmed') {
-                    \Faoxima\Services\Fulfillment\DeliveryState::notificationDelivered($invoice['id_invoice'], 'time_report', 'time_cycle', $cycle);
+                    \SenXify\Services\Fulfillment\DeliveryState::notificationDelivered($invoice['id_invoice'], 'time_report', 'time_cycle', $cycle);
                 }
             }
             return true;
@@ -407,7 +407,7 @@ final class ServiceMonitor
         $keyboard = $this->createExtendServiceKeyboard($invoice['id_invoice']);
         $keyboard = $keyboard_active ? $keyboard : null;
         $result = sendmessage($invoice['id_user'], $message, $keyboard, 'HTML', $bot_token);
-        return \Faoxima\Services\Fulfillment\DeliveryState::deliveryResultState($result);
+        return \SenXify\Services\Fulfillment\DeliveryState::deliveryResultState($result);
     }
 
     private function createExtendServiceKeyboard($invoiceId)
@@ -415,7 +415,7 @@ final class ServiceMonitor
         return json_encode([
             'inline_keyboard' => [
                 [
-                    rx_cron_btn('cron_extend', ['text' => \Faoxima\Telegram\Support\Texts::faoxima_textbot_get('dyn_cron_extend_service_btn', "💊 تمدید سرویس"), 'callback_data' => 'extend_' . $invoiceId]),
+                    rx_cron_btn('cron_extend', ['text' => \SenXify\Telegram\Support\Texts::senxify_textbot_get('dyn_cron_extend_service_btn', "💊 تمدید سرویس"), 'callback_data' => 'extend_' . $invoiceId]),
                 ],
             ]
         ]);
@@ -432,6 +432,6 @@ final class ServiceMonitor
             'text' => $reportMessage,
             'parse_mode' => "HTML"
         ]);
-        return \Faoxima\Services\Fulfillment\DeliveryState::deliveryResultState($result);
+        return \SenXify\Services\Fulfillment\DeliveryState::deliveryResultState($result);
     }
 }

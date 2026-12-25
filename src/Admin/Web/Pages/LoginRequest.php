@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Web\Pages;
+namespace SenXify\Admin\Web\Pages;
 
 
 /**
@@ -22,7 +22,7 @@ final class LoginRequest
         &$username
     ) {
         $user_ip = $_SERVER['REMOTE_ADDR'] ?? '';
-        \Faoxima\Admin\Web\Support\AdBoot::fx_ad_gate();
+        \SenXify\Admin\Web\Support\AdBoot::fx_ad_gate();
         if (empty($_SESSION['fx_ad_nonce'])) {
             $_SESSION['fx_ad_nonce'] = bin2hex(random_bytes(16));
         }
@@ -35,11 +35,11 @@ final class LoginRequest
             $password = isset($_POST['password']) ? (string)$_POST['password'] : '';
 
             if ($username !== '' && $password !== '') {
-                $result = \Faoxima\Admin\Web\Support\Csrf::fx_admin_find_by_username($pdo, $username);
+                $result = \SenXify\Admin\Web\Support\Csrf::fx_admin_find_by_username($pdo, $username);
 
-                $passwordOk = \Faoxima\Admin\Web\Pages\LoginRequestHelpers::fx_login_verify_password($pdo, $result, $password);
+                $passwordOk = \SenXify\Admin\Web\Pages\LoginRequestHelpers::fx_login_verify_password($pdo, $result, $password);
 
-                $adminIpOk = \Faoxima\Admin\Web\Pages\LoginRequestHelpers::fx_login_ip_allowed($result, $user_ip);
+                $adminIpOk = \SenXify\Admin\Web\Pages\LoginRequestHelpers::fx_login_ip_allowed($result, $user_ip);
 
                 if (!$result) {
                     $texterrr = 'نام کاربری یا رمزعبور وارد شده اشتباه است!';
@@ -75,8 +75,8 @@ final class LoginRequest
 
 
                     try {
-                        $setting = \Faoxima\Core\Database\Db::select("setting", "*", null, null);
-                        $otherreport = \Faoxima\Core\Database\Db::select("topicid", "idreport", "report", "otherreport", "select")['idreport'] ?? null;
+                        $setting = \SenXify\Core\Database\Db::select("setting", "*", null, null);
+                        $otherreport = \SenXify\Core\Database\Db::select("topicid", "idreport", "report", "otherreport", "select")['idreport'] ?? null;
                         if (!empty($setting['Channel_Report']) && !empty($otherreport)) {
                             $loginText = "🔐 ورود موفق به پنل تحت وب\n\n"
                                 . "👤 نام کاربری:\n" . $username . "\n\n"

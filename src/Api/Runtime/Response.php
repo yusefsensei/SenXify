@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Faoxima\Api\Runtime;
+namespace SenXify\Api\Runtime;
 
 final class Response
 {
@@ -61,12 +61,12 @@ final class Response
             $payload['meta'] = $meta;
         }
 
-        if (method_exists(\Faoxima\Api\Runtime\MiniApp::class, '__miniapp_emit')) {
-            \Faoxima\Api\Runtime\MiniApp::__miniapp_emit($statusCode, $payload);
+        if (method_exists(\SenXify\Api\Runtime\MiniApp::class, '__miniapp_emit')) {
+            \SenXify\Api\Runtime\MiniApp::__miniapp_emit($statusCode, $payload);
             exit;
         }
-        if (method_exists(\Faoxima\Api\Runtime\EndpointSupport::class, '__verify_emit')) {
-            \Faoxima\Api\Runtime\EndpointSupport::__verify_emit($statusCode, $payload);
+        if (method_exists(\SenXify\Api\Runtime\EndpointSupport::class, '__verify_emit')) {
+            \SenXify\Api\Runtime\EndpointSupport::__verify_emit($statusCode, $payload);
             exit;
         }
 

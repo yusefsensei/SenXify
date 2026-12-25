@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Faoxima\Api\Handlers;
+namespace SenXify\Api\Handlers;
 
 use CURLFile;
 use Throwable;
 
-final class PaymentReceiptHandler extends \Faoxima\Api\Handlers\BaseHandler
+final class PaymentReceiptHandler extends \SenXify\Api\Handlers\BaseHandler
 {
     private string $srcSql = "source = 'miniapp'";
 
@@ -15,54 +15,54 @@ final class PaymentReceiptHandler extends \Faoxima\Api\Handlers\BaseHandler
     {
         $this->requireMethod('POST');
 
-        $orderId = \Faoxima\Api\Runtime\Input::string($_POST, 'order_id');
+        $orderId = \SenXify\Api\Runtime\Input::string($_POST, 'order_id');
         if ($orderId === '') {
-            \Faoxima\Api\Runtime\Response::badRequest('order_id is required');
+            \SenXify\Api\Runtime\Response::badRequest('order_id is required');
         }
 
         if (!isset($_FILES['photo']) || !is_array($_FILES['photo'])) {
-            \Faoxima\Api\Runtime\Response::badRequest('photo file is required');
+            \SenXify\Api\Runtime\Response::badRequest('photo file is required');
         }
         $f = $_FILES['photo'];
         if ((int)($f['error'] ?? 99) !== UPLOAD_ERR_OK) {
-            \Faoxima\Api\Runtime\Response::badRequest('photo upload error: ' . ($f['error'] ?? 'unknown'));
+            \SenXify\Api\Runtime\Response::badRequest('photo upload error: ' . ($f['error'] ?? 'unknown'));
         }
         if ((int)($f['size'] ?? 0) > 8 * 1024 * 1024) {
-            \Faoxima\Api\Runtime\Response::badRequest('photo too large (max 8 MB)');
+            \SenXify\Api\Runtime\Response::badRequest('photo too large (max 8 MB)');
         }
         $tmp = (string)($f['tmp_name'] ?? '');
         if ($tmp === '' || !is_readable($tmp)) {
-            \Faoxima\Api\Runtime\Response::badRequest('photo not accessible on server');
+            \SenXify\Api\Runtime\Response::badRequest('photo not accessible on server');
         }
 
 
-        if (method_exists(\Faoxima\Payments\Receipts\ReceiptRuntime::class, 'rx_sbv_is_verify_order') && \Faoxima\Payments\Receipts\ReceiptOrders::isVerifyOrder(\Faoxima\Api\Runtime\Db::pdo(), $orderId)) {
+        if (method_exists(\SenXify\Payments\Receipts\ReceiptRuntime::class, 'rx_sbv_is_verify_order') && \SenXify\Payments\Receipts\ReceiptOrders::isVerifyOrder(\SenXify\Api\Runtime\Db::pdo(), $orderId)) {
             $this->srcSql = '1 = 1';
         }
-        $payment = \Faoxima\Api\Runtime\Db::fetchOne(
+        $payment = \SenXify\Api\Runtime\Db::fetchOne(
             'SELECT * FROM Payment_report
               WHERE id_order = :o AND id_user = :u AND ' . $this->srcSql . '
               LIMIT 1',
             [':o' => $orderId, ':u' => $this->user['id']]
         );
         if ($payment === null) {
-            \Faoxima\Api\Runtime\Response::notFound('Payment record not found');
+            \SenXify\Api\Runtime\Response::notFound('Payment record not found');
         }
         $currentStatus = strtolower((string)($payment['payment_Status'] ?? ''));
         $receiptMarker = trim((string)($payment['dec_not_confirmed'] ?? ''));
         if ($currentStatus === 'paid') {
-            \Faoxima\Api\Runtime\Response::fail(409, \Faoxima\Telegram\Support\Texts::faoxima_textbot_get('dyn_receipt_already_confirmed', '✅ این پرداخت قبلاً تأیید شده است.'));
+            \SenXify\Api\Runtime\Response::fail(409, \SenXify\Telegram\Support\Texts::senxify_textbot_get('dyn_receipt_already_confirmed', '✅ این پرداخت قبلاً تأیید شده است.'));
         }
         if (in_array($currentStatus, ['waiting', 'pending'], true) && $receiptMarker !== '') {
-            \Faoxima\Api\Runtime\Response::fail(409, \Faoxima\Telegram\Support\Texts::faoxima_textbot_get('dyn_receipt_already_pending_review', '⏳ رسید این پرداخت قبلاً ارسال شده و در انتظار بررسی ادمین است.'));
+            \SenXify\Api\Runtime\Response::fail(409, \SenXify\Telegram\Support\Texts::senxify_textbot_get('dyn_receipt_already_pending_review', '⏳ رسید این پرداخت قبلاً ارسال شده و در انتظار بررسی ادمین است.'));
         }
         if ($currentStatus !== 'unpaid') {
-            \Faoxima\Api\Runtime\Response::fail(409, \Faoxima\Telegram\Support\Texts::faoxima_textbot_get('dyn_receipt_payment_not_pending', '❌ این تراکنش دیگر در وضعیت قابل ارسال رسید نیست.'));
+            \SenXify\Api\Runtime\Response::fail(409, \SenXify\Telegram\Support\Texts::senxify_textbot_get('dyn_receipt_payment_not_pending', '❌ این تراکنش دیگر در وضعیت قابل ارسال رسید نیست.'));
         }
-        if (is_callable([\Faoxima\Payments\Receipts\ReceiptOrders::class, 'receiptGate'])) {
-            $sbvGate = \Faoxima\Payments\Receipts\ReceiptOrders::receiptGate(\Faoxima\Api\Runtime\Db::pdo(), $orderId);
+        if (is_callable([\SenXify\Payments\Receipts\ReceiptOrders::class, 'receiptGate'])) {
+            $sbvGate = \SenXify\Payments\Receipts\ReceiptOrders::receiptGate(\SenXify\Api\Runtime\Db::pdo(), $orderId);
             if (empty($sbvGate['ok'])) {
-                \Faoxima\Api\Runtime\Response::fail(409, (string) $sbvGate['message'], [
+                \SenXify\Api\Runtime\Response::fail(409, (string) $sbvGate['message'], [
                     'code' => (string) ($sbvGate['code'] ?? 'verify_gate'),
                     'available_at' => $sbvGate['available_at'] ?? null,
                     'wait_sec' => $sbvGate['wait_sec'] ?? null,
@@ -73,13 +73,13 @@ final class PaymentReceiptHandler extends \Faoxima\Api\Handlers\BaseHandler
 
         $admins = [];
         try {
-            $admins = \Faoxima\Api\Runtime\Db::fetchAll(
+            $admins = \SenXify\Api\Runtime\Db::fetchAll(
                 "SELECT id_admin FROM admin
                   WHERE rule = 'administrator'
                      OR rule = 'Seller'"
             );
         } catch (Throwable $e) {
-            \Faoxima\Api\Runtime\Logger::userFacing('admin table fetch failed', ['err' => $e->getMessage()]);
+            \SenXify\Api\Runtime\Logger::userFacing('admin table fetch failed', ['err' => $e->getMessage()]);
         }
         $adminIds = [];
         foreach ($admins as $row) {
@@ -89,11 +89,11 @@ final class PaymentReceiptHandler extends \Faoxima\Api\Handlers\BaseHandler
             }
         }
         if (empty($adminIds)) {
-            \Faoxima\Api\Runtime\Response::fail(503, \Faoxima\Telegram\Support\Texts::faoxima_textbot_get('dyn_receipt_no_admin_configured', '❌ هیچ ادمینی روی سرور تنظیم نشده است.'));
+            \SenXify\Api\Runtime\Response::fail(503, \SenXify\Telegram\Support\Texts::senxify_textbot_get('dyn_receipt_no_admin_configured', '❌ هیچ ادمینی روی سرور تنظیم نشده است.'));
         }
 
-        $receiptRoute = method_exists(\Faoxima\Services\Delivery\ServiceDelivery::class, 'rxReceiptDeliveryRoute')
-            ? \Faoxima\Services\Delivery\ServiceDelivery::rxReceiptDeliveryRoute()
+        $receiptRoute = method_exists(\SenXify\Services\Delivery\ServiceDelivery::class, 'rxReceiptDeliveryRoute')
+            ? \SenXify\Services\Delivery\ServiceDelivery::rxReceiptDeliveryRoute()
             : ['topic_enabled' => true, 'chat_id' => trim((string)($this->setting['Channel_Report'] ?? '')), 'thread_id' => null];
         $topicReportingEnabled = !empty($receiptRoute['topic_enabled']);
         $reportGroupId = $topicReportingEnabled ? trim((string)($receiptRoute['chat_id'] ?? '')) : '';
@@ -101,18 +101,18 @@ final class PaymentReceiptHandler extends \Faoxima\Api\Handlers\BaseHandler
             ? (int)$receiptRoute['thread_id']
             : null;
         if ($topicReportingEnabled && $reportGroupId === '') {
-            \Faoxima\Api\Runtime\Response::fail(503, '❌ گروه گزارش رسید تنظیم نشده است.');
+            \SenXify\Api\Runtime\Response::fail(503, '❌ گروه گزارش رسید تنظیم نشده است.');
         }
 
 
         global $APIKEY;
         $apiKey = is_string($APIKEY ?? null) ? $APIKEY : '';
         if ($apiKey === '') {
-            $rowKey = \Faoxima\Core\Database\Db::select('setting', 'token_bot', null, null, 'select');
+            $rowKey = \SenXify\Core\Database\Db::select('setting', 'token_bot', null, null, 'select');
             $apiKey = is_array($rowKey) ? (string)($rowKey['token_bot'] ?? '') : '';
         }
         if ($apiKey === '') {
-            \Faoxima\Api\Runtime\Response::fail(503, \Faoxima\Telegram\Support\Texts::faoxima_textbot_get('dyn_receipt_bot_token_missing', '❌ توکن ربات روی سرور تنظیم نشده است.'));
+            \SenXify\Api\Runtime\Response::fail(503, \SenXify\Telegram\Support\Texts::senxify_textbot_get('dyn_receipt_bot_token_missing', '❌ توکن ربات روی سرور تنظیم نشده است.'));
         }
 
         $userId   = (string)$this->user['id'];
@@ -123,11 +123,11 @@ final class PaymentReceiptHandler extends \Faoxima\Api\Handlers\BaseHandler
         $method   = (string)($payment['Payment_Method'] ?? 'cart to cart');
 
 
-        $captionTemplate = \Faoxima\Telegram\Support\Texts::faoxima_textbot_get('dyn_receipt_admin_caption_tpl', "💳 رسید پرداخت کارت‌به‌کارت\n\n🆔 کد پیگیری: <code>{order_id}</code>\n💰 مبلغ: {amount} تومان\n👤 کاربر: {user_link}\n🪪 شناسه عددی: <code>{user_id}</code>\n💎 موجودی فعلی: {balance} تومان\n📌 روش: {method}");
+        $captionTemplate = \SenXify\Telegram\Support\Texts::senxify_textbot_get('dyn_receipt_admin_caption_tpl', "💳 رسید پرداخت کارت‌به‌کارت\n\n🆔 کد پیگیری: <code>{order_id}</code>\n💰 مبلغ: {amount} تومان\n👤 کاربر: {user_link}\n🪪 شناسه عددی: <code>{user_id}</code>\n💎 موجودی فعلی: {balance} تومان\n📌 روش: {method}");
         $userLink = "<a href=\"tg://user?id={$userId}\">" .
             htmlspecialchars($name !== '' ? $name : $userId, ENT_QUOTES) .
             "</a>" . ($userName !== '' ? ' (@' . htmlspecialchars($userName, ENT_QUOTES) . ')' : '');
-        $caption = \Faoxima\Telegram\Support\Texts::faoxima_render_text($captionTemplate, [
+        $caption = \SenXify\Telegram\Support\Texts::senxify_render_text($captionTemplate, [
             'order_id' => htmlspecialchars($orderId, ENT_QUOTES),
             'amount'   => number_format($amount),
             'user_link' => $userLink,
@@ -137,32 +137,32 @@ final class PaymentReceiptHandler extends \Faoxima\Api\Handlers\BaseHandler
         ]);
 
 
-        if (method_exists(\Faoxima\Payments\Receipts\ReceiptRuntime::class, 'rx_sbv_receipt_admin_note')) {
-            $caption .= \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_receipt_admin_note($orderId);
+        if (method_exists(\SenXify\Payments\Receipts\ReceiptRuntime::class, 'rx_sbv_receipt_admin_note')) {
+            $caption .= \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_receipt_admin_note($orderId);
         }
 
         $keyboard = json_encode([
             'inline_keyboard' => [
                 [
-                    ['text' => \Faoxima\Telegram\Support\Texts::faoxima_textbot_get('jsontext.users.Balance.Confirmpaying', '✅ تأیید'), 'callback_data' => 'Confirm_pay_' . $orderId],
-                    ['text' => \Faoxima\Telegram\Support\Texts::faoxima_textbot_get('jsontext.users.Balance.reject_pay', '❌ رد'),    'callback_data' => 'reject_pay_'  . $orderId],
+                    ['text' => \SenXify\Telegram\Support\Texts::senxify_textbot_get('jsontext.users.Balance.Confirmpaying', '✅ تأیید'), 'callback_data' => 'Confirm_pay_' . $orderId],
+                    ['text' => \SenXify\Telegram\Support\Texts::senxify_textbot_get('jsontext.users.Balance.reject_pay', '❌ رد'),    'callback_data' => 'reject_pay_'  . $orderId],
                 ],
                 [
-                    ['text' => \Faoxima\Telegram\Support\Texts::faoxima_textbot_get('jsontext.users.Balance.addbalamceuser', '➕ افزایش موجودی'),     'callback_data' => 'addbalamceuser_' . $orderId],
-                    ['text' => \Faoxima\Telegram\Support\Texts::faoxima_textbot_get('jsontext.users.Balance.blockedfake', '🚫 مسدود (جعلی)'), 'callback_data' => 'blockuserfake_' . $userId],
+                    ['text' => \SenXify\Telegram\Support\Texts::senxify_textbot_get('jsontext.users.Balance.addbalamceuser', '➕ افزایش موجودی'),     'callback_data' => 'addbalamceuser_' . $orderId],
+                    ['text' => \SenXify\Telegram\Support\Texts::senxify_textbot_get('jsontext.users.Balance.blockedfake', '🚫 مسدود (جعلی)'), 'callback_data' => 'blockuserfake_' . $userId],
                 ],
                 [
-                    ['text' => \Faoxima\Telegram\Support\Texts::faoxima_textbot_get('dyn_receipt_view_user_btn', '👁 مشاهده کاربر'), 'callback_data' => 'manageuser_' . $userId],
+                    ['text' => \SenXify\Telegram\Support\Texts::senxify_textbot_get('dyn_receipt_view_user_btn', '👁 مشاهده کاربر'), 'callback_data' => 'manageuser_' . $userId],
                 ],
             ],
         ], JSON_UNESCAPED_UNICODE);
-        if (method_exists(\Faoxima\Payments\Receipts\ReceiptRuntime::class, 'rx_sbv_receipt_keyboard')) {
-            $keyboard = (string) \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_receipt_keyboard($keyboard, $orderId);
+        if (method_exists(\SenXify\Payments\Receipts\ReceiptRuntime::class, 'rx_sbv_receipt_keyboard')) {
+            $keyboard = (string) \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_receipt_keyboard($keyboard, $orderId);
         }
 
 
         try {
-            $reserveStmt = \Faoxima\Api\Runtime\Db::pdo()->prepare(
+            $reserveStmt = \SenXify\Api\Runtime\Db::pdo()->prepare(
                 'UPDATE Payment_report
                     SET payment_Status = \'pending\', dec_not_confirmed = \'receipt-uploading\', at_updated = :au
                   WHERE id_order = :o AND id_user = :u AND ' . $this->srcSql . ' AND payment_Status = \'Unpaid\'
@@ -175,14 +175,14 @@ final class PaymentReceiptHandler extends \Faoxima\Api\Handlers\BaseHandler
             ]);
             $reserved = $reserveStmt->rowCount() === 1;
         } catch (Throwable $e) {
-            \Faoxima\Api\Runtime\Logger::error('Receipt reservation failed', ['err' => $e->getMessage(), 'order' => $orderId, 'user_id' => $this->user['id']]);
-            \Faoxima\Api\Runtime\Response::serverError(\Faoxima\Telegram\Support\Texts::faoxima_textbot_get('dyn_receipt_admin_delivery_failed', '❌ ارسال رسید به ادمین ناموفق بود. لطفاً دوباره تلاش کنید.'));
+            \SenXify\Api\Runtime\Logger::error('Receipt reservation failed', ['err' => $e->getMessage(), 'order' => $orderId, 'user_id' => $this->user['id']]);
+            \SenXify\Api\Runtime\Response::serverError(\SenXify\Telegram\Support\Texts::senxify_textbot_get('dyn_receipt_admin_delivery_failed', '❌ ارسال رسید به ادمین ناموفق بود. لطفاً دوباره تلاش کنید.'));
         }
         if (!$reserved) {
-            \Faoxima\Api\Runtime\Response::fail(409, \Faoxima\Telegram\Support\Texts::faoxima_textbot_get('dyn_receipt_already_pending_review', '⏳ رسید این پرداخت قبلاً ارسال شده و در انتظار بررسی ادمین است.'));
+            \SenXify\Api\Runtime\Response::fail(409, \SenXify\Telegram\Support\Texts::senxify_textbot_get('dyn_receipt_already_pending_review', '⏳ رسید این پرداخت قبلاً ارسال شده و در انتظار بررسی ادمین است.'));
         }
-        if (method_exists(\Faoxima\Core\Cache\RedisCache::class, 'rx_redis_del')) {
-            \Faoxima\Core\Cache\RedisCache::rx_redis_del(\Faoxima\Core\Cache\RedisCache::rx_payment_status_cache_key($orderId, $this->user['id']));
+        if (method_exists(\SenXify\Core\Cache\RedisCache::class, 'rx_redis_del')) {
+            \SenXify\Core\Cache\RedisCache::rx_redis_del(\SenXify\Core\Cache\RedisCache::rx_payment_status_cache_key($orderId, $this->user['id']));
         }
 
         $reqCardTmp  = null;
@@ -247,7 +247,7 @@ final class PaymentReceiptHandler extends \Faoxima\Api\Handlers\BaseHandler
 
             if ($receiptFileId !== null && $newCardPhotoFileId !== '') {
                 try {
-                    $pdo = \Faoxima\Api\Runtime\Db::pdo();
+                    $pdo = \SenXify\Api\Runtime\Db::pdo();
                     if ($reqLast4 !== '') {
                         $pdo->prepare("UPDATE Payment_report SET card_photo_file_id = ?, card_last4 = ? WHERE id_order = ? AND id_user = ?")
                             ->execute([$newCardPhotoFileId, $reqLast4, $orderId, $this->user['id']]);
@@ -256,7 +256,7 @@ final class PaymentReceiptHandler extends \Faoxima\Api\Handlers\BaseHandler
                             ->execute([$newCardPhotoFileId, $orderId, $this->user['id']]);
                     }
                 } catch (Throwable $e) {
-                    \Faoxima\Api\Runtime\Logger::warn('card_photo_file_id save in receipt failed', ['err' => $e->getMessage()]);
+                    \SenXify\Api\Runtime\Logger::warn('card_photo_file_id save in receipt failed', ['err' => $e->getMessage()]);
                 }
 
                 foreach (array_merge($failedAdmins, $remainingAdmins) as $adminId) {
@@ -283,19 +283,19 @@ final class PaymentReceiptHandler extends \Faoxima\Api\Handlers\BaseHandler
                     }
                 }
                 if (!$textOk) {
-                    \Faoxima\Api\Runtime\Logger::warn('Receipt+card album: all admins unreachable', ['admins' => $failedAdmins]);
+                    \SenXify\Api\Runtime\Logger::warn('Receipt+card album: all admins unreachable', ['admins' => $failedAdmins]);
                     $this->releaseReceiptReservation($orderId);
-                    \Faoxima\Api\Runtime\Response::fail(502, \Faoxima\Telegram\Support\Texts::faoxima_textbot_get('dyn_receipt_admin_delivery_failed', '❌ ارسال رسید به ادمین ناموفق بود. لطفاً دوباره تلاش کنید.'));
+                    \SenXify\Api\Runtime\Response::fail(502, \SenXify\Telegram\Support\Texts::senxify_textbot_get('dyn_receipt_admin_delivery_failed', '❌ ارسال رسید به ادمین ناموفق بود. لطفاً دوباره تلاش کنید.'));
                 }
                 $receiptSentSuccessfully = true;
             }
         } else {
             if ($reqLast4 !== '') {
                 try {
-                    \Faoxima\Api\Runtime\Db::pdo()->prepare("UPDATE Payment_report SET card_last4 = ? WHERE id_order = ? AND id_user = ?")
+                    \SenXify\Api\Runtime\Db::pdo()->prepare("UPDATE Payment_report SET card_last4 = ? WHERE id_order = ? AND id_user = ?")
                         ->execute([$reqLast4, $orderId, $this->user['id']]);
                 } catch (Throwable $e) {
-                    \Faoxima\Api\Runtime\Logger::warn('card_last4 save in receipt failed', ['err' => $e->getMessage()]);
+                    \SenXify\Api\Runtime\Logger::warn('card_last4 save in receipt failed', ['err' => $e->getMessage()]);
                 }
             }
 
@@ -334,9 +334,9 @@ final class PaymentReceiptHandler extends \Faoxima\Api\Handlers\BaseHandler
                     }
                 }
                 if (!$textOk) {
-                    \Faoxima\Api\Runtime\Logger::warn('Receipt: all admins unreachable', ['admins' => $failedAdmins]);
+                    \SenXify\Api\Runtime\Logger::warn('Receipt: all admins unreachable', ['admins' => $failedAdmins]);
                     $this->releaseReceiptReservation($orderId);
-                    \Faoxima\Api\Runtime\Response::fail(502, \Faoxima\Telegram\Support\Texts::faoxima_textbot_get('dyn_receipt_admin_delivery_failed', '❌ ارسال رسید به ادمین ناموفق بود. لطفاً دوباره تلاش کنید.'));
+                    \SenXify\Api\Runtime\Response::fail(502, \SenXify\Telegram\Support\Texts::senxify_textbot_get('dyn_receipt_admin_delivery_failed', '❌ ارسال رسید به ادمین ناموفق بود. لطفاً دوباره تلاش کنید.'));
                 } else {
                     $receiptSentSuccessfully = true;
                 }
@@ -367,21 +367,21 @@ final class PaymentReceiptHandler extends \Faoxima\Api\Handlers\BaseHandler
 
         if ($reportMessageId !== null && $reportMessageId > 0 && $reportGroupId !== '') {
             try {
-                \Faoxima\Api\Runtime\Db::pdo()->prepare("UPDATE Payment_report SET report_chat_id = ?, report_message_id = ?, report_thread_id = ? WHERE id_order = ? AND id_user = ?")
+                \SenXify\Api\Runtime\Db::pdo()->prepare("UPDATE Payment_report SET report_chat_id = ?, report_message_id = ?, report_thread_id = ? WHERE id_order = ? AND id_user = ?")
                     ->execute([$reportGroupId, $reportMessageId, $targetThreadId, $orderId, $this->user['id']]);
             } catch (Throwable $e) {
-                \Faoxima\Api\Runtime\Logger::warn('report_message_id save failed', ['err' => $e->getMessage()]);
+                \SenXify\Api\Runtime\Logger::warn('report_message_id save failed', ['err' => $e->getMessage()]);
             }
         } elseif (!empty($privateReceiptTargets)) {
             try {
-                $pdo = \Faoxima\Api\Runtime\Db::pdo();
+                $pdo = \SenXify\Api\Runtime\Db::pdo();
                 $pdo->prepare("UPDATE Payment_report SET report_chat_id = ?, report_message_id = ? WHERE id_order = ? AND id_user = ?")
                     ->execute([$privateReceiptTargets[0]['chat_id'], $privateReceiptTargets[0]['message_id'], $orderId, $this->user['id']]);
-                if (\Faoxima\Core\Database\Db::runtimeReady()) {
-                    \Faoxima\Core\Database\Db::update("Payment_report", "private_receipt_targets", json_encode($privateReceiptTargets, JSON_UNESCAPED_UNICODE), "id_order", $orderId);
+                if (\SenXify\Core\Database\Db::runtimeReady()) {
+                    \SenXify\Core\Database\Db::update("Payment_report", "private_receipt_targets", json_encode($privateReceiptTargets, JSON_UNESCAPED_UNICODE), "id_order", $orderId);
                 }
             } catch (Throwable $e) {
-                \Faoxima\Api\Runtime\Logger::warn('private_receipt_targets save failed', ['err' => $e->getMessage()]);
+                \SenXify\Api\Runtime\Logger::warn('private_receipt_targets save failed', ['err' => $e->getMessage()]);
             }
         }
 
@@ -389,7 +389,7 @@ final class PaymentReceiptHandler extends \Faoxima\Api\Handlers\BaseHandler
         $statusUpdated = false;
         if ($receiptSentSuccessfully) {
             try {
-                $pdo = \Faoxima\Api\Runtime\Db::pdo();
+                $pdo = \SenXify\Api\Runtime\Db::pdo();
                 $stmt = $pdo->prepare(
                     'UPDATE Payment_report
                         SET payment_Status = :s, dec_not_confirmed = :d, at_updated = :au
@@ -405,15 +405,15 @@ final class PaymentReceiptHandler extends \Faoxima\Api\Handlers\BaseHandler
                 ]);
                 $statusUpdated = $stmt->rowCount() === 1;
             } catch (Throwable $e) {
-                \Faoxima\Api\Runtime\Logger::error('Payment_report status update failed', ['err' => $e->getMessage(), 'order' => $orderId, 'user_id' => $this->user['id']]);
+                \SenXify\Api\Runtime\Logger::error('Payment_report status update failed', ['err' => $e->getMessage(), 'order' => $orderId, 'user_id' => $this->user['id']]);
             }
         }
 
         if (!$statusUpdated) {
-            \Faoxima\Api\Runtime\Response::fail(502, \Faoxima\Telegram\Support\Texts::faoxima_textbot_get('dyn_receipt_status_update_failed', '❌ رسید برای ادمین ارسال شد اما ثبت وضعیت آن ناموفق بود. لطفاً دوباره تلاش کنید یا با پشتیبانی تماس بگیرید.'));
+            \SenXify\Api\Runtime\Response::fail(502, \SenXify\Telegram\Support\Texts::senxify_textbot_get('dyn_receipt_status_update_failed', '❌ رسید برای ادمین ارسال شد اما ثبت وضعیت آن ناموفق بود. لطفاً دوباره تلاش کنید یا با پشتیبانی تماس بگیرید.'));
         }
 
-        \Faoxima\Api\Runtime\Logger::debug('Receipt uploaded', [
+        \SenXify\Api\Runtime\Logger::debug('Receipt uploaded', [
             'order'    => $orderId,
             'user_id'  => $this->user['id'],
             'amount'   => $amount,
@@ -421,9 +421,9 @@ final class PaymentReceiptHandler extends \Faoxima\Api\Handlers\BaseHandler
             'photo_ok' => $fileId !== null,
         ]);
 
-        \Faoxima\Api\Runtime\Response::ok([
+        \SenXify\Api\Runtime\Response::ok([
             'order_id' => $orderId,
-            'message'  => \Faoxima\Telegram\Support\Texts::faoxima_textbot_get('dyn_receipt_submitted_success', '✅ رسید شما برای ادمین ارسال شد. پس از تأیید، حساب شما شارژ می‌شود.'),
+            'message'  => \SenXify\Telegram\Support\Texts::senxify_textbot_get('dyn_receipt_submitted_success', '✅ رسید شما برای ادمین ارسال شد. پس از تأیید، حساب شما شارژ می‌شود.'),
         ]);
     }
 
@@ -431,7 +431,7 @@ final class PaymentReceiptHandler extends \Faoxima\Api\Handlers\BaseHandler
     private function releaseReceiptReservation(string $orderId): void
     {
         try {
-            \Faoxima\Api\Runtime\Db::pdo()->prepare(
+            \SenXify\Api\Runtime\Db::pdo()->prepare(
                 'UPDATE Payment_report
                     SET payment_Status = \'Unpaid\', dec_not_confirmed = NULL, at_updated = NULL
                   WHERE id_order = :o AND id_user = :u AND ' . $this->srcSql . '
@@ -440,10 +440,10 @@ final class PaymentReceiptHandler extends \Faoxima\Api\Handlers\BaseHandler
                     AND (private_receipt_targets IS NULL OR private_receipt_targets = \'\')'
             )->execute([':o' => $orderId, ':u' => $this->user['id']]);
         } catch (Throwable $e) {
-            \Faoxima\Api\Runtime\Logger::error('Receipt reservation release failed', ['err' => $e->getMessage(), 'order' => $orderId, 'user_id' => $this->user['id']]);
+            \SenXify\Api\Runtime\Logger::error('Receipt reservation release failed', ['err' => $e->getMessage(), 'order' => $orderId, 'user_id' => $this->user['id']]);
         }
-        if (method_exists(\Faoxima\Core\Cache\RedisCache::class, 'rx_redis_del')) {
-            \Faoxima\Core\Cache\RedisCache::rx_redis_del(\Faoxima\Core\Cache\RedisCache::rx_payment_status_cache_key($orderId, $this->user['id']));
+        if (method_exists(\SenXify\Core\Cache\RedisCache::class, 'rx_redis_del')) {
+            \SenXify\Core\Cache\RedisCache::rx_redis_del(\SenXify\Core\Cache\RedisCache::rx_payment_status_cache_key($orderId, $this->user['id']));
         }
     }
 
@@ -460,7 +460,7 @@ final class PaymentReceiptHandler extends \Faoxima\Api\Handlers\BaseHandler
         $tg = telegram('sendphoto', $payload, $apiKey);
         if (!is_array($tg) || empty($tg['ok'])) {
             $desc = is_array($tg) ? (string)($tg['description'] ?? '') : '';
-            \Faoxima\Api\Runtime\Logger::warn('sendPhoto rejected', ['desc' => $desc, 'admin' => $chatId]);
+            \SenXify\Api\Runtime\Logger::warn('sendPhoto rejected', ['desc' => $desc, 'admin' => $chatId]);
             return null;
         }
 
@@ -514,7 +514,7 @@ final class PaymentReceiptHandler extends \Faoxima\Api\Handlers\BaseHandler
         ?int $threadId = null
     ): ?int {
         if ($chatId === '' || $cardFileId === '' || $receiptFileId === '') return null;
-        $this->forwardReceiptByFileId($apiKey, $chatId, $cardFileId, \Faoxima\Telegram\Support\Texts::faoxima_textbot_get('dyn_receipt_user_card_caption', '🪪 کارت بانکی کاربر'), '', $threadId);
+        $this->forwardReceiptByFileId($apiKey, $chatId, $cardFileId, \SenXify\Telegram\Support\Texts::senxify_textbot_get('dyn_receipt_user_card_caption', '🪪 کارت بانکی کاربر'), '', $threadId);
         return $this->forwardReceiptByFileId($apiKey, $chatId, $receiptFileId, $caption, $keyboardJson, $threadId);
     }
 
@@ -531,7 +531,7 @@ final class PaymentReceiptHandler extends \Faoxima\Api\Handlers\BaseHandler
     ): ?array {
         if ($chatId === '' || !is_readable($cardLocalPath) || !is_readable($receiptLocalPath)) return null;
 
-        $cardResult = $this->sendReceiptPhoto($apiKey, $chatId, $cardLocalPath, $cardMime, \Faoxima\Telegram\Support\Texts::faoxima_textbot_get('dyn_receipt_user_card_caption', '🪪 کارت بانکی کاربر'), '', $threadId);
+        $cardResult = $this->sendReceiptPhoto($apiKey, $chatId, $cardLocalPath, $cardMime, \SenXify\Telegram\Support\Texts::senxify_textbot_get('dyn_receipt_user_card_caption', '🪪 کارت بانکی کاربر'), '', $threadId);
         if ($cardResult === null) return null;
 
         $receiptResult = $this->sendReceiptPhoto($apiKey, $chatId, $receiptLocalPath, $receiptMime, $caption, $keyboardJson, $threadId);

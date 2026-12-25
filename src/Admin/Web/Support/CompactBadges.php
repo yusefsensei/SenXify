@@ -1,10 +1,10 @@
 <?php
 
-namespace Faoxima\Admin\Web\Support;
+namespace SenXify\Admin\Web\Support;
 
 final class CompactBadges
 {
-    public static function faoxima_render_compact_badges(array $badgesHtml, string $emptyText = 'ندارد'): string
+    public static function senxify_render_compact_badges(array $badgesHtml, string $emptyText = 'ندارد'): string
 {
     if (empty($badgesHtml)) {
         return $emptyText;

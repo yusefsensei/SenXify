@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Payments\Fulfillment;
+namespace SenXify\Payments\Fulfillment;
 
 use PDO;
 use Throwable;
@@ -10,12 +10,12 @@ final class Store
 {
     public static function clearCache(array $tables = ['Payment_report']): void
     {
-        if (!method_exists(\Faoxima\Core\Database\SelectCache::class, 'clearSelectCache')) {
+        if (!method_exists(\SenXify\Core\Database\SelectCache::class, 'clearSelectCache')) {
             return;
         }
         foreach ($tables as $table) {
             try {
-                \Faoxima\Core\Database\SelectCache::clearSelectCache($table);
+                \SenXify\Core\Database\SelectCache::clearSelectCache($table);
             } catch (Throwable $e) {
             }
         }

@@ -1,13 +1,13 @@
 <?php
 
-namespace Faoxima\Payments\Gateways\Zarinpal;
+namespace SenXify\Payments\Gateways\Zarinpal;
 
 final class Client
 {
     public static function createPayZarinpal($runtimeDomainhosts, $price, $order_id)
     {
         $domainhosts = $runtimeDomainhosts;
-        $marchent_zarinpal = \Faoxima\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "merchant_zarinpal", "select")['ValuePay'];
+        $marchent_zarinpal = \SenXify\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "merchant_zarinpal", "select")['ValuePay'];
         $curl = curl_init();
         curl_setopt_array($curl, array(
             CURLOPT_URL => 'https://api.zarinpal.com/pg/v4/payment/request.json',

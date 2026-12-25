@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Telegram\Support;
+namespace SenXify\Telegram\Support;
 
 use Endroid\QrCode\Builder\Builder;
 use Endroid\QrCode\Encoding\Encoding;

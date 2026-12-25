@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Core\Database;
+namespace SenXify\Core\Database;
 
 use PDO;
 use PDOException;
@@ -112,7 +112,7 @@ final class TextbotTemporary
     public static function bustCaches(): void
     {
         try {
-            SelectCache::faoxima_bust_bot_selectcache('textbot');
+            SelectCache::senxify_bust_bot_selectcache('textbot');
             SelectCache::clearSelectCache('textbot');
         } catch (Throwable $e) {
         }

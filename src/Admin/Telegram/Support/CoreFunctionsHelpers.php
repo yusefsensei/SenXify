@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Telegram\Support;
+namespace SenXify\Admin\Telegram\Support;
 
 use PDO;
 
@@ -18,8 +18,8 @@ final class CoreFunctionsHelpers
 
     public static function rxAdminClearPanelCredentials(): void
     {
-        \Faoxima\Telegram\Conversation\ConversationData::savedata("save", "username", "null");
-        \Faoxima\Telegram\Conversation\ConversationData::savedata("save", "password", "null");
+        \SenXify\Telegram\Conversation\ConversationData::savedata("save", "username", "null");
+        \SenXify\Telegram\Conversation\ConversationData::savedata("save", "password", "null");
     }
 
     public static function rxAdminPanelUrlInput($text, $user, string $typeKey): array
@@ -28,7 +28,7 @@ final class CoreFunctionsHelpers
             return ['status' => 'invalid_url'];
         }
         $state = json_decode($user['Processing_value'], true);
-        $warning = \Faoxima\Services\Panels\PanelSetup::rxPanelUrlPathWarning($text, is_array($state) ? ($state[$typeKey] ?? '') : '');
+        $warning = \SenXify\Services\Panels\PanelSetup::rxPanelUrlPathWarning($text, is_array($state) ? ($state[$typeKey] ?? '') : '');
         if ($warning !== '') {
             return ['status' => 'invalid_path', 'warning' => $warning];
         }
@@ -39,7 +39,7 @@ final class CoreFunctionsHelpers
     {
         $start_time_timestamp = strtotime($start_time);
         $end_time_timestamp = strtotime($end_time);
-        $sql = "SELECT COUNT(*) AS count,SUM(price_product) as sum FROM " . \Faoxima\Admin\Reporting\Statistics::rx_stats_sales_source($pdo) . " sales WHERE (time_sell BETWEEN :requestedDate AND :requestedDateend) AND " . \Faoxima\Admin\Reporting\Statistics::rx_stats_historical_sale_predicate();
+        $sql = "SELECT COUNT(*) AS count,SUM(price_product) as sum FROM " . \SenXify\Admin\Reporting\Statistics::rx_stats_sales_source($pdo) . " sales WHERE (time_sell BETWEEN :requestedDate AND :requestedDateend) AND " . \SenXify\Admin\Reporting\Statistics::rx_stats_historical_sale_predicate();
         $stmt = $pdo->prepare($sql);
         $stmt->bindParam(':requestedDate', $start_time_timestamp);
         $stmt->bindParam(':requestedDateend', $end_time_timestamp);

@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Payments\Gateways\Tonpay;
+namespace SenXify\Payments\Gateways\Tonpay;
 
 use PDO;
 use Throwable;
@@ -104,7 +104,7 @@ final class Client
 
     public static function paymentMode()
     {
-        $row = \Faoxima\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "tonpay_payment_mode", "select");
+        $row = \SenXify\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "tonpay_payment_mode", "select");
         $mode = is_array($row) ? strtolower(trim((string) ($row['ValuePay'] ?? ''))) : '';
         if ($mode === 'web' || $mode === 'custom') {
             return $mode;
@@ -215,7 +215,7 @@ final class Client
 
     public static function curlJson($method, $endpoint, array $payload, $apiKey, $multipart = false, $bodyless = false)
     {
-        if (!\Faoxima\Payments\Gateways\Tonpay\RateLimit::rateLimitAcquire()) {
+        if (!\SenXify\Payments\Gateways\Tonpay\RateLimit::rateLimitAcquire()) {
             error_log('TonPay request skipped by local rate limiter: ' . json_encode([
                 'url' => $endpoint,
             ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
@@ -284,7 +284,7 @@ final class Client
 
         $decoded = json_decode($response, true);
         if ((int) $statusCode === 429 || self::errorCode($decoded) === 'RATE_LIMIT_EXCEEDED') {
-            \Faoxima\Payments\Gateways\Tonpay\RateLimit::rateLimitBlock(self::parseRetryAfter($retryAfter));
+            \SenXify\Payments\Gateways\Tonpay\RateLimit::rateLimitBlock(self::parseRetryAfter($retryAfter));
             error_log('TonPay rate limit response: ' . json_encode([
                 'url' => $endpoint,
                 'status_code' => $statusCode,
@@ -310,7 +310,7 @@ final class Client
 
     public static function apiKey()
     {
-        return trim((string) \Faoxima\Core\Database\Db::select("PaySetting", "*", "NamePay", "apitonpay", "select")['ValuePay']);
+        return trim((string) \SenXify\Core\Database\Db::select("PaySetting", "*", "NamePay", "apitonpay", "select")['ValuePay']);
         }
 
     public static function createInvoice($runtimeDomainhosts, $order_id, $amount, $buyer_chat_id = null)

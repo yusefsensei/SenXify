@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Cashback;
+namespace SenXify\Cashback;
 
 final class ChargeBonus
 {

@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Web\Pages;
+namespace SenXify\Admin\Web\Pages;
 
 use PDO;
 
@@ -46,9 +46,9 @@ final class ReceiptsPage
             'wallet'             => 'شارژ کیف پول',
         ];
         if (!isset($rxTypeOptions[$rxType])) $rxType = '';
-        $rxExtraKeep = array_merge(\Faoxima\Admin\Web\Support\ExtraFilter::fx_amount_filter_keep($rxAf), ['otype' => $rxType !== '' ? $rxType : null]);
+        $rxExtraKeep = array_merge(\SenXify\Admin\Web\Support\ExtraFilter::fx_amount_filter_keep($rxAf), ['otype' => $rxType !== '' ? $rxType : null]);
 
-        [$rxWhereSql, $rxWhereParams] = \Faoxima\Admin\Web\Pages\ReceiptsRequestHelpers::fx_receipts_filter($rxQ, $rxDf, $rxStatus, $rxStatusOptions, $rxAf, $rxType);
+        [$rxWhereSql, $rxWhereParams] = \SenXify\Admin\Web\Pages\ReceiptsRequestHelpers::fx_receipts_filter($rxQ, $rxDf, $rxStatus, $rxStatusOptions, $rxAf, $rxType);
 
         $rxStatusActive = $rxStatus !== '' && isset($rxStatusOptions[$rxStatus]);
         $rxFilterActive = $rxQ !== '' || $rxDf['active'] || $rxStatusActive || $rxAf['active'] || $rxType !== '';
@@ -57,21 +57,21 @@ final class ReceiptsPage
             'مبلغ' => $rxAf['label'],
             'نوع سفارش' => $rxType !== '' ? $rxTypeOptions[$rxType] : '',
         ], function ($v) { return $v !== ''; });
-        $rxFilterCriteria = array_merge(\Faoxima\Admin\Web\Support\BulkDelete::fx_filter_delete_criteria($rxStatusActive ? $rxStatusOptions[$rxStatus] : '', $rxDf, $rxQ), $rxExtraCriteria);
+        $rxFilterCriteria = array_merge(\SenXify\Admin\Web\Support\BulkDelete::fx_filter_delete_criteria($rxStatusActive ? $rxStatusOptions[$rxStatus] : '', $rxDf, $rxQ), $rxExtraCriteria);
         if ($filterDelete) {
             $fdMatched = 0;
             $fdDeleted = 0;
             if ($rxFilterActive) {
-                $fdOrderIds = \Faoxima\Admin\Web\Support\BulkDelete::fx_filter_delete_collect($pdo, 'Payment_report', 'id_order', $rxWhereSql, $rxWhereParams);
+                $fdOrderIds = \SenXify\Admin\Web\Support\BulkDelete::fx_filter_delete_collect($pdo, 'Payment_report', 'id_order', $rxWhereSql, $rxWhereParams);
                 $fdMatched = count($fdOrderIds);
-                $fdDeleted = \Faoxima\Admin\Web\Pages\ReceiptsRequestHelpers::fx_receipts_delete_orders($fdOrderIds);
+                $fdDeleted = \SenXify\Admin\Web\Pages\ReceiptsRequestHelpers::fx_receipts_delete_orders($fdOrderIds);
             }
-            \Faoxima\Admin\Web\Support\BulkDelete::fx_filter_delete_redirect('receipts.php', $rxFilterParams, $fdMatched, $fdDeleted);
+            \SenXify\Admin\Web\Support\BulkDelete::fx_filter_delete_redirect('receipts.php', $rxFilterParams, $fdMatched, $fdDeleted);
         }
 
-        [$rxPg, $rxRows] = \Faoxima\Admin\Web\Pages\ReceiptsRequestHelpers::fx_receipts_page($pdo, $rxWhereSql, $rxWhereParams);
+        [$rxPg, $rxRows] = \SenXify\Admin\Web\Pages\ReceiptsRequestHelpers::fx_receipts_page($pdo, $rxWhereSql, $rxWhereParams);
 
-        [$rxPendingCount, $rxConfirmedTodayCount, $rxConfirmedTodayAmount, $rxRejectedTodayCount] = \Faoxima\Admin\Web\Pages\ReceiptsRequestHelpers::fx_receipts_summary($pdo);
+        [$rxPendingCount, $rxConfirmedTodayCount, $rxConfirmedTodayAmount, $rxRejectedTodayCount] = \SenXify\Admin\Web\Pages\ReceiptsRequestHelpers::fx_receipts_summary($pdo);
 
         $rxStatusMeta = [
             'waiting'    => ['label' => 'در انتظار بررسی', 'class' => 'badge-warning'],

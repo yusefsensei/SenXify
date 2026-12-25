@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Web\Pages;
+namespace SenXify\Admin\Web\Pages;
 
 use PDO;
 
@@ -22,11 +22,11 @@ final class SeetingXUiRequest
         &$settingsValueForTextarea,
         &$stmt
     ) {
-        \Faoxima\Admin\Web\Pages\SeetingXUiRequestHelpers::ensureXuiTableExists($pdo);
+        \SenXify\Admin\Web\Pages\SeetingXUiRequestHelpers::ensureXuiTableExists($pdo);
 
 
 
-        \Faoxima\Admin\Web\Pages\SeetingXUiRequestHelpers::synchronizeXuiPanels($pdo);
+        \SenXify\Admin\Web\Pages\SeetingXUiRequestHelpers::synchronizeXuiPanels($pdo);
 
 
 

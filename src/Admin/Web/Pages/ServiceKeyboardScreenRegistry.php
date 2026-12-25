@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Web\Pages;
+namespace SenXify\Admin\Web\Pages;
 
 /**
  * Handler stage. Inherited by value: $MENUS, $adminWebPage, $catalogSamples, $mkBtn, $mkCfgHead, $mkIndividual, $payValue, $serviceSampleActions, $textbotMap.
@@ -122,7 +122,7 @@ final class ServiceKeyboardScreenRegistry
             'note' => 'این ردیف‌ها فقط وقتی کاربر تراکنش ثبت‌شده دارد نمایش داده می‌شوند.',
         ]);
 
-        $rwAmounts = method_exists(\Faoxima\Wallet\Balance\ChargePrompts::class, 'rx_randomWalletAmounts') ? \Faoxima\Wallet\Balance\ChargePrompts::rx_randomWalletAmounts() : [];
+        $rwAmounts = method_exists(\SenXify\Wallet\Balance\ChargePrompts::class, 'rx_randomWalletAmounts') ? \SenXify\Wallet\Balance\ChargePrompts::rx_randomWalletAmounts() : [];
         if (!is_array($rwAmounts) || empty($rwAmounts)) {
             $rwAmounts = [50000, 100000, 200000];
         }

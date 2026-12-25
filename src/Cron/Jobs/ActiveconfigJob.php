@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Cron\Jobs;
+namespace SenXify\Cron\Jobs;
 
 use ManagePanel;
 
@@ -11,10 +11,10 @@ final class ActiveconfigJob
         global $ManagePanel, $pdo;
 
 require_once (dirname(__DIR__, 3) . '/cronbot') . '/_init.php';
-        \Faoxima\Cron\Runtime\CronRuntime::rx_cron_boot('activeconfig', 120);
+        \SenXify\Cron\Runtime\CronRuntime::rx_cron_boot('activeconfig', 120);
         
         ini_set('error_log', 'error_log');
-        if (!\Faoxima\Cron\Runtime\CronRuntime::rx_cron_require_or_skip('activeconfig', [
+        if (!\SenXify\Cron\Runtime\CronRuntime::rx_cron_require_or_skip('activeconfig', [
             (dirname(__DIR__, 3) . '/cronbot') . '/../config.php',
             (dirname(__DIR__, 3) . '/cronbot') . '/../botapi.php',
             (dirname(__DIR__, 3) . '/cronbot') . '/../panels.php',
@@ -22,18 +22,18 @@ require_once (dirname(__DIR__, 3) . '/cronbot') . '/_init.php';
         ])) {
             return;
         }
-        if (!\Faoxima\Cron\Runtime\CronRuntime::rx_cron_db_ready('activeconfig')) {
+        if (!\SenXify\Cron\Runtime\CronRuntime::rx_cron_db_ready('activeconfig')) {
             return;
         }
         $ManagePanel = new ManagePanel();
         
         
         $rxEligible = "Status = 'disablebyadmin' AND Service_location NOT IN (SELECT name_panel FROM marzban_panel WHERE type = 'remnawave')";
-        if (!\Faoxima\Cron\Runtime\CronBatches::rx_cron_bulk_service_status($pdo, $ManagePanel, 'activeconfig', $rxEligible, '1', 'disabled', 'active', 'active')) {
+        if (!\SenXify\Cron\Runtime\CronBatches::rx_cron_bulk_service_status($pdo, $ManagePanel, 'activeconfig', $rxEligible, '1', 'disabled', 'active', 'active')) {
             return;
         }
-        if (method_exists(\Faoxima\Cron\Runtime\TaskState::class, 'rx_cron_task_complete')) {
-            \Faoxima\Cron\Runtime\TaskState::rx_cron_task_complete('activeconfig_finished');
+        if (method_exists(\SenXify\Cron\Runtime\TaskState::class, 'rx_cron_task_complete')) {
+            \SenXify\Cron\Runtime\TaskState::rx_cron_task_complete('activeconfig_finished');
         }
     }
 }

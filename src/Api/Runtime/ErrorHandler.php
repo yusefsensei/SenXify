@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Faoxima\Api\Runtime;
+namespace SenXify\Api\Runtime;
 
 use Throwable;
 
@@ -35,12 +35,12 @@ final class ErrorHandler
             return false;
         }
 
-        $level = \Faoxima\Api\Runtime\Logger::WARN;
+        $level = \SenXify\Api\Runtime\Logger::WARN;
         if (in_array($errno, [E_ERROR, E_CORE_ERROR, E_COMPILE_ERROR, E_USER_ERROR, E_RECOVERABLE_ERROR], true)) {
-            $level = \Faoxima\Api\Runtime\Logger::ERROR;
+            $level = \SenXify\Api\Runtime\Logger::ERROR;
         }
 
-        \Faoxima\Api\Runtime\Logger::log($level, '[php] ' . $errstr, [
+        \SenXify\Api\Runtime\Logger::log($level, '[php] ' . $errstr, [
             'errno' => $errno,
             'file' => $errfile,
             'line' => $errline,
@@ -52,7 +52,7 @@ final class ErrorHandler
 
     public static function onException(Throwable $e): void
     {
-        \Faoxima\Api\Runtime\Logger::exception($e, 'uncaught exception');
+        \SenXify\Api\Runtime\Logger::exception($e, 'uncaught exception');
 
         if (!headers_sent()) {
             http_response_code(500);
@@ -75,7 +75,7 @@ final class ErrorHandler
             return;
         }
 
-        \Faoxima\Api\Runtime\Logger::log(\Faoxima\Api\Runtime\Logger::CRITICAL, '[fatal] ' . $err['message'], [
+        \SenXify\Api\Runtime\Logger::log(\SenXify\Api\Runtime\Logger::CRITICAL, '[fatal] ' . $err['message'], [
             'file' => $err['file'],
             'line' => $err['line'],
             'type' => $err['type'],
@@ -92,5 +92,5 @@ final class ErrorHandler
     }
 }
 
-\Faoxima\Api\Runtime\ErrorHandler::register();
+\SenXify\Api\Runtime\ErrorHandler::register();
 

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Faoxima\Api\Runtime;
+namespace SenXify\Api\Runtime;
 
 use InvalidArgumentException;
 use RuntimeException;
@@ -151,7 +151,7 @@ final class Auth
 
     public static function isMiniAppAdministrator(int $userId): bool
     {
-        $adminIds = \Faoxima\Core\Database\Db::select('admin', 'id_admin', null, null, 'FETCH_COLUMN', ['cache' => false]);
+        $adminIds = \SenXify\Core\Database\Db::select('admin', 'id_admin', null, null, 'FETCH_COLUMN', ['cache' => false]);
         return is_array($adminIds) && in_array($userId, array_map('intval', $adminIds), true);
     }
 
@@ -240,7 +240,7 @@ final class Auth
     public static function userFromToken(string $token): ?array
     {
         if ($token === '') return null;
-        $row = \Faoxima\Core\Database\Db::select('user', '*', 'token', $token, 'select');
+        $row = \SenXify\Core\Database\Db::select('user', '*', 'token', $token, 'select');
         return is_array($row) ? $row : null;
     }
 
@@ -250,10 +250,10 @@ final class Auth
         try {
             $token = bin2hex(random_bytes(20));
         } catch (Throwable $e) {
-            \Faoxima\Api\Runtime\Logger::exception($e, 'Failed to generate session token');
+            \SenXify\Api\Runtime\Logger::exception($e, 'Failed to generate session token');
             throw new RuntimeException('Failed to generate session token');
         }
-        \Faoxima\Core\Database\Db::update('user', 'token', $token, 'id', $userId);
+        \SenXify\Core\Database\Db::update('user', 'token', $token, 'id', $userId);
         return $token;
     }
 

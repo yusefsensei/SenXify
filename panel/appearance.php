@@ -13,7 +13,7 @@ if (session_status() === PHP_SESSION_NONE) {
 require_once __DIR__ . '/../config.php';
 if (!@include_once __DIR__ . '/lib/ad_boot.php') { http_response_code(503); header('Retry-After: 3600'); exit; }
 
-if (\Faoxima\Admin\Web\Pages\AppearanceRequest::handle(
+if (\SenXify\Admin\Web\Pages\AppearanceRequest::handle(
 
     ) !== true) {
     unset($adminWebPage);
@@ -118,15 +118,15 @@ unset($adminWebPage);
                     <div class="page-head__sub">رنگ اصلی پنل را انتخاب کنید</div>
                 </div>
                 <div class="chip-row">
-                    <a href="index.php" class="chip"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('home', 'svg-icon svg-sm'); ?><span>داشبورد</span></a>
+                    <a href="index.php" class="chip"><?php echo \SenXify\Admin\Web\Support\Icons::icon('home', 'svg-icon svg-sm'); ?><span>داشبورد</span></a>
                 </div>
             </div>
 
             <div class="card ap-card">
-                <div class="ap-heading"><div class="ap-section-title"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('palette', 'svg-icon'); ?> رنگ پنل</div><span class="ap-live">اعمال و ذخیرهٔ خودکار</span></div>
+                <div class="ap-heading"><div class="ap-section-title"><?php echo \SenXify\Admin\Web\Support\Icons::icon('palette', 'svg-icon'); ?> رنگ پنل</div><span class="ap-live">اعمال و ذخیرهٔ خودکار</span></div>
                 <div class="ap-lead">یک رنگ از پیش‌فرض‌ها انتخاب کنید یا کد رنگ دلخواه‌تان را وارد کنید. رنگ بلافاصله اعمال می‌شود.</div>
 
-                <div class="ap-demo" aria-hidden="true"><span class="ap-demo__label">پیش‌نمایش رنگ انتخابی</span><div class="ap-demo__items"><span class="ap-demo__primary"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('check', 'svg-icon'); ?> دکمهٔ اصلی</span><span class="ap-demo__soft"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('home', 'svg-icon'); ?> بخش انتخاب‌شده</span></div></div>
+                <div class="ap-demo" aria-hidden="true"><span class="ap-demo__label">پیش‌نمایش رنگ انتخابی</span><div class="ap-demo__items"><span class="ap-demo__primary"><?php echo \SenXify\Admin\Web\Support\Icons::icon('check', 'svg-icon'); ?> دکمهٔ اصلی</span><span class="ap-demo__soft"><?php echo \SenXify\Admin\Web\Support\Icons::icon('home', 'svg-icon'); ?> بخش انتخاب‌شده</span></div></div>
 
                 <div class="ap-grid" id="ap-grid">
                     <button type="button" class="ap-swatch" data-color="blue"><span>آبی</span><span class="ap-dot" style="background:#3b82f6"></span></button>
@@ -164,7 +164,7 @@ unset($adminWebPage);
     function norm(v) { var m = /^#?([0-9a-f]{6})$/i.exec(String(v == null ? '' : v).trim()); return m ? ('#' + m[1].toLowerCase()) : null; }
 
     function init() {
-        var T = window.FaoximaTheme;
+        var T = window.SenXifyTheme;
         var hexI = document.getElementById('ap-hex');
         var nat  = document.getElementById('ap-native');
         var prev = document.getElementById('ap-preview');
@@ -175,7 +175,7 @@ unset($adminWebPage);
         function apply(v) { if (T && T.setColor) T.setColor(v); }
 
         var cur = DEFAULT_COLOR;
-        try { cur = localStorage.getItem('faoxima_color') || DEFAULT_COLOR; } catch (e) {}
+        try { cur = localStorage.getItem('senxify_color') || DEFAULT_COLOR; } catch (e) {}
         var curHex = PRESET[cur] || norm(cur) || PRESET[DEFAULT_COLOR];
         syncFields(curHex);
 

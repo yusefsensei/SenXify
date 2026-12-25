@@ -1,8 +1,8 @@
 <?php
 
-namespace Faoxima\Admin\Web;
+namespace SenXify\Admin\Web;
 
-use Faoxima\Admin\Security\CsrfToken;
+use SenXify\Admin\Security\CsrfToken;
 use PDO;
 
 final class OrderController
@@ -14,14 +14,14 @@ final class OrderController
         }
 
         $entity = (string)($method === 'POST' ? ($post['entity'] ?? '') : ($get['entity'] ?? ''));
-        if (!isset(\Faoxima\Admin\Web\Support\Ordering::fx_order_entities()[$entity])) {
+        if (!isset(\SenXify\Admin\Web\Support\Ordering::fx_order_entities()[$entity])) {
             $respond(400, ['ok' => false, 'error' => 'invalid_entity']);
         }
 
-        \Faoxima\Admin\Web\Support\Ordering::fx_order_ensure_schema($pdo, $entity);
+        \SenXify\Admin\Web\Support\Ordering::fx_order_ensure_schema($pdo, $entity);
 
         if ($method === 'GET') {
-            $respond(200, \Faoxima\Admin\Web\Support\Ordering::fx_order_payload($pdo, $entity));
+            $respond(200, \SenXify\Admin\Web\Support\Ordering::fx_order_payload($pdo, $entity));
         }
 
         $token = $csrfToken();
@@ -43,7 +43,7 @@ final class OrderController
             $ids[] = (int)$part;
         }
 
-        $result = \Faoxima\Admin\Web\Support\Ordering::fx_order_save($pdo, $entity, $ids, $version);
+        $result = \SenXify\Admin\Web\Support\Ordering::fx_order_save($pdo, $entity, $ids, $version);
         $respond($result['status'], $result['body']);
     }
 }

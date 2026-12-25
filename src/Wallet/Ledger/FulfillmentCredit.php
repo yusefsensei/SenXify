@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Wallet\Ledger;
+namespace SenXify\Wallet\Ledger;
 
 use PDO;
 use Throwable;
@@ -13,13 +13,13 @@ final class FulfillmentCredit
         if ($amount <= 0 || trim((string) $userId) === '') {
             return 'invalid';
         }
-        if (!\Faoxima\Payments\Fulfillment\WalletSchema::walletReady($runtimePdo)) {
+        if (!\SenXify\Payments\Fulfillment\WalletSchema::walletReady($runtimePdo)) {
             return 'error';
         }
         try {
-            $status = \Faoxima\Payments\Fulfillment\Store::tx($runtimePdo, function (PDO $pdo) use ($orderId, $token, $userId, $amount, $category, $description) {
+            $status = \SenXify\Payments\Fulfillment\Store::tx($runtimePdo, function (PDO $pdo) use ($orderId, $token, $userId, $amount, $category, $description) {
                 $now = time();
-                $record = \Faoxima\Payments\Fulfillment\Store::lockRecord($pdo, $orderId);
+                $record = \SenXify\Payments\Fulfillment\Store::lockRecord($pdo, $orderId);
                 if ($record === null) {
                     return 'missing';
                 }
@@ -32,11 +32,11 @@ final class FulfillmentCredit
                 if (!in_array((string) $record['state'], ['claimed', 'reconciling'], true)) {
                     return 'invalid_state';
                 }
-                $payment = \Faoxima\Payments\Fulfillment\Store::lockPayment($pdo, $orderId);
+                $payment = \SenXify\Payments\Fulfillment\Store::lockPayment($pdo, $orderId);
                 if ($payment === null) {
                     return 'missing';
                 }
-                if (!\Faoxima\Payments\Fulfillment\PaymentPolicy::cronPaymentAllowed($payment, $now)) {
+                if (!\SenXify\Payments\Fulfillment\PaymentPolicy::cronPaymentAllowed($payment, $now)) {
                     return 'cron_window_elapsed';
                 }
                 if ((int) ($payment['direct_payment_done'] ?? 0) === 1) {
@@ -44,7 +44,7 @@ final class FulfillmentCredit
                     $stmt->execute([$now, $now, $orderId]);
                     return 'already_completed';
                 }
-                $credit = \Faoxima\Wallet\Balance\Balances::incrementLocked($pdo, (string) $userId, $amount);
+                $credit = \SenXify\Wallet\Balance\Balances::incrementLocked($pdo, (string) $userId, $amount);
                 if ($credit->rowCount() < 1) {
                     throw new RuntimeException('wallet_user_not_found');
                 }
@@ -61,17 +61,17 @@ final class FulfillmentCredit
                     throw new RuntimeException('wallet_payment_finalize_failed');
                 }
                 $stmt = $pdo->prepare("UPDATE payment_fulfillment SET state = 'completed', result_state = ?, lease_expires_at = NULL, completed_at = ?, updated_at = ? WHERE id_order = ?");
-                $stmt->execute([\Faoxima\Payments\Fulfillment\Claims::json(['credited' => $amount, 'balance_after' => $balanceAfter === false ? null : (int) $balanceAfter]), $now, $now, $orderId]);
+                $stmt->execute([\SenXify\Payments\Fulfillment\Claims::json(['credited' => $amount, 'balance_after' => $balanceAfter === false ? null : (int) $balanceAfter]), $now, $now, $orderId]);
                 return 'credited';
             });
         } catch (Throwable $e) {
-            \Faoxima\Payments\Fulfillment\PaymentPolicy::log('PAYMENT_FULFILLMENT_WALLET_CREDIT_FAILED', $e->getMessage(), ['id_order' => $orderId, 'id_user' => (string) $userId, 'amount' => $amount]);
+            \SenXify\Payments\Fulfillment\PaymentPolicy::log('PAYMENT_FULFILLMENT_WALLET_CREDIT_FAILED', $e->getMessage(), ['id_order' => $orderId, 'id_user' => (string) $userId, 'amount' => $amount]);
             return 'error';
         }
-        \Faoxima\Payments\Fulfillment\Store::clearCache(['Payment_report', 'user']);
-        if (method_exists(\Faoxima\Core\Database\SelectCache::class, 'clearSelectCacheRow')) {
+        \SenXify\Payments\Fulfillment\Store::clearCache(['Payment_report', 'user']);
+        if (method_exists(\SenXify\Core\Database\SelectCache::class, 'clearSelectCacheRow')) {
             try {
-                \Faoxima\Core\Database\SelectCache::clearSelectCacheRow('user', 'id', $userId);
+                \SenXify\Core\Database\SelectCache::clearSelectCacheRow('user', 'id', $userId);
             } catch (Throwable $e) {
             }
         }

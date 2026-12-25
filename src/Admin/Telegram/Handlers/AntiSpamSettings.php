@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Telegram\Handlers;
+namespace SenXify\Admin\Telegram\Handlers;
 
 /**
  * Handler stage. Inherited by value: $backadmin, $callback_query_id, $keyboardadmin, $text, $update.
@@ -24,12 +24,12 @@ final class AntiSpamSettings
         &$textbotlang,
         $update
     ) {
-        if (!isset($adminExecution) || !$adminExecution instanceof \Faoxima\Admin\Security\TelegramAccess) {
+        if (!isset($adminExecution) || !$adminExecution instanceof \SenXify\Admin\Security\TelegramAccess) {
             return;
         }
 
         if ($adminAction >= 1 && $adminAction <= 8) {
-            return \Faoxima\Admin\Telegram\Handlers\AntiSpamActions::handle(
+            return \SenXify\Admin\Telegram\Handlers\AntiSpamActions::handle(
                 $adminExecution, $adminAction, $setting, $callback_query_id ?? null,
                 $message_id ?? null, $text ?? null, $update ?? [], $textbotlang ?? [],
                 $backadmin ?? null, $keyboardadmin ?? null,
@@ -37,7 +37,7 @@ final class AntiSpamSettings
         }
 
         if ($adminAction === 9) {
-            return \Faoxima\Admin\Telegram\Handlers\FeatureToggle::handle(
+            return \SenXify\Admin\Telegram\Handlers\FeatureToggle::handle(
                 $adminExecution, $pdo, $setting, $dataget[1], $dataget[2], $adminrulecheck,
                 $callback_query_id ?? null, $message_id, $textbotlang,
             );

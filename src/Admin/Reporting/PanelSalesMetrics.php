@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Reporting;
+namespace SenXify\Admin\Reporting;
 
 final class PanelSalesMetrics
 {

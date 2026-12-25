@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Core\Runtime;
+namespace SenXify\Core\Runtime;
 
 use InvalidArgumentException;
 use PDO;
@@ -103,7 +103,7 @@ final class HostProfile
         $maxUsed = 0;
         $maxUser = -1;
         try {
-            $pdo = \Faoxima\Core\Database\Db::runtimeReady() ? \Faoxima\Core\Database\Db::getDatabaseConnection() : ($GLOBALS['pdo'] ?? null);
+            $pdo = \SenXify\Core\Database\Db::runtimeReady() ? \SenXify\Core\Database\Db::getDatabaseConnection() : ($GLOBALS['pdo'] ?? null);
             if ($pdo instanceof PDO) {
                 $maxConn = (int) self::rx_mysql_show_value($pdo, 'VARIABLES', 'max_connections');
                 $maxUser = (int) self::rx_mysql_show_value($pdo, 'VARIABLES', 'max_user_connections');
@@ -223,7 +223,7 @@ final class HostProfile
         }
 
         try {
-            $s = \Faoxima\Core\Database\Db::runtimeReady() ? \Faoxima\Core\Database\Db::select('setting', '*') : null;
+            $s = \SenXify\Core\Database\Db::runtimeReady() ? \SenXify\Core\Database\Db::select('setting', '*') : null;
             if (is_array($s)) {
                 self::rxHostProfileApplySettings($resolved, $s);
             }

@@ -18,7 +18,7 @@ require_once __DIR__ . '/../botapi.php';
 require_once __DIR__ . '/../function.php';
 require_once __DIR__ . '/../jdf.php';
 
-if (\Faoxima\Admin\Web\Pages\TicketsRequest::handle(
+if (\SenXify\Admin\Web\Pages\TicketsRequest::handle(
         _csrf: $_csrf,
         pdo: $pdo ?? null,
         setting: $setting
@@ -26,7 +26,7 @@ if (\Faoxima\Admin\Web\Pages\TicketsRequest::handle(
     unset($adminWebPage);
     return;
 }
-if (\Faoxima\Admin\Web\Pages\TicketActions::handle(
+if (\SenXify\Admin\Web\Pages\TicketActions::handle(
         TK_REACTION_EMOJI: $TK_REACTION_EMOJI,
         adminWebPage: $adminWebPage ?? null,
         emoji: $emoji,
@@ -40,7 +40,7 @@ if (\Faoxima\Admin\Web\Pages\TicketActions::handle(
     unset($adminWebPage);
     return;
 }
-if (\Faoxima\Admin\Web\Pages\TicketMediaAndReplies::handle(
+if (\SenXify\Admin\Web\Pages\TicketMediaAndReplies::handle(
         APIKEY: $APIKEY ?? null,
         act: $act,
         adminWebPage: $adminWebPage ?? null,
@@ -59,7 +59,7 @@ if (\Faoxima\Admin\Web\Pages\TicketMediaAndReplies::handle(
     unset($adminWebPage);
     return;
 }
-if (\Faoxima\Admin\Web\Pages\TicketCreationAndListing::handle(
+if (\SenXify\Admin\Web\Pages\TicketCreationAndListing::handle(
         adminCreateError: $adminCreateError,
         adminWebPage: $adminWebPage ?? null,
         departments: $departments,
@@ -220,13 +220,13 @@ unset($adminWebPage);
             <div class="page-head">
                 <div>
                     <div class="page-head__title">
-                        <?php echo \Faoxima\Admin\Web\Support\Icons::icon('message', 'svg-icon svg-lg'); ?>
+                        <?php echo \SenXify\Admin\Web\Support\Icons::icon('message', 'svg-icon svg-lg'); ?>
                         تیکت‌ها
                     </div>
                     <div class="page-head__sub">مدیریت تیکت‌های پشتیبانی کاربران از ربات و مینی‌اپ</div>
                 </div>
                 <div class="chip-row">
-                    <button type="button" class="btn btn-soft-success" onclick="openModal('modal-open-ticket')"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('plus', 'svg-icon'); ?> باز کردن تیکت</button>
+                    <button type="button" class="btn btn-soft-success" onclick="openModal('modal-open-ticket')"><?php echo \SenXify\Admin\Web\Support\Icons::icon('plus', 'svg-icon'); ?> باز کردن تیکت</button>
                 </div>
             </div>
 
@@ -234,10 +234,10 @@ unset($adminWebPage);
             <div class="alert alert-error"><?php echo htmlspecialchars($adminCreateError, ENT_QUOTES, 'UTF-8'); ?></div>
             <?php endif; ?>
 
-            <?php echo \Faoxima\Admin\Web\Support\BulkDelete::fx_filter_delete_flash_html(); ?>
+            <?php echo \SenXify\Admin\Web\Support\BulkDelete::fx_filter_delete_flash_html(); ?>
 
             <div class="invoice-overview">
-                <div class="invoice-overview__main"><span class="invoice-overview__icon" aria-hidden="true"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('message', 'svg-icon'); ?></span><div><span><?php echo $tkFilterActive ? 'تیکت‌های مطابق فیلتر' : 'کل تیکت‌های ثبت‌شده'; ?></span><strong><?php echo strtr(number_format((int)$tkPg['total']), ['0'=>'۰','1'=>'۱','2'=>'۲','3'=>'۳','4'=>'۴','5'=>'۵','6'=>'۶','7'=>'۷','8'=>'۸','9'=>'۹']); ?><small>تیکت</small></strong></div></div>
+                <div class="invoice-overview__main"><span class="invoice-overview__icon" aria-hidden="true"><?php echo \SenXify\Admin\Web\Support\Icons::icon('message', 'svg-icon'); ?></span><div><span><?php echo $tkFilterActive ? 'تیکت‌های مطابق فیلتر' : 'کل تیکت‌های ثبت‌شده'; ?></span><strong><?php echo strtr(number_format((int)$tkPg['total']), ['0'=>'۰','1'=>'۱','2'=>'۲','3'=>'۳','4'=>'۴','5'=>'۵','6'=>'۶','7'=>'۷','8'=>'۸','9'=>'۹']); ?><small>تیکت</small></strong></div></div>
                 <div class="invoice-overview__detail"><span>وضعیت انتخاب‌شده</span><b><?php echo htmlspecialchars($tkStatusActive ? $tkStatusOptions[$tkStatus] : 'همهٔ وضعیت‌ها', ENT_QUOTES, 'UTF-8'); ?></b></div>
                 <div class="invoice-overview__detail"><span>بازهٔ نمایش</span><b><?php echo htmlspecialchars($tkDf['active'] ? $tkDf['label'] : 'تمام تاریخ‌ها', ENT_QUOTES, 'UTF-8'); ?></b></div>
                 <?php if ($tkFilterActive): ?><a href="tickets.php" class="btn btn-outline btn-sm invoice-reset">پاک‌کردن فیلترها</a><?php endif; ?>
@@ -245,23 +245,23 @@ unset($adminWebPage);
 
             <details class="wrapper fx-page-list fx-filter-drawer fx-page-tickets fx-ticket-inbox">
                 <summary class="fx-filter-drawer__summary">
-                    <span class="fx-filter-drawer__icon" aria-hidden="true"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('filter', 'svg-icon'); ?></span>
+                    <span class="fx-filter-drawer__icon" aria-hidden="true"><?php echo \SenXify\Admin\Web\Support\Icons::icon('filter', 'svg-icon'); ?></span>
                     <span class="fx-filter-drawer__text"><strong>جستجو و فیلترها</strong><small>جستجو، وضعیت و بازهٔ زمانی</small></span>
                     <span class="fx-filter-drawer__action"><span class="fx-filter-drawer__show">نمایش فیلترها</span><span class="fx-filter-drawer__hide">بستن فیلترها</span></span>
-                    <span class="fx-filter-drawer__chevron" aria-hidden="true"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('chevron-down', 'svg-icon'); ?></span>
+                    <span class="fx-filter-drawer__chevron" aria-hidden="true"><?php echo \SenXify\Admin\Web\Support\Icons::icon('chevron-down', 'svg-icon'); ?></span>
                 </summary>
-            <?php echo \Faoxima\Admin\Web\Support\SearchFilter::fx_search_ui('tickets.php', $tkQ, array_merge(['status' => $tkStatus !== '' ? $tkStatus : null], $tkDateKeep), 'جستجو در کد پیگیری، آیدی کاربر یا متن پیام…'); ?>
+            <?php echo \SenXify\Admin\Web\Support\SearchFilter::fx_search_ui('tickets.php', $tkQ, array_merge(['status' => $tkStatus !== '' ? $tkStatus : null], $tkDateKeep), 'جستجو در کد پیگیری، آیدی کاربر یا متن پیام…'); ?>
 
-            <?php echo \Faoxima\Admin\Web\Support\StatusFilter::fx_status_filter_ui('tickets.php', $tkStatusOptions, $tkStatus, array_merge(['q' => $tkQ !== '' ? $tkQ : null], $tkDateKeep)); ?>
+            <?php echo \SenXify\Admin\Web\Support\StatusFilter::fx_status_filter_ui('tickets.php', $tkStatusOptions, $tkStatus, array_merge(['q' => $tkQ !== '' ? $tkQ : null], $tkDateKeep)); ?>
 
-            <?php $fxFd = \Faoxima\Admin\Web\Support\BulkDelete::fx_filter_delete_parts('tickets.php', $tkFilterParams, $tkFilterActive ? (int)$tkPg['total'] : 0, $tkFilterCriteria); ?>
-            <?php echo \Faoxima\Admin\Web\Support\DateFilter::fx_date_filter_ui('tickets.php', '', ['q' => $tkQ !== '' ? $tkQ : null, 'status' => $tkStatus !== '' ? $tkStatus : null], '', $fxFd['button'], $fxFd['form'], true); ?>
+            <?php $fxFd = \SenXify\Admin\Web\Support\BulkDelete::fx_filter_delete_parts('tickets.php', $tkFilterParams, $tkFilterActive ? (int)$tkPg['total'] : 0, $tkFilterCriteria); ?>
+            <?php echo \SenXify\Admin\Web\Support\DateFilter::fx_date_filter_ui('tickets.php', '', ['q' => $tkQ !== '' ? $tkQ : null, 'status' => $tkStatus !== '' ? $tkStatus : null], '', $fxFd['button'], $fxFd['form'], true); ?>
             </details>
 
             <div class="card invoice-results">
                 <div class="invoice-results__head"><div><h2>صندوق تیکت‌ها</h2><p>پیگیری پیام‌ها و درخواست‌های پشتیبانی کاربران</p></div><span class="invoice-page-count"><?php echo strtr(number_format(count($tickets)), ['0'=>'۰','1'=>'۱','2'=>'۲','3'=>'۳','4'=>'۴','5'=>'۵','6'=>'۶','7'=>'۷','8'=>'۸','9'=>'۹']); ?> تیکت در این صفحه</span></div>
                 <div class="tk-bulk-bar" id="tk-bulk-bar">
-                    <button type="button" class="btn btn-sm btn-soft-danger js-bulk-delete-btn" style="display:none;" id="tk-bulk-delete-btn"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('trash', 'svg-icon'); ?> حذف انتخاب‌شده‌ها</button>
+                    <button type="button" class="btn btn-sm btn-soft-danger js-bulk-delete-btn" style="display:none;" id="tk-bulk-delete-btn"><?php echo \SenXify\Admin\Web\Support\Icons::icon('trash', 'svg-icon'); ?> حذف انتخاب‌شده‌ها</button>
                 </div>
                 <div class="table-wrap">
                     <table id="ticketsTable" class="display app-table app-table--summary" style="width:100%">
@@ -280,7 +280,7 @@ unset($adminWebPage);
                         </thead>
                         <tbody>
                         <?php foreach ($tickets as $tt):
-                            [$slabel, $sclass] = \Faoxima\Admin\Web\Pages\TicketsRequestHelpers::tk_status_badge((string)$tt['status']); ?>
+                            [$slabel, $sclass] = \SenXify\Admin\Web\Pages\TicketsRequestHelpers::tk_status_badge((string)$tt['status']); ?>
                             <tr data-detail-row data-detail-title="تیکت <?php echo htmlspecialchars((string)$tt['Tracking'], ENT_QUOTES, 'UTF-8'); ?>">
                                 <td><input type="checkbox" class="tk-row-check" value="<?php echo htmlspecialchars((string)$tt['Tracking'], ENT_QUOTES, 'UTF-8'); ?>"></td>
                                 <td data-label="کد پیگیری" style="direction:ltr; text-align:right;" data-summary="1"><bdi class="invoice-reference"><?php echo htmlspecialchars((string)$tt['Tracking'], ENT_QUOTES, 'UTF-8'); ?></bdi></td>
@@ -291,22 +291,22 @@ unset($adminWebPage);
                                 <?php $tsubj = $ticketSubjects[$tt['Tracking']] ?? ''; ?>
                                 <td data-label="موضوع"><?php echo $tsubj !== '' ? htmlspecialchars($tsubj, ENT_QUOTES, 'UTF-8') : '—'; ?></td>
                                 <td data-label="وضعیت" data-filter-value="<?php echo htmlspecialchars($slabel, ENT_QUOTES, 'UTF-8'); ?>" data-summary="1"><span class="badge <?php echo $sclass; ?>"><?php echo $slabel; ?></span></td>
-                                <td data-label="آخرین به‌روزرسانی" style="direction:ltr; text-align:right; font-size:11.5px;"><?php echo htmlspecialchars(\Faoxima\Admin\Web\Pages\TicketsRequestHelpers::tk_jdate($tt['last_time']), ENT_QUOTES, 'UTF-8'); ?></td>
+                                <td data-label="آخرین به‌روزرسانی" style="direction:ltr; text-align:right; font-size:11.5px;"><?php echo htmlspecialchars(\SenXify\Admin\Web\Pages\TicketsRequestHelpers::tk_jdate($tt['last_time']), ENT_QUOTES, 'UTF-8'); ?></td>
                                 <td data-label="پیام‌ها"><?php echo (int)$tt['cnt']; ?></td>
                                 <td data-label="عملیات" class="cell-actions">
-                                    <a href="tickets.php?t=<?php echo urlencode((string)$tt['Tracking']); ?>" class="btn btn-sm btn-soft-purple"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('message', 'svg-icon'); ?> مشاهده</a>
+                                    <a href="tickets.php?t=<?php echo urlencode((string)$tt['Tracking']); ?>" class="btn btn-sm btn-soft-purple"><?php echo \SenXify\Admin\Web\Support\Icons::icon('message', 'svg-icon'); ?> مشاهده</a>
                                     <form method="POST" style="display:inline" onsubmit="return confirm('کل این تیکت حذف شود؟');">
                                         <input type="hidden" name="_csrf" value="<?php echo htmlspecialchars($_csrf, ENT_QUOTES, 'UTF-8'); ?>">
                                         <input type="hidden" name="_action" value="delete">
                                         <input type="hidden" name="t" value="<?php echo htmlspecialchars((string)$tt['Tracking'], ENT_QUOTES, 'UTF-8'); ?>">
-                                        <button type="submit" class="btn btn-sm btn-soft-danger"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('trash', 'svg-icon'); ?></button>
+                                        <button type="submit" class="btn btn-sm btn-soft-danger"><?php echo \SenXify\Admin\Web\Support\Icons::icon('trash', 'svg-icon'); ?></button>
                                     </form>
                                 </td>
                             </tr>
                         <?php endforeach; ?>
                         </tbody>
                     </table>
-                    <?php echo \Faoxima\Admin\Web\Support\Pagination::fx_pager_html($tkPg['page'], $tkPg['pages'], $tkPg['total'], count($tickets), 'tickets.php', array_merge(['q' => $tkQ !== '' ? $tkQ : null, 'status' => $tkStatus !== '' ? $tkStatus : null], $tkDateKeep)); ?>
+                    <?php echo \SenXify\Admin\Web\Support\Pagination::fx_pager_html($tkPg['page'], $tkPg['pages'], $tkPg['total'], count($tickets), 'tickets.php', array_merge(['q' => $tkQ !== '' ? $tkQ : null, 'status' => $tkStatus !== '' ? $tkStatus : null], $tkDateKeep)); ?>
                 </div>
             </div>
 
@@ -357,32 +357,32 @@ unset($adminWebPage);
                                             <span class="tkup-name" dir="ltr"></span>
                                             <span class="tkup-size" dir="ltr"></span>
                                         </span>
-                                        <button type="button" class="tkup-rm" aria-label="حذف فایل"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('xmark', 'svg-icon'); ?></button>
+                                        <button type="button" class="tkup-rm" aria-label="حذف فایل"><?php echo \SenXify\Admin\Web\Support\Icons::icon('xmark', 'svg-icon'); ?></button>
                                     </div>
                                     <div class="tkup-error" role="alert" hidden></div>
                                 </div>
                             </div>
                             <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:6px;">
                                 <small style="opacity:.7; font-size:11.5px;">می‌توانید تا ۵ عکس/ویدیو اضافه کنید.</small>
-                                <button type="button" id="ac-add-media" class="btn btn-sm btn-soft-purple"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('plus', 'svg-icon'); ?> افزودن فایل</button>
+                                <button type="button" id="ac-add-media" class="btn btn-sm btn-soft-purple"><?php echo \SenXify\Admin\Web\Support\Icons::icon('plus', 'svg-icon'); ?> افزودن فایل</button>
                             </div>
                         </div>
                         <div class="modal-foot">
                             <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('modal-open-ticket')">انصراف</button>
-                            <button type="submit" class="btn btn-primary btn-sm"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('plus', 'svg-icon'); ?> ایجاد تیکت</button>
+                            <button type="submit" class="btn btn-primary btn-sm"><?php echo \SenXify\Admin\Web\Support\Icons::icon('plus', 'svg-icon'); ?> ایجاد تیکت</button>
                         </div>
                     </form>
                 </div>
             </div>
 
             <?php else:
-                [$slabel, $sclass] = \Faoxima\Admin\Web\Pages\TicketsRequestHelpers::tk_status_badge((string)$ticketRow['status']);
+                [$slabel, $sclass] = \SenXify\Admin\Web\Pages\TicketsRequestHelpers::tk_status_badge((string)$ticketRow['status']);
                 $isClosed = $ticketRow['status'] === 'close'; ?>
 
             <div class="page-head">
                 <div>
                     <div class="page-head__title">
-                        <?php echo \Faoxima\Admin\Web\Support\Icons::icon('message', 'svg-icon svg-lg'); ?>
+                        <?php echo \SenXify\Admin\Web\Support\Icons::icon('message', 'svg-icon svg-lg'); ?>
                         تیکت <span style="direction:ltr; font-family:monospace;"><?php echo htmlspecialchars($viewT, ENT_QUOTES, 'UTF-8'); ?></span>
                     </div>
                     <div class="page-head__sub">
@@ -393,15 +393,15 @@ unset($adminWebPage);
                     </div>
                 </div>
                 <div class="chip-row">
-                    <a href="tickets.php" class="btn btn-outline btn-sm"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('arrow-right', 'svg-icon'); ?> بازگشت به لیست</a>
+                    <a href="tickets.php" class="btn btn-outline btn-sm"><?php echo \SenXify\Admin\Web\Support\Icons::icon('arrow-right', 'svg-icon'); ?> بازگشت به لیست</a>
                 </div>
             </div>
 
             <div class="card ticket-conversation">
-                <div class="ticket-conversation__head"><div><span class="ticket-conversation__mark" aria-hidden="true"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('message', 'svg-icon svg-sm'); ?></span><strong>گفت‌وگوی تیکت</strong></div><span class="badge <?php echo $sclass; ?>"><?php echo $slabel; ?></span></div>
+                <div class="ticket-conversation__head"><div><span class="ticket-conversation__mark" aria-hidden="true"><?php echo \SenXify\Admin\Web\Support\Icons::icon('message', 'svg-icon svg-sm'); ?></span><strong>گفت‌وگوی تیکت</strong></div><span class="badge <?php echo $sclass; ?>"><?php echo $slabel; ?></span></div>
                 <div class="tk-chat">
                     <?php foreach ($thread as $mrow):
-                        $m = \Faoxima\Admin\Web\Pages\TicketsRequestHelpers::tk_media((string)$mrow['text']);
+                        $m = \SenXify\Admin\Web\Pages\TicketsRequestHelpers::tk_media((string)$mrow['text']);
                         $mid = (int)$mrow['id'];
                         $side = ($mrow['result'] === 'admin') ? 'admin' : 'user';
                         $who = ($mrow['result'] === 'admin') ? '👨‍💻 پشتیبانی' : '👤 کاربر';
@@ -432,9 +432,9 @@ unset($adminWebPage);
                                 </div>
                                 <?php endif; ?>
                                 <div class="tk-time">
-                                    <?php echo htmlspecialchars(\Faoxima\Admin\Web\Pages\TicketsRequestHelpers::tk_jdate($mrow['time']), ENT_QUOTES, 'UTF-8'); ?>
+                                    <?php echo htmlspecialchars(\SenXify\Admin\Web\Pages\TicketsRequestHelpers::tk_jdate($mrow['time']), ENT_QUOTES, 'UTF-8'); ?>
                                     <?php if ($side === 'admin'): ?>
-                                        <span class="tk-receipt <?php echo $seen ? 'is-seen' : ''; ?>"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('check', 'svg-icon'); ?><?php if ($seen) echo \Faoxima\Admin\Web\Support\Icons::icon('check', 'svg-icon tk-receipt-2'); ?></span>
+                                        <span class="tk-receipt <?php echo $seen ? 'is-seen' : ''; ?>"><?php echo \SenXify\Admin\Web\Support\Icons::icon('check', 'svg-icon'); ?><?php if ($seen) echo \SenXify\Admin\Web\Support\Icons::icon('check', 'svg-icon tk-receipt-2'); ?></span>
                                     <?php endif; ?>
                                 </div>
                             </div>
@@ -449,8 +449,8 @@ unset($adminWebPage);
                                 <?php if ($side === 'user'): ?>
                                 <button type="button" class="tk-msg-action-btn" data-act="react" title="واکنش">🙂</button>
                                 <?php endif; ?>
-                                <button type="button" class="tk-msg-action-btn" data-act="reply" title="پاسخ"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('arrow-right-arrow-left', 'svg-icon'); ?></button>
-                                <button type="button" class="tk-msg-action-btn" data-act="copy" title="کپی"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('copy', 'svg-icon'); ?></button>
+                                <button type="button" class="tk-msg-action-btn" data-act="reply" title="پاسخ"><?php echo \SenXify\Admin\Web\Support\Icons::icon('arrow-right-arrow-left', 'svg-icon'); ?></button>
+                                <button type="button" class="tk-msg-action-btn" data-act="copy" title="کپی"><?php echo \SenXify\Admin\Web\Support\Icons::icon('copy', 'svg-icon'); ?></button>
                             </div>
                             </div>
                         </div>
@@ -488,26 +488,26 @@ unset($adminWebPage);
                                     <span class="tkup-name" dir="ltr"></span>
                                     <span class="tkup-size" dir="ltr"></span>
                                 </span>
-                                <button type="button" class="tkup-rm" aria-label="حذف فایل"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('xmark', 'svg-icon'); ?></button>
+                                <button type="button" class="tkup-rm" aria-label="حذف فایل"><?php echo \SenXify\Admin\Web\Support\Icons::icon('xmark', 'svg-icon'); ?></button>
                             </div>
                             <div class="tkup-error" role="alert" hidden></div>
                         </div>
                     </div>
                     <div class="tk-compose-bar">
                         <div class="tk-compose-hint">
-                            <?php echo \Faoxima\Admin\Web\Support\Icons::icon('circle-info', 'svg-icon'); ?>
+                            <?php echo \SenXify\Admin\Web\Support\Icons::icon('circle-info', 'svg-icon'); ?>
                             <span>می‌توانید تا ۵ عکس/ویدیو اضافه کنید.</span>
                         </div>
                         <div class="tk-compose-btns">
-                            <button type="button" id="tk-add-media" class="btn btn-sm btn-soft-purple"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('plus', 'svg-icon'); ?> افزودن فایل</button>
-                            <button type="submit" class="btn btn-primary btn-sm"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('paper-plane', 'svg-icon'); ?> ارسال پاسخ</button>
+                            <button type="button" id="tk-add-media" class="btn btn-sm btn-soft-purple"><?php echo \SenXify\Admin\Web\Support\Icons::icon('plus', 'svg-icon'); ?> افزودن فایل</button>
+                            <button type="submit" class="btn btn-primary btn-sm"><?php echo \SenXify\Admin\Web\Support\Icons::icon('paper-plane', 'svg-icon'); ?> ارسال پاسخ</button>
                         </div>
                     </div>
                 </form>
 
                 <div class="tk-danger-zone">
                     <div class="tk-danger-zone__label">
-                        <?php echo \Faoxima\Admin\Web\Support\Icons::icon('sliders', 'svg-icon'); ?>
+                        <?php echo \SenXify\Admin\Web\Support\Icons::icon('sliders', 'svg-icon'); ?>
                         <span>مدیریت تیکت</span>
                     </div>
                     <div class="tk-danger-zone__btns">
@@ -516,21 +516,21 @@ unset($adminWebPage);
                                 <input type="hidden" name="_csrf" value="<?php echo htmlspecialchars($_csrf, ENT_QUOTES, 'UTF-8'); ?>">
                                 <input type="hidden" name="_action" value="reopen">
                                 <input type="hidden" name="t" value="<?php echo htmlspecialchars($viewT, ENT_QUOTES, 'UTF-8'); ?>">
-                                <button type="submit" class="btn btn-soft-success btn-sm"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('check', 'svg-icon'); ?> باز کردن مجدد تیکت</button>
+                                <button type="submit" class="btn btn-soft-success btn-sm"><?php echo \SenXify\Admin\Web\Support\Icons::icon('check', 'svg-icon'); ?> باز کردن مجدد تیکت</button>
                             </form>
                         <?php else: ?>
                             <form method="POST" action="tickets.php" onsubmit="return confirm('این تیکت بسته شود؟');">
                                 <input type="hidden" name="_csrf" value="<?php echo htmlspecialchars($_csrf, ENT_QUOTES, 'UTF-8'); ?>">
                                 <input type="hidden" name="_action" value="close">
                                 <input type="hidden" name="t" value="<?php echo htmlspecialchars($viewT, ENT_QUOTES, 'UTF-8'); ?>">
-                                <button type="submit" class="btn btn-soft-warning btn-sm"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('ban', 'svg-icon'); ?> بستن تیکت</button>
+                                <button type="submit" class="btn btn-soft-warning btn-sm"><?php echo \SenXify\Admin\Web\Support\Icons::icon('ban', 'svg-icon'); ?> بستن تیکت</button>
                             </form>
                         <?php endif; ?>
                         <form method="POST" action="tickets.php" onsubmit="return confirm('کل این تیکت حذف شود؟ این کار قابل بازگشت نیست.');">
                             <input type="hidden" name="_csrf" value="<?php echo htmlspecialchars($_csrf, ENT_QUOTES, 'UTF-8'); ?>">
                             <input type="hidden" name="_action" value="delete">
                             <input type="hidden" name="t" value="<?php echo htmlspecialchars($viewT, ENT_QUOTES, 'UTF-8'); ?>">
-                            <button type="submit" class="btn btn-soft-danger btn-sm tk-btn-delete"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('trash', 'svg-icon'); ?> حذف کامل تیکت</button>
+                            <button type="submit" class="btn btn-soft-danger btn-sm tk-btn-delete"><?php echo \SenXify\Admin\Web\Support\Icons::icon('trash', 'svg-icon'); ?> حذف کامل تیکت</button>
                         </form>
                     </div>
                 </div>
@@ -792,7 +792,7 @@ unset($adminWebPage);
                 }
 
                 var TRACKING = <?php echo json_encode($viewT); ?>;
-                var RECEIPT_CHECK_2_HTML = <?php echo json_encode(\Faoxima\Admin\Web\Support\Icons::icon('check', 'svg-icon tk-receipt-2')); ?>;
+                var RECEIPT_CHECK_2_HTML = <?php echo json_encode(\SenXify\Admin\Web\Support\Icons::icon('check', 'svg-icon tk-receipt-2')); ?>;
                 function pollTicketState() {
                     if (!TRACKING) return;
                     fetch('tickets.php?ajax=poll_state&t=' + encodeURIComponent(TRACKING))

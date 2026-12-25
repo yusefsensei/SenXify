@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Telegram;
+namespace SenXify\Admin\Telegram;
 
 use PDO;
 
@@ -143,10 +143,10 @@ final class EnvAnalyzer
         if (!$this->redisExtensionAvailable()) {
             return null;
         }
-        if (!method_exists(\Faoxima\Core\Cache\RedisCache::class, 'rx_redis_config')) {
+        if (!method_exists(\SenXify\Core\Cache\RedisCache::class, 'rx_redis_config')) {
             return null;
         }
-        $config = \Faoxima\Core\Cache\RedisCache::rx_redis_config();
+        $config = \SenXify\Core\Cache\RedisCache::rx_redis_config();
         if ($config['host'] === '') {
             return false;
         }
@@ -174,7 +174,7 @@ final class EnvAnalyzer
 
     public function redisAdminEnabled(): bool
     {
-        return method_exists(\Faoxima\Core\Cache\RedisCache::class, 'rx_redis_admin_enabled') ? \Faoxima\Core\Cache\RedisCache::rx_redis_admin_enabled() : false;
+        return method_exists(\SenXify\Core\Cache\RedisCache::class, 'rx_redis_admin_enabled') ? \SenXify\Core\Cache\RedisCache::rx_redis_admin_enabled() : false;
     }
 
     public function redisStatusArray(): array
@@ -185,8 +185,8 @@ final class EnvAnalyzer
             'extension'     => $extAvailable,
             'reachable'     => $reachable,
             'admin_enabled' => $this->redisAdminEnabled(),
-            'guidance'      => !$extAvailable && method_exists(\Faoxima\Core\Cache\RedisCache::class, 'rx_redis_extension_guidance')
-                ? \Faoxima\Core\Cache\RedisCache::rx_redis_extension_guidance()
+            'guidance'      => !$extAvailable && method_exists(\SenXify\Core\Cache\RedisCache::class, 'rx_redis_extension_guidance')
+                ? \SenXify\Core\Cache\RedisCache::rx_redis_extension_guidance()
                 : null,
         ];
     }

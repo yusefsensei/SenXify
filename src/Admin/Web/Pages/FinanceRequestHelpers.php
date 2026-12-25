@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Web\Pages;
+namespace SenXify\Admin\Web\Pages;
 
 use PDO;
 
@@ -34,7 +34,7 @@ final class FinanceRequestHelpers
                 $new = (string)$post['f_' . $key];
                 $cur = $textbotRows[$key] ?? '';
                 if ((string)$cur === $new) continue;
-                if (\Faoxima\Admin\Web\Support\TextbotEdge::fx_textbot_edge_violation($key, $new) !== '') {
+                if (\SenXify\Admin\Web\Support\TextbotEdge::fx_textbot_edge_violation($key, $new) !== '') {
                     $edgeRejectedCount++;
                     continue;
                 }
@@ -45,11 +45,11 @@ final class FinanceRequestHelpers
                     );
                     $stmt->execute([':k' => $key, ':v' => $new]);
                     $savedCount++;
-                    if (method_exists(\Faoxima\Core\Database\SelectCache::class, 'faoxima_bust_bot_selectcache')) {
-                        \Faoxima\Core\Database\SelectCache::faoxima_bust_bot_selectcache('textbot');
+                    if (method_exists(\SenXify\Core\Database\SelectCache::class, 'senxify_bust_bot_selectcache')) {
+                        \SenXify\Core\Database\SelectCache::senxify_bust_bot_selectcache('textbot');
                     }
-                    if (method_exists(\Faoxima\Core\Database\SelectCache::class, 'clearSelectCache')) {
-                        \Faoxima\Core\Database\SelectCache::clearSelectCache('textbot');
+                    if (method_exists(\SenXify\Core\Database\SelectCache::class, 'clearSelectCache')) {
+                        \SenXify\Core\Database\SelectCache::clearSelectCache('textbot');
                     }
                 } catch (\Throwable $e) {
                     error_log('[panel/finance] save textbot ' . $key . ' failed: ' . $e->getMessage());
@@ -71,11 +71,11 @@ final class FinanceRequestHelpers
                 );
                 $stmt->execute([':k' => $key, ':v' => $new]);
                 $savedCount++;
-                if (method_exists(\Faoxima\Core\Database\SelectCache::class, 'faoxima_bust_bot_selectcache')) {
-                    \Faoxima\Core\Database\SelectCache::faoxima_bust_bot_selectcache('PaySetting');
+                if (method_exists(\SenXify\Core\Database\SelectCache::class, 'senxify_bust_bot_selectcache')) {
+                    \SenXify\Core\Database\SelectCache::senxify_bust_bot_selectcache('PaySetting');
                 }
-                if (method_exists(\Faoxima\Core\Database\SelectCache::class, 'clearSelectCache')) {
-                    \Faoxima\Core\Database\SelectCache::clearSelectCache('PaySetting');
+                if (method_exists(\SenXify\Core\Database\SelectCache::class, 'clearSelectCache')) {
+                    \SenXify\Core\Database\SelectCache::clearSelectCache('PaySetting');
                 }
             } catch (\Throwable $e) {
                 error_log('[panel/finance] save ' . $key . ' failed: ' . $e->getMessage());
@@ -85,13 +85,13 @@ final class FinanceRequestHelpers
     return [$savedCount, $edgeRejectedCount];
 }
 
-    public static function faoxima_fin_is_on($cur, $on, $off) {
+    public static function senxify_fin_is_on($cur, $on, $off) {
     if ((string)$cur === (string)$on)  return true;
     if ((string)$cur === (string)$off) return false;
     return in_array(strtolower(trim((string)$cur)), ['1','on','true','yes'], true);
 }
 
-    public static function faoxima_fin_mask_secret($v) {
+    public static function senxify_fin_mask_secret($v) {
     $v = (string)$v;
     $n = strlen($v);
     if ($n === 0) return '';

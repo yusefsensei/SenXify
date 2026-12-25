@@ -1,12 +1,12 @@
 <?php
 
-namespace Faoxima\Cron\Services;
+namespace SenXify\Cron\Services;
 
-use Faoxima\Cron\Runtime\PollRun;
-use Faoxima\Payments\Fulfillment\PaymentPolicy;
-use Faoxima\Payments\Gateways\Atlaspay\BotRuntime;
-use Faoxima\Payments\Gateways\Atlaspay\Client;
-use Faoxima\Payments\Settlement\ConfirmationFunctions;
+use SenXify\Cron\Runtime\PollRun;
+use SenXify\Payments\Fulfillment\PaymentPolicy;
+use SenXify\Payments\Gateways\Atlaspay\BotRuntime;
+use SenXify\Payments\Gateways\Atlaspay\Client;
+use SenXify\Payments\Settlement\ConfirmationFunctions;
 use PDO;
 
 final class AtlaspayPoller

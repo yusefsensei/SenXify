@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Payments\Gateways\Tonpay;
+namespace SenXify\Payments\Gateways\Tonpay;
 
 use PDO;
 use Throwable;
@@ -27,8 +27,8 @@ final class Settlement
         try {
             $stmt = $pdo->prepare($sql);
             $stmt->execute($params);
-            if (method_exists(\Faoxima\Core\Database\SelectCache::class, 'clearSelectCacheRow')) {
-                \Faoxima\Core\Database\SelectCache::clearSelectCacheRow('Payment_report', 'id_order', (string) $orderId);
+            if (method_exists(\SenXify\Core\Database\SelectCache::class, 'clearSelectCacheRow')) {
+                \SenXify\Core\Database\SelectCache::clearSelectCacheRow('Payment_report', 'id_order', (string) $orderId);
             }
             return $stmt->rowCount();
         } catch (Throwable $e) {
@@ -114,7 +114,7 @@ final class Settlement
         }
         self::updateColumns($runtimePdo, $report['id_order'], $columns, false);
         if ($remote === 'rejected' && $localOpen && self::claimLocalState($runtimePdo, $report['id_order'], 'receipt_rejected')) {
-            \Faoxima\Payments\Gateways\Tonpay\BotRuntime::tonpayCustomNotifyReceiptRejected($report['id_order']);
+            \SenXify\Payments\Gateways\Tonpay\BotRuntime::tonpayCustomNotifyReceiptRejected($report['id_order']);
         }
         }
 
@@ -139,8 +139,8 @@ final class Settlement
                 AND (tonpay_local_state IS NULL OR tonpay_local_state <> ?)"
             );
             $stmt->execute([$state, (string) $orderId, $state]);
-            if ($stmt->rowCount() > 0 && method_exists(\Faoxima\Core\Database\SelectCache::class, 'clearSelectCacheRow')) {
-                \Faoxima\Core\Database\SelectCache::clearSelectCacheRow('Payment_report', 'id_order', (string) $orderId);
+            if ($stmt->rowCount() > 0 && method_exists(\SenXify\Core\Database\SelectCache::class, 'clearSelectCacheRow')) {
+                \SenXify\Core\Database\SelectCache::clearSelectCacheRow('Payment_report', 'id_order', (string) $orderId);
             }
             return $stmt->rowCount() > 0;
         } catch (Throwable $e) {
@@ -158,8 +158,8 @@ final class Settlement
         if (empty($check['paid']) || strtolower((string) ($check['status'] ?? '')) !== 'completed') {
             return ['ok' => false, 'reason' => 'not completed'];
         }
-        if (!\Faoxima\Payments\Gateways\Tonpay\Client::amountsMatch($check['request_amount'] ?? null, $report['price'] ?? null)) {
-            \Faoxima\Payments\Gateways\Tonpay\Client::logAmountMismatch('custom', $orderId, $report['tonpay_invoice_id'] ?? '', $report['price'] ?? null, $check['request_amount'] ?? null);
+        if (!\SenXify\Payments\Gateways\Tonpay\Client::amountsMatch($check['request_amount'] ?? null, $report['price'] ?? null)) {
+            \SenXify\Payments\Gateways\Tonpay\Client::logAmountMismatch('custom', $orderId, $report['tonpay_invoice_id'] ?? '', $report['price'] ?? null, $check['request_amount'] ?? null);
             return ['ok' => false, 'reason' => 'amount mismatch'];
         }
         $price = (int) $report['price'];
@@ -171,7 +171,7 @@ final class Settlement
         if ($invoiceId === '' || (string) ($check['invoice_id'] ?? $invoiceId) !== $invoiceId || (string) ($check['order_id'] ?? $orderId) !== $orderId) {
             return ['ok' => false, 'reason' => 'identity mismatch'];
         }
-        if (!method_exists(\Faoxima\Payments\Settlement\ConfirmationFunctions::class, 'payment_confirm_paid')) {
+        if (!method_exists(\SenXify\Payments\Settlement\ConfirmationFunctions::class, 'payment_confirm_paid')) {
             require_once dirname(__DIR__, 4) . '/src/bootstrap.php';
         }
         $previousStatus = (string) ($report['payment_Status'] ?? '');
@@ -187,8 +187,8 @@ final class Settlement
         if (in_array($previousStatus, ['expire', 'reject', 'cancelled'], true)) {
             $lines[] = '⏰ تأیید دیرهنگام پس از ' . ($previousStatus === 'reject' ? 'رد اولیه رسید' : ($previousStatus === 'cancelled' ? 'لغو محلی فاکتور' : 'پایان مهلت محلی'));
         }
-        $threadRow = \Faoxima\Core\Database\Db::select("topicid", "idreport", "report", "paymentreport", "select");
-        $result = \Faoxima\Payments\Settlement\Confirmation::confirmPaid($runtimePdo, $runtimeSetting, $orderId, 'chashbacktonpay', [
+        $threadRow = \SenXify\Core\Database\Db::select("topicid", "idreport", "report", "paymentreport", "select");
+        $result = \SenXify\Payments\Settlement\Confirmation::confirmPaid($runtimePdo, $runtimeSetting, $orderId, 'chashbacktonpay', [
             'method' => 'tonpay',
             'thread_id' => is_array($threadRow) ? ($threadRow['idreport'] ?? null) : null,
             'extra_lines' => $lines,
@@ -214,8 +214,8 @@ final class Settlement
                 AND payment_Status = 'cancelled'"
             );
             $stmt->execute([(string) $orderId]);
-            if (method_exists(\Faoxima\Core\Database\SelectCache::class, 'clearSelectCacheRow')) {
-                \Faoxima\Core\Database\SelectCache::clearSelectCacheRow('Payment_report', 'id_order', (string) $orderId);
+            if (method_exists(\SenXify\Core\Database\SelectCache::class, 'clearSelectCacheRow')) {
+                \SenXify\Core\Database\SelectCache::clearSelectCacheRow('Payment_report', 'id_order', (string) $orderId);
             }
             return $stmt->rowCount() > 0;
         } catch (Throwable $e) {
@@ -233,11 +233,11 @@ final class Settlement
         if ($invoiceId === '') {
             return ['state' => 'error'];
         }
-        $check = \Faoxima\Payments\Gateways\Tonpay\CustomClient::checkInvoice($invoiceId);
+        $check = \SenXify\Payments\Gateways\Tonpay\CustomClient::checkInvoice($invoiceId);
         if (is_array($check) && !empty($check['local_rate_limited'])) {
             return ['state' => 'local_rate_limited'];
         }
-        if (\Faoxima\Payments\Gateways\Tonpay\RateLimit::isRateLimited($check)) {
+        if (\SenXify\Payments\Gateways\Tonpay\RateLimit::isRateLimited($check)) {
             return ['state' => 'rate_limited'];
         }
         if (!is_array($check)) {
@@ -271,15 +271,15 @@ final class Settlement
             return ['state' => 'open', 'status' => $remote];
         }
 
-        if (\Faoxima\Payments\Gateways\Tonpay\Client::terminalLocalStatus($remote) !== null) {
+        if (\SenXify\Payments\Gateways\Tonpay\Client::terminalLocalStatus($remote) !== null) {
             if (in_array((string) ($report['payment_Status'] ?? ''), ['expire', 'reject', 'cancelled'], true)) {
                 self::updateColumns($runtimePdo, $report['id_order'], ['tonpay_local_state' => 'closed'], false);
             }
-            $changed = \Faoxima\Payments\Gateways\Tonpay\Client::syncTerminalStatus($runtimePdo, $report['id_order'], $remote);
+            $changed = \SenXify\Payments\Gateways\Tonpay\Client::syncTerminalStatus($runtimePdo, $report['id_order'], $remote);
             if ($changed && function_exists('sendmessage')) {
-                $notice = \Faoxima\Payments\Gateways\Tonpay\BotRuntime::tonpayCustomTerminalNotice($report, $remote === 'expired' ? 'expired' : 'canceled');
+                $notice = \SenXify\Payments\Gateways\Tonpay\BotRuntime::tonpayCustomTerminalNotice($report, $remote === 'expired' ? 'expired' : 'canceled');
                 if ($notice !== '') {
-                    sendmessage($report['id_user'], $notice, \Faoxima\Payments\Gateways\Tonpay\BotRuntime::tonpayCustomFollowUpKeyboard(\Faoxima\Payments\Gateways\Tonpay\PaymentOrders::buildState(\Faoxima\Payments\Gateways\Tonpay\PaymentOrders::fetchReport($runtimePdo, $report['id_order']) ?? $report)), 'HTML');
+                    sendmessage($report['id_user'], $notice, \SenXify\Payments\Gateways\Tonpay\BotRuntime::tonpayCustomFollowUpKeyboard(\SenXify\Payments\Gateways\Tonpay\PaymentOrders::buildState(\SenXify\Payments\Gateways\Tonpay\PaymentOrders::fetchReport($runtimePdo, $report['id_order']) ?? $report)), 'HTML');
                 }
             }
             return ['state' => 'terminal', 'status' => $remote];
@@ -297,25 +297,25 @@ final class Settlement
 
     public static function pollThrottled($runtimePdo, $runtimeSetting, $orderId, $userId)
     {
-        $report = \Faoxima\Payments\Gateways\Tonpay\PaymentOrders::fetchReport($runtimePdo, $orderId);
+        $report = \SenXify\Payments\Gateways\Tonpay\PaymentOrders::fetchReport($runtimePdo, $orderId);
         if ($report === null || (string) $report['id_user'] !== (string) $userId) {
             return null;
         }
         $pollable = self::localStatusIsOpen($report) || self::isLateReconcilable($report);
         if ($pollable && time() - (int) ($report['tonpay_last_checked_at'] ?? 0) >= TONPAY_CUSTOM_POLL_THROTTLE_SECONDS) {
             self::pollOrder($runtimePdo, $runtimeSetting, $report, true);
-            $report = \Faoxima\Payments\Gateways\Tonpay\PaymentOrders::fetchReport($runtimePdo, $orderId) ?? $report;
+            $report = \SenXify\Payments\Gateways\Tonpay\PaymentOrders::fetchReport($runtimePdo, $orderId) ?? $report;
         }
         return $report;
         }
 
     public static function changeCard($runtimePdo, $orderId, $userId)
     {
-        $report = \Faoxima\Payments\Gateways\Tonpay\PaymentOrders::fetchReport($runtimePdo, $orderId);
+        $report = \SenXify\Payments\Gateways\Tonpay\PaymentOrders::fetchReport($runtimePdo, $orderId);
         if ($report === null || (string) $report['id_user'] !== (string) $userId) {
             return ['ok' => false, 'message' => 'فاکتور پیدا نشد.'];
         }
-        $state = \Faoxima\Payments\Gateways\Tonpay\PaymentOrders::buildState($report);
+        $state = \SenXify\Payments\Gateways\Tonpay\PaymentOrders::buildState($report);
         if (!$state['can_change_card']) {
             if (!in_array($state['phase'], ['awaiting_payment', 'receipt_available'], true)) {
                 return ['ok' => false, 'message' => 'در این وضعیت امکان تعویض کارت وجود ندارد.'];
@@ -328,13 +328,13 @@ final class Settlement
             }
             return ['ok' => false, 'message' => 'امکان تعویض کارت برای این فاکتور فعال نیست.'];
         }
-        $decoded = \Faoxima\Payments\Gateways\Tonpay\CustomClient::changeCardRequest($report['tonpay_invoice_id']);
+        $decoded = \SenXify\Payments\Gateways\Tonpay\CustomClient::changeCardRequest($report['tonpay_invoice_id']);
         if (is_array($decoded) && !empty($decoded['local_rate_limited'])) {
             return ['ok' => false, 'message' => 'سقف درخواست‌ها موقتاً پر است؛ کمی بعد تلاش کنید.'];
         }
-        $invoice = \Faoxima\Payments\Gateways\Tonpay\CustomClient::normalizeInvoice($decoded);
+        $invoice = \SenXify\Payments\Gateways\Tonpay\CustomClient::normalizeInvoice($decoded);
         if ($invoice === null || $invoice['card_number'] === '') {
-            $error = \Faoxima\Payments\Gateways\Tonpay\Client::normalizeError($decoded, 'تعویض کارت انجام نشد.');
+            $error = \SenXify\Payments\Gateways\Tonpay\Client::normalizeError($decoded, 'تعویض کارت انجام نشد.');
             if (is_array($decoded) && isset($decoded['change_card_exhausted']) && !empty($decoded['change_card_exhausted'])) {
                 self::updateColumns($runtimePdo, $orderId, ['tonpay_change_card_exhausted' => 1]);
             }
@@ -367,7 +367,7 @@ final class Settlement
             $columns['tonpay_remote_status'] = $invoice['status'];
         }
         self::updateColumns($runtimePdo, $orderId, $columns);
-        return ['ok' => true, 'report' => \Faoxima\Payments\Gateways\Tonpay\PaymentOrders::fetchReport($runtimePdo, $orderId)];
+        return ['ok' => true, 'report' => \SenXify\Payments\Gateways\Tonpay\PaymentOrders::fetchReport($runtimePdo, $orderId)];
         }
 
     public static function validateReceiptFile($path)
@@ -406,12 +406,12 @@ final class Settlement
         if (!($pdo instanceof PDO)) {
             return ['ok' => false, 'message' => 'اتصال پایگاه داده برقرار نیست.'];
         }
-        $report = \Faoxima\Payments\Gateways\Tonpay\PaymentOrders::fetchReport($runtimePdo, $orderId);
+        $report = \SenXify\Payments\Gateways\Tonpay\PaymentOrders::fetchReport($runtimePdo, $orderId);
         if ($report === null || (string) $report['id_user'] !== (string) $userId) {
             return ['ok' => false, 'code' => 'not_found', 'message' => 'فاکتور پیدا نشد.'];
         }
-        $state = \Faoxima\Payments\Gateways\Tonpay\PaymentOrders::buildState($report);
-        $gate = \Faoxima\Payments\Gateways\Tonpay\PaymentOrders::receiptGate($state);
+        $state = \SenXify\Payments\Gateways\Tonpay\PaymentOrders::buildState($report);
+        $gate = \SenXify\Payments\Gateways\Tonpay\PaymentOrders::receiptGate($state);
         if (!$gate['ok']) {
             return ['ok' => false, 'code' => $gate['code'], 'message' => $gate['message'], 'wait_sec' => $gate['wait_sec'] ?? null];
         }
@@ -427,9 +427,9 @@ final class Settlement
             return ['ok' => false, 'code' => 'busy', 'message' => 'ارسال رسید در حال انجام است؛ چند لحظه صبر کنید.'];
         }
         try {
-            $report = \Faoxima\Payments\Gateways\Tonpay\PaymentOrders::fetchReport($runtimePdo, $orderId);
-            $state = $report === null ? null : \Faoxima\Payments\Gateways\Tonpay\PaymentOrders::buildState($report);
-            if ($state === null || !\Faoxima\Payments\Gateways\Tonpay\PaymentOrders::receiptGate($state)['ok']) {
+            $report = \SenXify\Payments\Gateways\Tonpay\PaymentOrders::fetchReport($runtimePdo, $orderId);
+            $state = $report === null ? null : \SenXify\Payments\Gateways\Tonpay\PaymentOrders::buildState($report);
+            if ($state === null || !\SenXify\Payments\Gateways\Tonpay\PaymentOrders::receiptGate($state)['ok']) {
                 return ['ok' => false, 'code' => 'already_submitted', 'message' => 'رسید شما قبلاً ارسال شده یا فاکتور دیگر قابل ارسال رسید نیست.'];
             }
             if ($state['phase'] === 'action_required_less') {
@@ -438,14 +438,14 @@ final class Settlement
                 if ($remainingInvoiceId === '' || $remainingAmount <= 0) {
                     return ['ok' => false, 'code' => 'not_eligible', 'message' => 'اطلاعات مبلغ باقی‌مانده از تون‌پی دریافت نشده است؛ کمی بعد دوباره تلاش کنید.'];
                 }
-                $decoded = \Faoxima\Payments\Gateways\Tonpay\CustomClient::receiptRequest($remainingInvoiceId, $filePath, $file['mime'], $file['name']);
-                if (is_array($decoded) && (!empty($decoded['local_rate_limited']) || \Faoxima\Payments\Gateways\Tonpay\RateLimit::isRateLimited($decoded))) {
+                $decoded = \SenXify\Payments\Gateways\Tonpay\CustomClient::receiptRequest($remainingInvoiceId, $filePath, $file['mime'], $file['name']);
+                if (is_array($decoded) && (!empty($decoded['local_rate_limited']) || \SenXify\Payments\Gateways\Tonpay\RateLimit::isRateLimited($decoded))) {
                     return ['ok' => false, 'code' => 'rate_limited', 'message' => 'سقف درخواست‌های تون‌پی موقتاً پر است؛ کمی بعد دوباره تلاش کنید.'];
                 }
-                $invoice = \Faoxima\Payments\Gateways\Tonpay\CustomClient::normalizeInvoice($decoded);
+                $invoice = \SenXify\Payments\Gateways\Tonpay\CustomClient::normalizeInvoice($decoded);
                 $received = is_array($decoded) && !empty($decoded['receipt_received']);
                 if ($invoice === null || !$received || $invoice['status'] !== 'processing') {
-                    $error = \Faoxima\Payments\Gateways\Tonpay\Client::normalizeError($decoded, 'ارسال رسید مبلغ باقی‌مانده به تون‌پی ناموفق بود.');
+                    $error = \SenXify\Payments\Gateways\Tonpay\Client::normalizeError($decoded, 'ارسال رسید مبلغ باقی‌مانده به تون‌پی ناموفق بود.');
                     $messages = [
                         'INVALID_RECEIPT_TYPE' => 'فایل ارسالی تصویر معتبر نیست.',
                         'RECEIPT_TOO_LARGE' => 'حجم رسید بیش از حد مجاز است.',
@@ -460,8 +460,8 @@ final class Settlement
                     ];
                 }
                 if ($invoice['invoice_id'] !== $remainingInvoiceId
-                    || !\Faoxima\Payments\Gateways\Tonpay\Client::amountsMatch($invoice['request_amount'], $remainingAmount)
-                    || !\Faoxima\Payments\Gateways\Tonpay\Client::amountsMatch($invoice['final_amount'], $remainingAmount)) {
+                    || !\SenXify\Payments\Gateways\Tonpay\Client::amountsMatch($invoice['request_amount'], $remainingAmount)
+                    || !\SenXify\Payments\Gateways\Tonpay\Client::amountsMatch($invoice['final_amount'], $remainingAmount)) {
                     return ['ok' => false, 'code' => 'mismatch', 'message' => 'پاسخ تون‌پی با مبلغ باقی‌مانده این فاکتور مطابقت ندارد.'];
                 }
                 $now = time();
@@ -471,20 +471,20 @@ final class Settlement
                     'tonpay_local_state' => 'remaining_receipt_sent',
                     'tonpay_last_checked_at' => $now,
                 ], false);
-                $updated = \Faoxima\Payments\Gateways\Tonpay\PaymentOrders::fetchReport($runtimePdo, $orderId) ?? $report;
+                $updated = \SenXify\Payments\Gateways\Tonpay\PaymentOrders::fetchReport($runtimePdo, $orderId) ?? $report;
                 if ($saved <= 0 && empty($updated['tonpay_remaining_receipt_received'])) {
                     return ['ok' => false, 'code' => 'local_save_failed', 'message' => 'رسید به تون‌پی ارسال شد، اما ثبت وضعیت آن در سیستم انجام نشد. پیش از ارسال مجدد، وضعیت پرداخت را بررسی کنید.'];
                 }
                 return ['ok' => true, 'report' => $updated];
             }
-            $decoded = \Faoxima\Payments\Gateways\Tonpay\CustomClient::receiptRequest($report['tonpay_invoice_id'], $filePath, $file['mime'], $file['name']);
-            if (is_array($decoded) && (!empty($decoded['local_rate_limited']) || \Faoxima\Payments\Gateways\Tonpay\RateLimit::isRateLimited($decoded))) {
+            $decoded = \SenXify\Payments\Gateways\Tonpay\CustomClient::receiptRequest($report['tonpay_invoice_id'], $filePath, $file['mime'], $file['name']);
+            if (is_array($decoded) && (!empty($decoded['local_rate_limited']) || \SenXify\Payments\Gateways\Tonpay\RateLimit::isRateLimited($decoded))) {
                 return ['ok' => false, 'code' => 'rate_limited', 'message' => 'سقف درخواست‌های تون‌پی موقتاً پر است؛ کمی بعد دوباره تلاش کنید.'];
             }
-            $invoice = \Faoxima\Payments\Gateways\Tonpay\CustomClient::normalizeInvoice($decoded);
+            $invoice = \SenXify\Payments\Gateways\Tonpay\CustomClient::normalizeInvoice($decoded);
             $received = is_array($decoded) && !empty($decoded['receipt_received']);
             if ($invoice === null || !$received) {
-                $error = \Faoxima\Payments\Gateways\Tonpay\Client::normalizeError($decoded, 'ارسال رسید به تون‌پی ناموفق بود.');
+                $error = \SenXify\Payments\Gateways\Tonpay\Client::normalizeError($decoded, 'ارسال رسید به تون‌پی ناموفق بود.');
                 $messages = [
                     'INVALID_RECEIPT_TYPE' => 'فایل ارسالی تصویر معتبر نیست.',
                     'RECEIPT_TOO_LARGE' => 'حجم رسید بیش از حد مجاز است.',
@@ -512,10 +512,10 @@ final class Settlement
                 $submittedColumns['tonpay_review_deadline_at'] = $now + TONPAY_CUSTOM_REVIEW_SECONDS;
             }
             self::updateColumns($runtimePdo, $orderId, $submittedColumns, false);
-            $updated = \Faoxima\Payments\Gateways\Tonpay\PaymentOrders::fetchReport($runtimePdo, $orderId) ?? $report;
+            $updated = \SenXify\Payments\Gateways\Tonpay\PaymentOrders::fetchReport($runtimePdo, $orderId) ?? $report;
             if (!empty($decoded['paid']) && $invoice['status'] === 'completed') {
                 self::fulfill($runtimePdo, $runtimeSetting, $updated, $decoded);
-                $updated = \Faoxima\Payments\Gateways\Tonpay\PaymentOrders::fetchReport($runtimePdo, $orderId) ?? $updated;
+                $updated = \SenXify\Payments\Gateways\Tonpay\PaymentOrders::fetchReport($runtimePdo, $orderId) ?? $updated;
             }
             return ['ok' => true, 'report' => $updated];
         } finally {
@@ -526,11 +526,11 @@ final class Settlement
 
     public static function cancel($runtimePdo, $runtimeSetting, $orderId, $userId, $telegram = false)
     {
-        $report = \Faoxima\Payments\Gateways\Tonpay\PaymentOrders::fetchReport($runtimePdo, $orderId);
+        $report = \SenXify\Payments\Gateways\Tonpay\PaymentOrders::fetchReport($runtimePdo, $orderId);
         if ($report === null || (string) $report['id_user'] !== (string) $userId) {
             return ['ok' => false, 'message' => 'فاکتور پیدا نشد.'];
         }
-        $state = \Faoxima\Payments\Gateways\Tonpay\PaymentOrders::buildState($report);
+        $state = \SenXify\Payments\Gateways\Tonpay\PaymentOrders::buildState($report);
         if ($state['phase'] === 'canceled') {
             if (in_array($state['remote_status'], ['canceled', 'cancelled'], true)) {
                 return ['ok' => true, 'already_canceled' => true];
@@ -543,17 +543,17 @@ final class Settlement
         $localCanceledNeedsCheck = $state['phase'] === 'canceled'
             && in_array($state['remote_status'], ['pending', ''], true);
         if (!$state['can_cancel'] && !$localCanceledNeedsCheck) {
-            return ['ok' => false, 'message' => \Faoxima\Payments\Gateways\Tonpay\BotRuntime::tonpayCustomCancelBlockedMessage($state, $telegram)];
+            return ['ok' => false, 'message' => \SenXify\Payments\Gateways\Tonpay\BotRuntime::tonpayCustomCancelBlockedMessage($state, $telegram)];
         }
         $poll = self::pollOrder($runtimePdo, $runtimeSetting, $report, true);
         if (in_array($poll['state'], ['error', 'rate_limited', 'local_rate_limited'], true)) {
             return ['ok' => false, 'message' => 'در حال حاضر امکان بررسی وضعیت پرداخت در تون‌پی وجود ندارد؛ کمی بعد دوباره تلاش کنید.'];
         }
-        $report = \Faoxima\Payments\Gateways\Tonpay\PaymentOrders::fetchReport($runtimePdo, $orderId);
+        $report = \SenXify\Payments\Gateways\Tonpay\PaymentOrders::fetchReport($runtimePdo, $orderId);
         if ($report === null) {
             return ['ok' => false, 'message' => 'فاکتور پیدا نشد.'];
         }
-        $state = \Faoxima\Payments\Gateways\Tonpay\PaymentOrders::buildState($report);
+        $state = \SenXify\Payments\Gateways\Tonpay\PaymentOrders::buildState($report);
         if ($state['phase'] === 'canceled') {
             if (in_array($state['remote_status'], ['canceled', 'cancelled'], true)) {
                 return ['ok' => true, 'already_canceled' => true];
@@ -565,19 +565,19 @@ final class Settlement
         $localCanceledNeedsCheck = $state['phase'] === 'canceled'
             && in_array($state['remote_status'], ['pending', ''], true);
         if (!$state['can_cancel'] && !$localCanceledNeedsCheck) {
-            return ['ok' => false, 'message' => \Faoxima\Payments\Gateways\Tonpay\BotRuntime::tonpayCustomCancelBlockedMessage($state, $telegram)];
+            return ['ok' => false, 'message' => \SenXify\Payments\Gateways\Tonpay\BotRuntime::tonpayCustomCancelBlockedMessage($state, $telegram)];
         }
         $invoiceId = trim((string) ($report['tonpay_invoice_id'] ?? ''));
         if ($invoiceId === '') {
             return ['ok' => false, 'message' => 'شناسه فاکتور تون‌پی برای لغو در دسترس نیست.'];
         }
-        $decoded = \Faoxima\Payments\Gateways\Tonpay\CustomClient::cancelRequest($invoiceId);
+        $decoded = \SenXify\Payments\Gateways\Tonpay\CustomClient::cancelRequest($invoiceId);
         if (is_array($decoded) && !empty($decoded['local_rate_limited'])) {
             return ['ok' => false, 'message' => 'سقف درخواست‌های تون‌پی موقتاً پر است؛ کمی بعد دوباره تلاش کنید.'];
         }
-        $error = \Faoxima\Payments\Gateways\Tonpay\Client::normalizeError($decoded, 'لغو فاکتور در تون‌پی تأیید نشد.');
-        $check = \Faoxima\Payments\Gateways\Tonpay\CustomClient::checkInvoice($invoiceId);
-        if (!is_array($check) || \Faoxima\Payments\Gateways\Tonpay\RateLimit::isRateLimited($check)) {
+        $error = \SenXify\Payments\Gateways\Tonpay\Client::normalizeError($decoded, 'لغو فاکتور در تون‌پی تأیید نشد.');
+        $check = \SenXify\Payments\Gateways\Tonpay\CustomClient::checkInvoice($invoiceId);
+        if (!is_array($check) || \SenXify\Payments\Gateways\Tonpay\RateLimit::isRateLimited($check)) {
             return ['ok' => false, 'message' => 'نتیجه لغو فاکتور از تون‌پی تأیید نشد؛ وضعیت را دوباره بررسی کنید.'];
         }
         $statusCode = (int) ($check['status_code'] ?? 0);
@@ -598,7 +598,7 @@ final class Settlement
             if ($changed > 0) {
                 return ['ok' => true, 'canceled' => true];
             }
-            $after = \Faoxima\Payments\Gateways\Tonpay\PaymentOrders::fetchReport($runtimePdo, $orderId);
+            $after = \SenXify\Payments\Gateways\Tonpay\PaymentOrders::fetchReport($runtimePdo, $orderId);
             if ($after !== null && (string) ($after['payment_Status'] ?? '') === 'cancelled') {
                 return ['ok' => true, 'already_canceled' => true];
             }
@@ -609,25 +609,25 @@ final class Settlement
             return ['ok' => false, 'message' => 'تون‌پی این پرداخت را تکمیل شده اعلام کرد و فاکتور لغو نشد.'];
         }
         self::applyRemote($runtimePdo, $report, $check);
-        if (\Faoxima\Payments\Gateways\Tonpay\Client::terminalLocalStatus($remote) !== null) {
-            \Faoxima\Payments\Gateways\Tonpay\Client::syncTerminalStatus($runtimePdo, $orderId, $remote);
+        if (\SenXify\Payments\Gateways\Tonpay\Client::terminalLocalStatus($remote) !== null) {
+            \SenXify\Payments\Gateways\Tonpay\Client::syncTerminalStatus($runtimePdo, $orderId, $remote);
         }
-        $updated = \Faoxima\Payments\Gateways\Tonpay\PaymentOrders::fetchReport($runtimePdo, $orderId) ?? $report;
-        $updatedState = \Faoxima\Payments\Gateways\Tonpay\PaymentOrders::buildState($updated);
+        $updated = \SenXify\Payments\Gateways\Tonpay\PaymentOrders::fetchReport($runtimePdo, $orderId) ?? $report;
+        $updatedState = \SenXify\Payments\Gateways\Tonpay\PaymentOrders::buildState($updated);
         if ($remote === 'pending') {
             $message = $error['error'] !== '' ? $error['error'] : 'لغو فاکتور توسط تون‌پی تأیید نشد؛ وضعیت را دوباره بررسی کنید.';
             return ['ok' => false, 'message' => $message];
         }
-        return ['ok' => false, 'message' => \Faoxima\Payments\Gateways\Tonpay\BotRuntime::tonpayCustomCancelBlockedMessage($updatedState, $telegram)];
+        return ['ok' => false, 'message' => \SenXify\Payments\Gateways\Tonpay\BotRuntime::tonpayCustomCancelBlockedMessage($updatedState, $telegram)];
         }
 
     public static function submitRefund($runtimePdo, $runtimeSetting, $orderId, $userId, $cardNumber, $cardHolder)
     {
-        $report = \Faoxima\Payments\Gateways\Tonpay\PaymentOrders::fetchReport($runtimePdo, $orderId);
+        $report = \SenXify\Payments\Gateways\Tonpay\PaymentOrders::fetchReport($runtimePdo, $orderId);
         if ($report === null || (string) $report['id_user'] !== (string) $userId) {
             return ['ok' => false, 'code' => 'not_found', 'message' => 'فاکتور پیدا نشد.'];
         }
-        $state = \Faoxima\Payments\Gateways\Tonpay\PaymentOrders::buildState($report);
+        $state = \SenXify\Payments\Gateways\Tonpay\PaymentOrders::buildState($report);
         if ($state['phase'] !== 'action_required_more') {
             return ['ok' => false, 'code' => 'not_eligible', 'message' => 'ثبت کارت عودت فقط برای پرداخت مبلغ بیشتر مجاز است.'];
         }
@@ -641,7 +641,7 @@ final class Settlement
         }
         $cardNumber = preg_replace('/[\s\-]/', '', (string) $cardNumber);
         $cardHolder = trim((string) $cardHolder);
-        if (!\Faoxima\Payments\Gateways\Tonpay\PaymentOrders::cardIsComplete($cardNumber)) {
+        if (!\SenXify\Payments\Gateways\Tonpay\PaymentOrders::cardIsComplete($cardNumber)) {
             return ['ok' => false, 'code' => 'invalid_refund_card', 'message' => 'شماره کارت باید ۱۶ رقم باشد.'];
         }
         if ($cardHolder === '' || mb_strlen($cardHolder) < 3 || mb_strlen($cardHolder) > 120) {
@@ -651,20 +651,20 @@ final class Settlement
         if ($invoiceId === '') {
             return ['ok' => false, 'code' => 'not_found', 'message' => 'شناسه فاکتور تون‌پی در دسترس نیست.'];
         }
-        $decoded = \Faoxima\Payments\Gateways\Tonpay\CustomClient::refundRequest($invoiceId, $cardNumber, $cardHolder);
+        $decoded = \SenXify\Payments\Gateways\Tonpay\CustomClient::refundRequest($invoiceId, $cardNumber, $cardHolder);
         if (is_array($decoded) && !empty($decoded['local_rate_limited'])) {
             return ['ok' => false, 'code' => 'rate_limited', 'message' => 'سقف درخواست‌های تون‌پی موقتاً پر است؛ کمی بعد دوباره تلاش کنید.'];
         }
         $statusCode = is_array($decoded) ? (int) ($decoded['status_code'] ?? 0) : 0;
         $success = is_array($decoded) && ($statusCode === 0 || ($statusCode >= 200 && $statusCode < 300));
-        $error = $success ? null : \Faoxima\Payments\Gateways\Tonpay\Client::normalizeError($decoded, 'ثبت کارت عودت در تون‌پی ناموفق بود.');
+        $error = $success ? null : \SenXify\Payments\Gateways\Tonpay\Client::normalizeError($decoded, 'ثبت کارت عودت در تون‌پی ناموفق بود.');
         if (!$success && $error['error_code'] === 'REFUND_ALREADY_OPEN') {
             self::updateColumns($runtimePdo, $orderId, [
                 'tonpay_refund_card_submitted_at' => (int) ($report['tonpay_refund_card_submitted_at'] ?? 0) > 0 ? (int) $report['tonpay_refund_card_submitted_at'] : time(),
                 'tonpay_last_checked_at' => time(),
             ], false);
             self::pollThrottled($runtimePdo, $runtimeSetting, $orderId, $userId);
-            $updated = \Faoxima\Payments\Gateways\Tonpay\PaymentOrders::fetchReport($runtimePdo, $orderId) ?? $report;
+            $updated = \SenXify\Payments\Gateways\Tonpay\PaymentOrders::fetchReport($runtimePdo, $orderId) ?? $report;
             return [
                 'ok' => true,
                 'already_open' => true,
@@ -704,9 +704,9 @@ final class Settlement
             $columns['tonpay_remote_status'] = strtolower(trim((string) $decoded['status']));
         }
         self::updateColumns($runtimePdo, $orderId, $columns, false);
-        $updated = \Faoxima\Payments\Gateways\Tonpay\PaymentOrders::fetchReport($runtimePdo, $orderId) ?? $report;
+        $updated = \SenXify\Payments\Gateways\Tonpay\PaymentOrders::fetchReport($runtimePdo, $orderId) ?? $report;
         self::pollOrder($runtimePdo, $runtimeSetting, $updated, true);
-        $updated = \Faoxima\Payments\Gateways\Tonpay\PaymentOrders::fetchReport($runtimePdo, $orderId) ?? $updated;
+        $updated = \SenXify\Payments\Gateways\Tonpay\PaymentOrders::fetchReport($runtimePdo, $orderId) ?? $updated;
         return [
             'ok' => true,
             'report' => $updated,
@@ -716,11 +716,11 @@ final class Settlement
 
     public static function purgeProtected($runtimePdo, $orderId)
     {
-        $report = \Faoxima\Payments\Gateways\Tonpay\PaymentOrders::fetchReport($runtimePdo, $orderId);
+        $report = \SenXify\Payments\Gateways\Tonpay\PaymentOrders::fetchReport($runtimePdo, $orderId);
         if ($report === null) {
             return false;
         }
-        $state = \Faoxima\Payments\Gateways\Tonpay\PaymentOrders::buildState($report);
+        $state = \SenXify\Payments\Gateways\Tonpay\PaymentOrders::buildState($report);
         if ($state['receipt_submitted_at'] > 0 && $state['review_deadline_at'] > time()) {
             return true;
         }
@@ -767,14 +767,14 @@ final class Settlement
             ]);
             if ($changed > 0) {
                 $expired++;
-                $expiredReport = \Faoxima\Payments\Gateways\Tonpay\PaymentOrders::fetchReport($runtimePdo, $row['id_order']);
+                $expiredReport = \SenXify\Payments\Gateways\Tonpay\PaymentOrders::fetchReport($runtimePdo, $row['id_order']);
                 if (function_exists('sendmessage') && $expiredReport !== null) {
-                    $expiredState = \Faoxima\Payments\Gateways\Tonpay\PaymentOrders::buildState($expiredReport);
+                    $expiredState = \SenXify\Payments\Gateways\Tonpay\PaymentOrders::buildState($expiredReport);
                     $expiredState['phase'] = $hadReceipt ? 'review_timeout' : 'local_timeout';
                     sendmessage(
                         $row['id_user'],
-                        \Faoxima\Payments\Gateways\Tonpay\BotRuntime::tonpayCustomStatusText($expiredState, true),
-                        \Faoxima\Payments\Gateways\Tonpay\BotRuntime::tonpayCustomFollowUpKeyboard($expiredState),
+                        \SenXify\Payments\Gateways\Tonpay\BotRuntime::tonpayCustomStatusText($expiredState, true),
+                        \SenXify\Payments\Gateways\Tonpay\BotRuntime::tonpayCustomFollowUpKeyboard($expiredState),
                         'HTML'
                     );
                 }
@@ -785,7 +785,7 @@ final class Settlement
 
     public static function publicView(array $report)
     {
-        $state = \Faoxima\Payments\Gateways\Tonpay\PaymentOrders::buildState($report);
+        $state = \SenXify\Payments\Gateways\Tonpay\PaymentOrders::buildState($report);
         $state['card_number_display'] = $state['card_complete']
             ? trim(chunk_split(preg_replace('/[\s\-]/', '', $state['card_number']), 4, ' '))
             : $state['card_number'];
@@ -797,9 +797,9 @@ final class Settlement
         $state['remaining_card_copy_value'] = $state['remaining_card_complete'] ? preg_replace('/[\s\-]/', '', $state['remaining_card_number']) : '';
         $state['remaining_amount_copy_value'] = (string) $state['remaining_payable_rial'];
         $state['wallet_credit'] = $state['request_amount'];
-        $state['messages'] = \Faoxima\Payments\Gateways\Tonpay\BotRuntime::tonpayCustomPhaseMessages($state);
-        $state['button_styles'] = \Faoxima\Payments\Gateways\Tonpay\Templates::tonpayButtonStyleMap();
-        $state['gateway_title'] = \Faoxima\Payments\Gateways\Tonpay\Templates::tonpayGatewayHeading();
+        $state['messages'] = \SenXify\Payments\Gateways\Tonpay\BotRuntime::tonpayCustomPhaseMessages($state);
+        $state['button_styles'] = \SenXify\Payments\Gateways\Tonpay\Templates::tonpayButtonStyleMap();
+        $state['gateway_title'] = \SenXify\Payments\Gateways\Tonpay\Templates::tonpayGatewayHeading();
         unset($state['fee'], $state['final_amount']);
         return $state;
         }

@@ -411,7 +411,7 @@
                 opts.onPageChange(currentPage, pageCount);
             }
             try {
-                container.dispatchEvent(new CustomEvent('faoxima:pagechange', { bubbles: true, detail: { page: currentPage, pageCount: pageCount } }));
+                container.dispatchEvent(new CustomEvent('senxify:pagechange', { bubbles: true, detail: { page: currentPage, pageCount: pageCount } }));
             } catch (e) {}
         }
 
@@ -440,7 +440,7 @@
         tables.forEach(function (t) { init(t); });
     });
 
-    global.FaoximaDT = { init: init };
-    global.FaoximaListDT = { init: initList };
+    global.SenXifyDT = { init: init };
+    global.SenXifyListDT = { init: initList };
 })(window);
 

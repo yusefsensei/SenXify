@@ -1,11 +1,11 @@
 <?php
 
-namespace Faoxima\Cron\Jobs;
+namespace SenXify\Cron\Jobs;
 
-use Faoxima\Cron\Runtime\CronBatches;
-use Faoxima\Cron\Runtime\CronRuntime;
-use Faoxima\Cron\Runtime\TaskState;
-use Faoxima\Cron\Services\PlisioPoller;
+use SenXify\Cron\Runtime\CronBatches;
+use SenXify\Cron\Runtime\CronRuntime;
+use SenXify\Cron\Runtime\TaskState;
+use SenXify\Cron\Services\PlisioPoller;
 use mysqli;
 
 final class PlisioJob

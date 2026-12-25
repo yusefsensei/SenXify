@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Telegram\Keyboard;
+namespace SenXify\Telegram\Keyboard;
 
 use PDO;
 
@@ -9,7 +9,7 @@ final class CatalogKeyboard
     public static function products($pdo, $textbotlang, $from_id, $location,$query,$pricediscount,$datakeyboard,$statuscustom = false,$backuser = "backuser", $valuetow = null,$customvolume = "customsellvolume", $agentFilter = null, $params = [], $excludeHiddenPanels = false)
     {
         $product = ['inline_keyboard' => []];
-        $statusshowprice = \Faoxima\Services\Panels\PanelFeatures::panel_feature_enabled($location, 'showprice') ? "onshowprice" : "offshowprice";
+        $statusshowprice = \SenXify\Services\Panels\PanelFeatures::panel_feature_enabled($location, 'showprice') ? "onshowprice" : "offshowprice";
         $stmt = $pdo->prepare($query);
         $stmt->execute($params);
         if($valuetow != null){
@@ -27,12 +27,12 @@ final class CatalogKeyboard
             if ($pa !== $pb) return $pa - $pb;
             return (int)($a['id'] ?? 0) - (int)($b['id'] ?? 0);
         });
-        $fxPanelRow = \Faoxima\Core\Database\Db::select("marzban_panel", "*", "name_panel", $location, "select");
+        $fxPanelRow = \SenXify\Core\Database\Db::select("marzban_panel", "*", "name_panel", $location, "select");
         if (!is_array($fxPanelRow)) $fxPanelRow = [];
         $nmPanelRow = null;
-        if (method_exists(\Faoxima\Services\Fulfillment\StockPresentation::class, 'nmPanelNationalEnabled') && method_exists(\Faoxima\Services\Fulfillment\StockPresentation::class, 'nmStockHasAvailableForProduct')) {
-            $nmPanelRow = \Faoxima\Core\Database\Db::select("marzban_panel", "*", "name_panel", $location, "select");
-            if (!is_array($nmPanelRow) || !\Faoxima\Services\Fulfillment\Inventory::nmPanelNationalEnabled($nmPanelRow)) $nmPanelRow = null;
+        if (method_exists(\SenXify\Services\Fulfillment\StockPresentation::class, 'nmPanelNationalEnabled') && method_exists(\SenXify\Services\Fulfillment\StockPresentation::class, 'nmStockHasAvailableForProduct')) {
+            $nmPanelRow = \SenXify\Core\Database\Db::select("marzban_panel", "*", "name_panel", $location, "select");
+            if (!is_array($nmPanelRow) || !\SenXify\Services\Fulfillment\Inventory::nmPanelNationalEnabled($nmPanelRow)) $nmPanelRow = null;
         }
         if ($statusshowprice == "onshowprice") {
             $product['inline_keyboard'][] = [
@@ -42,10 +42,10 @@ final class CatalogKeyboard
             ];
         }
         foreach ($productRows as $result) {
-            if ($agentFilter !== null && (!method_exists(\Faoxima\Admin\Telegram\AgentCashbackKeyboards::class, 'rx_product_allows_agent') || !\Faoxima\Admin\Telegram\AgentCashbackKeyboards::rx_product_allows_agent($result, $agentFilter))) {
+            if ($agentFilter !== null && (!method_exists(\SenXify\Admin\Telegram\AgentCashbackKeyboards::class, 'rx_product_allows_agent') || !\SenXify\Admin\Telegram\AgentCashbackKeyboards::rx_product_allows_agent($result, $agentFilter))) {
                 continue;
             }
-            if ($nmPanelRow !== null && !\Faoxima\Services\Fulfillment\StockPresentation::nmStockHasAvailableForProduct($nmPanelRow, $result)) {
+            if ($nmPanelRow !== null && !\SenXify\Services\Fulfillment\StockPresentation::nmStockHasAvailableForProduct($nmPanelRow, $result)) {
                 continue;
             }
             $hide_panel = json_decode($result['hide_panel'], true);
@@ -60,12 +60,12 @@ final class CatalogKeyboard
             }
 
 
-            $result = \Faoxima\Orders\Pricing\ExchangePricing::fxApplyToProduct($result, $fxPanelRow);
+            $result = \SenXify\Orders\Pricing\ExchangePricing::fxApplyToProduct($result, $fxPanelRow);
             if(intval($pricediscount) != 0){
                 $resultper = ($result['price_product'] * $pricediscount) / 100;
                 $result['price_product'] = $result['price_product'] -$resultper;
             }
-            $result['price_product'] = \Faoxima\Orders\Pricing\ExchangePricing::fxFinalizeAmount($result['price_product'], $fxPanelRow, 'product');
+            $result['price_product'] = \SenXify\Orders\Pricing\ExchangePricing::fxFinalizeAmount($result['price_product'], $fxPanelRow, 'product');
             $callbackToken = trim((string)($result['code_product'] ?? ''));
             $callbackData = "{$datakeyboard}{$callbackToken}{$valuetow}";
             if ($callbackToken === '' || strlen($callbackData) > 64) {
@@ -101,8 +101,8 @@ final class CatalogKeyboard
         // name/title, normalised). The old code joined product.category =
         // category.remark directly, which under mixed collations / id-based values
         // produced an empty list (national-net "no categories" bug).
-        if (method_exists(\Faoxima\Orders\Catalog\CatalogLookups::class, 'nmSellableCategoryRows')) {
-            foreach (\Faoxima\Orders\Catalog\CatalogLookups::nmSellableCategoryRows($location, $agent) as $row) {
+        if (method_exists(\SenXify\Orders\Catalog\CatalogLookups::class, 'nmSellableCategoryRows')) {
+            foreach (\SenXify\Orders\Catalog\CatalogLookups::nmSellableCategoryRows($location, $agent) as $row) {
                 $list_category['inline_keyboard'][] = [['text' => $row['remark'], 'callback_data' => "categorynames_" . $row['id']]];
             }
         } else {
@@ -119,7 +119,7 @@ final class CatalogKeyboard
             }
         }
         $list_category['inline_keyboard'][] = [
-            ['text' => \Faoxima\Telegram\Support\MessageTemplates::plain('service_btn_back_prev_menu'),"callback_data" => $backuser, '_rxsk' => 'category_back'],
+            ['text' => \SenXify\Telegram\Support\MessageTemplates::plain('service_btn_back_prev_menu'),"callback_data" => $backuser, '_rxsk' => 'category_back'],
         ];
         return json_encode($list_category);
     }
@@ -203,7 +203,7 @@ final class CatalogKeyboard
                         ['text' => $textbotlang['Admin']['month']['unlimited'], 'callback_data' => "{$callback_data}0"]
                     ];
                 }
-        if($statusbtnextend)$monthkeyboard['inline_keyboard'][] = [['text' => \Faoxima\Telegram\Support\MessageTemplates::plain('service_btn_renew_current_plan'), 'callback_data' => "exntedagei"]];
+        if($statusbtnextend)$monthkeyboard['inline_keyboard'][] = [['text' => \SenXify\Telegram\Support\MessageTemplates::plain('service_btn_renew_current_plan'), 'callback_data' => "exntedagei"]];
         if ($statuscustomvolume == true)$monthkeyboard['inline_keyboard'][] = [['text' => $textbotlang['users']['customsellvolume']['title'], 'callback_data' => "customsellvolume"]];
         $monthkeyboard['inline_keyboard'][] = [
                     ['text' => $textbotlang['users']['stateus']['backinfo'], 'callback_data' => $callback_data_back]

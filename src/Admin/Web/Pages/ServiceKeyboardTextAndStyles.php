@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Web\Pages;
+namespace SenXify\Admin\Web\Pages;
 
 use PDO;
 use RuntimeException;
@@ -56,7 +56,7 @@ final class ServiceKeyboardTextAndStyles
         $userStylesRaw[$CONFIG_ITEM_SECTION] = [];
 
         $useBuiltinDefaults = true;
-        $settingRow = \Faoxima\Core\Database\Db::select("setting", "keyboard_styles_all", null, null, "select");
+        $settingRow = \SenXify\Core\Database\Db::select("setting", "keyboard_styles_all", null, null, "select");
         if (is_array($settingRow) && !empty($settingRow['keyboard_styles_all'])) {
             $decoded = json_decode($settingRow['keyboard_styles_all'], true);
             if (is_array($decoded)) {
@@ -237,7 +237,7 @@ final class ServiceKeyboardTextAndStyles
                 unset($revisions[$client]);
                 $revisions[$client] = $revision;
                 $_SESSION['skb_patch_revisions'] = array_slice($revisions, -64, null, true);
-                if (method_exists(\Faoxima\Core\Database\SelectCache::class, 'clearSelectCache')) { \Faoxima\Core\Database\SelectCache::clearSelectCache('setting'); }
+                if (method_exists(\SenXify\Core\Database\SelectCache::class, 'clearSelectCache')) { \SenXify\Core\Database\SelectCache::clearSelectCache('setting'); }
             } catch (Throwable $e) {
                 if ($pdo->inTransaction()) { $pdo->rollBack(); }
                 error_log('[SKB_SAVE] ' . $e->getMessage());
@@ -252,7 +252,7 @@ final class ServiceKeyboardTextAndStyles
 
         $keyboardMain = [];
         $kmRows = [];
-        $kmRow = \Faoxima\Core\Database\Db::select("setting", "keyboardmain", null, null, "select", ['cache' => false]);
+        $kmRow = \SenXify\Core\Database\Db::select("setting", "keyboardmain", null, null, "select", ['cache' => false]);
         $kmRaw = is_array($kmRow) ? (string) ($kmRow['keyboardmain'] ?? '') : '';
 
         return true;

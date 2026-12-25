@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Payments\Gateways\Tonpay;
+namespace SenXify\Payments\Gateways\Tonpay;
 
 use Exception;
 use Redis;
@@ -20,14 +20,14 @@ final class RateLimit
 
     public static function rateLimitRedisEval($script, array $keys, array $args)
     {
-        if (!method_exists(\Faoxima\Core\Cache\RedisCache::class, 'getRedisConnection')) {
+        if (!method_exists(\SenXify\Core\Cache\RedisCache::class, 'getRedisConnection')) {
             return null;
         }
-        $client = \Faoxima\Core\Cache\RedisCache::getRedisConnection();
+        $client = \SenXify\Core\Cache\RedisCache::getRedisConnection();
         if ($client === null) {
             return null;
         }
-        $keys = array_map([\Faoxima\Core\Cache\RedisCache::class, 'rx_redis_key'], array_values($keys));
+        $keys = array_map([\SenXify\Core\Cache\RedisCache::class, 'rx_redis_key'], array_values($keys));
         try {
             if ($client instanceof \Redis) {
                 $result = $client->eval($script, array_merge($keys, $args), count($keys));
@@ -35,8 +35,8 @@ final class RateLimit
                 $result = $client->eval($script, count($keys), ...array_merge($keys, $args));
             }
         } catch (\Throwable $e) {
-            if (method_exists(\Faoxima\Core\Cache\RedisCache::class, 'rx_redis_mark_unavailable')) {
-                \Faoxima\Core\Cache\RedisCache::rx_redis_mark_unavailable('exception');
+            if (method_exists(\SenXify\Core\Cache\RedisCache::class, 'rx_redis_mark_unavailable')) {
+                \SenXify\Core\Cache\RedisCache::rx_redis_mark_unavailable('exception');
             }
             return null;
         }
@@ -89,7 +89,7 @@ final class RateLimit
         $member = $nowMs . ':' . bin2hex(random_bytes(4));
         $redisResult = self::rateLimitRedisEval(
             $script,
-            ['faoxima:tonpay:ratelimit:window', 'faoxima:tonpay:ratelimit:blocked'],
+            ['senxify:tonpay:ratelimit:window', 'senxify:tonpay:ratelimit:blocked'],
             [$nowMs, $windowMs, $limit, $member]
         );
         if ($redisResult !== null) {
@@ -129,7 +129,7 @@ final class RateLimit
         $script = "local cur = tonumber(redis.call('get', KEYS[1]) or '0') or 0 "
             . "if tonumber(ARGV[1]) > cur then redis.call('set', KEYS[1], ARGV[1], 'PX', tonumber(ARGV[2])) end "
             . "return 1";
-        if (self::rateLimitRedisEval($script, ['faoxima:tonpay:ratelimit:blocked'], [$untilMs, $seconds * 1000]) !== null) {
+        if (self::rateLimitRedisEval($script, ['senxify:tonpay:ratelimit:blocked'], [$untilMs, $seconds * 1000]) !== null) {
             return;
         }
 
@@ -148,7 +148,7 @@ final class RateLimit
         }
         return !empty($response['rate_limited'])
             || (int) ($response['status_code'] ?? 0) === 429
-            || \Faoxima\Payments\Gateways\Tonpay\Client::errorCode($response) === 'RATE_LIMIT_EXCEEDED'
+            || \SenXify\Payments\Gateways\Tonpay\Client::errorCode($response) === 'RATE_LIMIT_EXCEEDED'
             || (string) ($response['error_code'] ?? '') === 'RATE_LIMIT_EXCEEDED';
         }
 }

@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Web\Pages;
+namespace SenXify\Admin\Web\Pages;
 
 use PDO;
 
@@ -36,7 +36,7 @@ final class ProducteditRequest
         $statusmessage = false;
         $infomesssage  = "";
         $id_product    = htmlspecialchars($_GET['id'], ENT_QUOTES, 'UTF-8');
-        $product       = \Faoxima\Core\Database\Db::select("product", "*", "id", $id_product, "select");
+        $product       = \SenXify\Core\Database\Db::select("product", "*", "id", $id_product, "select");
 
         $panelQuery = $pdo->prepare("SELECT name_panel, type FROM marzban_panel ORDER BY (position = 0) ASC, position ASC, id ASC");
         $panelQuery->execute();
@@ -62,7 +62,7 @@ final class ProducteditRequest
             $infomesssage  = "محصول مورد نظر یافت نشد!";
         } else {
             if (isset($_GET['action']) && $_GET['action'] == "save") {
-                [$statusmessage, $infomesssage] = \Faoxima\Admin\Web\Pages\ProducteditRequestHelpers::fx_product_edit_save($pdo, $product, $id_product, $_POST);
+                [$statusmessage, $infomesssage] = \SenXify\Admin\Web\Pages\ProducteditRequestHelpers::fx_product_edit_save($pdo, $product, $id_product, $_POST);
 
                 if (!$statusmessage) {
                     header('Location: product.php');

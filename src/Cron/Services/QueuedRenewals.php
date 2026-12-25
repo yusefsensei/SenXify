@@ -1,21 +1,21 @@
 <?php
 
-namespace Faoxima\Cron\Services;
+namespace SenXify\Cron\Services;
 
-use Faoxima\Core\Database\Db;
-use Faoxima\Cron\Runtime\CronBatches;
-use Faoxima\Cron\Runtime\CronRuntime;
-use Faoxima\Cron\Runtime\NotificationOutbox;
-use Faoxima\Cron\Runtime\TaskState;
-use Faoxima\Payments\Fulfillment\Claims;
-use Faoxima\Services\Fulfillment\ProviderState;
-use Faoxima\Services\Fulfillment\WalletRecovery;
-use Faoxima\Services\Renewal\ProviderRenewal;
-use Faoxima\Services\Renewal\RenewalText;
-use Faoxima\Services\Renewal\ReservationCriteria;
-use Faoxima\Services\Renewal\ReservationExecution;
-use Faoxima\Services\Renewal\ReservationRecovery;
-use Faoxima\Services\Renewal\Reservations;
+use SenXify\Core\Database\Db;
+use SenXify\Cron\Runtime\CronBatches;
+use SenXify\Cron\Runtime\CronRuntime;
+use SenXify\Cron\Runtime\NotificationOutbox;
+use SenXify\Cron\Runtime\TaskState;
+use SenXify\Payments\Fulfillment\Claims;
+use SenXify\Services\Fulfillment\ProviderState;
+use SenXify\Services\Fulfillment\WalletRecovery;
+use SenXify\Services\Renewal\ProviderRenewal;
+use SenXify\Services\Renewal\RenewalText;
+use SenXify\Services\Renewal\ReservationCriteria;
+use SenXify\Services\Renewal\ReservationExecution;
+use SenXify\Services\Renewal\ReservationRecovery;
+use SenXify\Services\Renewal\Reservations;
 use Throwable;
 
 final class QueuedRenewals
@@ -151,7 +151,7 @@ final class QueuedRenewals
         $hasCustomer = $notifyCustomer && (string) ($row['id_user'] ?? '') !== '';
 
         if ($status === 'applied') {
-            $message = \Faoxima\Telegram\Support\Texts::faoxima_render_text(\Faoxima\Telegram\Support\Texts::faoxima_textbot_get('dyn_queued_renewal_activated_tpl', "با سلام خدمت شما کاربر گرامی 👋\n✅ رزرو اشتراک سرویس {username} فعال شد و حجم و زمان سرویس شما تمدید گردید."), [
+            $message = \SenXify\Telegram\Support\Texts::senxify_render_text(\SenXify\Telegram\Support\Texts::senxify_textbot_get('dyn_queued_renewal_activated_tpl', "با سلام خدمت شما کاربر گرامی 👋\n✅ رزرو اشتراک سرویس {username} فعال شد و حجم و زمان سرویس شما تمدید گردید."), [
                 'username' => $row['username'],
             ]);
             if ($adminSource) {
@@ -227,9 +227,9 @@ final class QueuedRenewals
                     }
                     return telegram('sendmessage', [
                         'chat_id' => (string) $row['id_user'],
-                        'text' => \Faoxima\Telegram\Support\MessageTemplates::get('notify_renewal_activated', [], ['invoice' => self::esc($invoice)]),
+                        'text' => \SenXify\Telegram\Support\MessageTemplates::get('notify_renewal_activated', [], ['invoice' => self::esc($invoice)]),
                         'reply_markup' => json_encode(['inline_keyboard' => [[
-                            ['text' => \Faoxima\Telegram\Support\MessageTemplates::plain('notify_btn_view_service'), 'callback_data' => 'product_' . $invoice],
+                            ['text' => \SenXify\Telegram\Support\MessageTemplates::plain('notify_btn_view_service'), 'callback_data' => 'product_' . $invoice],
                         ]]], JSON_UNESCAPED_UNICODE),
                         'parse_mode' => 'HTML', '_rx_no_network_retry' => true,
                     ], $row['bottype'] ?? null);

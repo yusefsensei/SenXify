@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Api\Handlers;
+namespace SenXify\Api\Handlers;
 
 final class KeyboardLayoutHandler
 {

@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Services\Panels;
+namespace SenXify\Services\Panels;
 
 use Throwable;
 
@@ -152,11 +152,11 @@ final class PanelMessages
         if ($created === $requestedUsername || empty($output['renamed_from'])) {
             return $created;
         }
-        if ($idInvoice !== null && $idInvoice !== '' && \Faoxima\Core\Database\Db::runtimeReady()) {
+        if ($idInvoice !== null && $idInvoice !== '' && \SenXify\Core\Database\Db::runtimeReady()) {
             try {
-                \Faoxima\Core\Database\Db::update('invoice', 'username', $created, 'id_invoice', (string) $idInvoice);
-                if (method_exists(\Faoxima\Core\Database\SelectCache::class, 'clearSelectCache')) {
-                    \Faoxima\Core\Database\SelectCache::clearSelectCache('invoice');
+                \SenXify\Core\Database\Db::update('invoice', 'username', $created, 'id_invoice', (string) $idInvoice);
+                if (method_exists(\SenXify\Core\Database\SelectCache::class, 'clearSelectCache')) {
+                    \SenXify\Core\Database\SelectCache::clearSelectCache('invoice');
                 }
             } catch (Throwable $e) {
                 error_log('[rx_adopt_created_username] invoice update failed: ' . $e->getMessage());
@@ -172,13 +172,13 @@ final class PanelMessages
         }
         $old = (string) $output['renamed_from'];
         $new = (string) $output['username'];
-        if (is_array($panel) && method_exists(\Faoxima\Services\Panels\Drivers\Guard::class, 'guardDisplayUsername')) {
-            $old = \Faoxima\Services\Panels\Drivers\Guard::guardDisplayUsername($old, $panel);
-            $new = \Faoxima\Services\Panels\Drivers\Guard::guardDisplayUsername($new, $panel);
+        if (is_array($panel) && method_exists(\SenXify\Services\Panels\Drivers\Guard::class, 'guardDisplayUsername')) {
+            $old = \SenXify\Services\Panels\Drivers\Guard::guardDisplayUsername($old, $panel);
+            $new = \SenXify\Services\Panels\Drivers\Guard::guardDisplayUsername($new, $panel);
         }
         $template = "⚠️ نام کاربری «<code>{old}</code>» از قبل روی پنل وجود داشت؛ سرویس شما با نام کاربری «<code>{new}</code>» ساخته شد.";
-        if (method_exists(\Faoxima\Telegram\Support\Texts::class, 'faoxima_textbot_get')) {
-            $template = \Faoxima\Telegram\Support\Texts::faoxima_textbot_get('dyn_username_renamed_notice', $template);
+        if (method_exists(\SenXify\Telegram\Support\Texts::class, 'senxify_textbot_get')) {
+            $template = \SenXify\Telegram\Support\Texts::senxify_textbot_get('dyn_username_renamed_notice', $template);
         }
         $text = strtr($template, [
             '{old}' => htmlspecialchars($old, ENT_QUOTES, 'UTF-8'),

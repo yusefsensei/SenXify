@@ -1,12 +1,12 @@
 <?php
 
-namespace Faoxima\Payments\Gateways\Abangateway;
+namespace SenXify\Payments\Gateways\Abangateway;
 
 final class Client
 {
     public static function endpoint()
     {
-        $row = \Faoxima\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "urlabangateway", "select");
+        $row = \SenXify\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "urlabangateway", "select");
         $url = is_array($row) ? rtrim(trim((string) ($row['ValuePay'] ?? '')), '/') : '';
         // https only: the key rides in a header on every call.
         if ($url === '' || stripos($url, 'https://') !== 0 || filter_var($url, FILTER_VALIDATE_URL) === false) {
@@ -17,14 +17,14 @@ final class Client
 
     public static function apiKey()
     {
-        $row = \Faoxima\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "apiabangateway", "select");
+        $row = \SenXify\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "apiabangateway", "select");
         $key = is_array($row) ? trim((string) ($row['ValuePay'] ?? '')) : '';
         return ($key === '0') ? '' : $key;
         }
 
     public static function isReady()
     {
-        $row = \Faoxima\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "statusabangateway", "select");
+        $row = \SenXify\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "statusabangateway", "select");
         $status = is_array($row) ? (string) ($row['ValuePay'] ?? '') : '';
         return $status === 'onabangateway' && self::endpoint() !== null && self::apiKey() !== '';
         }

@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Payments\Gateways\Cubepay;
+namespace SenXify\Payments\Gateways\Cubepay;
 
 use Throwable;
 
@@ -76,13 +76,13 @@ final class Client
 
     public static function apiToken()
     {
-        return trim((string) \Faoxima\Core\Database\Db::select("PaySetting", "*", "NamePay", "apicubepay", "select")['ValuePay']);
+        return trim((string) \SenXify\Core\Database\Db::select("PaySetting", "*", "NamePay", "apicubepay", "select")['ValuePay']);
         }
 
     public static function payableAmount($amount_toman)
     {
         $amount = (int) $amount_toman;
-        $raw = str_replace([',', '،'], '', (string) \Faoxima\Core\Database\Db::getPaySettingValue('feecubepay', '0'));
+        $raw = str_replace([',', '،'], '', (string) \SenXify\Core\Database\Db::getPaySettingValue('feecubepay', '0'));
         $fee = is_numeric($raw) ? (float) $raw : 0.0;
 
         if ($fee <= 0 || $amount <= 0) {
@@ -125,7 +125,7 @@ final class Client
             $requestPayload['customer_user_id'] = $buyerId;
             try {
                 // The lookup is scoped to the same buyer. Missing username is normal.
-                $buyerRow = \Faoxima\Core\Database\Db::select('user', 'username', 'id', $buyerId, 'select');
+                $buyerRow = \SenXify\Core\Database\Db::select('user', 'username', 'id', $buyerId, 'select');
                 $buyerUsernameValue = is_array($buyerRow) ? ($buyerRow['username'] ?? null) : $buyerRow;
                 $buyerUsername = is_string($buyerUsernameValue)
                     ? ltrim(trim($buyerUsernameValue), '@') : '';

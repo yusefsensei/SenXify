@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Faoxima\Api\Endpoints;
+namespace SenXify\Api\Endpoints;
 
 /**
  * Handler stage. Inherited by value: none.
@@ -99,7 +99,7 @@ final class Clientlog
         }
 
         $clKey = 'cl|' . $entry['level'] . '|' . substr($entry['msg'], 0, 120) . '|' . substr($entry['where'], 0, 80);
-        $clCacheDir = sys_get_temp_dir() . '/faoxima_log_dedup';
+        $clCacheDir = sys_get_temp_dir() . '/senxify_log_dedup';
         if (!is_dir($clCacheDir)) {
             @mkdir($clCacheDir, 0700, true);
         }
@@ -117,7 +117,7 @@ final class Clientlog
 
         $ok = @file_put_contents($logFile, $line . PHP_EOL, FILE_APPEND | LOCK_EX);
         if ($ok === false) {
-            error_log('[faoxima-clientlog fallback] ' . $line);
+            error_log('[senxify-clientlog fallback] ' . $line);
         }
 
         echo json_encode(['ok' => true]);

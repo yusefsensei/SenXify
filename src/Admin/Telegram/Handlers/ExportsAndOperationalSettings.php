@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Telegram\Handlers;
+namespace SenXify\Admin\Telegram\Handlers;
 
 use Spreadsheet;
 use Throwable;
@@ -38,25 +38,25 @@ final class ExportsAndOperationalSettings
         $textbotlang,
         &$value
     ) {
-        if (!isset($adminExecution) || !$adminExecution instanceof \Faoxima\Admin\Security\TelegramAccess) {
+        if (!isset($adminExecution) || !$adminExecution instanceof \SenXify\Admin\Security\TelegramAccess) {
             return;
         }
 
         switch ($adminAction) {
         case 1:
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['users']['selectoption'], $keyboardexportdata, 'HTML');
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['users']['selectoption'], $keyboardexportdata, 'HTML');
             break;
         case 2:
-            \Faoxima\Telegram\Navigation\Steps::step('admin_nav_cron_settings', $from_id);
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['users']['selectoption'], $setting_panel, 'HTML');
+            \SenXify\Telegram\Navigation\Steps::step('admin_nav_cron_settings', $from_id);
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['users']['selectoption'], $setting_panel, 'HTML');
             break;
         case 3:
-            if (method_exists(\Faoxima\Core\Cron\Schedules::class, 'buildCronJobsKeyboard')) {
-                \Faoxima\Telegram\Navigation\Steps::step('admin_nav_cron_jobs', $from_id);
+            if (method_exists(\SenXify\Core\Cron\Schedules::class, 'buildCronJobsKeyboard')) {
+                \SenXify\Telegram\Navigation\Steps::step('admin_nav_cron_jobs', $from_id);
                 $rx_cron_title = "🕚 زمان‌بندی کرون‌ها\n\nبرای تغییر بازهٔ اجرای هر کرون روی ⚙️ تنظیمات همان ردیف بزنید.";
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $rx_cron_title, \Faoxima\Core\Cron\Schedules::buildCronJobsKeyboard(), 'HTML');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $rx_cron_title, \SenXify\Core\Cron\Schedules::buildCronJobsKeyboard(), 'HTML');
             } else {
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "❌ سیستم کرون در دسترس نیست.", $setting_panel, 'HTML');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "❌ سیستم کرون در دسترس نیست.", $setting_panel, 'HTML');
             }
             break;
         case 4:
@@ -68,13 +68,13 @@ final class ExportsAndOperationalSettings
             }
             break;
         case 5:
-            \Faoxima\Telegram\Navigation\Steps::step('admin_nav_cron_settings', $from_id);
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['users']['selectoption'], $setting_panel, 'HTML');
+            \SenXify\Telegram\Navigation\Steps::step('admin_nav_cron_settings', $from_id);
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['users']['selectoption'], $setting_panel, 'HTML');
             break;
         case 6:
-            if (method_exists(\Faoxima\Core\Cron\Schedules::class, 'getCronJobDefinitions') && method_exists(\Faoxima\Core\Cron\Schedules::class, 'loadCronSchedules') && method_exists(\Faoxima\Core\Cron\Schedules::class, 'describeCronSchedule')) {
+            if (method_exists(\SenXify\Core\Cron\Schedules::class, 'getCronJobDefinitions') && method_exists(\SenXify\Core\Cron\Schedules::class, 'loadCronSchedules') && method_exists(\SenXify\Core\Cron\Schedules::class, 'describeCronSchedule')) {
                 $rx_cron_key = $rx_cron_cfg[1];
-                $rx_cron_defs = \Faoxima\Core\Cron\Schedules::getCronJobDefinitions();
+                $rx_cron_defs = \SenXify\Core\Cron\Schedules::getCronJobDefinitions();
                 if (!isset($rx_cron_defs[$rx_cron_key])) {
                     telegram('answerCallbackQuery', [
                         'callback_query_id' => $callback_query_id,
@@ -85,9 +85,9 @@ final class ExportsAndOperationalSettings
                     return;
                 }
                 $rx_cron_def = $rx_cron_defs[$rx_cron_key];
-                $rx_cron_schedules = \Faoxima\Core\Cron\Schedules::loadCronSchedules();
+                $rx_cron_schedules = \SenXify\Core\Cron\Schedules::loadCronSchedules();
                 $rx_cron_current = $rx_cron_schedules[$rx_cron_key] ?? $rx_cron_def['default'];
-                $rx_cron_current_label = \Faoxima\Core\Cron\Schedules::describeCronSchedule($rx_cron_current);
+                $rx_cron_current_label = \SenXify\Core\Cron\Schedules::describeCronSchedule($rx_cron_current);
                 $rx_cron_label = (string) ($rx_cron_def['admin_label'] ?? $rx_cron_key);
                 $rx_cron_minute_options = [1, 2, 3, 5, 10, 15, 30];
                 $rx_cron_hour_options   = [1, 2, 3, 6, 12];
@@ -128,18 +128,18 @@ final class ExportsAndOperationalSettings
                 if ($rx_cron_has_hour) {
                     $rx_cron_text .= "\n\n🕛 اگر بازه را روی «هر ۱ روز» بگذاری، این کرون رأس ساعت <b>{$rx_cron_hour_now}:00</b> (به وقت تهران) اجرا می‌شود.\nبرای تغییرِ این ساعت، دکمهٔ «تنظیم ساعت اجرا» را بزن.\n(برای حالت «هر N ساعت/دقیقه» این ساعت بی‌اثر است و دقیقاً طبق همان بازه اجرا می‌شود.)";
                 }
-                \Faoxima\Telegram\Navigation\Steps::step('cronjob_set_value', $from_id);
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $rx_cron_text, $rx_cron_keyboard, 'HTML');
+                \SenXify\Telegram\Navigation\Steps::step('cronjob_set_value', $from_id);
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $rx_cron_text, $rx_cron_keyboard, 'HTML');
             }
             break;
         case 7:
-            if (method_exists(\Faoxima\Core\Cron\Schedules::class, 'updateCronSchedule') && method_exists(\Faoxima\Core\Cron\Schedules::class, 'buildCronJobsKeyboard')) {
+            if (method_exists(\SenXify\Core\Cron\Schedules::class, 'updateCronSchedule') && method_exists(\SenXify\Core\Cron\Schedules::class, 'buildCronJobsKeyboard')) {
                 $rx_cron_key  = $rx_cron_apply[1];
                 $rx_cron_unit = $rx_cron_apply[2];
                 $rx_cron_val  = max(1, (int) $rx_cron_apply[3]);
-                $rx_cron_ok   = \Faoxima\Core\Cron\Schedules::updateCronSchedule($rx_cron_key, ['unit' => $rx_cron_unit, 'value' => $rx_cron_val]);
-                if (method_exists(\Faoxima\Core\Cron\Crontab::class, 'activecron')) {
-                    try { @\Faoxima\Core\Cron\Crontab::activecron(); } catch (Throwable $rx_cron_e) {}
+                $rx_cron_ok   = \SenXify\Core\Cron\Schedules::updateCronSchedule($rx_cron_key, ['unit' => $rx_cron_unit, 'value' => $rx_cron_val]);
+                if (method_exists(\SenXify\Core\Cron\Crontab::class, 'activecron')) {
+                    try { @\SenXify\Core\Cron\Crontab::activecron(); } catch (Throwable $rx_cron_e) {}
                 }
                 if (!empty($callback_query_id)) {
                     telegram('answerCallbackQuery', [
@@ -149,30 +149,30 @@ final class ExportsAndOperationalSettings
                         'cache_time' => 0,
                     ]);
                 }
-                \Faoxima\Telegram\Navigation\Steps::step('admin_nav_cron_jobs', $from_id);
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "🕚 زمان‌بندی کرون‌ها\n\nبرای تغییر بازهٔ اجرای هر کرون روی ⚙️ تنظیمات همان ردیف بزنید.", \Faoxima\Core\Cron\Schedules::buildCronJobsKeyboard(), 'HTML');
+                \SenXify\Telegram\Navigation\Steps::step('admin_nav_cron_jobs', $from_id);
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "🕚 زمان‌بندی کرون‌ها\n\nبرای تغییر بازهٔ اجرای هر کرون روی ⚙️ تنظیمات همان ردیف بزنید.", \SenXify\Core\Cron\Schedules::buildCronJobsKeyboard(), 'HTML');
             }
             break;
         case 8:
             $rx_h_field = $rx_cron_h[1] === 'lottery' ? 'lottery_hour' : 'statusday_hour';
             $rx_h_now   = (int) ($setting[$rx_h_field] ?? 0);
-            \Faoxima\Telegram\Navigation\Steps::step("cronjob_get_hour-{$rx_cron_h[1]}", $from_id);
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "🕛 ساعت اجرای این کرون را به‌صورت عددی بین <b>0</b> تا <b>23</b> ارسال کنید (به وقت تهران).\n\nساعت فعلی: <b>{$rx_h_now}:00</b>", $backadmin, 'HTML');
+            \SenXify\Telegram\Navigation\Steps::step("cronjob_get_hour-{$rx_cron_h[1]}", $from_id);
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "🕛 ساعت اجرای این کرون را به‌صورت عددی بین <b>0</b> تا <b>23</b> ارسال کنید (به وقت تهران).\n\nساعت فعلی: <b>{$rx_h_now}:00</b>", $backadmin, 'HTML');
             break;
         case 9:
             $rx_h_field = $rx_cron_hs[1] === 'lottery' ? 'lottery_hour' : 'statusday_hour';
             if (!ctype_digit((string) $text) || (int) $text < 0 || (int) $text > 23) {
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "❌ لطفاً فقط یک عدد بین 0 تا 23 ارسال کنید.", $backadmin, 'HTML');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "❌ لطفاً فقط یک عدد بین 0 تا 23 ارسال کنید.", $backadmin, 'HTML');
                 return;
             }
-            \Faoxima\Core\Database\Db::update("setting", $rx_h_field, (int) $text, null, null);
-            \Faoxima\Telegram\Navigation\Steps::step('admin_nav_cron_jobs', $from_id);
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "✅ ساعت اجرا روی <b>" . (int) $text . ":00</b> تنظیم شد.", \Faoxima\Core\Cron\Schedules::buildCronJobsKeyboard(), 'HTML');
+            \SenXify\Core\Database\Db::update("setting", $rx_h_field, (int) $text, null, null);
+            \SenXify\Telegram\Navigation\Steps::step('admin_nav_cron_jobs', $from_id);
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "✅ ساعت اجرا روی <b>" . (int) $text . ":00</b> تنظیم شد.", \SenXify\Core\Cron\Schedules::buildCronJobsKeyboard(), 'HTML');
             break;
         case 10:
-            $counttable = \Faoxima\Core\Database\Db::select("user", "*", null, null, "count");
+            $counttable = \SenXify\Core\Database\Db::select("user", "*", null, null, "count");
             if ($counttable == 0) {
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "❌ دیتایی برای ارسال خروجی وجود ندارد", null, 'HTML');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "❌ دیتایی برای ارسال خروجی وجود ندارد", null, 'HTML');
                 return;
             }
             $spreadsheet = new Spreadsheet();
@@ -205,9 +205,9 @@ final class ExportsAndOperationalSettings
             unlink($filename);
             break;
         case 11:
-            $counttable = \Faoxima\Core\Database\Db::select("invoice", "*", null, null, "count");
+            $counttable = \SenXify\Core\Database\Db::select("invoice", "*", null, null, "count");
             if ($counttable == 0) {
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "❌ دیتایی برای ارسال خروجی وجود ندارد", null, 'HTML');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "❌ دیتایی برای ارسال خروجی وجود ندارد", null, 'HTML');
                 return;
             }
             $spreadsheet = new Spreadsheet();
@@ -240,9 +240,9 @@ final class ExportsAndOperationalSettings
             unlink($filename);
             break;
         case 12:
-            $counttable = \Faoxima\Core\Database\Db::select("Payment_report", "*", null, null, "count");
+            $counttable = \SenXify\Core\Database\Db::select("Payment_report", "*", null, null, "count");
             if ($counttable == 0) {
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "❌ دیتایی برای ارسال خروجی وجود ندارد", null, 'HTML');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "❌ دیتایی برای ارسال خروجی وجود ندارد", null, 'HTML');
                 return;
             }
             $spreadsheet = new Spreadsheet();
@@ -276,8 +276,8 @@ final class ExportsAndOperationalSettings
             break;
         case 13:
             $id_invoice = $dataget[1];
-            $invoice = \Faoxima\Core\Database\Db::select("invoice", "*", "id_invoice", $id_invoice, "select");
-            $requestcheck = \Faoxima\Core\Database\Db::select("cancel_service", "*", "username", $invoice['username'], "select");
+            $invoice = \SenXify\Core\Database\Db::select("invoice", "*", "id_invoice", $id_invoice, "select");
+            $requestcheck = \SenXify\Core\Database\Db::select("cancel_service", "*", "username", $invoice['username'], "select");
             if ($requestcheck['status'] == "accept" || $requestcheck['status'] == "reject") {
                 telegram('answerCallbackQuery', array(
                     'callback_query_id' => $callback_query_id,
@@ -287,9 +287,9 @@ final class ExportsAndOperationalSettings
                 ));
                 return;
             }
-            \Faoxima\Telegram\Navigation\Steps::step("descriptionsrequsts", $from_id);
-            \Faoxima\Core\Database\Db::update("user", "Processing_value", $requestcheck['username'], "id", $from_id);
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['users']['stateus']['requestadmin'], $backuser, 'HTML');
+            \SenXify\Telegram\Navigation\Steps::step("descriptionsrequsts", $from_id);
+            \SenXify\Core\Database\Db::update("user", "Processing_value", $requestcheck['username'], "id", $from_id);
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['users']['stateus']['requestadmin'], $backuser, 'HTML');
             break;
         }
 

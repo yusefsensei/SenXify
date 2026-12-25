@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Services\Referrals;
+namespace SenXify\Services\Referrals;
 
 use Error;
 use Exception;
@@ -64,7 +64,7 @@ final class Referrals
         }
 
         $newCode = self::generateReferralCode($length);
-        \Faoxima\Core\Database\Db::update('user', 'codeInvitation', $newCode, 'id', (string) $userId);
+        \SenXify\Core\Database\Db::update('user', 'codeInvitation', $newCode, 'id', (string) $userId);
 
         return $newCode;
     }
@@ -107,12 +107,12 @@ final class Referrals
             error_log('rxReferralRegister failed for invitee ' . $inviteeId . ': ' . $e->getMessage());
             return 'failed';
         }
-        if (method_exists(\Faoxima\Core\Database\SelectCache::class, 'clearSelectCacheRow')) {
-            \Faoxima\Core\Database\SelectCache::clearSelectCacheRow('user', 'id', $inviteeId);
-            \Faoxima\Core\Database\SelectCache::clearSelectCacheRow('user', 'id', $inviterId);
+        if (method_exists(\SenXify\Core\Database\SelectCache::class, 'clearSelectCacheRow')) {
+            \SenXify\Core\Database\SelectCache::clearSelectCacheRow('user', 'id', $inviteeId);
+            \SenXify\Core\Database\SelectCache::clearSelectCacheRow('user', 'id', $inviterId);
         }
-        if (method_exists(\Faoxima\Core\Database\SelectCache::class, 'clearSelectCache')) {
-            \Faoxima\Core\Database\SelectCache::clearSelectCache('reagent_report');
+        if (method_exists(\SenXify\Core\Database\SelectCache::class, 'clearSelectCache')) {
+            \SenXify\Core\Database\SelectCache::clearSelectCache('reagent_report');
         }
         return 'registered';
     }
@@ -153,8 +153,8 @@ final class Referrals
             if (!is_array($reagent)) {
                 $seed = $pdo->prepare("INSERT IGNORE INTO reagent_report (user_id, get_gift, time, reagent) VALUES (:user_id, 0, :time, :reagent)");
                 $seed->execute([':user_id' => $inviteeId, ':time' => date('Y/m/d H:i:s'), ':reagent' => $declaredInviter]);
-                if (method_exists(\Faoxima\Core\Database\SelectCache::class, 'clearSelectCache')) {
-                    \Faoxima\Core\Database\SelectCache::clearSelectCache('reagent_report');
+                if (method_exists(\SenXify\Core\Database\SelectCache::class, 'clearSelectCache')) {
+                    \SenXify\Core\Database\SelectCache::clearSelectCache('reagent_report');
                 }
                 $reagentStmt->execute([':id' => $inviteeId]);
                 $reagent = $reagentStmt->fetch(PDO::FETCH_ASSOC);
@@ -241,19 +241,19 @@ final class Referrals
                 ':claim_date' => date('Y-m-d'),
                 ':time' => date('Y/m/d H:i:s'),
             ]);
-            if (!is_callable([\Faoxima\Wallet\Balance\Balances::class, 'credit']) || !is_callable([\Faoxima\Wallet\Ledger\Ledger::class, 'record'])) {
+            if (!is_callable([\SenXify\Wallet\Balance\Balances::class, 'credit']) || !is_callable([\SenXify\Wallet\Ledger\Ledger::class, 'record'])) {
                 throw new RuntimeException('wallet helpers unavailable');
             }
-            if (!\Faoxima\Wallet\Balance\Balances::credit($pdo, $inviterId, $amount)) {
+            if (!\SenXify\Wallet\Balance\Balances::credit($pdo, $inviterId, $amount)) {
                 throw new RuntimeException('inviter credit failed');
             }
-            if (!\Faoxima\Wallet\Ledger\Ledger::record($pdo, $inviterId, 'credit', $amount, 'referral_gift', 'هدیه عضویت زیرمجموعه', null, 'user', $inviteeId)) {
+            if (!\SenXify\Wallet\Ledger\Ledger::record($pdo, $inviterId, 'credit', $amount, 'referral_gift', 'هدیه عضویت زیرمجموعه', null, 'user', $inviteeId)) {
                 throw new RuntimeException('inviter ledger failed');
             }
-            if (!\Faoxima\Wallet\Balance\Balances::credit($pdo, $inviteeId, $amount)) {
+            if (!\SenXify\Wallet\Balance\Balances::credit($pdo, $inviteeId, $amount)) {
                 throw new RuntimeException('invitee credit failed');
             }
-            if (!\Faoxima\Wallet\Ledger\Ledger::record($pdo, $inviteeId, 'credit', $amount, 'referral_gift', 'هدیه عضویت', null, 'user', $inviterId)) {
+            if (!\SenXify\Wallet\Ledger\Ledger::record($pdo, $inviteeId, 'credit', $amount, 'referral_gift', 'هدیه عضویت', null, 'user', $inviterId)) {
                 throw new RuntimeException('invitee ledger failed');
             }
             $pdo->commit();
@@ -261,10 +261,10 @@ final class Referrals
             if ($pdo->inTransaction()) {
                 $pdo->rollBack();
             }
-            if (method_exists(\Faoxima\Core\Database\SelectCache::class, 'clearSelectCacheRow')) {
-                \Faoxima\Core\Database\SelectCache::clearSelectCacheRow('user', 'id', $inviteeId);
+            if (method_exists(\SenXify\Core\Database\SelectCache::class, 'clearSelectCacheRow')) {
+                \SenXify\Core\Database\SelectCache::clearSelectCacheRow('user', 'id', $inviteeId);
                 if (isset($inviterId)) {
-                    \Faoxima\Core\Database\SelectCache::clearSelectCacheRow('user', 'id', $inviterId);
+                    \SenXify\Core\Database\SelectCache::clearSelectCacheRow('user', 'id', $inviterId);
                 }
             }
             if ($e instanceof PDOException && (string) $e->getCode() === '23000') {
@@ -273,12 +273,12 @@ final class Referrals
             error_log('rxReferralGiftPayout failed for invitee ' . $inviteeId . ': ' . $e->getMessage());
             return ['status' => 'failed', 'reason' => 'transaction'];
         }
-        if (method_exists(\Faoxima\Core\Database\SelectCache::class, 'clearSelectCacheRow')) {
-            \Faoxima\Core\Database\SelectCache::clearSelectCacheRow('user', 'id', $inviteeId);
-            \Faoxima\Core\Database\SelectCache::clearSelectCacheRow('user', 'id', $inviterId);
+        if (method_exists(\SenXify\Core\Database\SelectCache::class, 'clearSelectCacheRow')) {
+            \SenXify\Core\Database\SelectCache::clearSelectCacheRow('user', 'id', $inviteeId);
+            \SenXify\Core\Database\SelectCache::clearSelectCacheRow('user', 'id', $inviterId);
         }
-        if (method_exists(\Faoxima\Core\Database\SelectCache::class, 'clearSelectCache')) {
-            \Faoxima\Core\Database\SelectCache::clearSelectCache('reagent_report');
+        if (method_exists(\SenXify\Core\Database\SelectCache::class, 'clearSelectCache')) {
+            \SenXify\Core\Database\SelectCache::clearSelectCache('reagent_report');
         }
         return [
             'status' => 'paid',
@@ -317,9 +317,9 @@ final class Referrals
             return;
         }
         $setting = isset($GLOBALS['setting']) && is_array($GLOBALS['setting']) ? $GLOBALS['setting'] : null;
-        if ($setting === null && \Faoxima\Core\Database\Db::runtimeReady()) {
+        if ($setting === null && \SenXify\Core\Database\Db::runtimeReady()) {
             try {
-                $setting = \Faoxima\Core\Database\Db::select("setting", "*", null, null, "select");
+                $setting = \SenXify\Core\Database\Db::select("setting", "*", null, null, "select");
             } catch (Throwable $e) {
                 $setting = null;
             }
@@ -329,7 +329,7 @@ final class Referrals
             return;
         }
         $fmt = function ($value) {
-            return method_exists(\Faoxima\Core\Support\Formatting::class, 'rxFormatToman') ? \Faoxima\Core\Support\Formatting::rxFormatToman($value) : number_format((float) $value, 0);
+            return method_exists(\SenXify\Core\Support\Formatting::class, 'rxFormatToman') ? \SenXify\Core\Support\Formatting::rxFormatToman($value) : number_format((float) $value, 0);
         };
         $username = htmlspecialchars((string) ($result['invitee_username'] ?? ''), ENT_QUOTES, 'UTF-8');
         $report = "🎁 پرداخت هدیه عضویت
@@ -359,8 +359,8 @@ final class Referrals
 
         if ($setting['verifybucodeuser'] == "onverify" && $verfy_status != 1) {
             sendmessage($fromId, $datatextbot['dyn_wallet_prompt_auth_success'] ?? "حساب کاربری شما با موفقیت احرازهویت گردید", null, 'html');
-            \Faoxima\Core\Database\Db::update("user", "verify", "1", "id", $fromId);
-            \Faoxima\Core\Database\Db::update("user", "cardpayment", "1", "id", $fromId);
+            \SenXify\Core\Database\Db::update("user", "verify", "1", "id", $fromId);
+            \SenXify\Core\Database\Db::update("user", "cardpayment", "1", "id", $fromId);
         }
     }
 }

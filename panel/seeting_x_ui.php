@@ -10,7 +10,7 @@ session_start();
 require_once __DIR__ . '/../config.php';
 if (!@include_once __DIR__ . '/lib/ad_boot.php') { http_response_code(503); header('Retry-After: 3600'); exit; }
 
-if (\Faoxima\Admin\Web\Pages\SeetingXUiRequest::handle(
+if (\SenXify\Admin\Web\Pages\SeetingXUiRequest::handle(
         action: $action,
         pdo: $pdo ?? null,
         query: $query,
@@ -31,8 +31,8 @@ unset($adminWebPage);
 <html lang="fa" dir="rtl" data-theme="dark" data-color="blue">
   <head>
     <script>
-    (function(){try{document.documentElement.setAttribute('data-theme','dark'); localStorage.setItem('faoxima_theme','dark');
-    var c=localStorage.getItem('faoxima_color');
+    (function(){try{document.documentElement.setAttribute('data-theme','dark'); localStorage.setItem('senxify_theme','dark');
+    var c=localStorage.getItem('senxify_color');
     if(c)document.documentElement.setAttribute('data-color',c);}catch(e){}})();
     </script>
     <meta charset="utf-8">

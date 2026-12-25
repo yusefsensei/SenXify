@@ -1,8 +1,8 @@
 <?php
 
-namespace Faoxima\Telegram\Handlers\Gateways;
+namespace SenXify\Telegram\Handlers\Gateways;
 
-use Faoxima\Payments\Receipts\ReceiptOrders;
+use SenXify\Payments\Receipts\ReceiptOrders;
 use Throwable;
 
 /**
@@ -47,11 +47,11 @@ final class Card
                     return;
                 }
                 $_cc_keep_invoice = "{$user['Processing_value_tow']}|{$user['Processing_value_one']}";
-                $_sbv_reuse = is_callable([\Faoxima\Payments\Receipts\ReceiptOrders::class, 'findReusable']) ? \Faoxima\Payments\Receipts\ReceiptOrders::findReusable($pdo, $from_id_sql, $_cc_keep_invoice, $user['Processing_value']) : null;
-                if ($_sbv_reuse === null && method_exists(\Faoxima\Payments\Receipts\ReceiptRuntime::class, 'rx_sbv_active_payment')) {
-                    $_sbv_active = \Faoxima\Payments\Receipts\ReceiptOrders::activePayment($pdo, $from_id_sql);
+                $_sbv_reuse = is_callable([\SenXify\Payments\Receipts\ReceiptOrders::class, 'findReusable']) ? \SenXify\Payments\Receipts\ReceiptOrders::findReusable($pdo, $from_id_sql, $_cc_keep_invoice, $user['Processing_value']) : null;
+                if ($_sbv_reuse === null && method_exists(\SenXify\Payments\Receipts\ReceiptRuntime::class, 'rx_sbv_active_payment')) {
+                    $_sbv_active = \SenXify\Payments\Receipts\ReceiptOrders::activePayment($pdo, $from_id_sql);
                     if ($_sbv_active !== null) {
-                        \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_bot_pending_notice($from_id, $message_id, $_sbv_active);
+                        \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_bot_pending_notice($from_id, $message_id, $_sbv_active);
                         return;
                     }
                 }
@@ -59,12 +59,12 @@ final class Card
                     $activeReport = ReceiptOrders::findActiveCardReport($pdo, $from_id_sql, $_cc_keep_invoice);
                     if ($activeReport === null) {
                         $stale_cutoff = date('Y/m/d H:i:s', time() - 15 * 60);
-                        \Faoxima\Payments\Receipts\Cancellation::cancelAbandonedCardPaymentsForUser($pdo, $from_id_sql, 'stale_unpaid', [
+                        \SenXify\Payments\Receipts\Cancellation::cancelAbandonedCardPaymentsForUser($pdo, $from_id_sql, 'stale_unpaid', [
                             'methods' => ['cart to cart'],
                             'created_before' => $stale_cutoff,
                             'preserve_invoice_key' => $_cc_keep_invoice,
                         ]);
-                        \Faoxima\Payments\Receipts\Cancellation::cancelAbandonedCardPaymentsForUser($pdo, $from_id_sql, 'superseded', [
+                        \SenXify\Payments\Receipts\Cancellation::cancelAbandonedCardPaymentsForUser($pdo, $from_id_sql, 'superseded', [
                             'methods' => ['cart to cart'],
                             'preserve_invoice_key' => $_cc_keep_invoice,
                         ]);
@@ -76,8 +76,8 @@ final class Card
                         return;
                     }
                 }
-                $mainbalance = \Faoxima\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "minbalancecart", "select")['ValuePay'];
-                $maxbalance = \Faoxima\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "maxbalancecart", "select")['ValuePay'];
+                $mainbalance = \SenXify\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "minbalancecart", "select")['ValuePay'];
+                $maxbalance = \SenXify\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "maxbalancecart", "select")['ValuePay'];
                 if ($user['Processing_value'] < $mainbalance || $user['Processing_value'] > $maxbalance) {
                     $mainbalance = number_format($mainbalance);
                     $maxbalance = number_format($maxbalance);
@@ -139,23 +139,23 @@ final class Card
                     $randomString = (string) $_sbv_reuse['id_order'];
                 } else {
                     $randomString = bin2hex(random_bytes(5));
-                    if (is_callable([\Faoxima\Payments\Receipts\Settings::class, 'enabled']) && \Faoxima\Payments\Receipts\Settings::enabled($pdo)) {
-                        $_sbv_prep = \Faoxima\Payments\Receipts\ReceiptOrders::prepare($pdo, $randomString, $from_id_sql, $user['Processing_value']);
+                    if (is_callable([\SenXify\Payments\Receipts\Settings::class, 'enabled']) && \SenXify\Payments\Receipts\Settings::enabled($pdo)) {
+                        $_sbv_prep = \SenXify\Payments\Receipts\ReceiptOrders::prepare($pdo, $randomString, $from_id_sql, $user['Processing_value']);
                         if (empty($_sbv_prep['ok']) && ($_sbv_prep['reason'] ?? '') === 'active_exists') {
-                            \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_bot_pending_notice($from_id, 0, $_sbv_prep['active']);
+                            \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_bot_pending_notice($from_id, 0, $_sbv_prep['active']);
                             return;
                         }
                         if (empty($_sbv_prep['ok'])) {
                             $_sbv_err =($_sbv_prep['reason'] ?? '') === 'exhausted'
                                 ? "❌ در حال حاضر امکان ساخت مبلغ یکتا برای این مبلغ وجود ندارد. لطفاً چند دقیقه دیگر دوباره تلاش کنید یا روش پرداخت دیگری انتخاب کنید."
-                                : \Faoxima\Telegram\Support\Texts::faoxima_textbot_get('dyn_errors_purchase_or_payment_restart', '❌ خطایی رخ داده است لطفا مراحل خرید یا پرداخت  را مجدد انجام دهید');
+                                : \SenXify\Telegram\Support\Texts::senxify_textbot_get('dyn_errors_purchase_or_payment_restart', '❌ خطایی رخ داده است لطفا مراحل خرید یا پرداخت  را مجدد انجام دهید');
                             sendmessage($from_id, $_sbv_err, $keyboard, 'HTML');
                             return;
                         }
                         $_sbv_new = true;
                     }
                 }
-                $_sbv_bot = (method_exists(\Faoxima\Payments\Receipts\ReceiptRuntime::class, 'rx_sbv_bot_payment_view') && ($_sbv_new || $_sbv_reuse !== null)) ? \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_bot_payment_view($randomString) : null;
+                $_sbv_bot = (method_exists(\SenXify\Payments\Receipts\ReceiptRuntime::class, 'rx_sbv_bot_payment_view') && ($_sbv_new || $_sbv_reuse !== null)) ? \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_bot_payment_view($randomString) : null;
                 $valueprice = $_sbv_bot !== null ? $_sbv_bot['valueprice'] : number_format($user['Processing_value']);
                 $price_copy = $_sbv_bot !== null ? $_sbv_bot['price_copy'] : intval($user['Processing_value'] . "0");
 
@@ -192,7 +192,7 @@ final class Card
                     }
                 }
                 if (!$_cc_insert_ok && $_sbv_new) {
-                    \Faoxima\Payments\Receipts\ReceiptOrders::abandon($pdo, $randomString);
+                    \SenXify\Payments\Receipts\ReceiptOrders::abandon($pdo, $randomString);
                 }
                 if (!$_cc_insert_ok) {
                     if (function_exists('rx_log_event')) {
@@ -201,14 +201,14 @@ final class Card
                             'id_order' => $randomString,
                         ]);
                     }
-                    sendmessage($from_id, \Faoxima\Telegram\Support\Texts::faoxima_textbot_get('dyn_errors_purchase_or_payment_restart', '❌ خطایی رخ داده است لطفا مراحل خرید یا پرداخت  را مجدد انجام دهید'), $keyboard, 'HTML');
+                    sendmessage($from_id, \SenXify\Telegram\Support\Texts::senxify_textbot_get('dyn_errors_purchase_or_payment_restart', '❌ خطایی رخ داده است لطفا مراحل خرید یا پرداخت  را مجدد انجام دهید'), $keyboard, 'HTML');
                     return;
                 }
         } catch (Throwable $e) {
             if (function_exists('rx_log_event')) {
                 rx_log_event('CARD_PAYMENT_INIT_FAILED', $e->getMessage(), ['id_user' => $from_id_sql]);
             }
-            sendmessage($from_id, \Faoxima\Telegram\Support\Texts::faoxima_textbot_get('dyn_errors_purchase_or_payment_restart', '❌ خطایی رخ داده است لطفا مراحل خرید یا پرداخت  را مجدد انجام دهید'), $keyboard, 'HTML');
+            sendmessage($from_id, \SenXify\Telegram\Support\Texts::senxify_textbot_get('dyn_errors_purchase_or_payment_restart', '❌ خطایی رخ داده است لطفا مراحل خرید یا پرداخت  را مجدد انجام دهید'), $keyboard, 'HTML');
             return;
         } finally {
             if ($lockAcquired) {
@@ -239,7 +239,7 @@ final class Card
                         'text'              => '🔒 احراز هویت کارت‌به‌کارت فعال است',
                         'show_alert'        => true,
                     ]);
-                    \Faoxima\Core\Database\Db::update("user", "Processing_value", $randomString, "id", $from_id);
+                    \SenXify\Core\Database\Db::update("user", "Processing_value", $randomString, "id", $from_id);
 
                     $_vc_rows = [];
                     $_vc_result = $connect->prepare("SELECT last4 FROM verified_cards WHERE user_id = ? ORDER BY id DESC LIMIT 5");
@@ -255,19 +255,19 @@ final class Card
                         $_prcpt_s = (isset($_rx_payrcpt_styles) && is_array($_rx_payrcpt_styles)) ? $_rx_payrcpt_styles : [];
                         $_vc_keyboard_rows = [];
                         foreach ($_vc_rows as $_vc_last4) {
-                            $_vc_keyboard_rows[] = [\Faoxima\Telegram\Keyboard\LayoutFunctions::rx_kb_style(['text' => "💳 **** **** **** {$_vc_last4}", 'callback_data' => "cv_use_{$_vc_last4}"], 'cv_use', $_prcpt_s)];
+                            $_vc_keyboard_rows[] = [\SenXify\Telegram\Keyboard\LayoutFunctions::rx_kb_style(['text' => "💳 **** **** **** {$_vc_last4}", 'callback_data' => "cv_use_{$_vc_last4}"], 'cv_use', $_prcpt_s)];
                         }
-                        $_vc_keyboard_rows[] = [\Faoxima\Telegram\Keyboard\LayoutFunctions::rx_kb_style(['text' => "📷 پرداخت با کارت جدید", 'callback_data' => "cv_new"], 'cv_new', $_prcpt_s)];
-                        $_sbv_cancel_row = ($_sbv_bot !== null && method_exists(\Faoxima\Payments\Receipts\ReceiptRuntime::class, 'rx_sbv_cancel_row')) ? \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_cancel_row((string) $randomString) : null;
+                        $_vc_keyboard_rows[] = [\SenXify\Telegram\Keyboard\LayoutFunctions::rx_kb_style(['text' => "📷 پرداخت با کارت جدید", 'callback_data' => "cv_new"], 'cv_new', $_prcpt_s)];
+                        $_sbv_cancel_row = ($_sbv_bot !== null && method_exists(\SenXify\Payments\Receipts\ReceiptRuntime::class, 'rx_sbv_cancel_row')) ? \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_cancel_row((string) $randomString) : null;
                         if ($_sbv_cancel_row !== null) {
                             $_vc_keyboard_rows[] = $_sbv_cancel_row;
                         }
                         $_vc_kb = json_encode(['inline_keyboard' => $_vc_keyboard_rows]);
-                        \Faoxima\Telegram\Navigation\Steps::step('card_select_step', $from_id);
+                        \SenXify\Telegram\Navigation\Steps::step('card_select_step', $from_id);
                         sendmessage($from_id, $datatextbot['dyn_wallet_select_verified_card'] ?? "💳 کارت‌های تاییدشده شما:\n\nیکی از کارت‌های زیر را انتخاب کنید یا با کارت جدید پرداخت کنید:", $_vc_kb, 'HTML');
                     } else {
-                        \Faoxima\Telegram\Navigation\Steps::step('card_photo_step', $from_id);
-                        sendmessage($from_id, $datatextbot['dyn_wallet_card_auth_active_notice'] ?? "⚠️ احراز هویت کارت به کارت فعال است\n\n📸 لطفا تصویر کارت فیزیکی خود را که قصد واریز با آن را دارید، ارسال کنید.\n\n🔘 نکته مهم: برای تایید تراکنش، الزامی است که ۴ رقم آخر شماره کارت و نام شما در تصویر کاملاً واضح و خوانا باشد. (سایر اطلاعات را می‌توانید بپوشانید).", ($_sbv_bot !== null && method_exists(\Faoxima\Payments\Receipts\ReceiptRuntime::class, 'rx_sbv_cancel_keyboard') && \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_cancel_keyboard((string) $randomString) !== null) ? \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_cancel_keyboard((string) $randomString) : $backuser, 'HTML');
+                        \SenXify\Telegram\Navigation\Steps::step('card_photo_step', $from_id);
+                        sendmessage($from_id, $datatextbot['dyn_wallet_card_auth_active_notice'] ?? "⚠️ احراز هویت کارت به کارت فعال است\n\n📸 لطفا تصویر کارت فیزیکی خود را که قصد واریز با آن را دارید، ارسال کنید.\n\n🔘 نکته مهم: برای تایید تراکنش، الزامی است که ۴ رقم آخر شماره کارت و نام شما در تصویر کاملاً واضح و خوانا باشد. (سایر اطلاعات را می‌توانید بپوشانید).", ($_sbv_bot !== null && method_exists(\SenXify\Payments\Receipts\ReceiptRuntime::class, 'rx_sbv_cancel_keyboard') && \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_cancel_keyboard((string) $randomString) !== null) ? \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_cancel_keyboard((string) $randomString) : $backuser, 'HTML');
                     }
                     return;
                 }
@@ -284,8 +284,8 @@ final class Card
                     if ($setting['statuscopycart'] == "1" && isset($_cmode) && $_cmode == 'direct' && !empty($_card2['cardnumber'])) {
                         $_kb_rows[] = [['text' => "کپی کارت دوم", 'copy_text' => ["text" => $_card2['cardnumber']], '_rxck' => 'card_num_2']];
                     }
-                    $_kb_rows[] = [\Faoxima\Telegram\Keyboard\LayoutFunctions::rx_kb_style(['text' => $_sbv_receipt_label, 'callback_data' => "sendresidcart-" . $randomString], 'pay_sendreceipt', $_prcpt_s)];
-                    $_sbv_cancel_row = ($_sbv_bot !== null && method_exists(\Faoxima\Payments\Receipts\ReceiptRuntime::class, 'rx_sbv_cancel_row')) ? \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_cancel_row((string) $randomString) : null;
+                    $_kb_rows[] = [\SenXify\Telegram\Keyboard\LayoutFunctions::rx_kb_style(['text' => $_sbv_receipt_label, 'callback_data' => "sendresidcart-" . $randomString], 'pay_sendreceipt', $_prcpt_s)];
+                    $_sbv_cancel_row = ($_sbv_bot !== null && method_exists(\SenXify\Payments\Receipts\ReceiptRuntime::class, 'rx_sbv_cancel_row')) ? \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_cancel_row((string) $randomString) : null;
                     if ($_sbv_cancel_row !== null) {
                         $_kb_rows[] = $_sbv_cancel_row;
                     }
@@ -294,18 +294,18 @@ final class Card
                     $sendresidcart = json_encode([
                         'inline_keyboard' => [
                             [
-                                \Faoxima\Telegram\Keyboard\LayoutFunctions::rx_kb_style(['text' => $_sbv_receipt_label, 'callback_data' => "sendresidcart-" . $randomString], 'pay_sendreceipt', $_prcpt_s)
+                                \SenXify\Telegram\Keyboard\LayoutFunctions::rx_kb_style(['text' => $_sbv_receipt_label, 'callback_data' => "sendresidcart-" . $randomString], 'pay_sendreceipt', $_prcpt_s)
                             ]
                         ]
                     ]);
                 }
-                $gethelp = \Faoxima\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "helpcart", "select")['ValuePay'];
+                $gethelp = \SenXify\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "helpcart", "select")['ValuePay'];
                 if ($gethelp != 2) {
                     $data = json_decode($gethelp, true);
-                    \Faoxima\Telegram\Support\FeatureFunctionsHelpers::rxSendPaymentGuide($from_id, $data, true);
+                    \SenXify\Telegram\Support\FeatureFunctionsHelpers::rxSendPaymentGuide($from_id, $data, true);
                 }
-                $message_id = \Faoxima\Telegram\Media\SectionMedia::rx_send_banner_message($from_id, 'cart', $textcart, $sendresidcart, "html");
-                \Faoxima\Payments\Settlement\PendingInvoices::updatePaymentMessageId($message_id, $randomString);
+                $message_id = \SenXify\Telegram\Media\SectionMedia::rx_send_banner_message($from_id, 'cart', $textcart, $sendresidcart, "html");
+                \SenXify\Payments\Settlement\PendingInvoices::updatePaymentMessageId($message_id, $randomString);
 
         return true;
     }

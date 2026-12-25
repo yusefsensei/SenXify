@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Telegram\Runtime;
+namespace SenXify\Telegram\Runtime;
 
 /**
  * Telegram webhook request pipeline: the ordered stage chain for one update.
@@ -180,7 +180,7 @@ final class Webhook
         $videoid = &$GLOBALS['videoid'];
         $xuiIpLimitConfigured = &$GLOBALS['xuiIpLimitConfigured'];
 
-        if (\Faoxima\Telegram\Bootstrap\Initialize::handle(
+        if (\SenXify\Telegram\Bootstrap\Initialize::handle(
             Chat_type: $Chat_type ?? null,
             ManagePanel: $ManagePanel,
             callback_query_id: $callback_query_id ?? null,
@@ -196,7 +196,7 @@ final class Webhook
         ) !== true) {
             return;
         }
-        if (\Faoxima\Telegram\Bootstrap\User::handle(
+        if (\SenXify\Telegram\Bootstrap\User::handle(
             Response: $Response,
             admin_ids: $admin_ids,
             admin_ids_str: $admin_ids_str,
@@ -218,7 +218,7 @@ final class Webhook
         ) !== true) {
             return;
         }
-        if (\Faoxima\Telegram\Bootstrap\Localization::handle(
+        if (\SenXify\Telegram\Bootstrap\Localization::handle(
             buyreport: $buyreport,
             datatextbot: $datatextbot,
             errorreport: $errorreport,
@@ -242,7 +242,7 @@ final class Webhook
         ) !== true) {
             return;
         }
-        if (\Faoxima\Telegram\Conversation\Normalize::handle(
+        if (\SenXify\Telegram\Conversation\Normalize::handle(
             admin_ids: $admin_ids ?? null,
             admin_ids_str: $admin_ids_str ?? null,
             callback_query_id: $callback_query_id ?? null,
@@ -259,7 +259,7 @@ final class Webhook
         ) !== true) {
             return;
         }
-        if (\Faoxima\Telegram\Conversation\Onboarding::handle(
+        if (\SenXify\Telegram\Conversation\Onboarding::handle(
             Chat_type: $Chat_type ?? null,
             admin_ids: $admin_ids ?? null,
             callback_query_id: $callback_query_id ?? null,
@@ -280,7 +280,7 @@ final class Webhook
         ) !== true) {
             return;
         }
-        if (\Faoxima\Telegram\Routing\AccountAndServices::handle(
+        if (\SenXify\Telegram\Routing\AccountAndServices::handle(
             ManagePanel: $ManagePanel ?? null,
             Percent: $Percent ?? null,
             Response: $Response ?? null,
@@ -366,10 +366,10 @@ final class Webhook
         ) !== true) {
             return;
         }
-        if (\Faoxima\Telegram\Conversation\Initialize::handle() !== true) {
+        if (\SenXify\Telegram\Conversation\Initialize::handle() !== true) {
             return;
         }
-        if (\Faoxima\Telegram\Routing\Conversations::handle(
+        if (\SenXify\Telegram\Routing\Conversations::handle(
             ManagePanel: $ManagePanel ?? null,
             Response: $Response ?? null,
             _cc_insert_err: $_cc_insert_err ?? null,
@@ -472,7 +472,7 @@ final class Webhook
         ) !== true) {
             return;
         }
-        if (\Faoxima\Telegram\Routing\PaymentCallbacks::handle(
+        if (\SenXify\Telegram\Routing\PaymentCallbacks::handle(
             callback_query_id: $callback_query_id ?? null,
             connect: $connect ?? null,
             dataget: $dataget,
@@ -488,7 +488,7 @@ final class Webhook
         ) !== true) {
             return;
         }
-        if (\Faoxima\Telegram\Routing\Followup::handle(
+        if (\SenXify\Telegram\Routing\Followup::handle(
             ManagePanel: $ManagePanel ?? null,
             Response: $Response ?? null,
             _rx_nav_styles: $_rx_nav_styles ?? null,
@@ -556,7 +556,7 @@ final class Webhook
         ) !== true) {
             return;
         }
-        if (\Faoxima\Telegram\Routing\Completion::handle(
+        if (\SenXify\Telegram\Routing\Completion::handle(
             ManagePanel: $ManagePanel ?? null,
             codeproduct: $codeproduct ?? null,
             dataget: $dataget,

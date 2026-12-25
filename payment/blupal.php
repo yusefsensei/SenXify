@@ -13,4 +13,4 @@ require_once __DIR__ . '/../src/bootstrap.php';
 
 
 
-\Faoxima\Payments\Gateways\Blupal\Callbacks::blupal_process_webhook();
+\SenXify\Payments\Gateways\Blupal\Callbacks::blupal_process_webhook();

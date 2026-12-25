@@ -1,9 +1,9 @@
 <?php
 
-namespace Faoxima\Api\Management;
+namespace SenXify\Api\Management;
 
 use Exception;
-use Faoxima\Api\Runtime\EndpointSupport;
+use SenXify\Api\Runtime\EndpointSupport;
 use ManagePanel;
 use PDO;
 
@@ -154,7 +154,7 @@ final class InvoiceManagement
         if ($invoice === false) {
             EndpointSupport::sendJsonResponse(false, "user not found", []);
         } else {
-            $user_data = \Faoxima\Core\Database\Db::select("user", "*", "id", $invoice['id_user'], "select");
+            $user_data = \SenXify\Core\Database\Db::select("user", "*", "id", $invoice['id_user'], "select");
             $stmt = $pdo->prepare("SELECT SUM(price_product) as total_order,COUNT(username) as count_order FROM invoice WHERE name_product != 'سرویس تست' AND  id_user = :user_id AND Status != 'Unpaid'");
             $stmt->bindValue(':user_id', intval($invoice['id_user']), PDO::PARAM_INT);
             $stmt->execute();
@@ -177,7 +177,7 @@ final class InvoiceManagement
         if (!isset($data['id_invoice'])) {
             EndpointSupport::sendJsonResponse(false, "id_invoice empty", []);
         }
-        $invoice = \Faoxima\Core\Database\Db::select("invoice", "*", "id_invoice", $data['id_invoice'], "select");
+        $invoice = \SenXify\Core\Database\Db::select("invoice", "*", "id_invoice", $data['id_invoice'], "select");
         if ($invoice == false) {
             EndpointSupport::sendJsonResponse(false, "Invalid ID_INVOICE", []);
         }
@@ -185,7 +185,7 @@ final class InvoiceManagement
             EndpointSupport::sendJsonResponse(false, "type empty", []);
         }
         if ($data['type'] == "one") {
-            \Faoxima\Core\Database\Db::update("invoice", "Status", "removebyadmin", "id_invoice", $data["id_invoice"]);
+            \SenXify\Core\Database\Db::update("invoice", "Status", "removebyadmin", "id_invoice", $data["id_invoice"]);
             $ManagePanel->RemoveUser($invoice['Service_location'], $invoice['username']);
         } elseif ($data['type'] == "tow") {
             if (!isset($data['amount'])) {
@@ -194,7 +194,7 @@ final class InvoiceManagement
             if (!is_numeric($data['amount']) || (float) $data['amount'] < 0 || (float) $data['amount'] != floor((float) $data['amount'])) {
                 EndpointSupport::sendJsonResponse(false, "amount invalid", []);
             }
-            $rxApiRefund = \Faoxima\Payments\Settlement\SettlementRuntime::rx_refund_invoice_once(
+            $rxApiRefund = \SenXify\Payments\Settlement\SettlementRuntime::rx_refund_invoice_once(
                 (string) $data['id_invoice'],
                 "UPDATE invoice SET Status = 'removebyadmin' WHERE id_invoice = :inv AND Status NOT IN ('removebyadmin','removedbyadmin','removebyuser','refunded')",
                 [':inv' => (string) $data['id_invoice']],
@@ -238,16 +238,16 @@ final class InvoiceManagement
             $product['price_product'] = 1;
             $product['Volume_constraint'] = $data['volume_service'];
         } else {
-            $product = \Faoxima\Core\Database\Db::select("product", "*", "code_product", $data['code_product'], "select");
+            $product = \SenXify\Core\Database\Db::select("product", "*", "code_product", $data['code_product'], "select");
         }
         if (!$product) {
             EndpointSupport::sendJsonResponse(false, "product not found", []);
         }
-        $invoiceCount = \Faoxima\Core\Database\Db::select("invoice", "*", "username", $data['username'], "count");
+        $invoiceCount = \SenXify\Core\Database\Db::select("invoice", "*", "username", $data['username'], "count");
         if ($invoiceCount > 0) {
             EndpointSupport::sendJsonResponse(false, "User exists in the database.", []);
         }
-        $panel = \Faoxima\Core\Database\Db::select("marzban_panel", "*", "code_panel", $data['location_code'], "select");
+        $panel = \SenXify\Core\Database\Db::select("marzban_panel", "*", "code_panel", $data['location_code'], "select");
         if (!$panel) {
             EndpointSupport::sendJsonResponse(false, "panel code not found", []);
         }
@@ -265,7 +265,7 @@ final class InvoiceManagement
             $DataUserOut = $ManagePanel->createUser($panel['name_panel'], $product['code_product'], $data['username'], $datac);
             if ($DataUserOut['username'] == null) {
                 sendmessage($data['chat_id'], "❌ خطایی در ساخت اشتراک رخ داده است برای رفع مشکل علت خطا را در گروه گزارش تان بررسی کنید", null, 'HTML');
-                $DataUserOut['msg'] = \Faoxima\Services\Panels\PanelMessages::rx_panel_error_text($DataUserOut['msg'] ?? null, $DataUserOut['detail'] ?? null);
+                $DataUserOut['msg'] = \SenXify\Services\Panels\PanelMessages::rx_panel_error_text($DataUserOut['msg'] ?? null, $DataUserOut['detail'] ?? null);
                 $texterros = "
 خطا در ساخت کافنیگ از پنل ادمین
 <blockquote>✍️ دلیل خطا : {$DataUserOut['msg']}</blockquote>
@@ -324,7 +324,7 @@ final class InvoiceManagement
         if (!empty($missing_fields)) {
             EndpointSupport::sendJsonResponse(false, "Missing required fields: " . implode(', ', $missing_fields), []);
         }
-        $invoice = \Faoxima\Core\Database\Db::select("invoice", "*", "id_invoice", $data['id_invoice'], "select");
+        $invoice = \SenXify\Core\Database\Db::select("invoice", "*", "id_invoice", $data['id_invoice'], "select");
         if (!$invoice)
             EndpointSupport::sendJsonResponse(false, "invoice  not found", [], 200);
         $DataUserOut = $ManagePanel->DataUser($invoice['Service_location'], $invoice['username']);
@@ -338,9 +338,9 @@ final class InvoiceManagement
             return;
         }
         if ($invoice['Status'] == "disablebyadmin") {
-            \Faoxima\Core\Database\Db::update("invoice", "Status", "active", "id_invoice", $invoice['id_invoice']);
+            \SenXify\Core\Database\Db::update("invoice", "Status", "active", "id_invoice", $invoice['id_invoice']);
         } else {
-            \Faoxima\Core\Database\Db::update("invoice", "Status", "disablebyadmin", "id_invoice", $invoice['id_invoice']);
+            \SenXify\Core\Database\Db::update("invoice", "Status", "disablebyadmin", "id_invoice", $invoice['id_invoice']);
         }
         EndpointSupport::sendJsonResponse(true, "Successful");
     }
@@ -357,11 +357,11 @@ final class InvoiceManagement
         if (!empty($missing_fields)) {
             EndpointSupport::sendJsonResponse(false, "Missing required fields: " . implode(', ', $missing_fields), []);
         }
-        $invoice = \Faoxima\Core\Database\Db::select("invoice", "*", "id_invoice", $data['id_invoice'], "select");
+        $invoice = \SenXify\Core\Database\Db::select("invoice", "*", "id_invoice", $data['id_invoice'], "select");
         if (!$invoice)
             EndpointSupport::sendJsonResponse(false, "invoice  not found", [], 200);
         $DataUserOut = $ManagePanel->DataUser($invoice['Service_location'], $invoice['username']);
-        $panel = \Faoxima\Core\Database\Db::select("marzban_panel", "*", "name_panel", $invoice['Service_location'], "select");
+        $panel = \SenXify\Core\Database\Db::select("marzban_panel", "*", "name_panel", $invoice['Service_location'], "select");
         if (!$panel)
             EndpointSupport::sendJsonResponse(false, "Panel Not Found", [], 200);
         $rxApiRef = 'api:' . bin2hex(random_bytes(6));
@@ -372,17 +372,17 @@ final class InvoiceManagement
             'price' => 0,
             'reservation' => is_array($data['reservation'] ?? null) ? array_merge($data['reservation'], ['payment_ref' => $rxApiRef]) : ['payment_ref' => $rxApiRef],
         ]);
-        if (\Faoxima\Services\Renewal\ProviderRenewal::renewalIsPending($extend)) {
+        if (\SenXify\Services\Renewal\ProviderRenewal::renewalIsPending($extend)) {
             EndpointSupport::sendJsonResponse(false, "Renewal sent to panel; verification pending", ['operation_id' => (string) ($extend['operation_id'] ?? ''), 'pending_verification' => true], 202);
         }
         if ($extend['status'] == false) {
-            $extend['msg'] = \Faoxima\Services\Panels\PanelMessages::rx_panel_error_text($extend['msg'] ?? null, $extend['detail'] ?? null);
+            $extend['msg'] = \SenXify\Services\Panels\PanelMessages::rx_panel_error_text($extend['msg'] ?? null, $extend['detail'] ?? null);
             $textreports = "
         خطای تمدید سرویس
 <blockquote>نام پنل : {$panel['name_panel']}</blockquote>
 <blockquote>نام کاربری سرویس : {$invoice['username']}</blockquote>
 <blockquote>دلیل خطا : {$extend['msg']}</blockquote>";
-            sendmessage($invoice['id_user'], (($extend['code'] ?? '') === 'manual_stock_empty') ? "❌ موجودی انبار برای این محصول تمام شده است." : \Faoxima\Services\Renewal\RenewalText::rxRenewalFailureText($extend, "❌خطایی در تمدید سرویس رخ داده با پشتیبانی در ارتباط باشید"), null, 'HTML');
+            sendmessage($invoice['id_user'], (($extend['code'] ?? '') === 'manual_stock_empty') ? "❌ موجودی انبار برای این محصول تمام شده است." : \SenXify\Services\Renewal\RenewalText::rxRenewalFailureText($extend, "❌خطایی در تمدید سرویس رخ داده با پشتیبانی در ارتباط باشید"), null, 'HTML');
             if (strlen($setting['Channel_Report']) > 0) {
                 telegram('sendmessage', [
                     'chat_id' => $setting['Channel_Report'],
@@ -409,7 +409,7 @@ final class InvoiceManagement
         $stmt->bindParam(':output', $output_json_var, PDO::PARAM_STR);
         $stmt->execute();
         if (empty($extend['queued']) && ($invoice['Status'] ?? '') !== 'disablebyadmin') {
-            \Faoxima\Core\Database\Db::update("invoice", "Status", "active", "id_invoice", $data['id_invoice']);
+            \SenXify\Core\Database\Db::update("invoice", "Status", "active", "id_invoice", $data['id_invoice']);
         }
         EndpointSupport::sendJsonResponse(true, "Successful", [
             'queued' => !empty($extend['queued']),

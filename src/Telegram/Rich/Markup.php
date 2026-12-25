@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Telegram\Rich;
+namespace SenXify\Telegram\Rich;
 
 use DOMComment;
 use DOMDocument;
@@ -878,7 +878,7 @@ final class Markup
         if ($blocks === null || !$blocks) {
             return ['ok' => false, 'error_code' => 400, 'description' => 'Cannot preserve rich message blocks while updating buttons'];
         }
-        $embedButtons = method_exists(\Faoxima\Telegram\Presentation\Sections::class, 'rx_richActiveForSend') && \Faoxima\Telegram\Presentation\Sections::rx_richActiveForSend($datas['chat_id'], $datas['reply_markup'] ?? null);
+        $embedButtons = method_exists(\SenXify\Telegram\Presentation\Sections::class, 'rx_richActiveForSend') && \SenXify\Telegram\Presentation\Sections::rx_richActiveForSend($datas['chat_id'], $datas['reply_markup'] ?? null);
         foreach ($embedButtons ? $rows : [] as $row) {
             $buttons = [];
             foreach ($row as $button) {
@@ -897,7 +897,7 @@ final class Markup
             }
         }
         $richPayload = ['blocks' => $blocks, 'is_rtl' => !empty($rich['is_rtl'])];
-        $richPayloadValidation = \Faoxima\Telegram\Rich\Validation::rx_richUi_validateRichPayload($richPayload, ['method' => 'editMessageText']);
+        $richPayloadValidation = \SenXify\Telegram\Rich\Validation::rx_richUi_validateRichPayload($richPayload, ['method' => 'editMessageText']);
         if (empty($richPayloadValidation['valid'])) {
             return [
                 'ok' => false,
@@ -918,6 +918,6 @@ final class Markup
         if (isset($datas['business_connection_id'])) {
             $payload['business_connection_id'] = $datas['business_connection_id'];
         }
-        return \Faoxima\Telegram\Rich\Dispatcher::rx_richUi_plainCall('editMessageText', $payload, $token);
+        return \SenXify\Telegram\Rich\Dispatcher::rx_richUi_plainCall('editMessageText', $payload, $token);
     }
 }

@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Web\Pages;
+namespace SenXify\Admin\Web\Pages;
 
 use PDO;
 use Throwable;
@@ -70,7 +70,7 @@ final class ServiceKeyboardLayout
 
         $textbotMap = [];
         try {
-            $textbotRows = \Faoxima\Core\Database\Db::select("textbot", "*", null, null, "fetchAll");
+            $textbotRows = \SenXify\Core\Database\Db::select("textbot", "*", null, null, "fetchAll");
             if (is_array($textbotRows)) {
                 foreach ($textbotRows as $row) {
                     if (isset($row['id_text']) && isset($row['text']) && $row['text'] !== '') {
@@ -84,7 +84,7 @@ final class ServiceKeyboardLayout
 
         $paySettings = [];
         try {
-            $paySettingRows = \Faoxima\Core\Database\Db::select("PaySetting", "*", null, null, "fetchAll");
+            $paySettingRows = \SenXify\Core\Database\Db::select("PaySetting", "*", null, null, "fetchAll");
             if (is_array($paySettingRows)) {
                 foreach ($paySettingRows as $paySettingRow) {
                     if (isset($paySettingRow['NamePay'])) {
@@ -99,18 +99,18 @@ final class ServiceKeyboardLayout
             return $paySettings[$name] ?? '';
         };
 
-        $accountRegistry = method_exists(\Faoxima\Telegram\Presentation\AccountLayout::class, 'rx_account_button_registry') ? \Faoxima\Telegram\Presentation\AccountLayout::rx_account_button_registry() : [];
+        $accountRegistry = method_exists(\SenXify\Telegram\Presentation\AccountLayout::class, 'rx_account_button_registry') ? \SenXify\Telegram\Presentation\AccountLayout::rx_account_button_registry() : [];
         $accountLayoutRaw = '';
         try {
-            $accountLayoutRow = \Faoxima\Core\Database\Db::select("setting", "account_keyboard_layout", null, null, "select", ['cache' => false]);
+            $accountLayoutRow = \SenXify\Core\Database\Db::select("setting", "account_keyboard_layout", null, null, "select", ['cache' => false]);
             $accountLayoutRaw = is_array($accountLayoutRow) ? trim((string) ($accountLayoutRow['account_keyboard_layout'] ?? '')) : '';
         } catch (Throwable $e) {
             $accountLayoutRaw = '';
         }
         if ($accountLayoutRaw === '') {
-            $accountLayout = method_exists(\Faoxima\Telegram\Presentation\AccountLayout::class, 'rx_account_default_layout') ? \Faoxima\Telegram\Presentation\AccountLayout::rx_account_default_layout() : [];
+            $accountLayout = method_exists(\SenXify\Telegram\Presentation\AccountLayout::class, 'rx_account_default_layout') ? \SenXify\Telegram\Presentation\AccountLayout::rx_account_default_layout() : [];
         } else {
-            $accountLayout = method_exists(\Faoxima\Telegram\Presentation\AccountLayout::class, 'rx_account_layout_normalize') ? \Faoxima\Telegram\Presentation\AccountLayout::rx_account_layout_normalize($accountLayoutRaw) : [];
+            $accountLayout = method_exists(\SenXify\Telegram\Presentation\AccountLayout::class, 'rx_account_layout_normalize') ? \SenXify\Telegram\Presentation\AccountLayout::rx_account_layout_normalize($accountLayoutRaw) : [];
         }
         $accountLabelFor = function (string $id) use ($accountRegistry, $textbotMap): string {
             $def = $accountRegistry[$id] ?? null;

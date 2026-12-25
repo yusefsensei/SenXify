@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Faoxima\Core\Bootstrap;
+namespace SenXify\Core\Bootstrap;
 
 final class Autoloader
 {
-    private const PREFIX = 'Faoxima\\';
+    private const PREFIX = 'SenXify\\';
 
     public static function register(): void
     {

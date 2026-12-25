@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Web\Support;
+namespace SenXify\Admin\Web\Support;
 
 final class AdClient
 {
@@ -178,7 +178,7 @@ final class AdClient
             CURLOPT_SSL_VERIFYHOST => 2,
             CURLOPT_FRESH_CONNECT => true,
             CURLOPT_FORBID_REUSE => true,
-            CURLOPT_USERAGENT => 'FaoximaPanel',
+            CURLOPT_USERAGENT => 'SenXifyPanel',
             CURLOPT_HTTPHEADER => [
                 'Accept: application/json',
                 'Cache-Control: no-cache, no-store, max-age=0',
@@ -204,7 +204,7 @@ final class AdClient
     public static function fx_ad_fetch(string $slot): ?array
     {
         $slot = $slot === 'banner' ? 'banner' : 'modal';
-        $domain = \Faoxima\Admin\Web\Support\AdBoot::fx_ad_gate();
+        $domain = \SenXify\Admin\Web\Support\AdBoot::fx_ad_gate();
         $version = trim((string)@file_get_contents((dirname(__DIR__, 4) . '/panel/lib') . '/../../version'));
         if (!preg_match('/^v?[0-9A-Za-z.\-]{1,20}$/', $version)) {
             $version = '';

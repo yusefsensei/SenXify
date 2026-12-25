@@ -17,7 +17,7 @@ require_once __DIR__ . '/lib/search_filter.php';
 require_once __DIR__ . '/lib/extra_filter.php';
 require_once __DIR__ . '/lib/csrf.php';
 
-if (\Faoxima\Admin\Web\Pages\PaymentRequest::handle(
+if (\SenXify\Admin\Web\Pages\PaymentRequest::handle(
         df: $df,
         listpayment: $listpayment,
         payDateKeep: $payDateKeep,
@@ -71,12 +71,12 @@ unset($adminWebPage);
                 </div>
             </div>
 
-            <?php echo \Faoxima\Admin\Web\Support\BulkDelete::fx_bulk_delete_flash_html(); ?>
+            <?php echo \SenXify\Admin\Web\Support\BulkDelete::fx_bulk_delete_flash_html(); ?>
 
-            <?php echo \Faoxima\Admin\Web\Support\BulkDelete::fx_filter_delete_flash_html(); ?>
+            <?php echo \SenXify\Admin\Web\Support\BulkDelete::fx_filter_delete_flash_html(); ?>
 
             <div class="invoice-overview">
-                <div class="invoice-overview__main"><span class="invoice-overview__icon" aria-hidden="true"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('coins', 'svg-icon'); ?></span><div><span><?php echo $payFilterActive ? 'تراکنش‌های مطابق فیلتر' : 'کل تراکنش‌های ثبت‌شده'; ?></span><strong><?php echo strtr(number_format((int)$pg['total']), ['0'=>'۰','1'=>'۱','2'=>'۲','3'=>'۳','4'=>'۴','5'=>'۵','6'=>'۶','7'=>'۷','8'=>'۸','9'=>'۹']); ?><small>تراکنش</small></strong></div></div>
+                <div class="invoice-overview__main"><span class="invoice-overview__icon" aria-hidden="true"><?php echo \SenXify\Admin\Web\Support\Icons::icon('coins', 'svg-icon'); ?></span><div><span><?php echo $payFilterActive ? 'تراکنش‌های مطابق فیلتر' : 'کل تراکنش‌های ثبت‌شده'; ?></span><strong><?php echo strtr(number_format((int)$pg['total']), ['0'=>'۰','1'=>'۱','2'=>'۲','3'=>'۳','4'=>'۴','5'=>'۵','6'=>'۶','7'=>'۷','8'=>'۸','9'=>'۹']); ?><small>تراکنش</small></strong></div></div>
                 <div class="invoice-overview__detail"><span>وضعیت انتخاب‌شده</span><b><?php echo htmlspecialchars($payStatusActive ? $payStatusOptions[$payStatus] : 'همهٔ وضعیت‌ها', ENT_QUOTES, 'UTF-8'); ?></b></div>
                 <div class="invoice-overview__detail"><span>بازهٔ نمایش</span><b><?php echo htmlspecialchars($df['active'] ? $df['label'] : 'تمام تاریخ‌ها', ENT_QUOTES, 'UTF-8'); ?></b></div>
                 <?php if ($payFilterActive): ?><a href="payment.php" class="btn btn-outline btn-sm invoice-reset">پاک‌کردن فیلترها</a><?php endif; ?>
@@ -84,29 +84,29 @@ unset($adminWebPage);
 
             <details class="wrapper fx-page-list fx-filter-drawer fx-page-payments">
                 <summary class="fx-filter-drawer__summary">
-                    <span class="fx-filter-drawer__icon" aria-hidden="true"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('filter', 'svg-icon'); ?></span>
+                    <span class="fx-filter-drawer__icon" aria-hidden="true"><?php echo \SenXify\Admin\Web\Support\Icons::icon('filter', 'svg-icon'); ?></span>
                     <span class="fx-filter-drawer__text"><strong>جستجو و فیلترها</strong><small>جستجو، وضعیت و بازهٔ زمانی</small></span>
                     <span class="fx-filter-drawer__action"><span class="fx-filter-drawer__show">نمایش فیلترها</span><span class="fx-filter-drawer__hide">بستن فیلترها</span></span>
-                    <span class="fx-filter-drawer__chevron" aria-hidden="true"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('chevron-down', 'svg-icon'); ?></span>
+                    <span class="fx-filter-drawer__chevron" aria-hidden="true"><?php echo \SenXify\Admin\Web\Support\Icons::icon('chevron-down', 'svg-icon'); ?></span>
                 </summary>
-            <?php echo \Faoxima\Admin\Web\Support\SearchFilter::fx_search_ui('payment.php', $payQ, array_merge(['status' => $payStatus !== '' ? $payStatus : null], $payDateKeep, $payExtraKeep), 'جستجو در آیدی کاربر یا کد پیگیری…'); ?>
+            <?php echo \SenXify\Admin\Web\Support\SearchFilter::fx_search_ui('payment.php', $payQ, array_merge(['status' => $payStatus !== '' ? $payStatus : null], $payDateKeep, $payExtraKeep), 'جستجو در آیدی کاربر یا کد پیگیری…'); ?>
 
-            <?php echo \Faoxima\Admin\Web\Support\StatusFilter::fx_status_filter_ui('payment.php', $payStatusOptions, $payStatus, array_merge(['q' => $payQ !== '' ? $payQ : null], $payDateKeep, $payExtraKeep)); ?>
+            <?php echo \SenXify\Admin\Web\Support\StatusFilter::fx_status_filter_ui('payment.php', $payStatusOptions, $payStatus, array_merge(['q' => $payQ !== '' ? $payQ : null], $payDateKeep, $payExtraKeep)); ?>
 
-            <?php $fxFd = \Faoxima\Admin\Web\Support\BulkDelete::fx_filter_delete_parts('payment.php', $payFilterParams, $payFilterActive ? (int)$pg['total'] : 0, $payFilterCriteria); ?>
-            <?php echo \Faoxima\Admin\Web\Support\DateFilter::fx_date_filter_ui('payment.php', '', array_merge(['q' => $payQ !== '' ? $payQ : null, 'status' => $payStatus !== '' ? $payStatus : null], $payExtraKeep), '', $fxFd['button'], $fxFd['form'], true); ?>
+            <?php $fxFd = \SenXify\Admin\Web\Support\BulkDelete::fx_filter_delete_parts('payment.php', $payFilterParams, $payFilterActive ? (int)$pg['total'] : 0, $payFilterCriteria); ?>
+            <?php echo \SenXify\Admin\Web\Support\DateFilter::fx_date_filter_ui('payment.php', '', array_merge(['q' => $payQ !== '' ? $payQ : null, 'status' => $payStatus !== '' ? $payStatus : null], $payExtraKeep), '', $fxFd['button'], $fxFd['form'], true); ?>
             </details>
 
             <div class="card invoice-results">
                 <div class="invoice-results__head"><div><h2>آرشیو تراکنش‌ها</h2><p>جزئیات مبلغ، روش پرداخت و وضعیت تراکنش</p></div><span class="invoice-page-count"><?php echo strtr(number_format(count($listpayment)), ['0'=>'۰','1'=>'۱','2'=>'۲','3'=>'۳','4'=>'۴','5'=>'۵','6'=>'۶','7'=>'۷','8'=>'۸','9'=>'۹']); ?> تراکنش در این صفحه</span></div>
                 <form method="POST" action="payment.php" id="bulk-form">
-                <?php echo \Faoxima\Admin\Web\Support\Csrf::fx_csrf_field(); ?>
+                <?php echo \SenXify\Admin\Web\Support\Csrf::fx_csrf_field(); ?>
                 <input type="hidden" name="action" value="bulk_delete">
                 <div class="table-wrap">
                     <table id="paymentTable" class="display app-table app-table--summary" style="width:100%">
                         <thead>
                             <tr>
-                                <th><input type="checkbox" id="check-all" onclick="faoximaToggleAll(this)"></th>
+                                <th><input type="checkbox" id="check-all" onclick="senxifyToggleAll(this)"></th>
                                 <th>آیدی کاربر</th>
                                 <th>کد پیگیری</th>
                                 <th>مبلغ (تومان)</th>
@@ -154,12 +154,12 @@ unset($adminWebPage);
                     foreach (['dpreset', 'ddays', 'dfrom', 'dto', 'status'] as $dk) {
                         if (isset($_GET[$dk]) && $_GET[$dk] !== '') $payKeep[$dk] = $_GET[$dk];
                     }
-                    echo \Faoxima\Admin\Web\Support\Pagination::fx_pager_html($pg['page'], $pg['pages'], $pg['total'], count($listpayment), 'payment.php', $payKeep);
+                    echo \SenXify\Admin\Web\Support\Pagination::fx_pager_html($pg['page'], $pg['pages'], $pg['total'], count($listpayment), 'payment.php', $payKeep);
                     ?>
                 </div>
                 <div style="padding:12px 0;">
                     <button type="submit" class="btn btn-soft-danger btn-sm js-bulk-delete-btn" style="display:none;" onclick="return confirm('آیا از حذف تراکنش‌های انتخاب‌شده مطمئن هستید؟')">
-                        <?php echo \Faoxima\Admin\Web\Support\Icons::icon('trash', 'svg-icon'); ?> حذف انتخاب‌شده‌ها
+                        <?php echo \SenXify\Admin\Web\Support\Icons::icon('trash', 'svg-icon'); ?> حذف انتخاب‌شده‌ها
                     </button>
                 </div>
                 </form>
@@ -170,7 +170,7 @@ unset($adminWebPage);
 </section>
 <script src="js/bulk-select.js?v=fx2"></script>
 <script>
-  function faoximaToggleAll(master, formId) {
+  function senxifyToggleAll(master, formId) {
     var scope = formId ? document.getElementById(formId) : document;
     scope.querySelectorAll('input[name="ids[]"]:not(:disabled)').forEach(function(cb) {
       if (cb.checked === master.checked) return;

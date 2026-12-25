@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Telegram\Handlers;
+namespace SenXify\Telegram\Handlers;
 
 use Throwable;
 
@@ -31,8 +31,8 @@ final class RechargeCryptoReceipts
         switch ($telegramRoute) {
         case 'crypto_pick':
             $rccCur = $rccPick[1];
-            \Faoxima\Core\Database\Db::update("user", "Processing_value_one", $rccCur, "id", $from_id);
-            $rccWalletsFa = array_column(method_exists(\Faoxima\Payments\Crypto\ManualCrypto::class, 'crypto_active_wallets') ? \Faoxima\Payments\Crypto\ManualCrypto::crypto_active_wallets() : [], 'label', 'currency');
+            \SenXify\Core\Database\Db::update("user", "Processing_value_one", $rccCur, "id", $from_id);
+            $rccWalletsFa = array_column(method_exists(\SenXify\Payments\Crypto\ManualCrypto::class, 'crypto_active_wallets') ? \SenXify\Payments\Crypto\ManualCrypto::crypto_active_wallets() : [], 'label', 'currency');
             $rccCurFa = [
                 'TRX' => 'ترون (TRX)',
                 'TON' => 'تون (TON)',
@@ -41,13 +41,13 @@ final class RechargeCryptoReceipts
             ][$rccCur] ?? ($rccWalletsFa[$rccCur] ?? $rccCur);
             $askAmount = "💎 ارز انتخابی: <b>{$rccCurFa}</b>\n\n"
                        . "🪙 لطفاً <b>مقدار ارز پرداخت‌شده</b> را وارد کنید (مثلاً <code>0.2</code> یا <code>1.25</code>):";
-            $cancelKb = json_encode(['inline_keyboard' => [[['text' => \Faoxima\Telegram\Support\MessageTemplates::plain('common_btn_cancel'), 'callback_data' => 'rcc_cancel']]]], JSON_UNESCAPED_UNICODE);
+            $cancelKb = json_encode(['inline_keyboard' => [[['text' => \SenXify\Telegram\Support\MessageTemplates::plain('common_btn_cancel'), 'callback_data' => 'rcc_cancel']]]], JSON_UNESCAPED_UNICODE);
             if ($message_id) {
                 Editmessagetext($from_id, $message_id, $askAmount, $cancelKb);
             } else {
                 sendmessage($from_id, $askAmount, $cancelKb, 'HTML');
             }
-            \Faoxima\Telegram\Navigation\Steps::step('rcc_amount', $from_id);
+            \SenXify\Telegram\Navigation\Steps::step('rcc_amount', $from_id);
             break;
         case 'crypto_amount':
             $coinAmount = trim(str_replace([',', '،'], ['.', '.'], (string) $text));
@@ -56,7 +56,7 @@ final class RechargeCryptoReceipts
                 return;
             }
             $rccCurForRate = (string) ($user['Processing_value_one'] ?? '');
-            $rateForCalc = method_exists(\Faoxima\Payments\Crypto\ManualCrypto::class, 'crypto_irt_rate_for') ? \Faoxima\Payments\Crypto\ManualCrypto::crypto_irt_rate_for($rccCurForRate) : null;
+            $rateForCalc = method_exists(\SenXify\Payments\Crypto\ManualCrypto::class, 'crypto_irt_rate_for') ? \SenXify\Payments\Crypto\ManualCrypto::crypto_irt_rate_for($rccCurForRate) : null;
             if ($rateForCalc === null || $rateForCalc <= 0) {
                 sendmessage($from_id, $datatextbot['dyn_wallet_rate_unavailable'] ?? "❌ نرخ لحظه‌ای ارز در دسترس نیست. لطفاً دقایقی دیگر تلاش کنید.", null, 'HTML');
                 return;
@@ -66,9 +66,9 @@ final class RechargeCryptoReceipts
                 sendmessage($from_id, $datatextbot['dyn_wallet_calculated_amount_invalid'] ?? "❌ مبلغ محاسبه‌شده معتبر نیست. مقدار ارز را بررسی کنید.", null, 'HTML');
                 return;
             }
-            \Faoxima\Core\Database\Db::update("user", "Processing_value_tow", $coinAmount, "id", $from_id);
-            \Faoxima\Core\Database\Db::update("user", "Processing_value", (string) $calcIrr, "id", $from_id);
-            $cancelKb = json_encode(['inline_keyboard' => [[['text' => \Faoxima\Telegram\Support\MessageTemplates::plain('common_btn_cancel'), 'callback_data' => 'rcc_cancel']]]], JSON_UNESCAPED_UNICODE);
+            \SenXify\Core\Database\Db::update("user", "Processing_value_tow", $coinAmount, "id", $from_id);
+            \SenXify\Core\Database\Db::update("user", "Processing_value", (string) $calcIrr, "id", $from_id);
+            $cancelKb = json_encode(['inline_keyboard' => [[['text' => \SenXify\Telegram\Support\MessageTemplates::plain('common_btn_cancel'), 'callback_data' => 'rcc_cancel']]]], JSON_UNESCAPED_UNICODE);
             sendmessage(
                 $from_id,
                 "💰 <b>محاسبه‌ی خودکار قیمت</b>\n\n"
@@ -81,23 +81,23 @@ final class RechargeCryptoReceipts
                 $cancelKb,
                 'HTML'
             );
-            \Faoxima\Telegram\Navigation\Steps::step('rcc_hash', $from_id);
+            \SenXify\Telegram\Navigation\Steps::step('rcc_hash', $from_id);
             break;
         case 'crypto_hash':
-            $hashTry = method_exists(\Faoxima\Payments\Crypto\ManualCrypto::class, 'crypto_extract_hash') ? \Faoxima\Payments\Crypto\ManualCrypto::crypto_extract_hash((string) $text) : null;
+            $hashTry = method_exists(\SenXify\Payments\Crypto\ManualCrypto::class, 'crypto_extract_hash') ? \SenXify\Payments\Crypto\ManualCrypto::crypto_extract_hash((string) $text) : null;
             if ($hashTry === null) {
                 sendmessage($from_id, $datatextbot['dyn_wallet_hash_not_found'] ?? "❌ هش معتبر در پیام شما پیدا نشد. لطفاً هش تراکنش (Hash / TxID) یا لینک آن را بفرستید — نه آدرس کیف‌پول.", null, 'HTML');
                 return;
             }
-            \Faoxima\Core\Database\Db::update("user", "Processing_value_four", $hashTry, "id", $from_id);
+            \SenXify\Core\Database\Db::update("user", "Processing_value_four", $hashTry, "id", $from_id);
             $photoKb = json_encode([
                 'inline_keyboard' => [
                     [['text' => '⏭ ارسال بدون عکس (رد شدن)', 'callback_data' => 'rcc_skip_photo']],
-                    [['text' => \Faoxima\Telegram\Support\MessageTemplates::plain('common_btn_cancel'),                    'callback_data' => 'rcc_cancel']],
+                    [['text' => \SenXify\Telegram\Support\MessageTemplates::plain('common_btn_cancel'),                    'callback_data' => 'rcc_cancel']],
                 ],
             ], JSON_UNESCAPED_UNICODE);
             sendmessage($from_id, $datatextbot['dyn_wallet_ask_receipt_photo'] ?? "📸 <b>عکس رسید/اسکرین‌شات تراکنش</b> را ارسال کنید (اختیاری).\n\nاگر عکسی ندارید، روی دکمه «ارسال بدون عکس» بزنید.", $photoKb, 'HTML');
-            \Faoxima\Telegram\Navigation\Steps::step('rcc_photo', $from_id);
+            \SenXify\Telegram\Navigation\Steps::step('rcc_photo', $from_id);
             break;
         case 'crypto_photo':
             $rccCur     = (string) $user['Processing_value_one'];
@@ -105,10 +105,10 @@ final class RechargeCryptoReceipts
             $rccIrr     = (int)    $user['Processing_value'];
             $rccHash    = (string) $user['Processing_value_four'];
             $rccPhotoId = $datain === "rcc_skip_photo" ? '' : (string) $photoid;
-            $rccKnownCurs = array_column(method_exists(\Faoxima\Payments\Crypto\ManualCrypto::class, 'crypto_active_wallets') ? \Faoxima\Payments\Crypto\ManualCrypto::crypto_active_wallets() : [], 'currency');
+            $rccKnownCurs = array_column(method_exists(\SenXify\Payments\Crypto\ManualCrypto::class, 'crypto_active_wallets') ? \SenXify\Payments\Crypto\ManualCrypto::crypto_active_wallets() : [], 'currency');
             if (!in_array($rccCur, $rccKnownCurs, true) || $rccCoin === '' || $rccIrr <= 0 || $rccHash === '') {
                 sendmessage($from_id, $datatextbot['dyn_wallet_incomplete_info'] ?? "❌ اطلاعات ناقص است. لطفاً از ابتدا تلاش کنید.", null, 'HTML');
-                \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+                \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
                 return;
             }
             try {
@@ -116,7 +116,7 @@ final class RechargeCryptoReceipts
                 $dupChk->execute([':h' => $rccHash]);
                 if ($dupChk->fetch()) {
                     sendmessage($from_id, $datatextbot['dyn_wallet_hash_already_used'] ?? "❌ این هش قبلاً برای فاکتور دیگری ثبت شده است. اگر این پرداخت متعلق به شماست، با پشتیبانی تماس بگیرید.", null, 'HTML');
-                    \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+                    \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
                     return;
                 }
             } catch (Throwable $e) {  }
@@ -124,7 +124,7 @@ final class RechargeCryptoReceipts
             $rccNow = date('Y/m/d H:i:s');
             $rccCoinFmt = number_format((float) $rccCoin, 9, '.', '');
             $rccCoinFmt = rtrim(rtrim($rccCoinFmt, '0'), '.');
-            $rccManualCurs = method_exists(\Faoxima\Payments\Crypto\ManualCrypto::class, 'crypto_manual_currencies') ? \Faoxima\Payments\Crypto\ManualCrypto::crypto_manual_currencies() : [];
+            $rccManualCurs = method_exists(\SenXify\Payments\Crypto\ManualCrypto::class, 'crypto_manual_currencies') ? \SenXify\Payments\Crypto\ManualCrypto::crypto_manual_currencies() : [];
             if (isset($rccManualCurs[$rccCur])) {
                 $rccNetwork = (string) $rccManualCurs[$rccCur]['network'];
             } else {
@@ -153,7 +153,7 @@ final class RechargeCryptoReceipts
             } catch (Throwable $e) {
                 error_log('[recheckcrypto] insert failed: ' . $e->getMessage());
                 sendmessage($from_id, $datatextbot['dyn_wallet_internal_error_retry'] ?? "❌ خطای داخلی در ثبت درخواست. لطفاً دوباره تلاش کنید.", null, 'HTML');
-                \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+                \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
                 return;
             }
 
@@ -170,8 +170,8 @@ final class RechargeCryptoReceipts
                 'HTML'
             );
 
-            $explorerUrl = is_callable([\Faoxima\Payments\Gateways\CryptoQuotes::class, 'cryptoExplorerUrl'])
-                ? \Faoxima\Payments\Gateways\CryptoQuotes::cryptoExplorerUrl($rccCur, $rccHash)
+            $explorerUrl = is_callable([\SenXify\Payments\Gateways\CryptoQuotes::class, 'cryptoExplorerUrl'])
+                ? \SenXify\Payments\Gateways\CryptoQuotes::cryptoExplorerUrl($rccCur, $rccHash)
                 : '';
             $userTagLine = '@' . ($user['username'] ?? 'none');
             $rccAdminCaption = "🔁 <b>درخواست بررسی دستی پرداخت کریپتو</b>\n\n"
@@ -182,8 +182,8 @@ final class RechargeCryptoReceipts
                 . "💸 معادل تومانی ادعاشده: " . number_format($rccIrr) . " تومان\n"
                 . "🔗 هش: <code>{$rccHash}</code>"
                 . ($explorerUrl !== '' ? "\n🔍 <a href=\"" . htmlspecialchars($explorerUrl, ENT_QUOTES) . "\">مشاهده در مرورگر بلاکچین</a>" : '');
-            if (method_exists(\Faoxima\Payments\Crypto\ManualCrypto::class, 'crypto_lookup_verified_hash')) {
-                $rccExisting = \Faoxima\Payments\Crypto\ManualCrypto::crypto_lookup_verified_hash($rccHash);
+            if (method_exists(\SenXify\Payments\Crypto\ManualCrypto::class, 'crypto_lookup_verified_hash')) {
+                $rccExisting = \SenXify\Payments\Crypto\ManualCrypto::crypto_lookup_verified_hash($rccHash);
                 if (is_array($rccExisting)) {
                     $rccAdminCaption .= "\n\n⚠️ <b>هشدار: این هش قبلاً تایید شده</b>\n"
                         . "🛒 فاکتور قبلی: <code>" . htmlspecialchars((string)$rccExisting['order_id']) . "</code>\n"
@@ -200,7 +200,7 @@ final class RechargeCryptoReceipts
                 ],
             ], JSON_UNESCAPED_UNICODE);
 
-            $admin_ids_local = \Faoxima\Core\Database\Db::runtimeReady() ? (\Faoxima\Core\Database\Db::select('admin', 'id_admin', null, null, 'FETCH_COLUMN') ?: []) : [];
+            $admin_ids_local = \SenXify\Core\Database\Db::runtimeReady() ? (\SenXify\Core\Database\Db::select('admin', 'id_admin', null, null, 'FETCH_COLUMN') ?: []) : [];
             if (!is_array($admin_ids_local)) $admin_ids_local = [];
             foreach ($admin_ids_local as $idAdminLocal) {
                 if (!is_numeric($idAdminLocal)) continue;
@@ -212,7 +212,7 @@ final class RechargeCryptoReceipts
                         'parse_mode' => 'HTML',
                         'reply_markup' => $rccAdminKb,
                     ]);
-                    $rccAdminPhotoState = is_callable([\Faoxima\Services\Fulfillment\DeliveryState::class, 'deliveryResultState']) ? \Faoxima\Services\Fulfillment\DeliveryState::deliveryResultState($rccAdminPhotoResult) : (!empty($rccAdminPhotoResult['ok']) ? 'confirmed' : 'unknown');
+                    $rccAdminPhotoState = is_callable([\SenXify\Services\Fulfillment\DeliveryState::class, 'deliveryResultState']) ? \SenXify\Services\Fulfillment\DeliveryState::deliveryResultState($rccAdminPhotoResult) : (!empty($rccAdminPhotoResult['ok']) ? 'confirmed' : 'unknown');
                     if ($rccAdminPhotoState === 'failed') {
                         sendmessage((string) $idAdminLocal, $rccAdminCaption, $rccAdminKb, 'HTML');
                     }
@@ -233,7 +233,7 @@ final class RechargeCryptoReceipts
                 if ($rccPhotoId !== '') {
                     $payload['photo'] = $rccPhotoId;
                     $rccChannelResult = telegram('sendphoto', $payload);
-                    $rccChannelState = is_callable([\Faoxima\Services\Fulfillment\DeliveryState::class, 'deliveryResultState']) ? \Faoxima\Services\Fulfillment\DeliveryState::deliveryResultState($rccChannelResult) : (!empty($rccChannelResult['ok']) ? 'confirmed' : 'unknown');
+                    $rccChannelState = is_callable([\SenXify\Services\Fulfillment\DeliveryState::class, 'deliveryResultState']) ? \SenXify\Services\Fulfillment\DeliveryState::deliveryResultState($rccChannelResult) : (!empty($rccChannelResult['ok']) ? 'confirmed' : 'unknown');
                     if ($rccChannelState === 'failed') {
                         $rccChannelFallback = [
                             'chat_id' => $setting['Channel_Report'],
@@ -252,7 +252,7 @@ final class RechargeCryptoReceipts
                     telegram('sendmessage', $payload);
                 }
             }
-            \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+            \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
             break;
         }
 

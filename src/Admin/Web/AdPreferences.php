@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Web;
+namespace SenXify\Admin\Web;
 
 use PDO;
 use Throwable;

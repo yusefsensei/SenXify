@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Services\TestAccounts;
+namespace SenXify\Services\TestAccounts;
 
 use ManagePanel;
 use PDO;
@@ -21,7 +21,7 @@ final class TestAccountPolicy
         if (is_array($setting) && !empty($setting)) {
             return $setting;
         }
-        $row = \Faoxima\Core\Database\Db::select('setting', '*');
+        $row = \SenXify\Core\Database\Db::select('setting', '*');
         return is_array($row) ? $row : [];
     }
 
@@ -400,19 +400,19 @@ final class TestAccountPolicy
         if (!empty($settings['volume_unlimited'])) {
             return self::rx_test_unlimited_label();
         }
-        return \Faoxima\Core\Support\Formatting::formatBytes((float) self::rx_test_data_limit_bytes($settings));
+        return \SenXify\Core\Support\Formatting::formatBytes((float) self::rx_test_data_limit_bytes($settings));
     }
 
     public static function rx_test_feature_enabled()
     {
         $setting = self::rx_test_setting();
-        return method_exists(\Faoxima\Telegram\Support\Transport::class, 'check_active_btn') && \Faoxima\Telegram\Support\Transport::check_active_btn($setting['keyboardmain'] ?? '', 'text_usertest');
+        return method_exists(\SenXify\Telegram\Support\Transport::class, 'check_active_btn') && \SenXify\Telegram\Support\Transport::check_active_btn($setting['keyboardmain'] ?? '', 'text_usertest');
     }
 
     public static function rx_test_verification_gate(array $user, $isAdmin)
     {
         $setting = self::rx_test_setting();
-        $skip = method_exists(\Faoxima\Telegram\Support\Replies::class, 'rx_auth_skip_user') && \Faoxima\Telegram\Support\Replies::rx_auth_skip_user($user);
+        $skip = method_exists(\SenXify\Telegram\Support\Replies::class, 'rx_auth_skip_user') && \SenXify\Telegram\Support\Replies::rx_auth_skip_user($user);
         if ($skip) {
             return null;
         }
@@ -716,7 +716,7 @@ final class TestAccountPolicy
         $userId = (string) $user['id'];
         $schemaReady = self::rx_test_ensure_schema();
         if ($settings['mode'] === 'panel' && self::rx_test_valid_code((string) ($panel['code_panel'] ?? ''))) {
-            $fresh = \Faoxima\Services\TestAccounts\TestAccountAdmin::rx_test_admin_load_panel((string) $panel['code_panel']);
+            $fresh = \SenXify\Services\TestAccounts\TestAccountAdmin::rx_test_admin_load_panel((string) $panel['code_panel']);
             if (is_array($fresh)) {
                 $freshSettings = self::rx_test_panel_settings($fresh);
                 if ($freshSettings['mode'] !== 'panel') {
@@ -750,8 +750,8 @@ final class TestAccountPolicy
                     $error = 'limit_reached';
                     return null;
                 }
-                if (method_exists(\Faoxima\Core\Database\SelectCache::class, 'clearSelectCache')) {
-                    \Faoxima\Core\Database\SelectCache::clearSelectCache('user');
+                if (method_exists(\SenXify\Core\Database\SelectCache::class, 'clearSelectCache')) {
+                    \SenXify\Core\Database\SelectCache::clearSelectCache('user');
                 }
                 if ($schemaReady) {
                     try {
@@ -850,8 +850,8 @@ final class TestAccountPolicy
             if (($reservation['quota_mode'] ?? '') === 'legacy') {
                 $stmt = $pdo->prepare("UPDATE user SET limit_usertest = limit_usertest + 1 WHERE id = ?");
                 $stmt->execute([(string) $reservation['user_id']]);
-                if (method_exists(\Faoxima\Core\Database\SelectCache::class, 'clearSelectCache')) {
-                    \Faoxima\Core\Database\SelectCache::clearSelectCache('user');
+                if (method_exists(\SenXify\Core\Database\SelectCache::class, 'clearSelectCache')) {
+                    \SenXify\Core\Database\SelectCache::clearSelectCache('user');
                 }
             }
             if (($reservation['quota_mode'] ?? '') === 'manual_override' && $reservation['override_revision'] !== null) {
@@ -870,7 +870,7 @@ final class TestAccountPolicy
 
     public static function rx_test_build_username(array $user, array $panel, $customText, $randomString)
     {
-        $usernameAc = \Faoxima\Services\Delivery\ServiceDelivery::generateUsername(
+        $usernameAc = \SenXify\Services\Delivery\ServiceDelivery::generateUsername(
             (string) $user['id'],
             (string) ($panel['MethodUsername'] ?? ''),
             (string) ($user['username'] ?? ''),
@@ -880,7 +880,7 @@ final class TestAccountPolicy
             (string) ($user['namecustom'] ?? '')
         );
         $usernameAc = strtolower((string) $usernameAc);
-        $taken = \Faoxima\Core\Database\Db::rxTableValueExists('invoice', 'username', $usernameAc);
+        $taken = \SenXify\Core\Database\Db::rxTableValueExists('invoice', 'username', $usernameAc);
         if (!$taken && ($panel['type'] ?? '') !== 'Manualsale') {
             try {
                 $managePanel = new ManagePanel();
@@ -939,8 +939,8 @@ final class TestAccountPolicy
             if ($stmt->rowCount() !== 1) {
                 throw new RuntimeException('test invoice was not inserted');
             }
-            if (method_exists(\Faoxima\Core\Database\SelectCache::class, 'clearSelectCache')) {
-                \Faoxima\Core\Database\SelectCache::clearSelectCache('invoice');
+            if (method_exists(\SenXify\Core\Database\SelectCache::class, 'clearSelectCache')) {
+                \SenXify\Core\Database\SelectCache::clearSelectCache('invoice');
             }
         } catch (Throwable $e) {
             error_log('[test_account_policy] invoice insert: ' . $e->getMessage());
@@ -950,13 +950,13 @@ final class TestAccountPolicy
             $result['msg'] = $e->getMessage();
             return $result;
         }
-        if (($panel['type'] ?? '') === 'jovadpanel' && method_exists(\Faoxima\Services\Panels\Drivers\JovadPanel::class, 'jovadpanelFreezeChannelOrder')) {
-            $rxTestChannelFreeze = \Faoxima\Services\Panels\Drivers\JovadPanel::jovadpanelFreezeChannelOrder($panel, $orderId, (string) $usernameAc, []);
+        if (($panel['type'] ?? '') === 'jovadpanel' && method_exists(\SenXify\Services\Panels\Drivers\JovadPanel::class, 'jovadpanelFreezeChannelOrder')) {
+            $rxTestChannelFreeze = \SenXify\Services\Panels\Drivers\JovadPanel::jovadpanelFreezeChannelOrder($panel, $orderId, (string) $usernameAc, []);
             if (empty($rxTestChannelFreeze['status'])) {
                 try {
                     $pdo->prepare("UPDATE invoice SET Status = 'Unsuccessful' WHERE id_invoice = ? AND id_user = ?")->execute([$orderId, (string) $user['id']]);
-                    if (method_exists(\Faoxima\Core\Database\SelectCache::class, 'clearSelectCache')) {
-                        \Faoxima\Core\Database\SelectCache::clearSelectCache('invoice');
+                    if (method_exists(\SenXify\Core\Database\SelectCache::class, 'clearSelectCache')) {
+                        \SenXify\Core\Database\SelectCache::clearSelectCache('invoice');
                     }
                 } catch (Throwable $e) {
                     error_log('[test_account_policy] channel freeze invoice mark: ' . $e->getMessage());
@@ -987,8 +987,8 @@ final class TestAccountPolicy
         if (($panel['type'] ?? '') === 'jovadpanel' && ($output['code'] ?? '') === 'uncertain') {
             $pdo->prepare("UPDATE invoice SET Status = 'manual_review' WHERE id_invoice = ? AND id_user = ?")->execute([$orderId, (string) $user['id']]);
             self::rx_test_reservation_update($reservation, 'reserved', $orderId, (string) $usernameAc);
-            if (is_callable([\Faoxima\Payments\Fulfillment\Settlement::class, 'alertAdmin'])) {
-                \Faoxima\Payments\Fulfillment\Settlement::alertAdmin('jovad-test:' . $orderId, 'نتیجه ساخت سرویس تست نامشخص است؛ پیش از آزاد کردن سهمیه یا ساخت مجدد بررسی شود.', ['username' => $usernameAc, 'invoice' => $orderId]);
+            if (is_callable([\SenXify\Payments\Fulfillment\Settlement::class, 'alertAdmin'])) {
+                \SenXify\Payments\Fulfillment\Settlement::alertAdmin('jovad-test:' . $orderId, 'نتیجه ساخت سرویس تست نامشخص است؛ پیش از آزاد کردن سهمیه یا ساخت مجدد بررسی شود.', ['username' => $usernameAc, 'invoice' => $orderId]);
             }
             $result['error'] = 'create_failed';
             $result['msg'] = 'نتیجه ساخت سرویس تست نامشخص است و برای بررسی پشتیبانی ثبت شد؛ دوباره درخواست ندهید.';
@@ -997,15 +997,15 @@ final class TestAccountPolicy
         if (!is_array($output) || empty($output['username'])) {
             $msg = is_array($output) ? ($output['msg'] ?? $output) : $output;
             $rawMsg = is_string($msg) ? $msg : (string) json_encode($msg, JSON_UNESCAPED_UNICODE);
-            $result['msg'] = method_exists(\Faoxima\Services\Panels\PanelMessages::class, 'rx_panel_error_text')
-                ? \Faoxima\Services\Panels\PanelMessages::rx_panel_error_text($msg, is_array($output) ? ($output['detail'] ?? null) : null, false)
+            $result['msg'] = method_exists(\SenXify\Services\Panels\PanelMessages::class, 'rx_panel_error_text')
+                ? \SenXify\Services\Panels\PanelMessages::rx_panel_error_text($msg, is_array($output) ? ($output['detail'] ?? null) : null, false)
                 : $rawMsg;
             self::rx_test_reservation_update($reservation, 'failed');
             try {
                 $upd = $pdo->prepare("UPDATE invoice SET Status = 'Unsuccessful' WHERE id_invoice = ? AND id_user = ?");
                 $upd->execute([$orderId, (string) $user['id']]);
-                if (method_exists(\Faoxima\Core\Database\SelectCache::class, 'clearSelectCache')) {
-                    \Faoxima\Core\Database\SelectCache::clearSelectCache('invoice');
+                if (method_exists(\SenXify\Core\Database\SelectCache::class, 'clearSelectCache')) {
+                    \SenXify\Core\Database\SelectCache::clearSelectCache('invoice');
                 }
             } catch (Throwable $e) {
                 error_log('[test_account_policy] invoice fail mark: ' . $e->getMessage());
@@ -1015,8 +1015,8 @@ final class TestAccountPolicy
             $result['error'] = $stockEmpty ? 'stock_empty' : 'create_failed';
             return $result;
         }
-        if (!empty($output['renamed_from']) && method_exists(\Faoxima\Services\Panels\PanelMessages::class, 'rx_adopt_created_username')) {
-            \Faoxima\Services\Panels\PanelMessages::rx_adopt_created_username($output, (string) $usernameAc, $orderId);
+        if (!empty($output['renamed_from']) && method_exists(\SenXify\Services\Panels\PanelMessages::class, 'rx_adopt_created_username')) {
+            \SenXify\Services\Panels\PanelMessages::rx_adopt_created_username($output, (string) $usernameAc, $orderId);
             self::rx_test_reservation_update($reservation, 'created', $orderId, (string) $output['username']);
         } else {
             self::rx_test_reservation_update($reservation, 'created');

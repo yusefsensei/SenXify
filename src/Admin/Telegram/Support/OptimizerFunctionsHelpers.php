@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Telegram\Support;
+namespace SenXify\Admin\Telegram\Support;
 
 use Throwable;
 
@@ -14,7 +14,7 @@ final class OptimizerFunctionsHelpers
             if (!is_dir($candidate)) {
                 @mkdir($candidate, 0775, true);
             }
-            $dir = (is_dir($candidate) && is_writable($candidate)) ? $candidate . DIRECTORY_SEPARATOR : sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'faoxima_';
+            $dir = (is_dir($candidate) && is_writable($candidate)) ? $candidate . DIRECTORY_SEPARATOR : sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'senxify_';
         }
         $files = [
             'lock' => 'optimizer_cleanup.lock',
@@ -78,7 +78,7 @@ final class OptimizerFunctionsHelpers
     public static function rx_optimizer_redis_on()
     {
         try {
-            return method_exists(\Faoxima\Core\Cache\RedisCache::class, 'rx_redis_is_active') && \Faoxima\Core\Cache\RedisCache::rx_redis_is_active();
+            return method_exists(\SenXify\Core\Cache\RedisCache::class, 'rx_redis_is_active') && \SenXify\Core\Cache\RedisCache::rx_redis_is_active();
         } catch (Throwable $e) {
             return false;
         }
@@ -88,7 +88,7 @@ final class OptimizerFunctionsHelpers
     {
         $best = self::rx_optimizer_file_read('progress');
         if (self::rx_optimizer_redis_on()) {
-            $raw = \Faoxima\Core\Cache\RedisCache::rx_redis_get(RX_OPT_PROGRESS_KEY);
+            $raw = \SenXify\Core\Cache\RedisCache::rx_redis_get(RX_OPT_PROGRESS_KEY);
             $fromRedis = is_string($raw) ? json_decode($raw, true) : null;
             if (is_array($fromRedis) && (!is_array($best) || (int) ($fromRedis['updated_at'] ?? 0) >= (int) ($best['updated_at'] ?? 0))) {
                 $best = $fromRedis;
@@ -107,7 +107,7 @@ final class OptimizerFunctionsHelpers
         $final = in_array($progress['status'] ?? '', ['completed', 'cancelled', 'failed', 'stale'], true);
         if (self::rx_optimizer_redis_on()) {
             try {
-                \Faoxima\Core\Cache\RedisCache::rx_redis_set(RX_OPT_PROGRESS_KEY, json_encode($progress, JSON_UNESCAPED_UNICODE), $final ? RX_OPT_FINAL_TTL : RX_OPT_ACTIVE_TTL);
+                \SenXify\Core\Cache\RedisCache::rx_redis_set(RX_OPT_PROGRESS_KEY, json_encode($progress, JSON_UNESCAPED_UNICODE), $final ? RX_OPT_FINAL_TTL : RX_OPT_ACTIVE_TTL);
             } catch (Throwable $e) {
             }
         }
@@ -123,7 +123,7 @@ final class OptimizerFunctionsHelpers
         }
         $cancel = null;
         if (self::rx_optimizer_redis_on()) {
-            $raw = \Faoxima\Core\Cache\RedisCache::rx_redis_get(RX_OPT_CANCEL_PREFIX . $runId);
+            $raw = \SenXify\Core\Cache\RedisCache::rx_redis_get(RX_OPT_CANCEL_PREFIX . $runId);
             $cancel = is_string($raw) ? json_decode($raw, true) : null;
         }
         if (!is_array($cancel)) {
@@ -153,7 +153,7 @@ final class OptimizerFunctionsHelpers
         ];
         if (self::rx_optimizer_redis_on()) {
             try {
-                if (\Faoxima\Core\Cache\RedisCache::rx_redis_set_nx(RX_OPT_CANCEL_PREFIX . $runId, json_encode($cancel), RX_OPT_ACTIVE_TTL * 1000) === false) {
+                if (\SenXify\Core\Cache\RedisCache::rx_redis_set_nx(RX_OPT_CANCEL_PREFIX . $runId, json_encode($cancel), RX_OPT_ACTIVE_TTL * 1000) === false) {
                     $winner = self::rx_optimizer_cancel_get($runId);
                     if ($winner !== null) {
                         return $winner;
@@ -169,7 +169,7 @@ final class OptimizerFunctionsHelpers
     {
         if ((string) $runId !== '' && self::rx_optimizer_redis_on()) {
             try {
-                \Faoxima\Core\Cache\RedisCache::rx_redis_del(RX_OPT_CANCEL_PREFIX . $runId);
+                \SenXify\Core\Cache\RedisCache::rx_redis_del(RX_OPT_CANCEL_PREFIX . $runId);
             } catch (Throwable $e) {
             }
         }
@@ -200,7 +200,7 @@ final class OptimizerFunctionsHelpers
             return $progress;
         }
         try {
-            if (self::rx_optimizer_redis_on() && \Faoxima\Core\Cache\RedisCache::rx_redis_get(RX_OPT_LOCK_KEY) !== null) {
+            if (self::rx_optimizer_redis_on() && \SenXify\Core\Cache\RedisCache::rx_redis_get(RX_OPT_LOCK_KEY) !== null) {
                 return $progress;
             }
             $current = self::rx_optimizer_progress_read();

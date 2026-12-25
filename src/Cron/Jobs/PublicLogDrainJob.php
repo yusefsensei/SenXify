@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Cron\Jobs;
+namespace SenXify\Cron\Jobs;
 
 use PDO;
 use Throwable;
@@ -12,17 +12,17 @@ final class PublicLogDrainJob
         global $pdo;
 
 require_once (dirname(__DIR__, 3) . '/cronbot') . '/_init.php';
-        \Faoxima\Cron\Runtime\CronRuntime::rx_cron_boot('public_log_drain', 120);
+        \SenXify\Cron\Runtime\CronRuntime::rx_cron_boot('public_log_drain', 120);
 
         ini_set('error_log', 'error_log');
-        if (!\Faoxima\Cron\Runtime\CronRuntime::rx_cron_require_or_skip('public_log_drain', [
+        if (!\SenXify\Cron\Runtime\CronRuntime::rx_cron_require_or_skip('public_log_drain', [
             (dirname(__DIR__, 3) . '/cronbot') . '/../config.php',
             (dirname(__DIR__, 3) . '/cronbot') . '/../botapi.php',
             (dirname(__DIR__, 3) . '/cronbot') . '/../function.php',
         ])) {
             return;
         }
-        if (!\Faoxima\Cron\Runtime\CronRuntime::rx_cron_db_ready('public_log_drain')) {
+        if (!\SenXify\Cron\Runtime\CronRuntime::rx_cron_db_ready('public_log_drain')) {
             return;
         }
 
@@ -32,7 +32,7 @@ require_once (dirname(__DIR__, 3) . '/cronbot') . '/_init.php';
 
         $first = true;
         foreach ($rows as $row) {
-            if (method_exists(\Faoxima\Cron\Runtime\CronRuntime::class, 'rx_cron_time_up') && \Faoxima\Cron\Runtime\CronRuntime::rx_cron_time_up()) break;
+            if (method_exists(\SenXify\Cron\Runtime\CronRuntime::class, 'rx_cron_time_up') && \SenXify\Cron\Runtime\CronRuntime::rx_cron_time_up()) break;
 
             if (!$first) {
                 usleep(1100000);
@@ -66,8 +66,8 @@ require_once (dirname(__DIR__, 3) . '/cronbot') . '/_init.php';
         } catch (Throwable $e) {
             error_log('[public_log_drain] cleanup failed: ' . $e->getMessage());
         }
-        if (method_exists(\Faoxima\Cron\Runtime\TaskState::class, 'rx_cron_task_complete')) {
-            \Faoxima\Cron\Runtime\TaskState::rx_cron_task_complete('public_log_drain_finished');
+        if (method_exists(\SenXify\Cron\Runtime\TaskState::class, 'rx_cron_task_complete')) {
+            \SenXify\Cron\Runtime\TaskState::rx_cron_task_complete('public_log_drain_finished');
         }
     }
 }

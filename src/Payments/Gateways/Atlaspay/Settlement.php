@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Payments\Gateways\Atlaspay;
+namespace SenXify\Payments\Gateways\Atlaspay;
 
 use PDO;
 use Throwable;
@@ -36,7 +36,7 @@ final class Settlement
         if ((string) ($report['payment_Status'] ?? '') === 'cancelled') {
             return ['ok' => false, 'reason' => 'cancelled'];
         }
-        if (!method_exists(\Faoxima\Payments\Settlement\ConfirmationFunctions::class, 'payment_confirm_paid')) {
+        if (!method_exists(\SenXify\Payments\Settlement\ConfirmationFunctions::class, 'payment_confirm_paid')) {
             require_once dirname(__DIR__, 4) . '/src/bootstrap.php';
         }
         $previousStatus = (string) ($report['payment_Status'] ?? '');
@@ -53,14 +53,14 @@ final class Settlement
         if (in_array($previousStatus, ['expire', 'reject'], true)) {
             $lines[] = '⏰ تأیید دیرهنگام پس از ' . ($previousStatus === 'reject' ? 'رد اولیه' : 'پایان مهلت محلی');
         }
-        $threadRow = \Faoxima\Core\Database\Db::select("topicid", "idreport", "report", "paymentreport", "select");
-        $result = \Faoxima\Payments\Settlement\Confirmation::confirmPaid($runtimePdo, $runtimeSetting, $orderId, 'chashbackatlaspay', [
+        $threadRow = \SenXify\Core\Database\Db::select("topicid", "idreport", "report", "paymentreport", "select");
+        $result = \SenXify\Payments\Settlement\Confirmation::confirmPaid($runtimePdo, $runtimeSetting, $orderId, 'chashbackatlaspay', [
             'method' => 'atlaspay',
             'thread_id' => is_array($threadRow) ? ($threadRow['idreport'] ?? null) : null,
             'extra_lines' => $lines,
         ]);
         if (!empty($result['ok'])) {
-            \Faoxima\Payments\Gateways\Atlaspay\PaymentOrders::updateColumns($runtimePdo, $orderId, ['atlaspay_remote_status' => $status, 'atlaspay_local_state' => 'completed'], false);
+            \SenXify\Payments\Gateways\Atlaspay\PaymentOrders::updateColumns($runtimePdo, $orderId, ['atlaspay_remote_status' => $status, 'atlaspay_local_state' => 'completed'], false);
         }
         return $result;
         }
@@ -103,7 +103,7 @@ final class Settlement
         if ($actual !== null) {
             $columns['atlaspay_actual_received'] = $actual;
         }
-        \Faoxima\Payments\Gateways\Atlaspay\PaymentOrders::updateColumns($runtimePdo, $orderId, $columns, false);
+        \SenXify\Payments\Gateways\Atlaspay\PaymentOrders::updateColumns($runtimePdo, $orderId, $columns, false);
 
         $localStatus = (string) ($report['payment_Status'] ?? '');
         $openStatuses = ['Unpaid', 'pending', 'waiting'];
@@ -114,9 +114,9 @@ final class Settlement
             }
             $manual = !empty($check['requiresManualDelivery']) || ($actual !== null && $storedTotal > 0 && $actual < $storedTotal);
             if ($manual) {
-                \Faoxima\Payments\Gateways\Atlaspay\PaymentOrders::updateColumns($runtimePdo, $orderId, ['atlaspay_manual_delivery' => 1], false);
-                if (\Faoxima\Payments\Gateways\Atlaspay\PaymentOrders::claimLocalState($runtimePdo, $orderId, 'manual_review', ['Unpaid', 'pending', 'waiting', 'expire', 'reject'])) {
-                    \Faoxima\Payments\Gateways\Atlaspay\BotRuntime::atlaspayCustomNotifyManualDelivery($report, $actual);
+                \SenXify\Payments\Gateways\Atlaspay\PaymentOrders::updateColumns($runtimePdo, $orderId, ['atlaspay_manual_delivery' => 1], false);
+                if (\SenXify\Payments\Gateways\Atlaspay\PaymentOrders::claimLocalState($runtimePdo, $orderId, 'manual_review', ['Unpaid', 'pending', 'waiting', 'expire', 'reject'])) {
+                    \SenXify\Payments\Gateways\Atlaspay\BotRuntime::atlaspayCustomNotifyManualDelivery($report, $actual);
                 }
                 return ['state' => 'manual', 'status' => $remote];
             }
@@ -136,37 +136,37 @@ final class Settlement
                 }
             }
             $extra = $reason !== '' ? ['dec_not_confirmed' => $reason] : [];
-            if (\Faoxima\Payments\Gateways\Atlaspay\PaymentOrders::transition($runtimePdo, $orderId, $openStatuses, 'reject', 'rejected', $extra)) {
-                \Faoxima\Payments\Gateways\Atlaspay\BotRuntime::atlaspayCustomNotifyUser($report, 'rejected');
+            if (\SenXify\Payments\Gateways\Atlaspay\PaymentOrders::transition($runtimePdo, $orderId, $openStatuses, 'reject', 'rejected', $extra)) {
+                \SenXify\Payments\Gateways\Atlaspay\BotRuntime::atlaspayCustomNotifyUser($report, 'rejected');
             }
             return ['state' => 'terminal', 'status' => $remote];
         }
 
         if ($remote === 'expired') {
-            if (\Faoxima\Payments\Gateways\Atlaspay\PaymentOrders::transition($runtimePdo, $orderId, $openStatuses, 'expire', 'expired')) {
-                \Faoxima\Payments\Gateways\Atlaspay\BotRuntime::atlaspayCustomNotifyUser($report, 'expired');
+            if (\SenXify\Payments\Gateways\Atlaspay\PaymentOrders::transition($runtimePdo, $orderId, $openStatuses, 'expire', 'expired')) {
+                \SenXify\Payments\Gateways\Atlaspay\BotRuntime::atlaspayCustomNotifyUser($report, 'expired');
             }
             return ['state' => 'terminal', 'status' => $remote];
         }
 
         if ($remote === 'cancelled') {
-            \Faoxima\Payments\Gateways\Atlaspay\PaymentOrders::transition($runtimePdo, $orderId, array_merge($openStatuses, ['expire', 'reject']), 'cancelled', 'closed');
+            \SenXify\Payments\Gateways\Atlaspay\PaymentOrders::transition($runtimePdo, $orderId, array_merge($openStatuses, ['expire', 'reject']), 'cancelled', 'closed');
             return ['state' => 'terminal', 'status' => $remote];
         }
 
         if (in_array($remote, ['admin_review', 'underpaid_review', 'underpaid_awaiting_remainder'], true)) {
             if (in_array($localStatus, ['expire', 'reject'], true)) {
-                \Faoxima\Payments\Gateways\Atlaspay\PaymentOrders::transition($runtimePdo, $orderId, ['expire', 'reject'], 'Unpaid', $remote);
+                \SenXify\Payments\Gateways\Atlaspay\PaymentOrders::transition($runtimePdo, $orderId, ['expire', 'reject'], 'Unpaid', $remote);
             } else {
-                \Faoxima\Payments\Gateways\Atlaspay\PaymentOrders::claimLocalState($runtimePdo, $orderId, $remote, $openStatuses);
+                \SenXify\Payments\Gateways\Atlaspay\PaymentOrders::claimLocalState($runtimePdo, $orderId, $remote, $openStatuses);
             }
             return ['state' => 'open', 'status' => $remote];
         }
 
         $deadlineAt = (int) ($report['atlaspay_deadline_at'] ?? 0);
         if ($deadlineAt > 0 && time() > $deadlineAt + ATLASPAY_CUSTOM_DEADLINE_GRACE_SECONDS && in_array($localStatus, $openStatuses, true)) {
-            if (\Faoxima\Payments\Gateways\Atlaspay\PaymentOrders::transition($runtimePdo, $orderId, $openStatuses, 'expire', 'unpaid_timeout')) {
-                \Faoxima\Payments\Gateways\Atlaspay\BotRuntime::atlaspayCustomNotifyUser($report, 'expired');
+            if (\SenXify\Payments\Gateways\Atlaspay\PaymentOrders::transition($runtimePdo, $orderId, $openStatuses, 'expire', 'unpaid_timeout')) {
+                \SenXify\Payments\Gateways\Atlaspay\BotRuntime::atlaspayCustomNotifyUser($report, 'expired');
             }
             return ['state' => 'terminal', 'status' => $remote];
         }
@@ -179,49 +179,49 @@ final class Settlement
         if ($remoteId === '') {
             return ['state' => 'error'];
         }
-        $check = $verify ? \Faoxima\Payments\Gateways\Atlaspay\Client::verifyOrder($remoteId) : \Faoxima\Payments\Gateways\Atlaspay\Client::checkOrder($remoteId);
+        $check = $verify ? \SenXify\Payments\Gateways\Atlaspay\Client::verifyOrder($remoteId) : \SenXify\Payments\Gateways\Atlaspay\Client::checkOrder($remoteId);
         return self::processCheck($runtimePdo, $runtimeSetting, $report, $check, $fulfill);
         }
 
     public static function pollThrottled($runtimePdo, $runtimeSetting, $orderId, $userId)
     {
-        $report = \Faoxima\Payments\Gateways\Atlaspay\PaymentOrders::fetchReport($runtimePdo, $orderId);
+        $report = \SenXify\Payments\Gateways\Atlaspay\PaymentOrders::fetchReport($runtimePdo, $orderId);
         if ($report === null || (string) $report['id_user'] !== (string) $userId) {
             return null;
         }
         $pollable = self::localStatusIsOpen($report) || self::isLateReconcilable($report);
         if ($pollable && time() - (int) ($report['atlaspay_last_checked_at'] ?? 0) >= ATLASPAY_CUSTOM_POLL_THROTTLE_SECONDS) {
-            \Faoxima\Payments\Gateways\Atlaspay\PaymentOrders::updateColumns($runtimePdo, $orderId, ['atlaspay_last_checked_at' => time()], false);
+            \SenXify\Payments\Gateways\Atlaspay\PaymentOrders::updateColumns($runtimePdo, $orderId, ['atlaspay_last_checked_at' => time()], false);
             self::pollOrder($runtimePdo, $runtimeSetting, $report, true, true);
-            $report = \Faoxima\Payments\Gateways\Atlaspay\PaymentOrders::fetchReport($runtimePdo, $orderId) ?? $report;
+            $report = \SenXify\Payments\Gateways\Atlaspay\PaymentOrders::fetchReport($runtimePdo, $orderId) ?? $report;
         }
         return $report;
         }
 
     public static function cancel($runtimePdo, $runtimeSetting, $orderId, $userId, $telegram = false)
     {
-        $report = \Faoxima\Payments\Gateways\Atlaspay\PaymentOrders::fetchReport($runtimePdo, $orderId);
+        $report = \SenXify\Payments\Gateways\Atlaspay\PaymentOrders::fetchReport($runtimePdo, $orderId);
         if ($report === null || (string) $report['id_user'] !== (string) $userId) {
             return ['ok' => false, 'message' => 'فاکتور پیدا نشد.'];
         }
-        $state = \Faoxima\Payments\Gateways\Atlaspay\PaymentOrders::buildState($report);
+        $state = \SenXify\Payments\Gateways\Atlaspay\PaymentOrders::buildState($report);
         if (!$state['can_cancel']) {
-            return ['ok' => false, 'message' => \Faoxima\Payments\Gateways\Atlaspay\BotRuntime::atlaspayCustomCancelBlockedMessage($state, $telegram)];
+            return ['ok' => false, 'message' => \SenXify\Payments\Gateways\Atlaspay\BotRuntime::atlaspayCustomCancelBlockedMessage($state, $telegram)];
         }
         $remoteId = trim((string) ($report['atlaspay_order_id'] ?? ''));
         $poll = self::pollOrder($runtimePdo, $runtimeSetting, $report, true, false);
         if (in_array($poll['state'], ['error', 'rate_limited'], true)) {
             return ['ok' => false, 'message' => 'در حال حاضر امکان بررسی وضعیت پرداخت در اطلس‌پی وجود ندارد؛ کمی بعد دوباره تلاش کنید.'];
         }
-        $report = \Faoxima\Payments\Gateways\Atlaspay\PaymentOrders::fetchReport($runtimePdo, $orderId);
+        $report = \SenXify\Payments\Gateways\Atlaspay\PaymentOrders::fetchReport($runtimePdo, $orderId);
         if ($report === null) {
             return ['ok' => false, 'message' => 'فاکتور پیدا نشد.'];
         }
-        $state = \Faoxima\Payments\Gateways\Atlaspay\PaymentOrders::buildState($report);
+        $state = \SenXify\Payments\Gateways\Atlaspay\PaymentOrders::buildState($report);
         if (!$state['can_cancel']) {
-            return ['ok' => false, 'message' => \Faoxima\Payments\Gateways\Atlaspay\BotRuntime::atlaspayCustomCancelBlockedMessage($state, $telegram)];
+            return ['ok' => false, 'message' => \SenXify\Payments\Gateways\Atlaspay\BotRuntime::atlaspayCustomCancelBlockedMessage($state, $telegram)];
         }
-        $response = \Faoxima\Payments\Gateways\Atlaspay\Client::cancelOrder($remoteId);
+        $response = \SenXify\Payments\Gateways\Atlaspay\Client::cancelOrder($remoteId);
         $accepted = is_array($response)
             && !empty($response['success'])
             && strtolower((string) ($response['status'] ?? 'cancelled')) === 'cancelled'
@@ -230,13 +230,13 @@ final class Settlement
             $message = is_array($response) && isset($response['message']) && is_scalar($response['message']) && trim((string) $response['message']) !== ''
                 ? trim((string) $response['message'])
                 : 'اطلس‌پی اجازه لغو این سفارش را نداد.';
-            $fresh = \Faoxima\Payments\Gateways\Atlaspay\PaymentOrders::fetchReport($runtimePdo, $orderId);
+            $fresh = \SenXify\Payments\Gateways\Atlaspay\PaymentOrders::fetchReport($runtimePdo, $orderId);
             if ($fresh !== null) {
                 self::pollOrder($runtimePdo, $runtimeSetting, $fresh, true, false);
             }
             return ['ok' => false, 'message' => $message];
         }
-        $changed = \Faoxima\Payments\Gateways\Atlaspay\PaymentOrders::updateColumns($runtimePdo, $orderId, [
+        $changed = \SenXify\Payments\Gateways\Atlaspay\PaymentOrders::updateColumns($runtimePdo, $orderId, [
             'payment_Status' => 'cancelled',
             'atlaspay_remote_status' => 'cancelled',
             'atlaspay_local_state' => 'closed',
@@ -246,12 +246,12 @@ final class Settlement
 
     public static function purgeProtected($runtimePdo, $orderId)
     {
-        $report = \Faoxima\Payments\Gateways\Atlaspay\PaymentOrders::fetchReport($runtimePdo, $orderId);
+        $report = \SenXify\Payments\Gateways\Atlaspay\PaymentOrders::fetchReport($runtimePdo, $orderId);
         if ($report === null) {
             return false;
         }
-        $state = \Faoxima\Payments\Gateways\Atlaspay\PaymentOrders::buildState($report);
-        return in_array($state['phase'], array_merge(\Faoxima\Payments\Gateways\Atlaspay\PaymentOrders::openPhases(), ['confirming', 'manual_review']), true);
+        $state = \SenXify\Payments\Gateways\Atlaspay\PaymentOrders::buildState($report);
+        return in_array($state['phase'], array_merge(\SenXify\Payments\Gateways\Atlaspay\PaymentOrders::openPhases(), ['confirming', 'manual_review']), true);
         }
 
     public static function purgeCards($runtimePdo)

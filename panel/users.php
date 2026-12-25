@@ -13,7 +13,7 @@ if (!@include_once __DIR__ . '/lib/ad_boot.php') { http_response_code(503); head
 require_once __DIR__ . '/lib/search_filter.php';
 require_once __DIR__ . '/lib/csrf.php';
 
-if (\Faoxima\Admin\Web\Pages\UsersRequest::handle(
+if (\SenXify\Admin\Web\Pages\UsersRequest::handle(
         listusers: $listusers,
         pdo: $pdo ?? null,
         pg: $pg,
@@ -55,7 +55,7 @@ unset($adminWebPage);
             <div class="page-head">
                 <div>
                     <div class="page-head__title">
-                        <?php echo \Faoxima\Admin\Web\Support\Icons::icon('users', 'svg-icon svg-lg'); ?>
+                        <?php echo \SenXify\Admin\Web\Support\Icons::icon('users', 'svg-icon svg-lg'); ?>
                         لیست کاربران
                     </div>
                     <div class="page-head__sub">مدیریت و مشاهده اطلاعات کاربران ربات</div>
@@ -69,7 +69,7 @@ unset($adminWebPage);
                             <span class="stat-card__label">کل کاربران</span>
 
                         </div>
-                        <span class="stat-card__icon icon-blue"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('users', 'svg-icon'); ?></span>
+                        <span class="stat-card__icon icon-blue"><?php echo \SenXify\Admin\Web\Support\Icons::icon('users', 'svg-icon'); ?></span>
                     </div>
                 <div class="user-stat-metric"><span class="stat-card__value" data-count="<?php echo (int)$u_total; ?>"><?php echo number_format($u_total); ?></span></div>
                 </a>
@@ -79,7 +79,7 @@ unset($adminWebPage);
                             <span class="stat-card__label">فعال</span>
 
                         </div>
-                        <span class="stat-card__icon icon-green"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('users', 'svg-icon'); ?></span>
+                        <span class="stat-card__icon icon-green"><?php echo \SenXify\Admin\Web\Support\Icons::icon('users', 'svg-icon'); ?></span>
                     </div>
                 <div class="user-stat-metric"><span class="stat-card__value" data-count="<?php echo (int)$u_active; ?>"><?php echo number_format($u_active); ?></span></div>
                 </a>
@@ -89,7 +89,7 @@ unset($adminWebPage);
                             <span class="stat-card__label">مسدود</span>
 
                         </div>
-                        <span class="stat-card__icon icon-rose"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('users', 'svg-icon'); ?></span>
+                        <span class="stat-card__icon icon-rose"><?php echo \SenXify\Admin\Web\Support\Icons::icon('users', 'svg-icon'); ?></span>
                     </div>
                 <div class="user-stat-metric"><span class="stat-card__value" data-count="<?php echo (int)$u_block; ?>"><?php echo number_format($u_block); ?></span></div>
                 </a>
@@ -105,7 +105,7 @@ unset($adminWebPage);
                 </a>
             </div>
 
-            <?php echo \Faoxima\Admin\Web\Support\SearchFilter::fx_search_ui('users.php', $userQ, ['ufilter' => $userFilter !== '' ? $userFilter : null], 'جستجو در شناسه، نام کاربری، شماره تلفن یا نام سفارشی…'); ?>
+            <?php echo \SenXify\Admin\Web\Support\SearchFilter::fx_search_ui('users.php', $userQ, ['ufilter' => $userFilter !== '' ? $userFilter : null], 'جستجو در شناسه، نام کاربری، شماره تلفن یا نام سفارشی…'); ?>
 
             <div class="card users-results">
                 <div class="users-results__head"><div><h2>فهرست کاربران</h2><p>اطلاعات حساب، موجودی و وضعیت دسترسی کاربران</p></div><span class="users-result-count"><?php echo strtr(number_format((int)$pg['total']), ['0'=>'۰','1'=>'۱','2'=>'۲','3'=>'۳','4'=>'۴','5'=>'۵','6'=>'۶','7'=>'۷','8'=>'۸','9'=>'۹']); ?> کاربر در نتایج</span></div>
@@ -153,14 +153,14 @@ unset($adminWebPage);
                                 <td data-label="وضعیت" data-summary="1" data-filter-value="<?php echo $statusText; ?>"><span class="badge <?php echo $statusClass; ?>"><?php echo $statusText; ?></span></td>
                                 <td data-label="عملیات" class="cell-actions">
                                     <a href="user.php?id=<?php echo $list['id']; ?>" class="btn-action" title="مدیریت" aria-label="مدیریت">
-                                        <?php echo \Faoxima\Admin\Web\Support\Icons::icon('pen-to-square', 'svg-icon'); ?>
+                                        <?php echo \SenXify\Admin\Web\Support\Icons::icon('pen-to-square', 'svg-icon'); ?>
                                     </a>
                                 </td>
                             </tr>
                         <?php endforeach; ?>
                         </tbody>
                     </table>
-                    <?php echo \Faoxima\Admin\Web\Support\Pagination::fx_pager_html($pg['page'], $pg['pages'], $pg['total'], count($listusers), 'users.php', ['q' => $userQ !== '' ? $userQ : null, 'ufilter' => $userFilter !== '' ? $userFilter : null]); ?>
+                    <?php echo \SenXify\Admin\Web\Support\Pagination::fx_pager_html($pg['page'], $pg['pages'], $pg['total'], count($listusers), 'users.php', ['q' => $userQ !== '' ? $userQ : null, 'ufilter' => $userFilter !== '' ? $userFilter : null]); ?>
                 </div>
             </div>
 

@@ -2,7 +2,7 @@ function tg() {
     return (typeof window !== 'undefined' && window.Telegram && window.Telegram.WebApp) || null;
 }
 
-const INIT_DATA_KEY = 'faoxima.initData';
+const INIT_DATA_KEY = 'senxify.initData';
 
 function readPersistedInitData() {
     try {
@@ -79,7 +79,7 @@ export function getInitData() {
     return readPersistedInitData();
 }
 
-const INIT_DATA_UNSAFE_KEY = 'faoxima.initDataUnsafe';
+const INIT_DATA_UNSAFE_KEY = 'senxify.initDataUnsafe';
 
 function readPersistedInitDataUnsafe() {
     try {

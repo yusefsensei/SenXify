@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Services\Panels;
+namespace SenXify\Services\Panels;
 
 use PDO;
 use ManagePanel;
@@ -82,8 +82,8 @@ final class PanelCapability
     public static function rx_cap_clean_text($text, $limit = 160)
     {
         $text = (string) $text;
-        if (method_exists(\Faoxima\Services\Panels\Drivers\PasarGuard::class, 'pasarguardSanitizeText')) {
-            return \Faoxima\Services\Panels\Drivers\PasarGuard::pasarguardSanitizeText($text, $limit);
+        if (method_exists(\SenXify\Services\Panels\Drivers\PasarGuard::class, 'pasarguardSanitizeText')) {
+            return \SenXify\Services\Panels\Drivers\PasarGuard::pasarguardSanitizeText($text, $limit);
         }
         $text = trim((string) preg_replace('/\s+/u', ' ', strip_tags($text)));
         return function_exists('mb_substr') ? mb_substr($text, 0, $limit, 'UTF-8') : substr($text, 0, $limit);
@@ -148,7 +148,7 @@ final class PanelCapability
 
     public static function rx_cap_sample_usernames($panelName, $limit = 3)
     {
-        $pdo = \Faoxima\Core\Database\Db::runtimeReady() ? \Faoxima\Core\Database\Db::getDatabaseConnection() : ($GLOBALS['pdo'] ?? null);
+        $pdo = \SenXify\Core\Database\Db::runtimeReady() ? \SenXify\Core\Database\Db::getDatabaseConnection() : ($GLOBALS['pdo'] ?? null);
         if (!$pdo instanceof PDO) {
             return [];
         }
@@ -379,14 +379,14 @@ final class PanelCapability
     {
         $report = self::rx_cap_new_report($panel);
         $handlers = [
-            'pasarguard' => [\Faoxima\Services\Panels\Drivers\PasarGuard::class, 'pasarguardCapabilityReport'],
-            'marzban' => [\Faoxima\Services\Panels\Drivers\Marzban::class, 'marzbanCapabilityReport'],
-            'rebecca' => [\Faoxima\Services\Panels\Drivers\Rebecca::class, 'rebeccaCapabilityReport'],
-            'jovadpanel' => [\Faoxima\Services\Panels\Drivers\JovadPanel::class, 'jovadpanelCapabilityReport'],
-            'guard' => [\Faoxima\Services\Panels\Drivers\Guard::class, 'guardCapabilityReport'],
-            'remnawave' => [\Faoxima\Services\Panels\Drivers\Remnawave::class, 'remnawave_capability_report'],
-            'x-ui_single' => [\Faoxima\Services\Panels\Drivers\XuiSingle::class, 'xui_capability_report'],
-            'WGDashboard' => [\Faoxima\Services\Panels\Drivers\WgDashboard::class, 'wgCapabilityReport'],
+            'pasarguard' => [\SenXify\Services\Panels\Drivers\PasarGuard::class, 'pasarguardCapabilityReport'],
+            'marzban' => [\SenXify\Services\Panels\Drivers\Marzban::class, 'marzbanCapabilityReport'],
+            'rebecca' => [\SenXify\Services\Panels\Drivers\Rebecca::class, 'rebeccaCapabilityReport'],
+            'jovadpanel' => [\SenXify\Services\Panels\Drivers\JovadPanel::class, 'jovadpanelCapabilityReport'],
+            'guard' => [\SenXify\Services\Panels\Drivers\Guard::class, 'guardCapabilityReport'],
+            'remnawave' => [\SenXify\Services\Panels\Drivers\Remnawave::class, 'remnawave_capability_report'],
+            'x-ui_single' => [\SenXify\Services\Panels\Drivers\XuiSingle::class, 'xui_capability_report'],
+            'WGDashboard' => [\SenXify\Services\Panels\Drivers\WgDashboard::class, 'wgCapabilityReport'],
             'Manualsale' => [self::class, 'rx_cap_manualsale_report'],
         ];
         $type = (string) ($panel['type'] ?? '');

@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Telegram\Routing;
+namespace SenXify\Admin\Telegram\Routing;
 
 /**
  * Handler stage. Inherited by value: $ManagePanel, $adminExecution, $adminrulecheck, $callback_query_id, $datain, $from_id, $liveInvoice, $message_id, $pdo, $rxOptOrphanedBatch, $rxOptScanCount, $rxOptScanStmt, $rxOptTicketCount, $rxOptTicketStmt, $scanResult.
@@ -28,7 +28,7 @@ final class OptimizerAndCronReports
         $rxOptTicketStmt,
         $scanResult
     ) {
-        if (!isset($adminExecution) || !$adminExecution instanceof \Faoxima\Admin\Security\TelegramAccess) {
+        if (!isset($adminExecution) || !$adminExecution instanceof \SenXify\Admin\Security\TelegramAccess) {
             return;
         }
 
@@ -50,7 +50,7 @@ final class OptimizerAndCronReports
         }
         $adminRouteMatched = true;
 
-        return \Faoxima\Admin\Telegram\Handlers\OptimizerAndCronReports::handle(
+        return \SenXify\Admin\Telegram\Handlers\OptimizerAndCronReports::handle(
             ManagePanel: $ManagePanel ?? null,
             adminAction: $adminAction ?? null,
             adminExecution: $adminExecution ?? null,

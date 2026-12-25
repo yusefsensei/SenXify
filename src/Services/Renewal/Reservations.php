@@ -1,48 +1,48 @@
 <?php
 
-namespace Faoxima\Services\Renewal;
+namespace SenXify\Services\Renewal;
 
 final class Reservations
 {
     public static function rxReservationActivationText(array $conditions, $triggerAt = null): string
     {
-        $conditions = \Faoxima\Services\Renewal\ReservationCriteria::reservationNormalizeConditions($conditions);
-        $date = is_numeric($triggerAt) && (int) $triggerAt > 0 ? \Faoxima\Services\Renewal\RenewalText::rxRenewalFormatExpire((int) $triggerAt) : \Faoxima\Services\Renewal\RenewalText::rxRenewalText('reservation_date_unset');
+        $conditions = \SenXify\Services\Renewal\ReservationCriteria::reservationNormalizeConditions($conditions);
+        $date = is_numeric($triggerAt) && (int) $triggerAt > 0 ? \SenXify\Services\Renewal\RenewalText::rxRenewalFormatExpire((int) $triggerAt) : \SenXify\Services\Renewal\RenewalText::rxRenewalText('reservation_date_unset');
         if (count($conditions) === 1) {
             $phrase = $conditions[0] === 'date'
-                ? \Faoxima\Services\Renewal\RenewalText::rxRenewalText('activation_phrase_date', ['date' => $date])
-                : \Faoxima\Services\Renewal\RenewalText::rxRenewalText('activation_single_' . $conditions[0]);
-            return \Faoxima\Services\Renewal\RenewalText::rxRenewalText('activation_single', ['phrase' => $phrase]);
+                ? \SenXify\Services\Renewal\RenewalText::rxRenewalText('activation_phrase_date', ['date' => $date])
+                : \SenXify\Services\Renewal\RenewalText::rxRenewalText('activation_single_' . $conditions[0]);
+            return \SenXify\Services\Renewal\RenewalText::rxRenewalText('activation_single', ['phrase' => $phrase]);
         }
         $parts = [];
         if (in_array('traffic', $conditions, true) && in_array('expire', $conditions, true)) {
-            $parts[] = \Faoxima\Services\Renewal\RenewalText::rxRenewalText('activation_phrase_traffic_expire');
+            $parts[] = \SenXify\Services\Renewal\RenewalText::rxRenewalText('activation_phrase_traffic_expire');
         } else {
             foreach (['traffic', 'expire'] as $key) {
                 if (in_array($key, $conditions, true)) {
-                    $parts[] = \Faoxima\Services\Renewal\RenewalText::rxRenewalText('activation_phrase_' . $key);
+                    $parts[] = \SenXify\Services\Renewal\RenewalText::rxRenewalText('activation_phrase_' . $key);
                 }
             }
         }
         if (in_array('date', $conditions, true)) {
-            $parts[] = \Faoxima\Services\Renewal\RenewalText::rxRenewalText('activation_phrase_date', ['date' => $date]);
+            $parts[] = \SenXify\Services\Renewal\RenewalText::rxRenewalText('activation_phrase_date', ['date' => $date]);
         }
-        return \Faoxima\Services\Renewal\RenewalText::rxRenewalText('activation_multi', ['phrase' => implode(\Faoxima\Services\Renewal\RenewalText::rxRenewalText('activation_joiner'), $parts)]);
+        return \SenXify\Services\Renewal\RenewalText::rxRenewalText('activation_multi', ['phrase' => implode(\SenXify\Services\Renewal\RenewalText::rxRenewalText('activation_joiner'), $parts)]);
     }
 
     public static function rxReservationConfirmationText(array $conditions, $triggerAt = null): string
     {
-        return \Faoxima\Services\Renewal\RenewalText::rxRenewalText('reservation_confirmed') . "\n" . self::rxReservationActivationText($conditions, $triggerAt);
+        return \SenXify\Services\Renewal\RenewalText::rxRenewalText('reservation_confirmed') . "\n" . self::rxReservationActivationText($conditions, $triggerAt);
     }
 
     public static function rxReservationTriggerLabel(string $trigger, $triggerAt = null, $conditions = null): string
     {
-        $list = \Faoxima\Services\Renewal\ReservationCriteria::reservationNormalizeConditions($conditions ?? '');
+        $list = \SenXify\Services\Renewal\ReservationCriteria::reservationNormalizeConditions($conditions ?? '');
         if ($list === []) {
-            $list = \Faoxima\Services\Renewal\ReservationCriteria::reservationConditionsFromTrigger($trigger);
+            $list = \SenXify\Services\Renewal\ReservationCriteria::reservationConditionsFromTrigger($trigger);
         }
         if ($list === []) {
-            return \Faoxima\Services\Renewal\RenewalText::rxRenewalText('trigger_immediate');
+            return \SenXify\Services\Renewal\RenewalText::rxRenewalText('trigger_immediate');
         }
         return self::rxReservationActivationText($list, $triggerAt);
     }
@@ -50,7 +50,7 @@ final class Reservations
     public static function rxReservationStatusLabel(string $status): string
     {
         $known = ['pending', 'processing', 'retry', 'reconciling', 'applied', 'failed', 'cancelled'];
-        return \Faoxima\Services\Renewal\RenewalText::rxRenewalText('status_' . (in_array($status, $known, true) ? $status : 'pending'));
+        return \SenXify\Services\Renewal\RenewalText::rxRenewalText('status_' . (in_array($status, $known, true) ? $status : 'pending'));
     }
 
     public static function rxReservationAdminPolicies(): array
@@ -63,17 +63,17 @@ final class Reservations
         if (!is_array($panel) || ($panel['type'] ?? '') === 'Manualsale') {
             return false;
         }
-        if (method_exists(\Faoxima\Services\Fulfillment\StockPresentation::class, 'nmPanelNationalEnabled') && \Faoxima\Services\Fulfillment\Inventory::nmPanelNationalEnabled($panel)) {
+        if (method_exists(\SenXify\Services\Fulfillment\StockPresentation::class, 'nmPanelNationalEnabled') && \SenXify\Services\Fulfillment\Inventory::nmPanelNationalEnabled($panel)) {
             return false;
         }
-        $mode = \Faoxima\Services\Renewal\Plans::renewalMode($panel['Methodextend'] ?? '');
+        $mode = \SenXify\Services\Renewal\Plans::renewalMode($panel['Methodextend'] ?? '');
         return is_array($mode) && !empty($mode['queued']);
     }
 
     public static function rxReservationAdminState(array $settings): array
     {
         $mask = 0;
-        foreach (\Faoxima\Services\Renewal\ReservationCriteria::reservationConditions() as $index => $key) {
+        foreach (\SenXify\Services\Renewal\ReservationCriteria::reservationConditions() as $index => $key) {
             if (in_array($key, $settings['conditions'], true)) {
                 $mask |= (1 << $index);
             }
@@ -85,7 +85,7 @@ final class Reservations
     public static function rxReservationAdminSettingsFromState(array $state): array
     {
         $conditions = [];
-        foreach (\Faoxima\Services\Renewal\ReservationCriteria::reservationConditions() as $index => $key) {
+        foreach (\SenXify\Services\Renewal\ReservationCriteria::reservationConditions() as $index => $key) {
             if (((int) $state['mask'] >> $index) & 1) {
                 $conditions[] = $key;
             }
@@ -131,14 +131,14 @@ final class Reservations
     public static function rxReservationAdminValidate(array $state, int $now): ?string
     {
         if (((int) $state['mask'] & 7) === 0) {
-            return \Faoxima\Services\Renewal\RenewalText::rxRenewalText('admin_conditions_empty');
+            return \SenXify\Services\Renewal\RenewalText::rxRenewalText('admin_conditions_empty');
         }
         if ((((int) $state['mask'] >> 2) & 1) === 1) {
             if ((int) $state['at'] <= 0) {
-                return \Faoxima\Services\Renewal\RenewalText::rxRenewalText('admin_date_required');
+                return \SenXify\Services\Renewal\RenewalText::rxRenewalText('admin_date_required');
             }
             if ((int) $state['at'] <= $now) {
-                return \Faoxima\Services\Renewal\RenewalText::rxRenewalText('admin_date_past');
+                return \SenXify\Services\Renewal\RenewalText::rxRenewalText('admin_date_past');
             }
         }
         return null;
@@ -148,7 +148,7 @@ final class Reservations
     {
         if ($action === 'p' && $arg !== null && $arg < count(self::rxReservationAdminPolicies())) {
             $state['p'] = $arg;
-        } elseif ($action === 'c' && $arg !== null && $arg < count(\Faoxima\Services\Renewal\ReservationCriteria::reservationConditions())) {
+        } elseif ($action === 'c' && $arg !== null && $arg < count(\SenXify\Services\Renewal\ReservationCriteria::reservationConditions())) {
             $state['mask'] = ((int) $state['mask'] ^ (1 << $arg)) & 7;
         }
         return $state;
@@ -159,47 +159,47 @@ final class Reservations
         $code = (string) $panel['code_panel'];
         $policies = self::rxReservationAdminPolicies();
         $settings = self::rxReservationAdminSettingsFromState($state);
-        $lines = [\Faoxima\Services\Renewal\RenewalText::rxRenewalText('admin_title', ['panel' => htmlspecialchars((string) $panel['name_panel'], ENT_QUOTES, 'UTF-8')]), ''];
+        $lines = [\SenXify\Services\Renewal\RenewalText::rxRenewalText('admin_title', ['panel' => htmlspecialchars((string) $panel['name_panel'], ENT_QUOTES, 'UTF-8')]), ''];
         if ($notice !== '') {
             $lines[] = $notice;
             $lines[] = '';
         }
-        $lines[] = \Faoxima\Services\Renewal\RenewalText::rxRenewalText('admin_hint');
+        $lines[] = \SenXify\Services\Renewal\RenewalText::rxRenewalText('admin_hint');
         $lines[] = '';
         foreach ($policies as $index => $key) {
-            $lines[] = ($index + 1) . '. ' . \Faoxima\Services\Renewal\RenewalText::rxRenewalPolicyLabel($key);
+            $lines[] = ($index + 1) . '. ' . \SenXify\Services\Renewal\RenewalText::rxRenewalPolicyLabel($key);
         }
         $lines[] = '';
         if ($settings['conditions'] !== [] && (!in_array('date', $settings['conditions'], true) || (int) $state['at'] > 0)) {
-            $lines[] = \Faoxima\Services\Renewal\RenewalText::rxRenewalText('admin_summary', ['text' => self::rxReservationActivationText($settings['conditions'], $state['at'])]);
+            $lines[] = \SenXify\Services\Renewal\RenewalText::rxRenewalText('admin_summary', ['text' => self::rxReservationActivationText($settings['conditions'], $state['at'])]);
         }
-        $lines[] = \Faoxima\Services\Renewal\RenewalText::rxRenewalText('admin_timezone_note', ['tz' => date_default_timezone_get()]);
-        if (!\Faoxima\Services\Renewal\Plans::renewalPendingSupported((string) ($panel['type'] ?? ''))) {
-            $lines[] = \Faoxima\Services\Renewal\RenewalText::rxRenewalText('admin_pending_unsupported');
+        $lines[] = \SenXify\Services\Renewal\RenewalText::rxRenewalText('admin_timezone_note', ['tz' => date_default_timezone_get()]);
+        if (!\SenXify\Services\Renewal\Plans::renewalPendingSupported((string) ($panel['type'] ?? ''))) {
+            $lines[] = \SenXify\Services\Renewal\RenewalText::rxRenewalText('admin_pending_unsupported');
         }
-        $rows = [[['text' => \Faoxima\Services\Renewal\RenewalText::rxRenewalText('admin_section_policy'), 'callback_data' => self::rxReservationAdminCallback($code, $state, 'x')]]];
+        $rows = [[['text' => \SenXify\Services\Renewal\RenewalText::rxRenewalText('admin_section_policy'), 'callback_data' => self::rxReservationAdminCallback($code, $state, 'x')]]];
         foreach ($policies as $index => $key) {
-            $rows[] = [['text' => ((int) $state['p'] === $index ? \Faoxima\Services\Renewal\RenewalText::rxRenewalText('mark_on') . ' ' : '') . \Faoxima\Services\Renewal\RenewalText::rxRenewalPolicyLabel($key, false, true), 'callback_data' => self::rxReservationAdminCallback($code, $state, 'p' . $index)]];
+            $rows[] = [['text' => ((int) $state['p'] === $index ? \SenXify\Services\Renewal\RenewalText::rxRenewalText('mark_on') . ' ' : '') . \SenXify\Services\Renewal\RenewalText::rxRenewalPolicyLabel($key, false, true), 'callback_data' => self::rxReservationAdminCallback($code, $state, 'p' . $index)]];
         }
         if (empty($state['selected'])) {
-            $rows[] = [['text' => \Faoxima\Services\Renewal\RenewalText::rxRenewalText('admin_btn_back'), 'callback_data' => self::rxReservationAdminCallback($code, $state, 'b')]];
+            $rows[] = [['text' => \SenXify\Services\Renewal\RenewalText::rxRenewalText('admin_btn_back'), 'callback_data' => self::rxReservationAdminCallback($code, $state, 'b')]];
             return ['text' => implode("\n", $lines), 'keyboard' => json_encode(['inline_keyboard' => $rows], JSON_UNESCAPED_UNICODE)];
         }
-        $rows[] = [['text' => \Faoxima\Services\Renewal\RenewalText::rxRenewalText('admin_section_conditions'), 'callback_data' => self::rxReservationAdminCallback($code, $state, 'x')]];
-        foreach (\Faoxima\Services\Renewal\ReservationCriteria::reservationConditions() as $index => $key) {
+        $rows[] = [['text' => \SenXify\Services\Renewal\RenewalText::rxRenewalText('admin_section_conditions'), 'callback_data' => self::rxReservationAdminCallback($code, $state, 'x')]];
+        foreach (\SenXify\Services\Renewal\ReservationCriteria::reservationConditions() as $index => $key) {
             $enabled = ((int) $state['mask'] >> $index) & 1;
-            $label = \Faoxima\Services\Renewal\RenewalText::rxRenewalText('cond_' . $key);
+            $label = \SenXify\Services\Renewal\RenewalText::rxRenewalText('cond_' . $key);
             if ($key === 'date' && $enabled && (int) $state['at'] > 0) {
-                $label = \Faoxima\Services\Renewal\RenewalText::rxRenewalText('cond_date_at', ['date' => \Faoxima\Services\Renewal\RenewalText::rxRenewalFormatExpire((int) $state['at'])]);
+                $label = \SenXify\Services\Renewal\RenewalText::rxRenewalText('cond_date_at', ['date' => \SenXify\Services\Renewal\RenewalText::rxRenewalFormatExpire((int) $state['at'])]);
             }
-            $rows[] = [['text' => \Faoxima\Services\Renewal\RenewalText::rxRenewalText($enabled ? 'mark_on' : 'mark_off') . ' ' . $label, 'callback_data' => self::rxReservationAdminCallback($code, $state, 'c' . $index)]];
+            $rows[] = [['text' => \SenXify\Services\Renewal\RenewalText::rxRenewalText($enabled ? 'mark_on' : 'mark_off') . ' ' . $label, 'callback_data' => self::rxReservationAdminCallback($code, $state, 'c' . $index)]];
         }
         if ((((int) $state['mask'] >> 2) & 1) === 1) {
-            $rows[] = [['text' => \Faoxima\Services\Renewal\RenewalText::rxRenewalText('admin_btn_date'), 'callback_data' => self::rxReservationAdminCallback($code, $state, 'e')]];
+            $rows[] = [['text' => \SenXify\Services\Renewal\RenewalText::rxRenewalText('admin_btn_date'), 'callback_data' => self::rxReservationAdminCallback($code, $state, 'e')]];
         }
         $rows[] = [
-            ['text' => \Faoxima\Services\Renewal\RenewalText::rxRenewalText('admin_btn_save'), 'callback_data' => self::rxReservationAdminCallback($code, $state, 's')],
-            ['text' => \Faoxima\Services\Renewal\RenewalText::rxRenewalText('admin_btn_back'), 'callback_data' => self::rxReservationAdminCallback($code, $state, 'b')],
+            ['text' => \SenXify\Services\Renewal\RenewalText::rxRenewalText('admin_btn_save'), 'callback_data' => self::rxReservationAdminCallback($code, $state, 's')],
+            ['text' => \SenXify\Services\Renewal\RenewalText::rxRenewalText('admin_btn_back'), 'callback_data' => self::rxReservationAdminCallback($code, $state, 'b')],
         ];
         return ['text' => implode("\n", $lines), 'keyboard' => json_encode(['inline_keyboard' => $rows], JSON_UNESCAPED_UNICODE)];
     }

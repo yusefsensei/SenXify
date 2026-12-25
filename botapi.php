@@ -152,7 +152,7 @@ function telegram($method, $datas = [], $token = null)
     unset($datas['_rx_no_network_retry']);
 
     if (strtolower((string) $method) === 'setwebhook') {
-        $datas['secret_token'] = FaoximaWebhookAuth::secret((string) $token, $token === $APIKEY);
+        $datas['secret_token'] = SenXifyWebhookAuth::secret((string) $token, $token === $APIKEY);
     }
 
     if (isset($datas['message_thread_id']) && intval($datas['message_thread_id']) <= 0) {
@@ -216,8 +216,8 @@ function telegram($method, $datas = [], $token = null)
             }
         }
         $rxEmptyMsg = '[empty-message] skipped ' . $method . ' to chat ' . ($datas['chat_id'] ?? '?') . ' — empty text from ' . $rxEmptyCaller;
-        if (method_exists(\Faoxima\Services\Panels\PanelHttp::class, 'faoxima_dedup_error_log')) {
-            \Faoxima\Services\Panels\PanelHttp::faoxima_dedup_error_log('rx_empty_text_' . $rxSendMethod . '_' . $rxEmptyCaller, $rxEmptyMsg, 21600);
+        if (method_exists(\SenXify\Services\Panels\PanelHttp::class, 'senxify_dedup_error_log')) {
+            \SenXify\Services\Panels\PanelHttp::senxify_dedup_error_log('rx_empty_text_' . $rxSendMethod . '_' . $rxEmptyCaller, $rxEmptyMsg, 21600);
         } else {
             @error_log($rxEmptyMsg);
         }
@@ -226,8 +226,8 @@ function telegram($method, $datas = [], $token = null)
 
     if (in_array($rxSendMethod, ['editmessagetext', 'editmessagereplymarkup', 'editmessagecaption', 'deletemessage'], true)
         && isset($datas['chat_id'], $datas['message_id']) && !isset($datas['inline_message_id'])
-        && method_exists(\Faoxima\Telegram\Rich\Dispatcher::class, 'rx_richUi_resolveTarget')) {
-        $rxResolvedTarget = \Faoxima\Telegram\Rich\Dispatcher::rx_richUi_resolveTarget($datas['chat_id'], (int) $datas['message_id']);
+        && method_exists(\SenXify\Telegram\Rich\Dispatcher::class, 'rx_richUi_resolveTarget')) {
+        $rxResolvedTarget = \SenXify\Telegram\Rich\Dispatcher::rx_richUi_resolveTarget($datas['chat_id'], (int) $datas['message_id']);
         if ($rxResolvedTarget['deleted'] || ($rxSendMethod === 'deletemessage' && $rxResolvedTarget['redirected'])) {
             return $rxSendMethod === 'deletemessage'
                 ? ['ok' => true, 'result' => true, '_rx_already_deleted' => true]
@@ -238,8 +238,8 @@ function telegram($method, $datas = [], $token = null)
         }
     }
 
-    if (!$rxEmojiFallbackAttempt && method_exists(\Faoxima\Telegram\Rich\Dispatcher::class, 'rx_richUi_dispatch')) {
-        $rxRichResult =\Faoxima\Telegram\Rich\Dispatcher::rx_richUi_dispatch($method, $datas, $token);
+    if (!$rxEmojiFallbackAttempt && method_exists(\SenXify\Telegram\Rich\Dispatcher::class, 'rx_richUi_dispatch')) {
+        $rxRichResult =\SenXify\Telegram\Rich\Dispatcher::rx_richUi_dispatch($method, $datas, $token);
         if ($rxRichResult !== null) {
             return $rxRichResult;
         }
@@ -288,8 +288,8 @@ function telegram($method, $datas = [], $token = null)
         curl_setopt($ch, CURLOPT_TCP_KEEPALIVE, 1);
         curl_setopt($ch, CURLOPT_TCP_KEEPIDLE, 60);
         curl_setopt($ch, CURLOPT_TCP_KEEPINTVL, 30);
-        if (function_exists('faoxima_apply_curl_proxy')) {
-            faoxima_apply_curl_proxy($ch, 'telegram');
+        if (function_exists('senxify_apply_curl_proxy')) {
+            senxify_apply_curl_proxy($ch, 'telegram');
         }
         if (!empty($preparedPayload['headers'])) {
             curl_setopt($ch, CURLOPT_HTTPHEADER, $preparedPayload['headers']);
@@ -312,8 +312,8 @@ function telegram($method, $datas = [], $token = null)
         if ($rxCallbackHandle !== false) {
             $rxCallbackResult = json_decode((string) ($rxTransportResults[1]['raw'] ?? ''), true);
             $rxCallbackContext->answered = is_array($rxCallbackResult) && !empty($rxCallbackResult['ok']);
-            if ($rxCallbackContext->answered && method_exists(\Faoxima\Telegram\Presentation\Sections::class, 'rx_ui_after_send')) {
-                \Faoxima\Telegram\Presentation\Sections::rx_ui_after_send('answerCallbackQuery', ['callback_query_id' => $rxCallbackContext->id, 'cache_time' => 1], $rxCallbackResult);
+            if ($rxCallbackContext->answered && method_exists(\SenXify\Telegram\Presentation\Sections::class, 'rx_ui_after_send')) {
+                \SenXify\Telegram\Presentation\Sections::rx_ui_after_send('answerCallbackQuery', ['callback_query_id' => $rxCallbackContext->id, 'cache_time' => 1], $rxCallbackResult);
             }
             curl_close($rxCallbackHandle);
         }
@@ -340,7 +340,7 @@ function telegram($method, $datas = [], $token = null)
 
     if ($rawResponse === false) {
         $logError = $curlError !== '' ? $curlError : 'Unknown cURL error';
-        $logError = method_exists(\Faoxima\Telegram\Rich\Dispatcher::class, 'rx_richUi_redactLogText') ? \Faoxima\Telegram\Rich\Dispatcher::rx_richUi_redactLogText($logError) : 'Telegram transport failed';
+        $logError = method_exists(\SenXify\Telegram\Rich\Dispatcher::class, 'rx_richUi_redactLogText') ? \SenXify\Telegram\Rich\Dispatcher::rx_richUi_redactLogText($logError) : 'Telegram transport failed';
         $redactedUrl = preg_replace('#(/bot)[^/]+(/)#', '$1***$2', $url);
         error_log(sprintf('Telegram request failed (errno: %d, url: %s, attempts: %d): %s',
             $curlErrorNumber, $redactedUrl, $attemptedTimes, $logError));
@@ -361,8 +361,8 @@ function telegram($method, $datas = [], $token = null)
             return $rxRetryResult;
         }
     }
-    if (method_exists(\Faoxima\Telegram\Presentation\Sections::class, 'rx_ui_after_send')) {
-        \Faoxima\Telegram\Presentation\Sections::rx_ui_after_send($method, $datas, $rxParsedResponse);
+    if (method_exists(\SenXify\Telegram\Presentation\Sections::class, 'rx_ui_after_send')) {
+        \SenXify\Telegram\Presentation\Sections::rx_ui_after_send($method, $datas, $rxParsedResponse);
     }
     return $rxParsedResponse;
 }
@@ -411,10 +411,10 @@ function rx_parse_telegram_response($rawResponse, $httpCode)
             $rxSafeError = [
                 'ok' => false,
                 'error_code' => $decodedResponse['error_code'] ?? 0,
-                'description' => method_exists(\Faoxima\Telegram\Rich\Dispatcher::class, 'rx_richUi_redactLogText') ? \Faoxima\Telegram\Rich\Dispatcher::rx_richUi_redactLogText($rxDesc) : 'Telegram rejected the request',
+                'description' => method_exists(\SenXify\Telegram\Rich\Dispatcher::class, 'rx_richUi_redactLogText') ? \SenXify\Telegram\Rich\Dispatcher::rx_richUi_redactLogText($rxDesc) : 'Telegram rejected the request',
             ];
-            if (method_exists(\Faoxima\Services\Panels\PanelHttp::class, 'faoxima_dedup_error_log')) {
-                \Faoxima\Services\Panels\PanelHttp::faoxima_dedup_error_log($rxTgKey, json_encode($rxSafeError), 21600);
+            if (method_exists(\SenXify\Services\Panels\PanelHttp::class, 'senxify_dedup_error_log')) {
+                \SenXify\Services\Panels\PanelHttp::senxify_dedup_error_log($rxTgKey, json_encode($rxSafeError), 21600);
             } else {
                 error_log(json_encode($rxSafeError));
             }
@@ -452,8 +452,8 @@ function rx_telegram_dispatch_concurrent(array $requests)
         curl_setopt($ch, CURLOPT_TCP_KEEPALIVE, 1);
         curl_setopt($ch, CURLOPT_TCP_KEEPIDLE, 60);
         curl_setopt($ch, CURLOPT_TCP_KEEPINTVL, 30);
-        if (function_exists('faoxima_apply_curl_proxy')) {
-            faoxima_apply_curl_proxy($ch, 'telegram');
+        if (function_exists('senxify_apply_curl_proxy')) {
+            senxify_apply_curl_proxy($ch, 'telegram');
         }
         if (!empty($preparedPayload['headers'])) {
             curl_setopt($ch, CURLOPT_HTTPHEADER, $preparedPayload['headers']);
@@ -790,33 +790,33 @@ if (!function_exists('rx_callbackMapStore')) {
         return $written;
     }
 }
-if (!method_exists(\Faoxima\Admin\Keyboard\ProviderMenuRenderingHelpers::class, 'rx_adminPanelCallbackMapFile')) {
+if (!method_exists(\SenXify\Admin\Keyboard\ProviderMenuRenderingHelpers::class, 'rx_adminPanelCallbackMapFile')) {
     function rx_adminPanelCallbackMapFile(): string {
         $base = defined('REFACTORED_LEGACY_ROOT') ? REFACTORED_LEGACY_ROOT : __DIR__;
         return rtrim($base, '/') . '/rx_admin_panel_callback_map.json';
     }
 }
-if (!method_exists(\Faoxima\Admin\Keyboard\ProviderMenuRenderingHelpers::class, 'rx_makeAdminPanelCallback')) {
+if (!method_exists(\SenXify\Admin\Keyboard\ProviderMenuRenderingHelpers::class, 'rx_makeAdminPanelCallback')) {
     function rx_makeAdminPanelCallback(string $text): string {
         $short = 'apn:' . $text;
         if (strlen($short) <= 64) return $short;
         $code = 'apnh:' . substr(hash('sha256', $text), 0, 32);
-        return rx_callbackMapStore(\Faoxima\Admin\Keyboard\ProviderMenuRenderingHelpers::rx_adminPanelCallbackMapFile(), $code, $text) ? $code : 'admin_back';
+        return rx_callbackMapStore(\SenXify\Admin\Keyboard\ProviderMenuRenderingHelpers::rx_adminPanelCallbackMapFile(), $code, $text) ? $code : 'admin_back';
     }
 }
-if (!method_exists(\Faoxima\Admin\Keyboard\ProviderMenuRenderingHelpers::class, 'rx_resolveAdminPanelCallback')) {
+if (!method_exists(\SenXify\Admin\Keyboard\ProviderMenuRenderingHelpers::class, 'rx_resolveAdminPanelCallback')) {
     function rx_resolveAdminPanelCallback(string $callbackData): ?string {
         if (strpos($callbackData, 'apn:') === 0) {
             return substr($callbackData, 4);
         }
         if (strpos($callbackData, 'apnh:') === 0) {
-            $map = rx_callbackMapRead(\Faoxima\Admin\Keyboard\ProviderMenuRenderingHelpers::rx_adminPanelCallbackMapFile());
+            $map = rx_callbackMapRead(\SenXify\Admin\Keyboard\ProviderMenuRenderingHelpers::rx_adminPanelCallbackMapFile());
             return (is_array($map) && isset($map[$callbackData])) ? (string)$map[$callbackData] : null;
         }
         return null;
     }
 }
-if (!method_exists(\Faoxima\Admin\Keyboard\ProviderMenuRenderingHelpers::class, 'rx_keyboardIsAdminInterface')) {
+if (!method_exists(\SenXify\Admin\Keyboard\ProviderMenuRenderingHelpers::class, 'rx_keyboardIsAdminInterface')) {
     function rx_keyboardIsAdminInterface($keyboard): bool {
         $kb = is_array($keyboard) ? $keyboard : (is_string($keyboard) ? json_decode($keyboard, true) : null);
         if (!is_array($kb)) return false;
@@ -864,7 +864,7 @@ if (!method_exists(\Faoxima\Admin\Keyboard\ProviderMenuRenderingHelpers::class, 
         return false;
     }
 }
-if (!method_exists(\Faoxima\Admin\Keyboard\ProviderMenuRenderingHelpers::class, 'rx_finalizeInlineAdminKb')) {
+if (!method_exists(\SenXify\Admin\Keyboard\ProviderMenuRenderingHelpers::class, 'rx_finalizeInlineAdminKb')) {
     function rx_finalizeInlineAdminKb(string $json, bool $rxMarkPlain = true): string {
         $kb = json_decode($json, true);
         if (!is_array($kb)) return $json;
@@ -880,8 +880,8 @@ if (!method_exists(\Faoxima\Admin\Keyboard\ProviderMenuRenderingHelpers::class, 
 
 
         $rxAdminKb = $rxMarkPlain;
-        if (!$rxAdminKb && method_exists(\Faoxima\Admin\Keyboard\ProviderMenuRenderingHelpers::class, 'rx_keyboardIsAdminInterface')) {
-            $rxAdminKb = \Faoxima\Admin\Keyboard\ProviderMenuRenderingHelpers::rx_keyboardIsAdminInterface($kb);
+        if (!$rxAdminKb && method_exists(\SenXify\Admin\Keyboard\ProviderMenuRenderingHelpers::class, 'rx_keyboardIsAdminInterface')) {
+            $rxAdminKb = \SenXify\Admin\Keyboard\ProviderMenuRenderingHelpers::rx_keyboardIsAdminInterface($kb);
         }
         $rxGlassMode = isset($GLOBALS['setting']['inlinebtnmain']) && $GLOBALS['setting']['inlinebtnmain'] === 'oninline';
         if (!$rxGlassMode && !$rxAdminKb && isset($kb['keyboard'])) {
@@ -921,7 +921,7 @@ if (!method_exists(\Faoxima\Admin\Keyboard\ProviderMenuRenderingHelpers::class, 
                 if (!isset($btn['callback_data']) && !isset($btn['url'])
                     && !isset($btn['login_url']) && !isset($btn['switch_inline_query'])
                     && !isset($btn['switch_inline_query_current_chat']) && !isset($btn['web_app'])) {
-                    $btn['callback_data'] = \Faoxima\Admin\Keyboard\ProviderMenuRenderingHelpers::rx_makeAdminPanelCallback((string)$btn['text']);
+                    $btn['callback_data'] = \SenXify\Admin\Keyboard\ProviderMenuRenderingHelpers::rx_makeAdminPanelCallback((string)$btn['text']);
                 }
                 if ($rxMarkPlain) { $btn['_rxap'] = 1; } else { $btn['_rxkeep'] = 1; }
                 $newRow[] = $btn;
@@ -1069,17 +1069,17 @@ if (!function_exists('rx_flushPendingReplyKeyboardCleanup')) {
     function rx_flushPendingReplyKeyboardCleanup($chatId): void {
         $chatId = trim((string) $chatId);
         if ($chatId === '' || !ctype_digit($chatId)) return;
-        if (!\Faoxima\Core\Database\Db::runtimeReady() || !\Faoxima\Core\Database\Db::runtimeReady()) return;
+        if (!\SenXify\Core\Database\Db::runtimeReady() || !\SenXify\Core\Database\Db::runtimeReady()) return;
 
         try {
-            $pendingId = \Faoxima\Core\Database\Db::select('user', 'reply_kb_cleanup_msg_id', 'id', $chatId, 'select', ['cache' => false]);
+            $pendingId = \SenXify\Core\Database\Db::select('user', 'reply_kb_cleanup_msg_id', 'id', $chatId, 'select', ['cache' => false]);
             $pendingId = is_scalar($pendingId) ? (int) $pendingId : 0;
             if ($pendingId <= 0) return;
 
             if (function_exists('deletemessage')) {
                 deletemessage($chatId, $pendingId);
             }
-            \Faoxima\Core\Database\Db::update('user', 'reply_kb_cleanup_msg_id', '0', 'id', $chatId);
+            \SenXify\Core\Database\Db::update('user', 'reply_kb_cleanup_msg_id', '0', 'id', $chatId);
         } catch (Throwable $e) {
             error_log('[rx_flushPendingReplyKeyboardCleanup] ' . $e->getMessage());
         }
@@ -1090,18 +1090,18 @@ if (!function_exists('removeReplyKeyboardOnStartIfNeeded')) {
     function removeReplyKeyboardOnStartIfNeeded($chatId, bool $rxForceAdminEntry = false): void {
         $chatId = trim((string) $chatId);
         if ($chatId === '' || !ctype_digit($chatId)) return;
-        if (!\Faoxima\Core\Database\Db::runtimeReady() || !\Faoxima\Core\Database\Db::runtimeReady()) return;
+        if (!\SenXify\Core\Database\Db::runtimeReady() || !\SenXify\Core\Database\Db::runtimeReady()) return;
 
         try {
             rx_flushPendingReplyKeyboardCleanup($chatId);
 
-            $rxRichCleanup = rx_richUserButtonsOn() && method_exists(\Faoxima\Telegram\Presentation\Sections::class, 'rx_richActiveForSend') && \Faoxima\Telegram\Presentation\Sections::rx_richActiveForSend($chatId, null, 'main_menu');
+            $rxRichCleanup = rx_richUserButtonsOn() && method_exists(\SenXify\Telegram\Presentation\Sections::class, 'rx_richActiveForSend') && \SenXify\Telegram\Presentation\Sections::rx_richActiveForSend($chatId, null, 'main_menu');
 
             if (!rx_glassModeOn() && !$rxRichCleanup && !$rxForceAdminEntry) {
-                $flag = \Faoxima\Core\Database\Db::select('user', 'reply_kb_cleared', 'id', $chatId, 'select', ['cache' => false]);
+                $flag = \SenXify\Core\Database\Db::select('user', 'reply_kb_cleared', 'id', $chatId, 'select', ['cache' => false]);
                 $flag = is_scalar($flag) ? (string) $flag : '0';
                 if ($flag === '1') {
-                    \Faoxima\Core\Database\Db::update('user', 'reply_kb_cleared', '0', 'id', $chatId);
+                    \SenXify\Core\Database\Db::update('user', 'reply_kb_cleared', '0', 'id', $chatId);
                 }
                 return;
             }
@@ -1110,7 +1110,7 @@ if (!function_exists('removeReplyKeyboardOnStartIfNeeded')) {
                 return;
             }
 
-            $flag = \Faoxima\Core\Database\Db::select('user', 'reply_kb_cleared', 'id', $chatId, 'select', ['cache' => false]);
+            $flag = \SenXify\Core\Database\Db::select('user', 'reply_kb_cleared', 'id', $chatId, 'select', ['cache' => false]);
             $flag = is_scalar($flag) ? (string) $flag : '0';
             if ($flag === '1' && !$rxForceAdminEntry) {
                 return;
@@ -1135,7 +1135,7 @@ if (!function_exists('removeReplyKeyboardOnStartIfNeeded')) {
                 return;
             }
 
-            \Faoxima\Core\Database\Db::update('user', 'reply_kb_cleared', '1', 'id', $chatId);
+            \SenXify\Core\Database\Db::update('user', 'reply_kb_cleared', '1', 'id', $chatId);
 
             usleep(500000);
 
@@ -1145,7 +1145,7 @@ if (!function_exists('removeReplyKeyboardOnStartIfNeeded')) {
                 $rxRkrDeleteOk = is_array($rxRkrDeleteResult) && !empty($rxRkrDeleteResult['ok']);
             }
 
-            \Faoxima\Core\Database\Db::update('user', 'reply_kb_cleanup_msg_id', $rxRkrDeleteOk ? '0' : (string) $rxRkrMessageId, 'id', $chatId);
+            \SenXify\Core\Database\Db::update('user', 'reply_kb_cleanup_msg_id', $rxRkrDeleteOk ? '0' : (string) $rxRkrMessageId, 'id', $chatId);
         } catch (Throwable $e) {
             error_log('[removeReplyKeyboardOnStartIfNeeded] ' . $e->getMessage());
         }
@@ -1628,10 +1628,10 @@ function processKeyboardStyles($keyboard, $rxPlainAdmin = false, $rxChatId = nul
 
 
     $rxGlassOn = isset($GLOBALS['setting']['inlinebtnmain']) && $GLOBALS['setting']['inlinebtnmain'] === 'oninline';
-    if (!$rxGlassOn && method_exists(\Faoxima\Admin\Keyboard\ProviderMenuRenderingHelpers::class, 'rx_keyboardIsAdminInterface') && \Faoxima\Admin\Keyboard\ProviderMenuRenderingHelpers::rx_keyboardIsAdminInterface($kb)) {
+    if (!$rxGlassOn && method_exists(\SenXify\Admin\Keyboard\ProviderMenuRenderingHelpers::class, 'rx_keyboardIsAdminInterface') && \SenXify\Admin\Keyboard\ProviderMenuRenderingHelpers::rx_keyboardIsAdminInterface($kb)) {
         $rxGlassOn = true;
     }
-    if (!$rxGlassOn && $rxChatId !== null && method_exists(\Faoxima\Telegram\Presentation\Sections::class, 'rx_richActiveForSend') && \Faoxima\Telegram\Presentation\Sections::rx_richActiveForSend($rxChatId, $kb)) {
+    if (!$rxGlassOn && $rxChatId !== null && method_exists(\SenXify\Telegram\Presentation\Sections::class, 'rx_richActiveForSend') && \SenXify\Telegram\Presentation\Sections::rx_richActiveForSend($rxChatId, $kb)) {
         $rxGlassOn = true;
     }
 
@@ -1653,7 +1653,7 @@ function processKeyboardStyles($keyboard, $rxPlainAdmin = false, $rxChatId = nul
             }
         }
 
-        if (!$rxHasReplyFeature && method_exists(\Faoxima\Admin\Keyboard\ProviderMenuRenderingHelpers::class, 'rx_makeAdminPanelCallback')) {
+        if (!$rxHasReplyFeature && method_exists(\SenXify\Admin\Keyboard\ProviderMenuRenderingHelpers::class, 'rx_makeAdminPanelCallback')) {
             $rxInlineRows = [];
             foreach ($kb['keyboard'] as $rxR) {
                 if (!is_array($rxR)) continue;
@@ -1663,7 +1663,7 @@ function processKeyboardStyles($keyboard, $rxPlainAdmin = false, $rxChatId = nul
                     if (!isset($rxB['callback_data']) && !isset($rxB['url'])
                         && !isset($rxB['login_url']) && !isset($rxB['switch_inline_query'])
                         && !isset($rxB['switch_inline_query_current_chat']) && !isset($rxB['web_app'])) {
-                        $rxB['callback_data'] = \Faoxima\Admin\Keyboard\ProviderMenuRenderingHelpers::rx_makeAdminPanelCallback((string)$rxB['text']);
+                        $rxB['callback_data'] = \SenXify\Admin\Keyboard\ProviderMenuRenderingHelpers::rx_makeAdminPanelCallback((string)$rxB['text']);
                     }
                     $rxNewRow[] = $rxB;
                 }
@@ -1677,7 +1677,7 @@ function processKeyboardStyles($keyboard, $rxPlainAdmin = false, $rxChatId = nul
         }
     }
 
-    if (isset($kb['keyboard']) && is_array($kb['keyboard']) && method_exists(\Faoxima\Admin\Keyboard\ProviderMenuRenderingHelpers::class, 'rx_makeAdminPanelCallback')) {
+    if (isset($kb['keyboard']) && is_array($kb['keyboard']) && method_exists(\SenXify\Admin\Keyboard\ProviderMenuRenderingHelpers::class, 'rx_makeAdminPanelCallback')) {
         foreach ($kb['keyboard'] as &$rxReplyRow) {
             if (!is_array($rxReplyRow)) continue;
             foreach ($rxReplyRow as &$rxReplyBtn) {
@@ -1688,7 +1688,7 @@ function processKeyboardStyles($keyboard, $rxPlainAdmin = false, $rxChatId = nul
                     continue;
                 }
                 if (!isset($rxReplyBtn['callback_data'])) {
-                    $rxReplyBtn['callback_data'] = \Faoxima\Admin\Keyboard\ProviderMenuRenderingHelpers::rx_makeAdminPanelCallback((string)$rxReplyBtn['text']);
+                    $rxReplyBtn['callback_data'] = \SenXify\Admin\Keyboard\ProviderMenuRenderingHelpers::rx_makeAdminPanelCallback((string)$rxReplyBtn['text']);
                 }
             }
             unset($rxReplyBtn);
@@ -3121,8 +3121,8 @@ function prepareTelegramInputFile($input, $postFilename = null)
 
 function rxMediaResultState($response): string
 {
-    if (is_callable([\Faoxima\Services\Fulfillment\DeliveryState::class, 'deliveryResultState'])) {
-        return \Faoxima\Services\Fulfillment\DeliveryState::deliveryResultState($response);
+    if (is_callable([\SenXify\Services\Fulfillment\DeliveryState::class, 'deliveryResultState'])) {
+        return \SenXify\Services\Fulfillment\DeliveryState::deliveryResultState($response);
     }
     if (is_array($response) && ($response['ok'] ?? null) === true) {
         return 'confirmed';
@@ -3174,8 +3174,8 @@ function rxRemoveMessageKeyboard($chat_id, $message_id, $keyboard = null)
         'reply_markup' => $keyboard,
     ]);
     if (is_array($result) && empty($result['ok']) && (!empty($result['_rx_validation_failed']) || stripos((string) ($result['description'] ?? ''), 'Cannot preserve rich message blocks') !== false)
-        && method_exists(\Faoxima\Telegram\Rich\Dispatcher::class, 'rx_richUi_plainCall')) {
-        $result = \Faoxima\Telegram\Rich\Dispatcher::rx_richUi_plainCall('editMessageReplyMarkup', [
+        && method_exists(\SenXify\Telegram\Rich\Dispatcher::class, 'rx_richUi_plainCall')) {
+        $result = \SenXify\Telegram\Rich\Dispatcher::rx_richUi_plainCall('editMessageReplyMarkup', [
             'chat_id' => $chat_id,
             'message_id' => $message_id,
             'reply_markup' => $keyboard,
@@ -3192,8 +3192,8 @@ function rxBeginProgressMessage($chat_id, $message_id, string $text): array
     $targetIsRich = $message_id > 0 && is_array($callbackMessage)
         && (int) ($callbackMessage['message_id'] ?? 0) === $message_id
         && isset($callbackMessage['rich_message']);
-    if ($targetIsRich && method_exists(\Faoxima\Telegram\Rich\Dispatcher::class, 'rx_richUi_resolveTarget')) {
-        $resolved = \Faoxima\Telegram\Rich\Dispatcher::rx_richUi_resolveTarget($chat_id, $message_id);
+    if ($targetIsRich && method_exists(\SenXify\Telegram\Rich\Dispatcher::class, 'rx_richUi_resolveTarget')) {
+        $resolved = \SenXify\Telegram\Rich\Dispatcher::rx_richUi_resolveTarget($chat_id, $message_id);
         $targetIsRich = !$resolved['deleted'] && !$resolved['redirected'];
     }
     if (!$targetIsRich) {
@@ -3223,13 +3223,13 @@ function rxMediaCaptionRejected($result): bool
 function rxSendRequiredMediaText(array $destination, string $caption, $token = null, int $startChunk = 0, ?callable $checkpoint = null): array
 {
     try {
-        $plain = method_exists(\Faoxima\Telegram\Rich\Markup::class, 'rx_richUi_plainText')
-            ? \Faoxima\Telegram\Rich\Markup::rx_richUi_plainText($caption, 'HTML', true)
+        $plain = method_exists(\SenXify\Telegram\Rich\Markup::class, 'rx_richUi_plainText')
+            ? \SenXify\Telegram\Rich\Markup::rx_richUi_plainText($caption, 'HTML', true)
             : trim(html_entity_decode(strip_tags($caption), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'));
     } catch (Throwable $e) {
         return ['state' => 'failed', 'chunks_confirmed' => $startChunk, 'result' => null];
     }
-    $chunks = method_exists(\Faoxima\Telegram\Rich\Dispatcher::class, 'rx_richUi_plainChunks') ? \Faoxima\Telegram\Rich\Dispatcher::rx_richUi_plainChunks($plain) : [$plain];
+    $chunks = method_exists(\SenXify\Telegram\Rich\Dispatcher::class, 'rx_richUi_plainChunks') ? \SenXify\Telegram\Rich\Dispatcher::rx_richUi_plainChunks($plain) : [$plain];
     $payload = array_intersect_key($destination, array_flip(['chat_id', 'message_thread_id', 'disable_notification', 'protect_content']));
     $result = null;
     $state = 'failed';
@@ -3257,8 +3257,8 @@ function rxSendRequiredMediaText(array $destination, string $caption, $token = n
             unset($payload['_rx_already_transformed']);
         }
         try {
-            $result = method_exists(\Faoxima\Telegram\Rich\Dispatcher::class, 'rx_richUi_plainCall')
-                ? \Faoxima\Telegram\Rich\Dispatcher::rx_richUi_plainCall('sendmessage', $payload, $token)
+            $result = method_exists(\SenXify\Telegram\Rich\Dispatcher::class, 'rx_richUi_plainCall')
+                ? \SenXify\Telegram\Rich\Dispatcher::rx_richUi_plainCall('sendmessage', $payload, $token)
                 : telegram('sendmessage', $payload, $token);
             $state = rxMediaResultState($result);
         } catch (Throwable $e) {
@@ -3305,7 +3305,7 @@ function rxSendMediaWithCaption(string $method, array $payload, $token = null, ?
 {
     $caption = (string) ($payload['caption'] ?? '');
     $required = trim($caption) !== '';
-    $prepared = method_exists(\Faoxima\Services\Delivery\ServiceDelivery::class, 'rxPrepareSafeMediaCaption') ? \Faoxima\Services\Delivery\ServiceDelivery::rxPrepareSafeMediaCaption($caption) : $caption;
+    $prepared = method_exists(\SenXify\Services\Delivery\ServiceDelivery::class, 'rxPrepareSafeMediaCaption') ? \SenXify\Services\Delivery\ServiceDelivery::rxPrepareSafeMediaCaption($caption) : $caption;
     $captionValid = $prepared !== null;
     $richTextSplitAllowed = !array_key_exists('_rx_rich_split', $payload) || $payload['_rx_rich_split'] !== false;
     unset($payload['_rx_rich_split']);
@@ -3320,8 +3320,8 @@ function rxSendMediaWithCaption(string $method, array $payload, $token = null, ?
     }
     $sendMedia = static function (array $data) use ($method, $token) {
         try {
-            return method_exists(\Faoxima\Telegram\Rich\Dispatcher::class, 'rx_richUi_plainCall')
-                ? \Faoxima\Telegram\Rich\Dispatcher::rx_richUi_plainCall($method, $data, $token)
+            return method_exists(\SenXify\Telegram\Rich\Dispatcher::class, 'rx_richUi_plainCall')
+                ? \SenXify\Telegram\Rich\Dispatcher::rx_richUi_plainCall($method, $data, $token)
                 : telegram($method, $data, $token);
         } catch (Throwable $e) {
             return ['ok' => false, 'description' => 'Telegram media delivery outcome is unknown'];
@@ -3369,7 +3369,7 @@ function rxSendMediaWithCaption(string $method, array $payload, $token = null, ?
     if ($text['state'] !== 'confirmed' && ($text['chunks_confirmed'] ?? 0) > 0) {
         $components['text_chunks'] = ['required' => true, 'state' => 'confirmed'];
     }
-    $delivery = is_callable([\Faoxima\Services\Fulfillment\DeliveryState::class, 'deliveryComponentContext']) ? \Faoxima\Services\Fulfillment\DeliveryState::deliveryComponentContext($components) : [
+    $delivery = is_callable([\SenXify\Services\Fulfillment\DeliveryState::class, 'deliveryComponentContext']) ? \SenXify\Services\Fulfillment\DeliveryState::deliveryComponentContext($components) : [
         'media_state' => $mediaState,
         'text_state' => $text['state'],
         'delivery_status' => in_array('unknown', [$mediaState, $text['state']], true) ? 'unknown'
@@ -3451,8 +3451,8 @@ function senddocumentsid($chat_id,$documentid,$caption, ?array &$delivery = null
 }
 function Editmessagetext($chat_id, $message_id, $text, $keyboard,$parse_mode = 'HTML', $threadId = null){
     $message_id = (int) $message_id;
-    if ($message_id > 0 && method_exists(\Faoxima\Telegram\Rich\Dispatcher::class, 'rx_richUi_resolveTarget')) {
-        $rxEditResolved = \Faoxima\Telegram\Rich\Dispatcher::rx_richUi_resolveTarget($chat_id, $message_id);
+    if ($message_id > 0 && method_exists(\SenXify\Telegram\Rich\Dispatcher::class, 'rx_richUi_resolveTarget')) {
+        $rxEditResolved = \SenXify\Telegram\Rich\Dispatcher::rx_richUi_resolveTarget($chat_id, $message_id);
         if (!$rxEditResolved['deleted'] && $rxEditResolved['redirected']) {
             $message_id = (int) $rxEditResolved['id'];
         }
@@ -3485,8 +3485,8 @@ function Editmessagetext($chat_id, $message_id, $text, $keyboard,$parse_mode = '
     }
     if ($__targetIsRich && $__callbackMsgId === $message_id && is_string($text) && trim($text) !== ''
         && rxIsKeyboardOnlyCompatible($keyboard)
-        && method_exists(\Faoxima\Telegram\Rich\Markup::class, 'rx_richUi_extractText')
-        && rxNormalizeVisibleText($text) === rxNormalizeVisibleText(\Faoxima\Telegram\Rich\Markup::rx_richUi_extractText($__callbackMsg['rich_message']))) {
+        && method_exists(\SenXify\Telegram\Rich\Markup::class, 'rx_richUi_extractText')
+        && rxNormalizeVisibleText($text) === rxNormalizeVisibleText(\SenXify\Telegram\Rich\Markup::rx_richUi_extractText($__callbackMsg['rich_message']))) {
         return rxRemoveMessageKeyboard($chat_id, $message_id, $keyboard);
     }
     [$text, $keyboard] = rxPrepareTelegramTextAndKeyboard($chat_id, $text, $keyboard, $parse_mode);
@@ -3503,8 +3503,8 @@ function Editmessagetext($chat_id, $message_id, $text, $keyboard,$parse_mode = '
         $__deleteResult = null;
         if ($__replacementOk && function_exists('deletemessage')) {
             $__deleteResult = @deletemessage($chat_id, $message_id);
-            if (\Faoxima\Telegram\Rich\Dispatcher::rx_richUi_deleteWasConfirmed($__deleteResult)) {
-                \Faoxima\Telegram\Rich\Dispatcher::rx_richUi_noteReplacement($chat_id, $message_id, (int) ($__fallbackResult['result']['message_id'] ?? 0));
+            if (\SenXify\Telegram\Rich\Dispatcher::rx_richUi_deleteWasConfirmed($__deleteResult)) {
+                \SenXify\Telegram\Rich\Dispatcher::rx_richUi_noteReplacement($chat_id, $message_id, (int) ($__fallbackResult['result']['message_id'] ?? 0));
             }
         }
         return $__fallbackResult;
@@ -3545,11 +3545,11 @@ function Editmessagetext($chat_id, $message_id, $text, $keyboard,$parse_mode = '
             $__deleteSkipped = $__fallbackReason === 'target_not_found';
             if ($__replacementOk && !$__deleteSkipped && function_exists('deletemessage')) {
                 $__deleteResult = @deletemessage($chat_id, $message_id);
-                if (\Faoxima\Telegram\Rich\Dispatcher::rx_richUi_deleteWasConfirmed($__deleteResult)) {
-                    \Faoxima\Telegram\Rich\Dispatcher::rx_richUi_noteReplacement($chat_id, $message_id, (int) ($__fallbackResult['result']['message_id'] ?? 0));
+                if (\SenXify\Telegram\Rich\Dispatcher::rx_richUi_deleteWasConfirmed($__deleteResult)) {
+                    \SenXify\Telegram\Rich\Dispatcher::rx_richUi_noteReplacement($chat_id, $message_id, (int) ($__fallbackResult['result']['message_id'] ?? 0));
                 }
             } elseif ($__replacementOk && $__deleteSkipped) {
-                \Faoxima\Telegram\Rich\Dispatcher::rx_richUi_noteReplacement($chat_id, $message_id, (int) ($__fallbackResult['result']['message_id'] ?? 0));
+                \SenXify\Telegram\Rich\Dispatcher::rx_richUi_noteReplacement($chat_id, $message_id, (int) ($__fallbackResult['result']['message_id'] ?? 0));
             }
             return $__fallbackResult;
         }
@@ -3563,8 +3563,8 @@ function Editmessagetext($chat_id, $message_id, $text, $keyboard,$parse_mode = '
 'chat_id' => $chat_id,
 'message_id' => $message_id,
 ]);
-  if (empty($rxDeleteResult['_rx_already_deleted']) && method_exists(\Faoxima\Telegram\Rich\Dispatcher::class, 'rx_richUi_deleteWasConfirmed') && \Faoxima\Telegram\Rich\Dispatcher::rx_richUi_deleteWasConfirmed($rxDeleteResult)) {
-      \Faoxima\Telegram\Rich\Dispatcher::rx_richUi_noteReplacement($chat_id, $message_id, 0);
+  if (empty($rxDeleteResult['_rx_already_deleted']) && method_exists(\SenXify\Telegram\Rich\Dispatcher::class, 'rx_richUi_deleteWasConfirmed') && \SenXify\Telegram\Rich\Dispatcher::rx_richUi_deleteWasConfirmed($rxDeleteResult)) {
+      \SenXify\Telegram\Rich\Dispatcher::rx_richUi_noteReplacement($chat_id, $message_id, 0);
   }
   return $rxDeleteResult;
  }
@@ -3618,8 +3618,8 @@ function isDuplicateUpdate($updateId)
         return true;
     }
 
-    if (method_exists(\Faoxima\Core\Cache\RedisCache::class, 'rx_redis_set_nx')) {
-        $rxRedisResult = \Faoxima\Core\Cache\RedisCache::rx_redis_set_nx('faoxima:dedupe:update:' . $updateId, '1', $timeToLive * 1000);
+    if (method_exists(\SenXify\Core\Cache\RedisCache::class, 'rx_redis_set_nx')) {
+        $rxRedisResult = \SenXify\Core\Cache\RedisCache::rx_redis_set_nx('senxify:dedupe:update:' . $updateId, '1', $timeToLive * 1000);
         if ($rxRedisResult === true) {
             $memoryCache[$updateId] = $now;
             return false;
@@ -3700,7 +3700,7 @@ function isDuplicateUpdate($updateId)
                     $isDuplicate = true;
                 }
             } catch (Throwable $e) {
-                $rxDedupeErrorMarker = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'faoxima_dedupe_db_error.flag';
+                $rxDedupeErrorMarker = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'senxify_dedupe_db_error.flag';
                 if (!is_file($rxDedupeErrorMarker) || (time() - (int) @filemtime($rxDedupeErrorMarker)) > 3600) {
                     error_log('Duplicate update tracker database fallback error: ' . $e->getMessage());
                     @touch($rxDedupeErrorMarker);
@@ -3725,7 +3725,7 @@ if ($rx_request_method !== 'POST') {
 }
 
 
-if (defined('FAOXIMA_SKIP_BOTAPI_ROUTER') && FAOXIMA_SKIP_BOTAPI_ROUTER) {
+if (defined('SENXIFY_SKIP_BOTAPI_ROUTER') && SENXIFY_SKIP_BOTAPI_ROUTER) {
     return;
 }
 
@@ -3747,7 +3747,7 @@ if (!isset($rx_update_probe['update_id'])) {
 }
 
 
-FaoximaWebhookAuth::enforce((string) ($APIKEY ?? ''));
+SenXifyWebhookAuth::enforce((string) ($APIKEY ?? ''));
 
 require_once __DIR__ . '/src/bootstrap.php';
 
@@ -3760,9 +3760,9 @@ if (!defined('RX_DEFER_UPDATE_DEDUPE') && isDuplicateUpdate($update_id)) {
     exit;
 }
 
-$telegramUpdateContext = new \Faoxima\Telegram\Context\UpdateContext($update);
+$telegramUpdateContext = new \SenXify\Telegram\Context\UpdateContext($update);
 [$from_id, $time_message, $is_bot, $chat_member, $language_code, $Chat_type, $text] = $telegramUpdateContext->sender();
-if (!\Faoxima\Telegram\Context\UpdateContext::isNumericId($from_id)) {
+if (!\SenXify\Telegram\Context\UpdateContext::isNumericId($from_id)) {
     error_log('[botapi] Rejected non-numeric from_id from webhook payload');
     if (!headers_sent()) {
         http_response_code(200);
@@ -3771,8 +3771,8 @@ if (!\Faoxima\Telegram\Context\UpdateContext::isNumericId($from_id)) {
 }
 $from_id = (int) $from_id;
 rx_releaseWebhookConnection();
-if (method_exists(\Faoxima\Cron\Health\CronHealth::class, 'rx_cron_health_webhook_tick')) {
-    register_shutdown_function([\Faoxima\Cron\Health\CronHealth::class, 'rx_cron_health_webhook_tick']);
+if (method_exists(\SenXify\Cron\Health\CronHealth::class, 'rx_cron_health_webhook_tick')) {
+    register_shutdown_function([\SenXify\Cron\Health\CronHealth::class, 'rx_cron_health_webhook_tick']);
 }
 $text =convertPersianNumbersToEnglish($text);
 
@@ -3788,7 +3788,7 @@ $text =convertPersianNumbersToEnglish($text);
     'video' => $video,
     'video_id' => $videoid,
     'forward_id' => $forward_from_id,
-] = $telegramUpdateContext->message(method_exists(\Faoxima\Telegram\Rich\Markup::class, 'rx_richUi_extractText') ? [\Faoxima\Telegram\Rich\Markup::class, 'rx_richUi_extractText'] : null);
+] = $telegramUpdateContext->message(method_exists(\SenXify\Telegram\Rich\Markup::class, 'rx_richUi_extractText') ? [\SenXify\Telegram\Rich\Markup::class, 'rx_richUi_extractText'] : null);
 $datain = $telegramUpdateContext->callbackData();
 [$last_name, $first_name, $username, $user_phone] = $telegramUpdateContext->profile();
 $contact_id = $telegramUpdateContext->contactId();

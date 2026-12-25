@@ -11,4 +11,4 @@ require_once __DIR__ . '/../keyboard.php';
 
 
 
-\Faoxima\Payments\Gateways\Atlaspay\Callbacks::atlaspay_process_webhook();
+\SenXify\Payments\Gateways\Atlaspay\Callbacks::atlaspay_process_webhook();

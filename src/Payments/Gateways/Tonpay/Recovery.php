@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Payments\Gateways\Tonpay;
+namespace SenXify\Payments\Gateways\Tonpay;
 
 use PDO;
 use Throwable;
@@ -29,7 +29,7 @@ final class Recovery
             return;
         }
         foreach ($rows as $row) {
-            if (method_exists(\Faoxima\Cron\Runtime\CronRuntime::class, 'rx_cron_time_up') && \Faoxima\Cron\Runtime\CronRuntime::rx_cron_time_up()) {
+            if (method_exists(\SenXify\Cron\Runtime\CronRuntime::class, 'rx_cron_time_up') && \SenXify\Cron\Runtime\CronRuntime::rx_cron_time_up()) {
                 return;
             }
             $parts = explode(':', (string) ($row['dec_not_confirmed'] ?? ''), 3);
@@ -40,14 +40,14 @@ final class Recovery
             try {
                 $attempt = $pdo->prepare("UPDATE Payment_report SET tonpay_last_checked_at = ? WHERE id_order = ? AND Payment_Method = 'tonpay'");
                 $attempt->execute([time(), (string) $row['id_order']]);
-                $check = \Faoxima\Payments\Gateways\Tonpay\CustomClient::checkInvoice($invoiceId);
-                if (\Faoxima\Payments\Gateways\Tonpay\RateLimit::isRateLimited($check)) {
+                $check = \SenXify\Payments\Gateways\Tonpay\CustomClient::checkInvoice($invoiceId);
+                if (\SenXify\Payments\Gateways\Tonpay\RateLimit::isRateLimited($check)) {
                     return;
                 }
-                $invoice = \Faoxima\Payments\Gateways\Tonpay\CustomClient::normalizeInvoice($check);
+                $invoice = \SenXify\Payments\Gateways\Tonpay\CustomClient::normalizeInvoice($check);
                 if ($invoice === null || $invoice['invoice_id'] !== $invoiceId
                     || (string) ($invoice['order_id'] ?? '') !== (string) $row['id_order']
-                    || !\Faoxima\Payments\Gateways\Tonpay\Client::amountsMatch($invoice['request_amount'], $row['price'] ?? null)) {
+                    || !\SenXify\Payments\Gateways\Tonpay\Client::amountsMatch($invoice['request_amount'], $row['price'] ?? null)) {
                     continue;
                 }
                 $storedInvoiceId = trim((string) ($row['tonpay_invoice_id'] ?? ''));
@@ -55,7 +55,7 @@ final class Recovery
                     continue;
                 }
                 if (($storedInvoiceId === '' || (string) ($row['tonpay_gateway_mode'] ?? '') !== 'custom')
-                    && !\Faoxima\Payments\Gateways\Tonpay\PaymentOrders::storeInvoice($runtimePdo, $row['id_order'], $invoice)) {
+                    && !\SenXify\Payments\Gateways\Tonpay\PaymentOrders::storeInvoice($runtimePdo, $row['id_order'], $invoice)) {
                     continue;
                 }
                 $restore = $pdo->prepare(
@@ -64,13 +64,13 @@ final class Recovery
                     AND payment_Status = 'reject' AND dec_not_confirmed = ?"
                 );
                 $restore->execute(['tonpay_custom_store_recovered:' . $invoiceId, (string) $row['id_order'], $invoiceId, (string) $row['dec_not_confirmed']]);
-                $report = \Faoxima\Payments\Gateways\Tonpay\PaymentOrders::fetchReport($runtimePdo, $row['id_order']);
+                $report = \SenXify\Payments\Gateways\Tonpay\PaymentOrders::fetchReport($runtimePdo, $row['id_order']);
                 if ($report !== null) {
-                    \Faoxima\Payments\Gateways\Tonpay\Settlement::applyRemote($runtimePdo, $report, $check);
+                    \SenXify\Payments\Gateways\Tonpay\Settlement::applyRemote($runtimePdo, $report, $check);
                     if ($invoice['status'] === 'completed' && !empty($invoice['paid'])) {
-                        \Faoxima\Payments\Gateways\Tonpay\Settlement::fulfill($runtimePdo, $runtimeSetting, $report, $check);
-                    } elseif (\Faoxima\Payments\Gateways\Tonpay\Client::terminalLocalStatus($invoice['status']) !== null) {
-                        \Faoxima\Payments\Gateways\Tonpay\Client::syncTerminalStatus($runtimePdo, $row['id_order'], $invoice['status']);
+                        \SenXify\Payments\Gateways\Tonpay\Settlement::fulfill($runtimePdo, $runtimeSetting, $report, $check);
+                    } elseif (\SenXify\Payments\Gateways\Tonpay\Client::terminalLocalStatus($invoice['status']) !== null) {
+                        \SenXify\Payments\Gateways\Tonpay\Client::syncTerminalStatus($runtimePdo, $row['id_order'], $invoice['status']);
                     }
                 }
             } catch (Throwable $e) {
@@ -85,7 +85,7 @@ final class Recovery
         if (!($pdo instanceof PDO)) {
             return;
         }
-        \Faoxima\Payments\Gateways\Tonpay\Settlement::expireOverdue($runtimePdo);
+        \SenXify\Payments\Gateways\Tonpay\Settlement::expireOverdue($runtimePdo);
         self::recoverStoredReferences($runtimePdo, $runtimeSetting);
         $now = time();
         $batches = [
@@ -122,12 +122,12 @@ final class Recovery
                 continue;
             }
             foreach ($rows as $row) {
-                if (method_exists(\Faoxima\Cron\Runtime\CronRuntime::class, 'rx_cron_time_up') && \Faoxima\Cron\Runtime\CronRuntime::rx_cron_time_up()) {
+                if (method_exists(\SenXify\Cron\Runtime\CronRuntime::class, 'rx_cron_time_up') && \SenXify\Cron\Runtime\CronRuntime::rx_cron_time_up()) {
                     return;
                 }
-                \Faoxima\Payments\Gateways\Tonpay\Settlement::updateColumns($runtimePdo, $row['id_order'], ['tonpay_last_checked_at' => time()], false);
+                \SenXify\Payments\Gateways\Tonpay\Settlement::updateColumns($runtimePdo, $row['id_order'], ['tonpay_last_checked_at' => time()], false);
                 try {
-                    $result = \Faoxima\Payments\Gateways\Tonpay\Settlement::pollOrder($runtimePdo, $runtimeSetting, $row, true);
+                    $result = \SenXify\Payments\Gateways\Tonpay\Settlement::pollOrder($runtimePdo, $runtimeSetting, $row, true);
                 } catch (Throwable $e) {
                     error_log('[tonpaycheck] custom poll threw for order ' . $row['id_order'] . ': ' . $e->getMessage());
                     continue;

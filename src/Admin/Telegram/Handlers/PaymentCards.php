@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Telegram\Handlers;
+namespace SenXify\Admin\Telegram\Handlers;
 
 use Exception;
 use PDO;
@@ -27,57 +27,57 @@ final class PaymentCards
         $user,
         $wl_text
     ) {
-        if (!isset($adminExecution) || !$adminExecution instanceof \Faoxima\Admin\Security\TelegramAccess) {
+        if (!isset($adminExecution) || !$adminExecution instanceof \SenXify\Admin\Security\TelegramAccess) {
             return;
         }
 
         switch ($adminAction) {
         case 1:
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📌 شماره کارت را وارد کنید (بدون فاصله و علامت):", $backadmin, 'HTML');
-            \Faoxima\Telegram\Navigation\Steps::step('card_add_cardnumber', $from_id);
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📌 شماره کارت را وارد کنید (بدون فاصله و علامت):", $backadmin, 'HTML');
+            \SenXify\Telegram\Navigation\Steps::step('card_add_cardnumber', $from_id);
             break;
         case 2:
             $card_num = preg_replace('/\D/', '', $text);
             if (strlen($card_num) < 16 || strlen($card_num) > 20) {
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "❌ شماره کارت باید بین 16 تا 20 رقم باشد", $backadmin, 'HTML');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "❌ شماره کارت باید بین 16 تا 20 رقم باشد", $backadmin, 'HTML');
                 return;
             }
 
             $stmt = $pdo->prepare("SELECT id FROM card_number WHERE cardnumber = ?");
             $stmt->execute([$card_num]);
             if ($stmt->rowCount() > 0) {
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "❌ این شماره کارت قبلاً ثبت شده است", $backadmin, 'HTML');
-                \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "❌ این شماره کارت قبلاً ثبت شده است", $backadmin, 'HTML');
+                \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
                 return;
             }
 
-            \Faoxima\Core\Database\Db::update("user", "Processing_value", $card_num, "id", $from_id);
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📌 نام دارنده کارت یا بانک را وارد کنید:", $backadmin, 'HTML');
-            \Faoxima\Telegram\Navigation\Steps::step('card_add_cardname', $from_id);
+            \SenXify\Core\Database\Db::update("user", "Processing_value", $card_num, "id", $from_id);
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📌 نام دارنده کارت یا بانک را وارد کنید:", $backadmin, 'HTML');
+            \SenXify\Telegram\Navigation\Steps::step('card_add_cardname', $from_id);
             break;
         case 3:
             try {
                 $card_num = (string)$user['Processing_value'];
                 $card_name = trim($text);
                 if (empty($card_name) || strlen($card_name) > 1000) {
-                    \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "❌ نام کارت نامعتبر است", $backadmin, 'HTML');
+                    \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "❌ نام کارت نامعتبر است", $backadmin, 'HTML');
                     return;
                 }
 
                 $stmt = $pdo->prepare("INSERT INTO card_number (cardnumber, namecard, is_active, is_visible, created_at) VALUES (?, ?, 1, 1, ?)");
                 $stmt->execute([$card_num, $card_name, time()]);
 
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "✅ شماره کارت با موفقیت افزوده شد", $CartManage, 'HTML');
-                \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "✅ شماره کارت با موفقیت افزوده شد", $CartManage, 'HTML');
+                \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
             } catch (Exception $e) {
                 error_log('[card_add] ' . $e->getMessage());
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "❌ خطا در ثبت کارت. لطفاً دوباره تلاش کنید", $CartManage, 'HTML');
-                \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "❌ خطا در ثبت کارت. لطفاً دوباره تلاش کنید", $CartManage, 'HTML');
+                \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
             }
             break;
         case 4:
             $card_id = (int)$m[1];
-            \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+            \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
             $stmt = $pdo->prepare("SELECT id, cardnumber, namecard, is_active, is_visible FROM card_number WHERE id = ?");
             $stmt->execute([$card_id]);
             $card = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -87,7 +87,7 @@ final class PaymentCards
                 return;
             }
 
-            \Faoxima\Core\Database\Db::update("user", "Processing_value", $card_id, "id", $from_id);
+            \SenXify\Core\Database\Db::update("user", "Processing_value", $card_id, "id", $from_id);
 
             $active_badge = ($card['is_active'] == 1) ? '✅ فعال' : '❌ غیرفعال';
 
@@ -100,7 +100,7 @@ final class PaymentCards
                 [['text' => "🔙 بازگشت", 'callback_data' => 'cart_manage_inline']]
             ]], JSON_UNESCAPED_UNICODE);
 
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "💳 مدیریت کارت:\n\n🏦 نام: {$card['namecard']}\n🔢 شماره: <code>{$card['cardnumber']}</code>\n$active_badge", $card_menu, 'HTML');
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "💳 مدیریت کارت:\n\n🏦 نام: {$card['namecard']}\n🔢 شماره: <code>{$card['cardnumber']}</code>\n$active_badge", $card_menu, 'HTML');
             break;
         case 5:
             $card_id = (int)$user['Processing_value'];
@@ -124,11 +124,11 @@ final class PaymentCards
                     [['text' => "❌ حذف کارت", 'callback_data' => 'card_delete_confirm']],
                     [['text' => "🔙 بازگشت", 'callback_data' => 'cart_manage_inline']]
                 ]], JSON_UNESCAPED_UNICODE);
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "💳 مدیریت کارت:\n\n🏦 نام: {$card['namecard']}\n🔢 شماره: <code>{$card['cardnumber']}</code>\n$active_badge", $updated_menu, 'HTML');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "💳 مدیریت کارت:\n\n🏦 نام: {$card['namecard']}\n🔢 شماره: <code>{$card['cardnumber']}</code>\n$active_badge", $updated_menu, 'HTML');
             }
             break;
         case 6:
-            \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+            \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
             $_wl_page = isset($_wlpg_m[1]) ? max(1, (int)$_wlpg_m[1]) : 1;
             $_wl_per = 5;
             $_wl_off = ($_wl_page - 1) * $_wl_per;
@@ -168,14 +168,14 @@ final class PaymentCards
             }
             $_wl_rows[] = [['text' => "🔙 بازگشت", 'callback_data' => 'card_select_' . $card_id]];
             $wl_kb = json_encode(['inline_keyboard' => $_wl_rows], JSON_UNESCAPED_UNICODE);
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $wl_text, $wl_kb, 'HTML');
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $wl_text, $wl_kb, 'HTML');
             break;
         case 7:
             $cancel_wl_kb = json_encode(['inline_keyboard' => [
                 [['text' => "❌ لغو", 'callback_data' => 'card_manage_whitelist']]
             ]], JSON_UNESCAPED_UNICODE);
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📌 آیدی عددی کاربر را وارد کنید (یا چند آیدی را با ویرگول جدا کنید):", $cancel_wl_kb, 'HTML');
-            \Faoxima\Telegram\Navigation\Steps::step('card_wl_add_users', $from_id);
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📌 آیدی عددی کاربر را وارد کنید (یا چند آیدی را با ویرگول جدا کنید):", $cancel_wl_kb, 'HTML');
+            \SenXify\Telegram\Navigation\Steps::step('card_wl_add_users', $from_id);
             break;
         case 8:
             $card_id = (int)$user['Processing_value'];
@@ -201,8 +201,8 @@ final class PaymentCards
                 [['text' => "🔙 بازگشت به مدیریت وایت لیست", 'callback_data' => 'card_manage_whitelist']],
                 [['text' => "🔙 بازگشت به کارت", 'callback_data' => 'card_select_' . $card_id]]
             ]], JSON_UNESCAPED_UNICODE);
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "✅ $added کاربر افزوده شد\n❌ $failed خطا یا تکراری", $back_wl_kb, 'HTML');
-            \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "✅ $added کاربر افزوده شد\n❌ $failed خطا یا تکراری", $back_wl_kb, 'HTML');
+            \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
             break;
         case 9:
             $card_id = (int)$user['Processing_value'];
@@ -211,15 +211,15 @@ final class PaymentCards
             $back_wl_kb = json_encode(['inline_keyboard' => [
                 [['text' => "🔙 بازگشت به کارت", 'callback_data' => 'card_select_' . $card_id]]
             ]], JSON_UNESCAPED_UNICODE);
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "✅ تمام کاربران وایت لیست‌شده حذف شدند", $back_wl_kb, 'HTML');
-            \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "✅ تمام کاربران وایت لیست‌شده حذف شدند", $back_wl_kb, 'HTML');
+            \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
             break;
         case 10:
             $cancel_rm_kb = json_encode(['inline_keyboard' => [
                 [['text' => "❌ لغو", 'callback_data' => 'card_manage_whitelist']]
             ]], JSON_UNESCAPED_UNICODE);
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📌 آیدی عددی کاربر را برای حذف از وایت لیست وارد کنید:", $cancel_rm_kb, 'HTML');
-            \Faoxima\Telegram\Navigation\Steps::step('card_wl_remove_uid', $from_id);
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📌 آیدی عددی کاربر را برای حذف از وایت لیست وارد کنید:", $cancel_rm_kb, 'HTML');
+            \SenXify\Telegram\Navigation\Steps::step('card_wl_remove_uid', $from_id);
             break;
         case 11:
             $card_id = (int)$user['Processing_value'];
@@ -228,7 +228,7 @@ final class PaymentCards
                 $cancel_rm_kb2 = json_encode(['inline_keyboard' => [
                     [['text' => "❌ لغو", 'callback_data' => 'card_manage_whitelist']]
                 ]], JSON_UNESCAPED_UNICODE);
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "❌ آیدی نامعتبر است. فقط عدد مجاز است", $cancel_rm_kb2, 'HTML');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "❌ آیدی نامعتبر است. فقط عدد مجاز است", $cancel_rm_kb2, 'HTML');
                 return;
             }
             $stmt = $pdo->prepare("DELETE FROM card_whitelist WHERE card_id = ? AND user_id = ?");
@@ -239,8 +239,8 @@ final class PaymentCards
                 [['text' => "🔙 بازگشت به کارت", 'callback_data' => 'card_select_' . $card_id]]
             ]], JSON_UNESCAPED_UNICODE);
             $msg = $deleted > 0 ? "✅ کاربر {$uid} از وایت لیست حذف شد" : "⚠️ کاربر {$uid} در وایت لیست این کارت یافت نشد";
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $msg, $back_rm_kb, 'HTML');
-            \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $msg, $back_rm_kb, 'HTML');
+            \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
             break;
         case 12:
             $card_id = (int)$user['Processing_value'];
@@ -248,7 +248,7 @@ final class PaymentCards
                 [['text' => "✅ بله، حذف کن", 'callback_data' => 'card_delete_execute']],
                 [['text' => "❌ خیر", 'callback_data' => 'card_select_' . $card_id]]
             ]], JSON_UNESCAPED_UNICODE);
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "⚠️ آیا مطمئن هستید؟ این عمل قابل بازگشت نیست", $confirm_kb, 'HTML');
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "⚠️ آیا مطمئن هستید؟ این عمل قابل بازگشت نیست", $confirm_kb, 'HTML');
             break;
         case 13:
             $card_id = (int)$user['Processing_value'];
@@ -258,20 +258,20 @@ final class PaymentCards
                 $stmt = $pdo->prepare("DELETE FROM card_number WHERE id = ?");
                 $stmt->execute([$card_id]);
 
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "✅ کارت با موفقیت حذف شد", $CartManage, 'HTML');
-                \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "✅ کارت با موفقیت حذف شد", $CartManage, 'HTML');
+                \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
             } catch (Exception $e) {
                 error_log('[card_delete] ' . $e->getMessage());
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "❌ خطا در حذف کارت", $CartManage, 'HTML');
-                \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "❌ خطا در حذف کارت", $CartManage, 'HTML');
+                \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
             }
             break;
         case 14:
             $cancel_kb = json_encode(['inline_keyboard' => [
                 [['text' => "❌ لغو", 'callback_data' => 'card_select_' . (int)$user['Processing_value']]]
             ]], JSON_UNESCAPED_UNICODE);
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📌 شماره کارت جدید را وارد کنید (16-20 رقم):", $cancel_kb, 'HTML');
-            \Faoxima\Telegram\Navigation\Steps::step('card_edit_number', $from_id);
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📌 شماره کارت جدید را وارد کنید (16-20 رقم):", $cancel_kb, 'HTML');
+            \SenXify\Telegram\Navigation\Steps::step('card_edit_number', $from_id);
             break;
         }
 

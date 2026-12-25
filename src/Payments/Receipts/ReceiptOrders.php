@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Payments\Receipts;
+namespace SenXify\Payments\Receipts;
 
 use PDO;
 use PDOException;
@@ -10,7 +10,7 @@ final class ReceiptOrders
 {
     public static function audit($runtimePdo, ?string $orderId, ?int $depositId, ?string $actor, string $action, array $data = []): void
     {
-        $pdo = \Faoxima\Payments\Receipts\Settings::pdo($runtimePdo);
+        $pdo = \SenXify\Payments\Receipts\Settings::pdo($runtimePdo);
         if ($pdo === null) {
             return;
         }
@@ -32,14 +32,14 @@ final class ReceiptOrders
                 time(),
             ]);
         } catch (Throwable $e) {
-            \Faoxima\Payments\Receipts\Settings::log('SBV_AUDIT_FAILED', $e->getMessage(), ['id_order' => $orderId, 'action' => $action]);
+            \SenXify\Payments\Receipts\Settings::log('SBV_AUDIT_FAILED', $e->getMessage(), ['id_order' => $orderId, 'action' => $action]);
         }
     }
 
     public static function get($runtimePdo, string $orderId, bool $lock = false): ?array
     {
-        $pdo = \Faoxima\Payments\Receipts\Settings::pdo($runtimePdo);
-        if ($pdo === null || $orderId === '' || !\Faoxima\Payments\Receipts\Settings::hasSchema($runtimePdo)) {
+        $pdo = \SenXify\Payments\Receipts\Settings::pdo($runtimePdo);
+        if ($pdo === null || $orderId === '' || !\SenXify\Payments\Receipts\Settings::hasSchema($runtimePdo)) {
             return null;
         }
         try {
@@ -59,8 +59,8 @@ final class ReceiptOrders
 
     public static function deposit($runtimePdo, int $depositId, bool $lock = false): ?array
     {
-        $pdo = \Faoxima\Payments\Receipts\Settings::pdo($runtimePdo);
-        if ($pdo === null || $depositId <= 0 || !\Faoxima\Payments\Receipts\Settings::hasSchema($runtimePdo)) {
+        $pdo = \SenXify\Payments\Receipts\Settings::pdo($runtimePdo);
+        if ($pdo === null || $depositId <= 0 || !\SenXify\Payments\Receipts\Settings::hasSchema($runtimePdo)) {
             return null;
         }
         try {
@@ -75,7 +75,7 @@ final class ReceiptOrders
 
     public static function paymentReport($runtimePdo, string $orderId): ?array
     {
-        $pdo = \Faoxima\Payments\Receipts\Settings::pdo($runtimePdo);
+        $pdo = \SenXify\Payments\Receipts\Settings::pdo($runtimePdo);
         if ($pdo === null) {
             return null;
         }
@@ -161,14 +161,14 @@ final class ReceiptOrders
         if ($orderId === '' || strlen($orderId) > 191 || $userId === '' || $principal <= 0) {
             return ['ok' => false, 'reason' => 'invalid'];
         }
-        if (!\Faoxima\Payments\Receipts\Settings::ensureSchema($runtimePdo)) {
+        if (!\SenXify\Payments\Receipts\Settings::ensureSchema($runtimePdo)) {
             return ['ok' => false, 'reason' => 'schema_unavailable'];
         }
-        $pdo = \Faoxima\Payments\Receipts\Settings::pdo($runtimePdo);
+        $pdo = \SenXify\Payments\Receipts\Settings::pdo($runtimePdo);
         if ($pdo === null) {
             return ['ok' => false, 'reason' => 'db_error'];
         }
-        \Faoxima\Payments\Receipts\Recovery::sweep($runtimePdo);
+        \SenXify\Payments\Receipts\Recovery::sweep($runtimePdo);
         if (!self::userLock($runtimePdo, $userId)) {
             return ['ok' => false, 'reason' => 'busy'];
         }
@@ -189,14 +189,14 @@ final class ReceiptOrders
         try {
             $alloc = self::allocate($pdo, $orderId, $principal, $now);
         } catch (Throwable $e) {
-            \Faoxima\Payments\Receipts\Settings::log('SBV_ALLOCATE_FAILED', $e->getMessage(), ['id_order' => $orderId]);
+            \SenXify\Payments\Receipts\Settings::log('SBV_ALLOCATE_FAILED', $e->getMessage(), ['id_order' => $orderId]);
             return ['ok' => false, 'reason' => 'db_error'];
         }
         if ($alloc === null) {
-            \Faoxima\Payments\Receipts\Settings::log('SBV_AMOUNT_RANGE_EXHAUSTED', 'No free identification fee for principal', ['principal' => $principal]);
+            \SenXify\Payments\Receipts\Settings::log('SBV_AMOUNT_RANGE_EXHAUSTED', 'No free identification fee for principal', ['principal' => $principal]);
             return ['ok' => false, 'reason' => 'exhausted'];
         }
-        $lifetime = \Faoxima\Payments\Receipts\Settings::lifetimeMinutes($runtimePdo) * 60;
+        $lifetime = \SenXify\Payments\Receipts\Settings::lifetimeMinutes($runtimePdo) * 60;
         $fee = (int) $alloc['fee'];
         $row = [
             'id_order' => $orderId,
@@ -219,7 +219,7 @@ final class ReceiptOrders
                 "INSERT INTO card_sms_payment (id_order, id_user, scope, principal_toman, fee_toman, payable_toman, payable_rial, lifetime_sec, receipt_delay_sec, created_at, receipt_after, expires_at, state, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
             )->execute(array_values($row));
         } catch (Throwable $e) {
-            \Faoxima\Payments\Receipts\Settings::log('SBV_PREPARE_FAILED', $e->getMessage(), ['id_order' => $orderId]);
+            \SenXify\Payments\Receipts\Settings::log('SBV_PREPARE_FAILED', $e->getMessage(), ['id_order' => $orderId]);
             try {
                 $pdo->prepare("UPDATE card_sms_amount SET reusable_after = ? WHERE scope = ? AND payable_rial = ? AND id_order = ?")
                     ->execute([$now, (string) $alloc['scope'], (int) $alloc['payable_rial'], $orderId]);
@@ -232,8 +232,8 @@ final class ReceiptOrders
 
     public static function abandon($runtimePdo, string $orderId): void
     {
-        $pdo = \Faoxima\Payments\Receipts\Settings::pdo($runtimePdo);
-        if ($pdo === null || $orderId === '' || !\Faoxima\Payments\Receipts\Settings::hasSchema($runtimePdo)) {
+        $pdo = \SenXify\Payments\Receipts\Settings::pdo($runtimePdo);
+        if ($pdo === null || $orderId === '' || !\SenXify\Payments\Receipts\Settings::hasSchema($runtimePdo)) {
             return;
         }
         try {
@@ -245,15 +245,15 @@ final class ReceiptOrders
                 ->execute([time(), $orderId]);
             self::releaseAmount($pdo, $csp, true);
         } catch (Throwable $e) {
-            \Faoxima\Payments\Receipts\Settings::log('SBV_ABANDON_FAILED', $e->getMessage(), ['id_order' => $orderId]);
+            \SenXify\Payments\Receipts\Settings::log('SBV_ABANDON_FAILED', $e->getMessage(), ['id_order' => $orderId]);
         }
     }
 
     public static function findReusable($runtimePdo, $userId, string $invoiceKey, $principalRaw): ?array
     {
         $principal = self::parsePrincipal($principalRaw);
-        $pdo = \Faoxima\Payments\Receipts\Settings::pdo($runtimePdo);
-        if ($pdo === null || $principal <= 0 || !\Faoxima\Payments\Receipts\Settings::hasSchema($runtimePdo)) {
+        $pdo = \SenXify\Payments\Receipts\Settings::pdo($runtimePdo);
+        if ($pdo === null || $principal <= 0 || !\SenXify\Payments\Receipts\Settings::hasSchema($runtimePdo)) {
             return null;
         }
         try {
@@ -271,14 +271,14 @@ final class ReceiptOrders
             $row = $stmt->fetch(PDO::FETCH_ASSOC);
             return $row === false ? null : $row;
         } catch (Throwable $e) {
-            \Faoxima\Payments\Receipts\Settings::log('SBV_REUSE_LOOKUP_FAILED', $e->getMessage(), ['id_user' => (string) $userId]);
+            \SenXify\Payments\Receipts\Settings::log('SBV_REUSE_LOOKUP_FAILED', $e->getMessage(), ['id_user' => (string) $userId]);
             return null;
         }
     }
 
     public static function cardCreationLockName(string $userId): string
     {
-        return 'faoxima_payment_init_' . $userId . '_carttocart';
+        return 'senxify_payment_init_' . $userId . '_carttocart';
     }
 
     public static function findActiveCardReport(PDO $pdo, string $userId, ?string $invoiceKey = null): ?array
@@ -301,7 +301,7 @@ final class ReceiptOrders
 
     public static function userLock($runtimePdo, string $userId, int $timeout = 5): bool
     {
-        $pdo = \Faoxima\Payments\Receipts\Settings::pdo($runtimePdo);
+        $pdo = \SenXify\Payments\Receipts\Settings::pdo($runtimePdo);
         if ($pdo === null) {
             return false;
         }
@@ -316,7 +316,7 @@ final class ReceiptOrders
 
     public static function userUnlock($runtimePdo, string $userId): void
     {
-        $pdo = \Faoxima\Payments\Receipts\Settings::pdo($runtimePdo);
+        $pdo = \SenXify\Payments\Receipts\Settings::pdo($runtimePdo);
         if ($pdo === null) {
             return;
         }
@@ -329,9 +329,9 @@ final class ReceiptOrders
 
     public static function activePayment($runtimePdo, $userId): ?array
     {
-        $pdo = \Faoxima\Payments\Receipts\Settings::pdo($runtimePdo);
+        $pdo = \SenXify\Payments\Receipts\Settings::pdo($runtimePdo);
         $userId = trim((string) $userId);
-        if ($pdo === null || $userId === '' || !\Faoxima\Payments\Receipts\Settings::hasSchema($runtimePdo)) {
+        if ($pdo === null || $userId === '' || !\SenXify\Payments\Receipts\Settings::hasSchema($runtimePdo)) {
             return null;
         }
         try {
@@ -347,7 +347,7 @@ final class ReceiptOrders
             $stmt->execute([$userId]);
             $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
         } catch (Throwable $e) {
-            \Faoxima\Payments\Receipts\Settings::log('SBV_ACTIVE_LOOKUP_FAILED', $e->getMessage(), ['id_user' => $userId]);
+            \SenXify\Payments\Receipts\Settings::log('SBV_ACTIVE_LOOKUP_FAILED', $e->getMessage(), ['id_user' => $userId]);
             return null;
         }
         $now = time();
@@ -414,8 +414,8 @@ final class ReceiptOrders
 
     public static function hasLivePayment($runtimePdo, $userId): bool
     {
-        $pdo = \Faoxima\Payments\Receipts\Settings::pdo($runtimePdo);
-        if ($pdo === null || !\Faoxima\Payments\Receipts\Settings::hasSchema($runtimePdo)) {
+        $pdo = \SenXify\Payments\Receipts\Settings::pdo($runtimePdo);
+        if ($pdo === null || !\SenXify\Payments\Receipts\Settings::hasSchema($runtimePdo)) {
             return false;
         }
         try {
@@ -429,7 +429,7 @@ final class ReceiptOrders
 
     public static function cancelGuard($runtimePdo, PDO $pdo, string $orderId, string $reason, string $targetStatus): ?string
     {
-        if (!\Faoxima\Payments\Receipts\Settings::hasSchema($runtimePdo)) {
+        if (!\SenXify\Payments\Receipts\Settings::hasSchema($runtimePdo)) {
             return null;
         }
         $stmt = $pdo->prepare("SELECT * FROM card_sms_payment WHERE id_order = ? LIMIT 1 FOR UPDATE");
@@ -489,8 +489,8 @@ final class ReceiptOrders
             'receipt_available' => $receiptOpen,
             'state' => $state,
             'verify_status' => $verifyStatus,
-            'receipt_after_clock' => \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_clock($receiptAfter),
-            'expires_at_clock' => \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_clock($expires),
+            'receipt_after_clock' => \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_clock($receiptAfter),
+            'expires_at_clock' => \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_clock($expires),
         ];
     }
 
@@ -558,7 +558,7 @@ final class ReceiptOrders
                 'code' => 'too_early',
                 'available_at' => (int) $csp['receipt_after'],
                 'wait_sec' => $wait,
-                'message' => '⏳ تأیید خودکار واریز در حال انجام است. ارسال رسید از ساعت ' . \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_clock((int) $csp['receipt_after']) . ' (حدود ' . (int) ceil($wait / 60) . ' دقیقه دیگر) امکان‌پذیر است.',
+                'message' => '⏳ تأیید خودکار واریز در حال انجام است. ارسال رسید از ساعت ' . \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_clock((int) $csp['receipt_after']) . ' (حدود ' . (int) ceil($wait / 60) . ' دقیقه دیگر) امکان‌پذیر است.',
             ];
         }
         return ['ok' => true, 'verify' => true];

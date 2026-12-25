@@ -3,7 +3,7 @@ import { icon } from '../icons.js?v=0.0.52';
 import { call } from '../api.js?v=0.0.53';
 import { getToken } from '../state.js';
 import { toast } from '../utils.js?v=0.0.52';
-import { applyBrand } from '../brand.js?v=0.0.54';
+import { applyBrand } from '../brand.js?v=0.0.56';
 import { applyColor, applyMode, getUserMode, THEMES as ACCENT_THEMES } from '../theme.js?v=0.0.52';
 
 const THEME_NAMES = {
@@ -29,13 +29,13 @@ function globalMode() {
         return userMode;
     }
     try {
-        const raw = localStorage.getItem('faoxima.brand');
+        const raw = localStorage.getItem('senxify.brand');
         if (raw) { const o = JSON.parse(raw); if (o && (o.mode === 'light' || o.mode === 'dark')) {
             return o.mode;
         } }
     } catch (_) {  }
     try {
-        const f = (window.__FAOXIMA__ || {});
+        const f = (window.__SENXIFY__ || {});
         if (f.brand && (f.brand.mode === 'light' || f.brand.mode === 'dark')) {
             return f.brand.mode;
         }
@@ -51,11 +51,11 @@ function globalMode() {
 
 function globalAccent() {
     try {
-        const raw = localStorage.getItem('faoxima.brand');
+        const raw = localStorage.getItem('senxify.brand');
         if (raw) { const o = JSON.parse(raw); if (o && o.accent) return o.accent; }
     } catch (_) {  }
     try {
-        const f = (window.__FAOXIMA__ || {});
+        const f = (window.__SENXIFY__ || {});
         if (f.brand && f.brand.accent) return f.brand.accent;
     } catch (_) {  }
     try {
@@ -206,10 +206,10 @@ function renderAdminPanel(host, brand) {
             setPending(saved);
             $status.textContent = 'برای همهٔ کاربران ذخیره شد';
             try {
-                const raw = localStorage.getItem('faoxima.brand');
+                const raw = localStorage.getItem('senxify.brand');
                 const cache = raw ? JSON.parse(raw) : {};
                 cache.accent = saved;
-                localStorage.setItem('faoxima.brand', JSON.stringify(cache));
+                localStorage.setItem('senxify.brand', JSON.stringify(cache));
             } catch (_) {  }
             try {
                 const c = (window.__APP_CONFIG__ || {});
@@ -470,6 +470,26 @@ function renderBrandFields(host, brand) {
             </button>` : ''}
         </div>
         <p class="muted mono mt-sm" style="font-size:11px">PNG/JPG/WebP — حداکثر ۴ مگابایت. اندازه نهایی ۲۵۶×۲۵۶ پیکسل.</p>
+
+        <p class="section-title mt-md">کانال رسمی و پشتیبانی (صفحه راهنما)</p>
+        <p class="muted" style="font-size:12.5px">اگر نام و لینک کانال خود را وارد کنید، در صفحه «راهنما»ی مینی‌اپ نمایش داده می‌شود. در صورت خالی بودن نمایش داده نمی‌شود.</p>
+        <div class="form-row mt-sm">
+            <label class="muted" style="font-size:12px" for="brand-channel-name-input">نام کانال (مثلاً کانال رسمی فروشگاه)</label>
+            <input id="brand-channel-name-input" type="text" maxlength="60" placeholder="مثلاً کانال رسمی فروشگاه" value="${escapeAttr(brand.channel_name || '')}" />
+        </div>
+        <div class="form-row mt-sm">
+            <label class="muted" style="font-size:12px" for="brand-channel-link-input">لینک یا آیدی کانال (مثلاً @MyChannel یا https://t.me/MyChannel)</label>
+            <input id="brand-channel-link-input" type="text" maxlength="200" dir="ltr" placeholder="https://t.me/YourChannel" value="${escapeAttr(brand.channel_link || '')}" />
+        </div>
+        <div class="row-spread mt-sm" style="gap:8px">
+            <button id="brand-channel-save-btn" type="button" class="btn btn-primary btn-block">
+                ${icon('check', 'class="ico ico-leading"')}
+                <span class="channel-save-label">ذخیره کانال</span>
+            </button>
+            <button id="brand-channel-clear-btn" type="button" class="btn btn-ghost" style="flex:0 0 auto">
+                <span>حذف</span>
+            </button>
+        </div>
     `;
 
     const $mark = host.querySelector('#brand-mark-input');
@@ -545,6 +565,59 @@ function renderBrandFields(host, brand) {
                 toast('لوگو حذف شد', 'success', 2000);
             } catch (err) {
                 toast(err.message || 'خطا در حذف لوگو', 'error', 4000);
+            }
+        });
+    }
+
+    const $chName = host.querySelector('#brand-channel-name-input');
+    const $chLink = host.querySelector('#brand-channel-link-input');
+    const $chSave = host.querySelector('#brand-channel-save-btn');
+    const $chClear = host.querySelector('#brand-channel-clear-btn');
+    if ($chSave) {
+        $chSave.addEventListener('click', async () => {
+            if ($chSave.disabled) return;
+            const channel_name = ($chName?.value || '').trim();
+            const channel_link = ($chLink?.value || '').trim();
+            if ((channel_name && !channel_link) || (!channel_name && channel_link)) {
+                toast('هم نام کانال و هم لینک/آیدی کانال را وارد کنید', 'error', 3500);
+                return;
+            }
+            const $lbl = $chSave.querySelector('.channel-save-label');
+            const old = $lbl ? $lbl.textContent : '';
+            $chSave.disabled = true;
+            if ($lbl) $lbl.textContent = 'در حال ذخیره…';
+            try {
+                const res = await call('brand_save', { method: 'POST', body: { channel_name, channel_link }, timeoutMs: 15000 });
+                const obj = res?.obj || {};
+                brand.channel_name = obj.channel_name || '';
+                brand.channel_link = obj.channel_link || '';
+                if ($chName) $chName.value = brand.channel_name;
+                if ($chLink) $chLink.value = brand.channel_link;
+                applyBrand(obj);
+                hapticNotify('success');
+                toast('تنظیمات کانال ذخیره شد', 'success', 2500);
+            } catch (err) {
+                hapticNotify('error');
+                toast(err.message || 'خطا در ذخیره کانال', 'error', 4000);
+            } finally {
+                $chSave.disabled = false;
+                if ($lbl) $lbl.textContent = old;
+            }
+        });
+    }
+    if ($chClear) {
+        $chClear.addEventListener('click', async () => {
+            try {
+                const res = await call('brand_save', { method: 'POST', body: { channel_name: '', channel_link: '' }, timeoutMs: 15000 });
+                const obj = res?.obj || {};
+                brand.channel_name = '';
+                brand.channel_link = '';
+                if ($chName) $chName.value = '';
+                if ($chLink) $chLink.value = '';
+                applyBrand(obj);
+                toast('کانال از صفحه راهنما حذف شد', 'success', 2500);
+            } catch (err) {
+                toast(err.message || 'خطا در حذف کانال', 'error', 4000);
             }
         });
     }

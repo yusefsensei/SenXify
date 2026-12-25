@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Telegram\Presentation;
+namespace SenXify\Telegram\Presentation;
 
 use PDO;
 
@@ -132,7 +132,7 @@ final class AccountLayout
             return true;
         }
         if ($condition === 'crypto_wallet') {
-            return method_exists(\Faoxima\Payments\Crypto\ManualCrypto::class, 'crypto_active_wallets') && !empty(\Faoxima\Payments\Crypto\ManualCrypto::crypto_active_wallets());
+            return method_exists(\SenXify\Payments\Crypto\ManualCrypto::class, 'crypto_active_wallets') && !empty(\SenXify\Payments\Crypto\ManualCrypto::crypto_active_wallets());
         }
         if ($condition === 'miniapp_pending') {
             global $pdo;
@@ -152,10 +152,10 @@ final class AccountLayout
             return $stmt->rowCount() > 0;
         }
         if ($condition === 'pending_payments') {
-            return (method_exists(\Faoxima\Payments\Gateways\Tonpay\BotRuntime::class, 'tonpayCustomUserPending') && (\Faoxima\Payments\Gateways\Tonpay\Client::paymentMode() === 'custom' || !empty(\Faoxima\Payments\Gateways\Tonpay\BotRuntime::tonpayCustomUserPending($userId, 1))))
-                || (method_exists(\Faoxima\Payments\Gateways\Atlaspay\BotRuntime::class, 'atlaspayCustomUserPending') && (\Faoxima\Payments\Gateways\Atlaspay\CustomClient::paymentMode() === 'custom' || !empty(\Faoxima\Payments\Gateways\Atlaspay\BotRuntime::atlaspayCustomUserPending($userId, 1))))
-                || (method_exists(\Faoxima\Payments\Gateways\Rialit\BotRuntime::class, 'rialitUserHasPending') && \Faoxima\Payments\Gateways\Rialit\BotRuntime::rialitUserHasPending($userId))
-                || (method_exists(\Faoxima\Payments\Gateways\Tetraminator\BotRuntime::class, 'tetraminatorUserHasPending') && \Faoxima\Payments\Gateways\Tetraminator\BotRuntime::tetraminatorUserHasPending($userId));
+            return (method_exists(\SenXify\Payments\Gateways\Tonpay\BotRuntime::class, 'tonpayCustomUserPending') && (\SenXify\Payments\Gateways\Tonpay\Client::paymentMode() === 'custom' || !empty(\SenXify\Payments\Gateways\Tonpay\BotRuntime::tonpayCustomUserPending($userId, 1))))
+                || (method_exists(\SenXify\Payments\Gateways\Atlaspay\BotRuntime::class, 'atlaspayCustomUserPending') && (\SenXify\Payments\Gateways\Atlaspay\CustomClient::paymentMode() === 'custom' || !empty(\SenXify\Payments\Gateways\Atlaspay\BotRuntime::atlaspayCustomUserPending($userId, 1))))
+                || (method_exists(\SenXify\Payments\Gateways\Rialit\BotRuntime::class, 'rialitUserHasPending') && \SenXify\Payments\Gateways\Rialit\BotRuntime::rialitUserHasPending($userId))
+                || (method_exists(\SenXify\Payments\Gateways\Tetraminator\BotRuntime::class, 'tetraminatorUserHasPending') && \SenXify\Payments\Gateways\Tetraminator\BotRuntime::tetraminatorUserHasPending($userId));
         }
         return false;
     }
@@ -164,7 +164,7 @@ final class AccountLayout
     {
         global $datatextbot, $textbotlang;
         require_once dirname(__DIR__, 3) . '/src/bootstrap.php';
-        return \Faoxima\Telegram\Keyboard\AccountKeyboard::label($id, self::rx_account_button_registry(), $datatextbot, $textbotlang);
+        return \SenXify\Telegram\Keyboard\AccountKeyboard::label($id, self::rx_account_button_registry(), $datatextbot, $textbotlang);
     }
 
     public static function rx_account_keyboard_rows($userId): array
@@ -172,14 +172,14 @@ final class AccountLayout
         require_once dirname(__DIR__, 3) . '/src/bootstrap.php';
         $registry = self::rx_account_button_registry();
         $styles = (isset($GLOBALS['_rx_acc_styles']) && is_array($GLOBALS['_rx_acc_styles'])) ? $GLOBALS['_rx_acc_styles'] : [];
-        return \Faoxima\Telegram\Keyboard\AccountKeyboard::rows(
+        return \SenXify\Telegram\Keyboard\AccountKeyboard::rows(
             $userId,
             $registry,
             self::rx_account_layout_load(),
             $styles,
-            [\Faoxima\Telegram\Presentation\AccountLayout::class, 'rx_account_condition_met'],
-            [\Faoxima\Telegram\Presentation\AccountLayout::class, 'rx_account_button_label'],
-            [\Faoxima\Telegram\Keyboard\LayoutFunctions::class, 'rx_kb_style'],
+            [\SenXify\Telegram\Presentation\AccountLayout::class, 'rx_account_condition_met'],
+            [\SenXify\Telegram\Presentation\AccountLayout::class, 'rx_account_button_label'],
+            [\SenXify\Telegram\Keyboard\LayoutFunctions::class, 'rx_kb_style'],
         );
     }
 
@@ -187,6 +187,6 @@ final class AccountLayout
     {
         require_once dirname(__DIR__, 3) . '/src/bootstrap.php';
         $rows = self::rx_account_keyboard_rows($userId);
-        return \Faoxima\Telegram\Keyboard\AccountKeyboard::json($rows);
+        return \SenXify\Telegram\Keyboard\AccountKeyboard::json($rows);
     }
 }

@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Payments\Gateways\Plisio;
+namespace SenXify\Payments\Gateways\Plisio;
 
 final class Callbacks
 {

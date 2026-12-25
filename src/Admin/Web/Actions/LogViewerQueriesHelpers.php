@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Web\Actions;
+namespace SenXify\Admin\Web\Actions;
 
 final class LogViewerQueriesHelpers
 {
@@ -8,7 +8,7 @@ final class LogViewerQueriesHelpers
 {
     $t = (string)($_SESSION['csrf_token'] ?? '');
     if ($t === '') {
-        \Faoxima\Admin\Web\Support\LogviewerApiPage::lv_fail('auth', 401);
+        \SenXify\Admin\Web\Support\LogviewerApiPage::lv_fail('auth', 401);
     }
     return $t . '|' . (string)($_SESSION['user'] ?? '');
 }

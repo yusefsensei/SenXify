@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Services\Renewal;
+namespace SenXify\Services\Renewal;
 
 use PDO;
 use Throwable;
@@ -41,14 +41,14 @@ final class AdministrativeSettlement
             'keep_time' => $q['keep_time'] ? 1 : 0,
             'product' => $product,
             'notify' => !empty($d['nf']) ? 1 : 0,
-            'ref' => \Faoxima\Services\Renewal\AdminRenewalFlow::rxArRef($d),
+            'ref' => \SenXify\Services\Renewal\AdminRenewalFlow::rxArRef($d),
         ];
     }
 
     public static function arFinalizeOperation($runtimePdo, string $opId): array
     {
         $pdo = $runtimePdo;
-        if (!($pdo instanceof PDO) || !\Faoxima\Services\Renewal\ReservationStore::ensureSchema($runtimePdo)) {
+        if (!($pdo instanceof PDO) || !\SenXify\Services\Renewal\ReservationStore::ensureSchema($runtimePdo)) {
             return ['status' => 'pending', 'notify' => 'none'];
         }
         if ($pdo->inTransaction()) {
@@ -60,7 +60,7 @@ final class AdministrativeSettlement
             $stmt = $pdo->prepare("SELECT * FROM renewal_operation WHERE op_id = ? FOR UPDATE");
             $stmt->execute([$opId]);
             $op = $stmt->fetch(PDO::FETCH_ASSOC);
-            $ctx = is_array($op) ? \Faoxima\Payments\Fulfillment\Claims::decode($op['finalize_context'] ?? null) : null;
+            $ctx = is_array($op) ? \SenXify\Payments\Fulfillment\Claims::decode($op['finalize_context'] ?? null) : null;
             if (!is_array($op) || (string) $op['source'] !== 'admin' || !is_array($ctx) || $op['finalize_state'] === null) {
                 $pdo->rollBack();
                 return ['status' => 'skipped', 'notify' => 'none'];
@@ -79,7 +79,7 @@ final class AdministrativeSettlement
                     $mark = $pdo->prepare("UPDATE renewal_operation SET finalize_state = 'invalid', notify_state = 'none', finalize_error = ?, updated_at = ? WHERE op_id = ?");
                     $mark->execute(['invoice_mismatch', time(), $opId]);
                     $pdo->commit();
-                    \Faoxima\Payments\Fulfillment\PaymentPolicy::log('ADMIN_RENEWAL_FINALIZE_INVALID', 'invoice does not match operation', ['op_id' => $opId, 'invoice' => $ctx['inv'] ?? null]);
+                    \SenXify\Payments\Fulfillment\PaymentPolicy::log('ADMIN_RENEWAL_FINALIZE_INVALID', 'invoice does not match operation', ['op_id' => $opId, 'invoice' => $ctx['inv'] ?? null]);
                     return ['status' => 'invalid', 'notify' => 'none'];
                 }
                 $newer = $pdo->prepare("SELECT COUNT(*) FROM renewal_operation WHERE service_key = ? AND id > ? AND state = 'verified'");
@@ -94,11 +94,11 @@ final class AdministrativeSettlement
                     } else {
                         if (empty($ctx['keep_traffic'])) {
                             $sets[] = 'Volume = ?';
-                            $params[] = \Faoxima\Services\Renewal\AdminRenewalFlow::rxArFormatNumber($ctx['gb']);
+                            $params[] = \SenXify\Services\Renewal\AdminRenewalFlow::rxArFormatNumber($ctx['gb']);
                         }
                         if (empty($ctx['keep_time'])) {
                             $sets[] = 'Service_time = ?';
-                            $params[] = \Faoxima\Services\Renewal\AdminRenewalFlow::rxArFormatNumber($ctx['days']);
+                            $params[] = \SenXify\Services\Renewal\AdminRenewalFlow::rxArFormatNumber($ctx['days']);
                         }
                     }
                     $sets[] = 'price_product = ?';
@@ -111,7 +111,7 @@ final class AdministrativeSettlement
                 $history->execute([
                     (string) $ctx['adm'],
                     (string) $op['username'],
-                    (!empty($ctx['keep_traffic']) ? 'unchanged' : \Faoxima\Services\Renewal\AdminRenewalFlow::rxArFormatNumber($ctx['gb'])) . '_' . (!empty($ctx['keep_time']) ? 'unchanged' : \Faoxima\Services\Renewal\AdminRenewalFlow::rxArFormatNumber($ctx['days'])),
+                    (!empty($ctx['keep_traffic']) ? 'unchanged' : \SenXify\Services\Renewal\AdminRenewalFlow::rxArFormatNumber($ctx['gb'])) . '_' . (!empty($ctx['keep_time']) ? 'unchanged' : \SenXify\Services\Renewal\AdminRenewalFlow::rxArFormatNumber($ctx['days'])),
                     'extend_user_by_admin',
                     date('Y/m/d H:i:s'),
                     '0',
@@ -130,14 +130,14 @@ final class AdministrativeSettlement
                     $pdo->rollBack();
                 }
                 $retry = $pdo->prepare("UPDATE renewal_operation SET finalize_attempts = finalize_attempts + 1, finalize_next = ?, finalize_error = ?, updated_at = ? WHERE op_id = ? AND finalize_state = 'pending'");
-                $reason = \Faoxima\Services\Renewal\RenewalLog::rx_renewal_log_clean($e->getMessage(), 200);
+                $reason = \SenXify\Services\Renewal\RenewalLog::rx_renewal_log_clean($e->getMessage(), 200);
                 $row = $pdo->prepare("SELECT * FROM renewal_operation WHERE op_id = ? LIMIT 1");
                 $row->execute([$opId]);
                 $failedOp = $row->fetch(PDO::FETCH_ASSOC);
                 $attempts = is_array($failedOp) ? (int) $failedOp['finalize_attempts'] + 1 : 1;
                 $retry->execute([time() + (int) min(1800, 120 * pow(2, max(0, $attempts - 1))), $reason, time(), $opId]);
                 if (is_array($failedOp)) {
-                    \Faoxima\Services\Renewal\RenewalLog::rx_renewal_log('admin_finalize', 'finalize_failed', [
+                    \SenXify\Services\Renewal\RenewalLog::rx_renewal_log('admin_finalize', 'finalize_failed', [
                         'panel_name' => (string) $failedOp['name_panel'],
                         'username' => (string) $failedOp['username'],
                         'invoice_id' => (string) $failedOp['id_invoice'],
@@ -150,13 +150,13 @@ final class AdministrativeSettlement
                     ]);
                 }
             } catch (Throwable $inner) {
-                \Faoxima\Payments\Fulfillment\PaymentPolicy::log('ADMIN_RENEWAL_FINALIZE_FAILED', \Faoxima\Services\Renewal\RenewalLog::rx_renewal_log_clean($e->getMessage(), 200), ['op_id' => $opId]);
+                \SenXify\Payments\Fulfillment\PaymentPolicy::log('ADMIN_RENEWAL_FINALIZE_FAILED', \SenXify\Services\Renewal\RenewalLog::rx_renewal_log_clean($e->getMessage(), 200), ['op_id' => $opId]);
             }
             return ['status' => 'pending', 'notify' => 'none'];
         }
-        $notify = \Faoxima\Services\Renewal\AdminRenewalFlow::rxArNotifyStateOf($opId);
+        $notify = \SenXify\Services\Renewal\AdminRenewalFlow::rxArNotifyStateOf($opId);
         if ($status === 'done' && in_array($notify, ['pending', 'failed', 'sending'], true)) {
-            $notify = \Faoxima\Services\Renewal\AdminRenewalFlow::rxArNotifyOperation($opId);
+            $notify = \SenXify\Services\Renewal\AdminRenewalFlow::rxArNotifyOperation($opId);
         }
         return ['status' => $status, 'notify' => $notify];
     }
@@ -165,7 +165,7 @@ final class AdministrativeSettlement
     {
         $pdo = $runtimePdo;
         $results = [];
-        if (!($pdo instanceof PDO) || !\Faoxima\Services\Renewal\ReservationStore::ensureSchema($runtimePdo)) {
+        if (!($pdo instanceof PDO) || !\SenXify\Services\Renewal\ReservationStore::ensureSchema($runtimePdo)) {
             return $results;
         }
         try {
@@ -185,7 +185,7 @@ final class AdministrativeSettlement
                 $results[(string) $opId] = self::arFinalizeOperation($runtimePdo, (string) $opId);
             }
         } catch (Throwable $e) {
-            \Faoxima\Payments\Fulfillment\PaymentPolicy::log('ADMIN_RENEWAL_FINALIZE_SWEEP_FAILED', \Faoxima\Services\Renewal\RenewalLog::rx_renewal_log_clean($e->getMessage(), 200));
+            \SenXify\Payments\Fulfillment\PaymentPolicy::log('ADMIN_RENEWAL_FINALIZE_SWEEP_FAILED', \SenXify\Services\Renewal\RenewalLog::rx_renewal_log_clean($e->getMessage(), 200));
         }
         return $results;
     }
@@ -195,7 +195,7 @@ final class AdministrativeSettlement
         $q = $built['q'];
         $options = [
             'source' => 'admin',
-            'ref' => \Faoxima\Services\Renewal\AdminRenewalFlow::rxArRef($d),
+            'ref' => \SenXify\Services\Renewal\AdminRenewalFlow::rxArRef($d),
             'id_user' => $invoice['id_user'],
             'price' => 0,
             'policy' => $built['policy'],
@@ -204,13 +204,13 @@ final class AdministrativeSettlement
         try {
             $extend = $managePanel->extend($built['method_label'], $q['gb'], $q['days'], (string) $d['u'], $q['code'], $panel['code_panel'], null, $options);
         } catch (Throwable $e) {
-            \Faoxima\Payments\Fulfillment\PaymentPolicy::log('ADMIN_RENEWAL_EXCEPTION', $e->getMessage(), ['username' => (string) $d['u'], 'ref' => $options['ref']]);
+            \SenXify\Payments\Fulfillment\PaymentPolicy::log('ADMIN_RENEWAL_EXCEPTION', $e->getMessage(), ['username' => (string) $d['u'], 'ref' => $options['ref']]);
             return ['state' => 'failed', 'extend' => ['status' => false, 'code' => 'exception', 'msg' => $e->getMessage()], 'revisable' => false];
         }
         if (!is_array($extend)) {
             return ['state' => 'failed', 'extend' => ['status' => false, 'code' => 'invalid_response', 'msg' => ''], 'revisable' => false];
         }
-        if (\Faoxima\Services\Renewal\ProviderRenewal::renewalIsPending($extend)) {
+        if (\SenXify\Services\Renewal\ProviderRenewal::renewalIsPending($extend)) {
             return ['state' => 'pending', 'extend' => $extend, 'revisable' => false];
         }
         if (empty($extend['status'])) {

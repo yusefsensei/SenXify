@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Telegram\Support;
+namespace SenXify\Admin\Telegram\Support;
 
 use Throwable;
 
@@ -68,9 +68,9 @@ final class NavigationFunctionsHelpers
 
     public static function rxAdminResetStepForNavigation($fromId, $text, array &$user): void
 {
-    if (method_exists(\Faoxima\Telegram\Navigation\Steps::class, 'step')) {
+    if (method_exists(\SenXify\Telegram\Navigation\Steps::class, 'step')) {
         try {
-            \Faoxima\Telegram\Navigation\Steps::step('home', $fromId);
+            \SenXify\Telegram\Navigation\Steps::step('home', $fromId);
         } catch (Throwable $error) {
             if (function_exists('rx_log_event')) {
                 rx_log_event('NAV_GUARD_STEP_RESET_FAILED', $error->getMessage(), [

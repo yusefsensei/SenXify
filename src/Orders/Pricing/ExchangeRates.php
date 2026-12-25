@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Orders\Pricing;
+namespace SenXify\Orders\Pricing;
 
 use PDO;
 use Throwable;
@@ -14,13 +14,13 @@ final class ExchangeRates
             $GLOBALS['__fx_context_memo'] = [];
             return;
         }
-        unset($GLOBALS['__fx_rate_memo'][\Faoxima\Orders\Pricing\ExchangePricing::fxNormalizePair($pair)]);
+        unset($GLOBALS['__fx_rate_memo'][\SenXify\Orders\Pricing\ExchangePricing::fxNormalizePair($pair)]);
         $GLOBALS['__fx_context_memo'] = [];
     }
 
     public static function fxRateRedisKey(string $pair): string
     {
-        return 'fx_rate_cache:' . str_replace('/', '_', \Faoxima\Orders\Pricing\ExchangePricing::fxNormalizePair($pair));
+        return 'fx_rate_cache:' . str_replace('/', '_', \SenXify\Orders\Pricing\ExchangePricing::fxNormalizePair($pair));
     }
 
     public static function fxRateRowToState(string $pair, $row): array
@@ -43,10 +43,10 @@ final class ExchangeRates
         if (!is_array($row)) {
             return $state;
         }
-        $rate = \Faoxima\Orders\Pricing\ExchangePricing::fxPositiveNumber($row['rate'] ?? null);
+        $rate = \SenXify\Orders\Pricing\ExchangePricing::fxPositiveNumber($row['rate'] ?? null);
         $state['rate'] = $rate;
-        $state['previous_rate'] = \Faoxima\Orders\Pricing\ExchangePricing::fxPositiveNumber($row['previous_rate'] ?? null);
-        $state['pending_rate'] = \Faoxima\Orders\Pricing\ExchangePricing::fxPositiveNumber($row['pending_rate'] ?? null);
+        $state['previous_rate'] = \SenXify\Orders\Pricing\ExchangePricing::fxPositiveNumber($row['previous_rate'] ?? null);
+        $state['pending_rate'] = \SenXify\Orders\Pricing\ExchangePricing::fxPositiveNumber($row['pending_rate'] ?? null);
         $state['pending_count'] = (int) ($row['pending_count'] ?? 0);
         $state['source'] = isset($row['source']) ? (string) $row['source'] : null;
         $state['fetched_at'] = (int) ($row['fetched_at'] ?? 0);
@@ -61,14 +61,14 @@ final class ExchangeRates
 
     public static function fxRateGetCached(string $pair = FX_DEFAULT_PAIR): array
     {
-        $pair = \Faoxima\Orders\Pricing\ExchangePricing::fxNormalizePair($pair);
+        $pair = \SenXify\Orders\Pricing\ExchangePricing::fxNormalizePair($pair);
         if (isset($GLOBALS['__fx_rate_memo'][$pair])) {
             return $GLOBALS['__fx_rate_memo'][$pair];
         }
         $redisKey = self::fxRateRedisKey($pair);
-        if (method_exists(\Faoxima\Core\Cache\RedisCache::class, 'rx_redis_get')) {
+        if (method_exists(\SenXify\Core\Cache\RedisCache::class, 'rx_redis_get')) {
             try {
-                $cachedRaw = \Faoxima\Core\Cache\RedisCache::rx_redis_get($redisKey);
+                $cachedRaw = \SenXify\Core\Cache\RedisCache::rx_redis_get($redisKey);
                 if (is_string($cachedRaw) && $cachedRaw !== '') {
                     $cachedRow = json_decode($cachedRaw, true);
                     $state = self::fxRateRowToState($pair, $cachedRow);
@@ -81,20 +81,20 @@ final class ExchangeRates
             }
         }
         $row = null;
-        $pdo = \Faoxima\Orders\Pricing\ExchangePricing::fxPdo();
-        if ($pdo instanceof PDO && \Faoxima\Orders\Pricing\ExchangePricing::fxEnsureSchema($pdo)) {
+        $pdo = \SenXify\Orders\Pricing\ExchangePricing::fxPdo();
+        if ($pdo instanceof PDO && \SenXify\Orders\Pricing\ExchangePricing::fxEnsureSchema($pdo)) {
             try {
                 $stmt = $pdo->prepare('SELECT * FROM fx_rate_cache WHERE pair = ? LIMIT 1');
                 $stmt->execute([$pair]);
                 $row = $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
             } catch (Throwable $e) {
-                \Faoxima\Orders\Pricing\ExchangePricing::fxLog('FX_RATE_READ_FAILED', $e->getMessage());
+                \SenXify\Orders\Pricing\ExchangePricing::fxLog('FX_RATE_READ_FAILED', $e->getMessage());
             }
         }
         $state = self::fxRateRowToState($pair, $row);
-        if ($state['ok'] && method_exists(\Faoxima\Core\Cache\RedisCache::class, 'rx_redis_set')) {
+        if ($state['ok'] && method_exists(\SenXify\Core\Cache\RedisCache::class, 'rx_redis_set')) {
             try {
-                \Faoxima\Core\Cache\RedisCache::rx_redis_set($redisKey, json_encode($row), 60);
+                \SenXify\Core\Cache\RedisCache::rx_redis_set($redisKey, json_encode($row), 60);
             } catch (Throwable $e) {
             }
         }
@@ -112,8 +112,8 @@ final class ExchangeRates
 
     public static function fxRateGetEffective(string $pair = FX_DEFAULT_PAIR, ?array $config = null): array
     {
-        $pair = \Faoxima\Orders\Pricing\ExchangePricing::fxNormalizePair($pair);
-        $config = $config === null ? \Faoxima\Orders\Pricing\ExchangePricing::fxDefaultConfig() : \Faoxima\Orders\Pricing\ExchangePricing::fxSanitizeConfig($config);
+        $pair = \SenXify\Orders\Pricing\ExchangePricing::fxNormalizePair($pair);
+        $config = $config === null ? \SenXify\Orders\Pricing\ExchangePricing::fxDefaultConfig() : \SenXify\Orders\Pricing\ExchangePricing::fxSanitizeConfig($config);
         $cached = self::fxRateGetCached($pair);
         $manual = $config['manual_rate'];
         if ($manual !== null) {
@@ -154,12 +154,12 @@ final class ExchangeRates
 
     public static function fxQuoteRateUnchanged($userId, string $contextKey, array $panel, $priceKinds): bool
     {
-        $context = \Faoxima\Orders\Pricing\CustomDuration::fx_custom_quote_context($panel, $priceKinds);
+        $context = \SenXify\Orders\Pricing\CustomDuration::fx_custom_quote_context($panel, $priceKinds);
         if ($context === null) {
             return true;
         }
-        $quote = \Faoxima\Orders\Pricing\ExchangePricing::fxQuoteGet($userId, $contextKey);
-        return $quote !== null && hash_equals(\Faoxima\Orders\Pricing\ExchangePricing::fxContextFingerprint($context), (string) ($quote['meta']['f'] ?? ''));
+        $quote = \SenXify\Orders\Pricing\ExchangePricing::fxQuoteGet($userId, $contextKey);
+        return $quote !== null && hash_equals(\SenXify\Orders\Pricing\ExchangePricing::fxContextFingerprint($context), (string) ($quote['meta']['f'] ?? ''));
     }
 
     public static function fxParseRateValue($value): ?float
@@ -183,7 +183,7 @@ final class ExchangeRates
 
     public static function fxRateFetchSwapwallet(string $pair = FX_DEFAULT_PAIR): array
     {
-        $pair = \Faoxima\Orders\Pricing\ExchangePricing::fxNormalizePair($pair);
+        $pair = \SenXify\Orders\Pricing\ExchangePricing::fxNormalizePair($pair);
         if (!function_exists('curl_init')) {
             return ['ok' => false, 'rate' => null, 'error' => 'curl_unavailable'];
         }
@@ -216,7 +216,7 @@ final class ExchangeRates
 
     public static function fxRateParseMarketResponse(string $body, string $pair = FX_DEFAULT_PAIR): array
     {
-        $pair = \Faoxima\Orders\Pricing\ExchangePricing::fxNormalizePair($pair);
+        $pair = \SenXify\Orders\Pricing\ExchangePricing::fxNormalizePair($pair);
         $data = json_decode($body, true);
         if (!is_array($data)) {
             return ['ok' => false, 'rate' => null, 'error' => 'invalid_json'];
@@ -246,7 +246,7 @@ final class ExchangeRates
     public static function fxRateMaxJumpPercent(): float
     {
         $limit = null;
-        foreach (\Faoxima\Orders\Pricing\ExchangePricing::fxEnabledPanelConfigs() as $entry) {
+        foreach (\SenXify\Orders\Pricing\ExchangePricing::fxEnabledPanelConfigs() as $entry) {
             $value = (float) $entry['config']['max_jump_percent'];
             $limit = $limit === null ? $value : min($limit, $value);
         }
@@ -255,7 +255,7 @@ final class ExchangeRates
 
     public static function fxRateStoreValid(PDO $pdo, string $pair, float $rate, string $source, float $maxJumpPercent): array
     {
-        $pair = \Faoxima\Orders\Pricing\ExchangePricing::fxNormalizePair($pair);
+        $pair = \SenXify\Orders\Pricing\ExchangePricing::fxNormalizePair($pair);
         $now = time();
         $result = ['action' => 'none', 'rate' => $rate, 'previous_rate' => null, 'deviation' => null];
         $pdo->beginTransaction();
@@ -263,7 +263,7 @@ final class ExchangeRates
             $stmt = $pdo->prepare('SELECT * FROM fx_rate_cache WHERE pair = ? FOR UPDATE');
             $stmt->execute([$pair]);
             $row = $stmt->fetch(PDO::FETCH_ASSOC);
-            $current = is_array($row) ? \Faoxima\Orders\Pricing\ExchangePricing::fxPositiveNumber($row['rate'] ?? null) : null;
+            $current = is_array($row) ? \SenXify\Orders\Pricing\ExchangePricing::fxPositiveNumber($row['rate'] ?? null) : null;
             if ($current === null) {
                 $pdo->prepare("REPLACE INTO fx_rate_cache (pair, rate, previous_rate, pending_rate, pending_count, source, fetched_at, status, last_error, last_event, stale_notified_at, updated_at) VALUES (?, ?, NULL, NULL, 0, ?, ?, 'ok', NULL, ?, 0, ?)")
                     ->execute([$pair, $rate, $source, $now, 'initialized', $now]);
@@ -275,14 +275,14 @@ final class ExchangeRates
             $deviation = abs($rate - $current) / $current * 100;
             $result['deviation'] = $deviation;
             if ($deviation <= $maxJumpPercent) {
-                $previous = abs($rate - $current) > 0.00001 ? $current : \Faoxima\Orders\Pricing\ExchangePricing::fxPositiveNumber($row['previous_rate'] ?? null);
+                $previous = abs($rate - $current) > 0.00001 ? $current : \SenXify\Orders\Pricing\ExchangePricing::fxPositiveNumber($row['previous_rate'] ?? null);
                 $pdo->prepare("UPDATE fx_rate_cache SET rate = ?, previous_rate = ?, pending_rate = NULL, pending_count = 0, source = ?, fetched_at = ?, status = 'ok', last_error = NULL, stale_notified_at = 0, updated_at = ? WHERE pair = ?")
                     ->execute([$rate, $previous, $source, $now, $now, $pair]);
                 $pdo->commit();
                 $result['action'] = 'updated';
                 return $result;
             }
-            $pending = \Faoxima\Orders\Pricing\ExchangePricing::fxPositiveNumber($row['pending_rate'] ?? null);
+            $pending = \SenXify\Orders\Pricing\ExchangePricing::fxPositiveNumber($row['pending_rate'] ?? null);
             $pendingCount = (int) ($row['pending_count'] ?? 0);
             if ($pending !== null && abs($rate - $pending) / $pending * 100 <= FX_PENDING_TOLERANCE_PERCENT) {
                 $pendingCount++;
@@ -320,18 +320,18 @@ final class ExchangeRates
         $now = time();
         try {
             $pdo->prepare("UPDATE fx_rate_cache SET last_error = ?, status = CASE WHEN status = 'pending' THEN 'pending' ELSE 'error' END, updated_at = ? WHERE pair = ?")
-                ->execute([$safeError . ' @' . $now, $now, \Faoxima\Orders\Pricing\ExchangePricing::fxNormalizePair($pair)]);
+                ->execute([$safeError . ' @' . $now, $now, \SenXify\Orders\Pricing\ExchangePricing::fxNormalizePair($pair)]);
         } catch (Throwable $e) {
-            \Faoxima\Orders\Pricing\ExchangePricing::fxLog('FX_RATE_ERROR_STORE_FAILED', $e->getMessage());
+            \SenXify\Orders\Pricing\ExchangePricing::fxLog('FX_RATE_ERROR_STORE_FAILED', $e->getMessage());
         }
     }
 
     public static function fxRatePublishInvalidate(string $pair): void
     {
         self::fxRateMemoReset($pair);
-        if (method_exists(\Faoxima\Core\Cache\RedisCache::class, 'rx_redis_del')) {
+        if (method_exists(\SenXify\Core\Cache\RedisCache::class, 'rx_redis_del')) {
             try {
-                \Faoxima\Core\Cache\RedisCache::rx_redis_del(self::fxRateRedisKey($pair));
+                \SenXify\Core\Cache\RedisCache::rx_redis_del(self::fxRateRedisKey($pair));
             } catch (Throwable $e) {
             }
         }
@@ -339,7 +339,7 @@ final class ExchangeRates
 
     public static function fxRateCheckStale(PDO $pdo, string $pair): bool
     {
-        $enabled = \Faoxima\Orders\Pricing\ExchangePricing::fxEnabledPanelConfigs();
+        $enabled = \SenXify\Orders\Pricing\ExchangePricing::fxEnabledPanelConfigs();
         if (empty($enabled)) {
             return false;
         }
@@ -363,19 +363,19 @@ final class ExchangeRates
             return true;
         }
         try {
-            $pdo->prepare('UPDATE fx_rate_cache SET stale_notified_at = ? WHERE pair = ?')->execute([time(), \Faoxima\Orders\Pricing\ExchangePricing::fxNormalizePair($pair)]);
+            $pdo->prepare('UPDATE fx_rate_cache SET stale_notified_at = ? WHERE pair = ?')->execute([time(), \SenXify\Orders\Pricing\ExchangePricing::fxNormalizePair($pair)]);
         } catch (Throwable $e) {
         }
         $age = (int) floor((time() - (int) $state['fetched_at']) / 60);
-        \Faoxima\Orders\Pricing\ExchangePricing::fxNotifyAdmins("⚠️ <b>نرخ USDT/IRT قدیمی شده است</b>\n\nآخرین نرخ معتبر: " . number_format((float) $state['rate']) . " تومان\nزمان آخرین به‌روزرسانی موفق: {$age} دقیقه پیش\n\nقیمت‌ها با آخرین نرخ معتبر ثابت نگه داشته شده‌اند. در صورت نیاز از بخش قیمت‌گذاری دلاری هر پنل، نرخ اضطراری دستی ثبت کنید.");
+        \SenXify\Orders\Pricing\ExchangePricing::fxNotifyAdmins("⚠️ <b>نرخ USDT/IRT قدیمی شده است</b>\n\nآخرین نرخ معتبر: " . number_format((float) $state['rate']) . " تومان\nزمان آخرین به‌روزرسانی موفق: {$age} دقیقه پیش\n\nقیمت‌ها با آخرین نرخ معتبر ثابت نگه داشته شده‌اند. در صورت نیاز از بخش قیمت‌گذاری دلاری هر پنل، نرخ اضطراری دستی ثبت کنید.");
         return true;
     }
 
     public static function fxRateSync(string $pair = FX_DEFAULT_PAIR): array
     {
-        $pair = \Faoxima\Orders\Pricing\ExchangePricing::fxNormalizePair($pair);
-        $pdo = \Faoxima\Orders\Pricing\ExchangePricing::fxPdo();
-        if (!($pdo instanceof PDO) || !\Faoxima\Orders\Pricing\ExchangePricing::fxEnsureSchema($pdo)) {
+        $pair = \SenXify\Orders\Pricing\ExchangePricing::fxNormalizePair($pair);
+        $pdo = \SenXify\Orders\Pricing\ExchangePricing::fxPdo();
+        if (!($pdo instanceof PDO) || !\SenXify\Orders\Pricing\ExchangePricing::fxEnsureSchema($pdo)) {
             return ['ok' => false, 'action' => 'db_unavailable'];
         }
         $fetch = self::fxRateFetchSwapwallet($pair);
@@ -388,16 +388,16 @@ final class ExchangeRates
         try {
             $stored = self::fxRateStoreValid($pdo, $pair, (float) $fetch['rate'], 'swapwallet', self::fxRateMaxJumpPercent());
         } catch (Throwable $e) {
-            \Faoxima\Orders\Pricing\ExchangePricing::fxLog('FX_RATE_STORE_FAILED', $e->getMessage());
+            \SenXify\Orders\Pricing\ExchangePricing::fxLog('FX_RATE_STORE_FAILED', $e->getMessage());
             return ['ok' => false, 'action' => 'store_failed'];
         }
         self::fxRatePublishInvalidate($pair);
         if ($stored['action'] === 'jump_detected') {
-            \Faoxima\Orders\Pricing\ExchangePricing::fxLog('FX_RATE_JUMP_PENDING', 'Abnormal rate held as pending', ['deviation' => round((float) $stored['deviation'], 2)]);
-            \Faoxima\Orders\Pricing\ExchangePricing::fxNotifyAdmins("⚠️ <b>جهش غیرعادی نرخ USDT/IRT</b>\n\nنرخ فعال: " . number_format((float) $stored['previous_rate']) . " تومان\nنرخ دریافتی: " . number_format((float) $stored['rate']) . " تومان\nاختلاف: " . round((float) $stored['deviation'], 2) . "%\n\nاین نرخ فعلاً در حالت انتظار است و تا تایید در پاسخ‌های بعدی اعمال نمی‌شود.");
+            \SenXify\Orders\Pricing\ExchangePricing::fxLog('FX_RATE_JUMP_PENDING', 'Abnormal rate held as pending', ['deviation' => round((float) $stored['deviation'], 2)]);
+            \SenXify\Orders\Pricing\ExchangePricing::fxNotifyAdmins("⚠️ <b>جهش غیرعادی نرخ USDT/IRT</b>\n\nنرخ فعال: " . number_format((float) $stored['previous_rate']) . " تومان\nنرخ دریافتی: " . number_format((float) $stored['rate']) . " تومان\nاختلاف: " . round((float) $stored['deviation'], 2) . "%\n\nاین نرخ فعلاً در حالت انتظار است و تا تایید در پاسخ‌های بعدی اعمال نمی‌شود.");
         } elseif ($stored['action'] === 'promoted') {
-            \Faoxima\Orders\Pricing\ExchangePricing::fxLog('FX_RATE_PENDING_PROMOTED', 'Pending rate promoted after consecutive confirmations', ['deviation' => round((float) $stored['deviation'], 2)]);
-            \Faoxima\Orders\Pricing\ExchangePricing::fxNotifyAdmins("ℹ️ <b>نرخ جدید USDT/IRT فعال شد</b>\n\nنرخ قبلی: " . number_format((float) $stored['previous_rate']) . " تومان\nنرخ جدید: " . number_format((float) $stored['rate']) . " تومان\n\nاین نرخ پس از تایید در پاسخ‌های متوالی API فعال شد.");
+            \SenXify\Orders\Pricing\ExchangePricing::fxLog('FX_RATE_PENDING_PROMOTED', 'Pending rate promoted after consecutive confirmations', ['deviation' => round((float) $stored['deviation'], 2)]);
+            \SenXify\Orders\Pricing\ExchangePricing::fxNotifyAdmins("ℹ️ <b>نرخ جدید USDT/IRT فعال شد</b>\n\nنرخ قبلی: " . number_format((float) $stored['previous_rate']) . " تومان\nنرخ جدید: " . number_format((float) $stored['rate']) . " تومان\n\nاین نرخ پس از تایید در پاسخ‌های متوالی API فعال شد.");
         }
         self::fxRateCheckStale($pdo, $pair);
         return ['ok' => true, 'action' => $stored['action'], 'rate' => $stored['rate']];

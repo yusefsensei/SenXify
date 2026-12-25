@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Telegram\Routing;
+namespace SenXify\Admin\Telegram\Routing;
 
 /**
  * Handler stage. Inherited by value: $adminExecution, $adminrulecheck, $backadmin, $caption, $connect, $datain, $document, $fileid, $from_id, $json_list_helpkey, $keyboardadmin, $keyboardhelpadmin, $message_id, $pdo, $photo, $photoid, $setting, $text, $textbotlang, $update, $user, $video, $videoid.
@@ -39,7 +39,7 @@ final class PremiumEmojiAndHelp
         $video,
         $videoid
     ) {
-        if (!isset($adminExecution) || !$adminExecution instanceof \Faoxima\Admin\Security\TelegramAccess) {
+        if (!isset($adminExecution) || !$adminExecution instanceof \SenXify\Admin\Security\TelegramAccess) {
             return;
         }
 
@@ -91,7 +91,7 @@ final class PremiumEmojiAndHelp
         }
         $adminRouteMatched = true;
 
-        return \Faoxima\Admin\Telegram\Handlers\PremiumEmojiAndHelp::handle(
+        return \SenXify\Admin\Telegram\Handlers\PremiumEmojiAndHelp::handle(
             Response: $Response,
             adminAction: $adminAction ?? null,
             adminExecution: $adminExecution ?? null,

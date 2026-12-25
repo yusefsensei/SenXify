@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Faoxima\Api\Runtime;
+namespace SenXify\Api\Runtime;
 
 final class Input
 {

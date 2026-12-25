@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Web\Support;
+namespace SenXify\Admin\Web\Support;
 
 use PDO;
 use RuntimeException;
@@ -311,7 +311,7 @@ final class BulkPrice
     {
         $e = function ($v) { return htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8'); };
         $id = $e($modalId);
-        return '<div id="' . $id . '" class="modal-overlay bp-overlay" data-bp-modal data-page-size="' . FX_BP_PAGE_SIZE . '" data-endpoint="bulk_price.php" data-csrf="' . $e(\Faoxima\Admin\Web\Support\Csrf::fx_csrf_token()) . '">'
+        return '<div id="' . $id . '" class="modal-overlay bp-overlay" data-bp-modal data-page-size="' . FX_BP_PAGE_SIZE . '" data-endpoint="bulk_price.php" data-csrf="' . $e(\SenXify\Admin\Web\Support\Csrf::fx_csrf_token()) . '">'
             . '<div class="modal-box bp-modal" role="dialog" aria-modal="true" aria-labelledby="' . $id . '-title" tabindex="-1">'
             . '<div class="modal-head">'
             . '<span class="modal-head__title" id="' . $id . '-title" data-bp-title>قیمت گروهی محصولات</span>'

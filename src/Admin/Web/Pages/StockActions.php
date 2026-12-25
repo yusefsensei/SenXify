@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Web\Pages;
+namespace SenXify\Admin\Web\Pages;
 
 use PDO;
 use Throwable;
@@ -46,11 +46,11 @@ final class StockActions
         }
 
         if (!$tableMissing && $_SERVER['REQUEST_METHOD'] === 'POST') {
-            \Faoxima\Admin\Web\Support\Csrf::fx_csrf_guard();
+            \SenXify\Admin\Web\Support\Csrf::fx_csrf_guard();
             $action = $_POST['_action'] ?? '';
 
             if ($action === 'add_shelf') {
-                [$name, $selectedPanel, $codeProduct, $productName, $volumeGb, $serviceDays, $price, $errors] = \Faoxima\Admin\Web\Pages\StockRequestHelpers::fx_stock_shelf_input($_POST, $productByCode, $nationalPanels, $panelNameOf);
+                [$name, $selectedPanel, $codeProduct, $productName, $volumeGb, $serviceDays, $price, $errors] = \SenXify\Admin\Web\Pages\StockRequestHelpers::fx_stock_shelf_input($_POST, $productByCode, $nationalPanels, $panelNameOf);
 
                 $sourcePanel = $selectedPanel;
                 $stockPanel  = $selectedPanel;
@@ -96,7 +96,7 @@ final class StockActions
                 $id = (int)($_POST['id'] ?? 0);
                 if ($id > 0) {
                     try {
-                        \Faoxima\Admin\Web\Support\BulkDelete::fx_admin_delete_configs($pdo, 'nm_config_stock', 'shelf_id = ?', [$id], $id);
+                        \SenXify\Admin\Web\Support\BulkDelete::fx_admin_delete_configs($pdo, 'nm_config_stock', 'shelf_id = ?', [$id], $id);
                         $flash['ok'] = 'انبار و کانفیگ‌های آن حذف شد.';
                     } catch (\Throwable $e) {
                         $flash['err'] = 'حذف انجام نشد. جزئیات در لاگ سرور ثبت شد.';
@@ -123,7 +123,7 @@ final class StockActions
                 } elseif (trim($payload) === '') {
                     $flash['err'] = 'هیچ کانفیگی وارد نشده است.';
                 } else {
-                    $entries = \Faoxima\Admin\Web\Support\ItemParser::faoxima_pair_configs_and_links($payload);
+                    $entries = \SenXify\Admin\Web\Support\ItemParser::senxify_pair_configs_and_links($payload);
 
                     if (empty($entries)) {
                         $flash['err'] = 'هیچ کانفیگی وارد نشده است.';
@@ -136,7 +136,7 @@ final class StockActions
 
                         if (!$tooManyInSingleMode) {
                             try {
-                                [$ok, $duplicate, $bad, $badSub] = \Faoxima\Admin\Web\Pages\StockRequestHelpers::fx_stock_import_configs($pdo, $shelfId, $entries);
+                                [$ok, $duplicate, $bad, $badSub] = \SenXify\Admin\Web\Pages\StockRequestHelpers::fx_stock_import_configs($pdo, $shelfId, $entries);
                             } catch (Throwable $e) {
                                 header('Location: stock.php?shelf=' . $shelfId . '&import_error=1');
                                 exit;
@@ -165,7 +165,7 @@ final class StockActions
                 $deleteFailed = false;
                 if ($configId > 0) {
                     try {
-                        $configDeleted = \Faoxima\Admin\Web\Support\BulkDelete::fx_admin_delete_configs($pdo, 'nm_config_stock', 'id = ?', [$configId]) > 0;
+                        $configDeleted = \SenXify\Admin\Web\Support\BulkDelete::fx_admin_delete_configs($pdo, 'nm_config_stock', 'id = ?', [$configId]) > 0;
                         $flash['ok'] = $configDeleted ? 'کانفیگ برای همیشه از دیتابیس حذف شد.' : 'کانفیگ پیدا نشد.';
                     } catch (\Throwable $e) {
                         $deleteFailed = true;
@@ -175,7 +175,7 @@ final class StockActions
                 $redir = 'stock.php?shelf=' . $shelfId;
                 if (!empty($_POST['cstatus'])) $redir .= '&cstatus=' . urlencode((string)$_POST['cstatus']);
                 if (!empty($_POST['cpage']))   $redir .= '&cpage=' . (int)$_POST['cpage'];
-                $redir .= \Faoxima\Admin\Web\Pages\StockRequestHelpers::faoxima_stock_days_qs();
+                $redir .= \SenXify\Admin\Web\Pages\StockRequestHelpers::senxify_stock_days_qs();
                 if ($configDeleted) $redir .= '&bulkclear=1';
                 if ($deleteFailed) $redir .= '&delete_error=1';
                 if ($shelfId > 0) {
@@ -185,7 +185,7 @@ final class StockActions
             } elseif ($action === 'stock_bulk_delete') {
 
                 $shelfId = (int)($_POST['shelf_id'] ?? 0);
-                $ids = \Faoxima\Admin\Web\Support\BulkDelete::fx_bulk_positive_ids((array)($_POST['ids'] ?? []));
+                $ids = \SenXify\Admin\Web\Support\BulkDelete::fx_bulk_positive_ids((array)($_POST['ids'] ?? []));
                 $ids = array_slice($ids, 0, 500);
                 $deleteFailed = false;
 
@@ -196,7 +196,7 @@ final class StockActions
                 } else {
                     try {
                         $ph = implode(',', array_fill(0, count($ids), '?'));
-                        $n = \Faoxima\Admin\Web\Support\BulkDelete::fx_admin_delete_configs($pdo, 'nm_config_stock', "shelf_id = ? AND id IN ($ph)", array_merge([$shelfId], $ids));
+                        $n = \SenXify\Admin\Web\Support\BulkDelete::fx_admin_delete_configs($pdo, 'nm_config_stock', "shelf_id = ? AND id IN ($ph)", array_merge([$shelfId], $ids));
                         $flash['ok'] = $n > 0
                             ? $n . ' کانفیگ برای همیشه از دیتابیس حذف شد.'
                             : 'هیچ کانفیگی حذف نشد.';
@@ -209,7 +209,7 @@ final class StockActions
                 $redir = 'stock.php?shelf=' . $shelfId;
                 if (!empty($_POST['cstatus'])) $redir .= '&cstatus=' . urlencode((string)$_POST['cstatus']);
                 if (!empty($_POST['cpage']))   $redir .= '&cpage=' . (int)$_POST['cpage'];
-                $redir .= \Faoxima\Admin\Web\Pages\StockRequestHelpers::faoxima_stock_days_qs();
+                $redir .= \SenXify\Admin\Web\Pages\StockRequestHelpers::senxify_stock_days_qs();
                 if (!empty($n)) $redir .= '&bulkclear=1';
                 if ($deleteFailed) $redir .= '&delete_error=1';
                 if ($shelfId > 0) {
@@ -224,9 +224,9 @@ final class StockActions
                 if ($shelfId > 0) {
                     try {
                         if ($cfgFilter !== 'all' && in_array($cfgFilter, $allowed, true)) {
-                            $filteredDeleted = \Faoxima\Admin\Web\Support\BulkDelete::fx_admin_delete_configs($pdo, 'nm_config_stock', 'shelf_id = ? AND status = ?', [$shelfId, $cfgFilter]);
+                            $filteredDeleted = \SenXify\Admin\Web\Support\BulkDelete::fx_admin_delete_configs($pdo, 'nm_config_stock', 'shelf_id = ? AND status = ?', [$shelfId, $cfgFilter]);
                         } else {
-                            $filteredDeleted = \Faoxima\Admin\Web\Support\BulkDelete::fx_admin_delete_configs($pdo, 'nm_config_stock', 'shelf_id = ?', [$shelfId]);
+                            $filteredDeleted = \SenXify\Admin\Web\Support\BulkDelete::fx_admin_delete_configs($pdo, 'nm_config_stock', 'shelf_id = ?', [$shelfId]);
                         }
                         $flash['ok'] = $filteredDeleted . ' کانفیگ برای همیشه از دیتابیس حذف شد.';
                     } catch (\Throwable $e) {
@@ -251,7 +251,7 @@ final class StockActions
                     } catch (\Throwable $e) {
                         $flash['err'] = 'حذف ناموفق: ' . $e->getMessage();
                     }
-                    $redir = 'stock.php?shelf=' . $shelfId . \Faoxima\Admin\Web\Pages\StockRequestHelpers::faoxima_stock_days_qs();
+                    $redir = 'stock.php?shelf=' . $shelfId . \SenXify\Admin\Web\Pages\StockRequestHelpers::senxify_stock_days_qs();
                     if ($activeDeleted > 0) $redir .= '&bulkclear=1';
                     header('Location: ' . $redir);
                     exit;
@@ -268,7 +268,7 @@ final class StockActions
 
         $daysRaw    = isset($_GET['days']) ? trim((string)$_GET['days']) : '';
         $daysFilter = ($daysRaw !== '' && ctype_digit($daysRaw)) ? (int)$daysRaw : null;
-        $daysMode   = \Faoxima\Admin\Web\Support\Remaining::faoxima_remaining_dmode($_GET['dmode'] ?? '');
+        $daysMode   = \SenXify\Admin\Web\Support\Remaining::senxify_remaining_dmode($_GET['dmode'] ?? '');
         $daysActive = ($daysFilter !== null && !$invoiceTableMissing);
 
         return true;

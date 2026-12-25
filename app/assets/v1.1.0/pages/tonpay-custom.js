@@ -73,8 +73,8 @@ function failTitle(phase) {
 export function startTonpayCustom(view, orderId, opts = {}) {
     const { mode = 'recharge', onSuccess, onFail, onCancel, initialView = null } = opts;
 
-    if (typeof window !== 'undefined' && typeof window.__faoximaTonpayCustomCleanup === 'function') {
-        try { window.__faoximaTonpayCustomCleanup(); } catch (_) {}
+    if (typeof window !== 'undefined' && typeof window.__senxifyTonpayCustomCleanup === 'function') {
+        try { window.__senxifyTonpayCustomCleanup(); } catch (_) {}
     }
 
     let data = initialView;
@@ -102,8 +102,8 @@ export function startTonpayCustom(view, orderId, opts = {}) {
         if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
         if (tickTimer) { clearInterval(tickTimer); tickTimer = null; }
         document.removeEventListener('visibilitychange', onVisibility);
-        if (typeof window !== 'undefined' && window.__faoximaTonpayCustomCleanup === cleanup) {
-            window.__faoximaTonpayCustomCleanup = null;
+        if (typeof window !== 'undefined' && window.__senxifyTonpayCustomCleanup === cleanup) {
+            window.__senxifyTonpayCustomCleanup = null;
         }
     }
 
@@ -570,7 +570,7 @@ export function startTonpayCustom(view, orderId, opts = {}) {
         if (document.visibilityState === 'visible') poll();
     }
 
-    if (typeof window !== 'undefined') window.__faoximaTonpayCustomCleanup = cleanup;
+    if (typeof window !== 'undefined') window.__senxifyTonpayCustomCleanup = cleanup;
 
     if (data) {
         applyView(data, true);

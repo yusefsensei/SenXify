@@ -1,10 +1,10 @@
 <?php
 
-namespace Faoxima\Services\Delivery;
+namespace SenXify\Services\Delivery;
 
 final class ServiceOutput
 {
-    public static function faoxima_apply_file_names(array $output, array $panel, array $links = [], string $prefix = ''): array
+    public static function senxify_apply_file_names(array $output, array $panel, array $links = [], string $prefix = ''): array
     {
         if (empty($links)) {
             foreach ($output as $entry) {
@@ -15,7 +15,7 @@ final class ServiceOutput
                 }
             }
         }
-        $counts = \Faoxima\Services\Delivery\FileNaming::rxFileNamingLinkKeyCounts($links, $panel);
+        $counts = \SenXify\Services\Delivery\FileNaming::rxFileNamingLinkKeyCounts($links, $panel);
         $fileIndex = 0;
         $offset = 0;
         foreach ($output as &$entry) {
@@ -25,17 +25,17 @@ final class ServiceOutput
                 $entry['download_custom_names'] = [];
                 $items = is_array($entry['value'] ?? null) ? array_values($entry['value']) : [(string) ($entry['value'] ?? '')];
                 foreach ($items as $index => $link) {
-                    $descriptor = \Faoxima\Services\Delivery\FileNaming::rxFileNamingDescriptorFromLink($link);
+                    $descriptor = \SenXify\Services\Delivery\FileNaming::rxFileNamingDescriptorFromLink($link);
                     if (!is_array($descriptor)) continue;
                     if ($descriptor['source'] === 'xui_wg') {
-                        $original = \Faoxima\Services\Panels\Drivers\XuiSingle::xui_wg_conf_filename($link, $descriptor['protocol'], $index);
+                        $original = \SenXify\Services\Panels\Drivers\XuiSingle::xui_wg_conf_filename($link, $descriptor['protocol'], $index);
                     } else {
-                        $download = \Faoxima\Services\Panels\Drivers\Rebecca::rebeccaConfigDownloadInfo($link);
+                        $download = \SenXify\Services\Panels\Drivers\Rebecca::rebeccaConfigDownloadInfo($link);
                         $original = is_array($download) ? $download['filename'] : '';
                     }
                     if ($original === '') continue;
                     $original = normalizeConfigFilename($original, '', $descriptor['ext'] === 'conf');
-                    $resolved = \Faoxima\Services\Delivery\FileNaming::rxFileNamingResolve($panel, $descriptor['source'], $descriptor['key'], $original, '', ($counts[$descriptor['key']] ?? 0) > 1);
+                    $resolved = \SenXify\Services\Delivery\FileNaming::rxFileNamingResolve($panel, $descriptor['source'], $descriptor['key'], $original, '', ($counts[$descriptor['key']] ?? 0) > 1);
                     $entry['download_filenames'][$index] = $resolved['filename'];
                     $entry['download_custom_names'][$index] = $resolved['applied'];
                 }
@@ -51,9 +51,9 @@ final class ServiceOutput
             $key = (string) ($entry['naming_key'] ?? '');
             if (($panel['type'] ?? '') === 'Manualsale') {
                 $source = 'manual';
-                $key = \Faoxima\Services\Delivery\FileNaming::rxFileNamingKeyRecord($entry['record_id'] ?? 0);
+                $key = \SenXify\Services\Delivery\FileNaming::rxFileNamingKeyRecord($entry['record_id'] ?? 0);
             }
-            $resolved = \Faoxima\Services\Delivery\FileNaming::rxFileNamingResolve($panel, $source, $key, $original, '', !empty($entry['naming_ambiguous']));
+            $resolved = \SenXify\Services\Delivery\FileNaming::rxFileNamingResolve($panel, $source, $key, $original, '', !empty($entry['naming_ambiguous']));
             $entry['filename'] = $resolved['filename'];
             $entry['filename_custom'] = $resolved['applied'];
             unset($entry['naming_source'], $entry['naming_key'], $entry['naming_ambiguous']);
@@ -62,22 +62,22 @@ final class ServiceOutput
         return $output;
     }
 
-    public static function faoxima_manualsale_ext_is_file(string $ext): bool
+    public static function senxify_manualsale_ext_is_file(string $ext): bool
     {
         $ext = strtolower(ltrim(trim($ext), '.'));
         if ($ext === '' || $ext === 'sub' || $ext === 'text') {
             return false;
         }
-        if (method_exists(\Faoxima\Services\Delivery\ServiceDelivery::class, 'rxManualsaleExtIsFile')) {
-            return (bool)\Faoxima\Services\Delivery\ServiceDelivery::rxManualsaleExtIsFile($ext);
+        if (method_exists(\SenXify\Services\Delivery\ServiceDelivery::class, 'rxManualsaleExtIsFile')) {
+            return (bool)\SenXify\Services\Delivery\ServiceDelivery::rxManualsaleExtIsFile($ext);
         }
         return true;
     }
 
-    public static function faoxima_manualsale_public_filename(string $name, string $ext): string
+    public static function senxify_manualsale_public_filename(string $name, string $ext): string
     {
-        if (method_exists(\Faoxima\Services\Delivery\ServiceDelivery::class, 'rxManualsalePublicName')) {
-            return \Faoxima\Services\Delivery\ServiceDelivery::rxManualsalePublicName($name, $ext);
+        if (method_exists(\SenXify\Services\Delivery\ServiceDelivery::class, 'rxManualsalePublicName')) {
+            return \SenXify\Services\Delivery\ServiceDelivery::rxManualsalePublicName($name, $ext);
         }
         $ext = strtolower(ltrim(trim($ext), '.'));
         if ($ext === '') {
@@ -93,7 +93,7 @@ final class ServiceOutput
             : ($stem !== '' ? $stem : 'config') . $suffix;
     }
 
-    public static function faoxima_build_service_output(array $opts): array
+    public static function senxify_build_service_output(array $opts): array
     {
         $panelType = (string)($opts['panel_type'] ?? '');
         $content   = (string)($opts['content'] ?? '');
@@ -159,12 +159,12 @@ final class ServiceOutput
                         }
                         continue;
                     }
-                    if (self::faoxima_manualsale_ext_is_file($itExt)) {
+                    if (self::senxify_manualsale_ext_is_file($itExt)) {
                         $ext = ($itExt !== '') ? $itExt : 'bin';
                         $output[] = [
                             'type'     => 'file',
                             'value'    => 'data:application/octet-stream;base64,' . base64_encode($itContent),
-                            'filename' => self::faoxima_manualsale_public_filename($it['name'], $ext),
+                            'filename' => self::senxify_manualsale_public_filename($it['name'], $ext),
                             'record_id' => (int) ($it['record_id'] ?? 0),
                         ];
                     } else {
@@ -175,7 +175,7 @@ final class ServiceOutput
             }
 
             $isLink = $fileExt === 'sub';
-            $isFile = self::faoxima_manualsale_ext_is_file($fileExt);
+            $isFile = self::senxify_manualsale_ext_is_file($fileExt);
 
             if ($isLink) {
                 $linkValue = $content !== '' ? $content : $subLink;
@@ -195,7 +195,7 @@ final class ServiceOutput
                     $output[] = [
                         'type'     => 'file',
                         'value'    => 'data:application/octet-stream;base64,' . base64_encode($content),
-                        'filename' => self::faoxima_manualsale_public_filename($recordName, $ext),
+                        'filename' => self::senxify_manualsale_public_filename($recordName, $ext),
                         'record_id' => (int) ($items[0]['record_id'] ?? 0),
                     ];
                 } else {

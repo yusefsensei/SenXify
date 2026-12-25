@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Core\Cron;
+namespace SenXify\Core\Cron;
 
 final class Crontab
 {
@@ -106,7 +106,7 @@ final class Crontab
         }
 
         if (getenv('PATH') === false || trim((string) getenv('PATH')) === '') {
-            if (!\Faoxima\Core\Runtime\HostProfile::rx_putenv_disabled()) {
+            if (!\SenXify\Core\Runtime\HostProfile::rx_putenv_disabled()) {
                 putenv('PATH=/usr/local/bin:/usr/bin:/bin');
             }
         }
@@ -151,15 +151,15 @@ final class Crontab
                 $normalized[$key] = (bool) $value;
             }
         }
-        if ($persist && \Faoxima\Core\Database\Db::runtimeReady()) {
-            \Faoxima\Core\Database\Db::update('setting', 'cron_status', json_encode($normalized, JSON_UNESCAPED_UNICODE));
+        if ($persist && \SenXify\Core\Database\Db::runtimeReady()) {
+            \SenXify\Core\Database\Db::update('setting', 'cron_status', json_encode($normalized, JSON_UNESCAPED_UNICODE));
         }
         return $normalized;
     }
 
     public static function getCronTargetUser()
     {
-        if (method_exists(\Faoxima\Core\Cache\RedisCache::class, 'rx_redis_docker_env') && \Faoxima\Core\Cache\RedisCache::rx_redis_docker_env()) {
+        if (method_exists(\SenXify\Core\Cache\RedisCache::class, 'rx_redis_docker_env') && \SenXify\Core\Cache\RedisCache::rx_redis_docker_env()) {
             return 'www-data';
         }
 

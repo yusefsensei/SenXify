@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Telegram\Routing;
+namespace SenXify\Telegram\Routing;
 
 final class ConversationRoutes
 {
@@ -126,7 +126,7 @@ final class ConversationRoutes
             (bool) (strpos((string) $datain, 'rcc_view_') === 0) => 'crypto_view',
             (bool) (strpos((string) $datain, 'rcc_resubmit_') === 0) => 'crypto_resubmit',
             (bool) (preg_match('/^rcc_pick_([A-Za-z0-9_]{2,20})$/', (string) $datain, $rccPick)
-                && in_array($rccPick[1], array_column(method_exists(\Faoxima\Payments\Crypto\ManualCrypto::class, 'crypto_active_wallets') ? \Faoxima\Payments\Crypto\ManualCrypto::crypto_active_wallets() : [], 'currency'), true)) => 'crypto_pick',
+                && in_array($rccPick[1], array_column(method_exists(\SenXify\Payments\Crypto\ManualCrypto::class, 'crypto_active_wallets') ? \SenXify\Payments\Crypto\ManualCrypto::crypto_active_wallets() : [], 'currency'), true)) => 'crypto_pick',
             (bool) ($user['step'] == "rcc_amount" && empty($datain)) => 'crypto_amount',
             (bool) ($user['step'] == "rcc_hash" && empty($datain)) => 'crypto_hash',
             (bool) ($user['step'] == "rcc_photo" && ($datain == "rcc_skip_photo" || !empty($photoid))) => 'crypto_photo',

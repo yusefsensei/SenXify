@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Telegram\Routing;
+namespace SenXify\Admin\Telegram\Routing;
 
 /**
  * Handler stage. Inherited by value: $CartManage, $Exception_auto_cart_keyboard, $Trust_auto_cart_keyboard, $adminExecution, $autoconfirm_advanced_keyboard, $backadmin, $datain, $from_id, $message_id, $nowpayment_setting_keyboard, $pdo, $setting, $text, $textbotlang, $user.
@@ -34,7 +34,7 @@ final class NowPaymentsAndCardAutoApproval
         $textbotlang,
         $user
     ) {
-        if (!isset($adminExecution) || !$adminExecution instanceof \Faoxima\Admin\Security\TelegramAccess) {
+        if (!isset($adminExecution) || !$adminExecution instanceof \SenXify\Admin\Security\TelegramAccess) {
             return;
         }
 
@@ -90,7 +90,7 @@ final class NowPaymentsAndCardAutoApproval
         }
         $adminRouteMatched = true;
 
-        return \Faoxima\Admin\Telegram\Handlers\NowPaymentsAndCardAutoApproval::handle(
+        return \SenXify\Admin\Telegram\Handlers\NowPaymentsAndCardAutoApproval::handle(
             CartManage: $CartManage ?? null,
             Exception_auto_cart_keyboard: $Exception_auto_cart_keyboard ?? null,
             Response: $Response,

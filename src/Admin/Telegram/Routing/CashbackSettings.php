@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Telegram\Routing;
+namespace SenXify\Admin\Telegram\Routing;
 
 /**
  * Handler stage. Inherited by value: $CartManage, $NowPaymentsManage, $abangateway, $adminExecution, $backadmin, $blupal, $callback_query_id, $cubepay, $datain, $from_id, $keyboardzarinpal, $message_id, $nowpayment_setting_keyboard, $rialit, $text, $textbotlang, $tonpay, $trnado, $user.
@@ -33,7 +33,7 @@ final class CashbackSettings
         $trnado,
         $user
     ) {
-        if (!isset($adminExecution) || !$adminExecution instanceof \Faoxima\Admin\Security\TelegramAccess) {
+        if (!isset($adminExecution) || !$adminExecution instanceof \SenXify\Admin\Security\TelegramAccess) {
             return;
         }
 
@@ -107,7 +107,7 @@ final class CashbackSettings
         }
         $adminRouteMatched = true;
 
-        return \Faoxima\Admin\Telegram\Handlers\CashbackSettings::handle(
+        return \SenXify\Admin\Telegram\Handlers\CashbackSettings::handle(
             CartManage: $CartManage ?? null,
             NowPaymentsManage: $NowPaymentsManage ?? null,
             abangateway: $abangateway ?? null,

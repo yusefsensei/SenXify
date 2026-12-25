@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Telegram\Handlers;
+namespace SenXify\Admin\Telegram\Handlers;
 
 use Exception;
 use PDO;
@@ -31,7 +31,7 @@ final class CardEditingAndPanelOptions
         &$textcart,
         $user
     ) {
-        if (!isset($adminExecution) || !$adminExecution instanceof \Faoxima\Admin\Security\TelegramAccess) {
+        if (!isset($adminExecution) || !$adminExecution instanceof \SenXify\Admin\Security\TelegramAccess) {
             return;
         }
 
@@ -45,23 +45,23 @@ final class CardEditingAndPanelOptions
             ]], JSON_UNESCAPED_UNICODE);
 
             if (strlen($new_number) < 16 || strlen($new_number) > 20) {
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "❌ شماره کارت باید 16 تا 20 رقم باشد", $cancel_kb, 'HTML');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "❌ شماره کارت باید 16 تا 20 رقم باشد", $cancel_kb, 'HTML');
                 return;
             }
 
             $stmt = $pdo->prepare("SELECT id FROM card_number WHERE cardnumber = ? AND id != ?");
             $stmt->execute([$new_number, $card_id]);
             if ($stmt->fetch()) {
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "❌ این شماره کارت قبلاً ثبت شده است", $cancel_kb, 'HTML');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "❌ این شماره کارت قبلاً ثبت شده است", $cancel_kb, 'HTML');
                 return;
             }
 
-            \Faoxima\Core\Database\Db::update("user", "Processing_edit_value", $new_number, "id", $from_id);
+            \SenXify\Core\Database\Db::update("user", "Processing_edit_value", $new_number, "id", $from_id);
             $cancel_kb2 = json_encode(['inline_keyboard' => [
                 [['text' => "❌ لغو", 'callback_data' => 'card_select_' . $card_id]]
             ]], JSON_UNESCAPED_UNICODE);
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📌 نام کارت جدید را وارد کنید:", $cancel_kb2, 'HTML');
-            \Faoxima\Telegram\Navigation\Steps::step('card_edit_name', $from_id);
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📌 نام کارت جدید را وارد کنید:", $cancel_kb2, 'HTML');
+            \SenXify\Telegram\Navigation\Steps::step('card_edit_name', $from_id);
             break;
         case 2:
             $card_id = (int)$user['Processing_value'];
@@ -73,7 +73,7 @@ final class CardEditingAndPanelOptions
             ]], JSON_UNESCAPED_UNICODE);
 
             if (strlen($new_name) < 1 || strlen($new_name) > 100) {
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "❌ نام کارت باید بین 1 تا 100 کاراکتر باشد", $cancel_kb, 'HTML');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "❌ نام کارت باید بین 1 تا 100 کاراکتر باشد", $cancel_kb, 'HTML');
                 return;
             }
 
@@ -84,15 +84,15 @@ final class CardEditingAndPanelOptions
                 $back_card_kb = json_encode(['inline_keyboard' => [
                     [['text' => "🔙 بازگشت به کارت", 'callback_data' => 'card_select_' . $card_id]]
                 ]], JSON_UNESCAPED_UNICODE);
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "✅ کارت با موفقیت به‌روزرسانی شد\n\n🏦 نام: $new_name\n🔢 شماره: <code>$new_number</code>", $back_card_kb, 'HTML');
-                \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "✅ کارت با موفقیت به‌روزرسانی شد\n\n🏦 نام: $new_name\n🔢 شماره: <code>$new_number</code>", $back_card_kb, 'HTML');
+                \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
             } catch (Exception $e) {
                 error_log('[card_edit] ' . $e->getMessage());
                 $back_card_kb = json_encode(['inline_keyboard' => [
                     [['text' => "🔙 بازگشت به کارت", 'callback_data' => 'card_select_' . $card_id]]
                 ]], JSON_UNESCAPED_UNICODE);
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "❌ خطا در به‌روزرسانی کارت", $back_card_kb, 'HTML');
-                \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "❌ خطا در به‌روزرسانی کارت", $back_card_kb, 'HTML');
+                \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
             }
             break;
         case 3:
@@ -110,7 +110,7 @@ final class CardEditingAndPanelOptions
                 [['text' => "🔙 بازگشت", 'callback_data' => 'cart_manage_inline']]
             ]], JSON_UNESCAPED_UNICODE);
             $current_label = $mode == 'random' ? '🎲 رندوم' : '🔗 مستقیم (2 کارت)';
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "⚙️ روش نمایش کارت به کاربر\n\nحالت فعلی: <b>{$current_label}</b>", $mode_kb, 'HTML');
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "⚙️ روش نمایش کارت به کاربر\n\nحالت فعلی: <b>{$current_label}</b>", $mode_kb, 'HTML');
             break;
         case 4:
             $new_mode = $datain == "card_mode_set_random" ? 'random' : 'direct';
@@ -130,34 +130,34 @@ final class CardEditingAndPanelOptions
                 [['text' => "🔙 بازگشت", 'callback_data' => 'cart_manage_inline']]
             ]], JSON_UNESCAPED_UNICODE);
             $current_label = $new_mode == 'random' ? '🎲 رندوم' : '🔗 مستقیم (2 کارت)';
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "⚙️ روش نمایش کارت به کاربر\n\nحالت فعلی: <b>{$current_label}</b>", $mode_kb, 'HTML');
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "⚙️ روش نمایش کارت به کاربر\n\nحالت فعلی: <b>{$current_label}</b>", $mode_kb, 'HTML');
             break;
         case 5:
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['users']['selectoption'], $NowPaymentsManage, 'HTML');
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['users']['selectoption'], $NowPaymentsManage, 'HTML');
             break;
         case 6:
-            $row = \Faoxima\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "api_plisio");
+            $row = \SenXify\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "api_plisio");
             $PaySetting = is_array($row) ? (string)($row['ValuePay'] ?? '') : '';
             if ($PaySetting === '' || $PaySetting === '0') {
-                $rowLegacy = \Faoxima\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "apinowpayment");
+                $rowLegacy = \SenXify\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "apinowpayment");
                 $PaySetting = is_array($rowLegacy) ? (string)($rowLegacy['ValuePay'] ?? '') : '';
             }
             $textcart = "⚙️ api سایت plisio.net.io را ارسال نمایید
 
         api plisio :$PaySetting";
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textcart, $backadmin, 'HTML');
-            \Faoxima\Telegram\Navigation\Steps::step('api_plisio', $from_id);
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textcart, $backadmin, 'HTML');
+            \SenXify\Telegram\Navigation\Steps::step('api_plisio', $from_id);
             break;
         case 7:
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['SettingnowPayment']['Savaapi'], $NowPaymentsManage, 'HTML');
-            \Faoxima\Core\Database\Db::update("PaySetting", "ValuePay", $text, "NamePay", "api_plisio");
-            \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['SettingnowPayment']['Savaapi'], $NowPaymentsManage, 'HTML');
+            \SenXify\Core\Database\Db::update("PaySetting", "ValuePay", $text, "NamePay", "api_plisio");
+            \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
             break;
         case 8:
-            $row = \Faoxima\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "api_nowpayment");
+            $row = \SenXify\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "api_nowpayment");
             $PaySetting = is_array($row) ? (string)($row['ValuePay'] ?? '') : '';
             if ($PaySetting === '' || $PaySetting === '0') {
-                $row = \Faoxima\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "marchent_tronseller");
+                $row = \SenXify\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "marchent_tronseller");
                 $PaySetting = is_array($row) ? (string)($row['ValuePay'] ?? '') : '';
             }
             $safeKey = htmlspecialchars($PaySetting, ENT_QUOTES, 'UTF-8');
@@ -165,51 +165,51 @@ final class CardEditingAndPanelOptions
             $texttronseller = "💳 API NowPayments خود را از داشبورد nowpayments.io دریافت و در این قسمت وارد کنید.\n\n"
                             . "🔑 کلید فعلی:\n$displayKey\n\n"
                             . "ℹ️ طول کلید فعلی: " . strlen($PaySetting) . " کاراکتر";
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $texttronseller, $backadmin, 'HTML');
-            \Faoxima\Telegram\Navigation\Steps::step('marchent_tronseller', $from_id);
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $texttronseller, $backadmin, 'HTML');
+            \SenXify\Telegram\Navigation\Steps::step('marchent_tronseller', $from_id);
             break;
         case 9:
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['SettingnowPayment']['Savaapi'], $keyboardadmin, 'HTML');
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['SettingnowPayment']['Savaapi'], $keyboardadmin, 'HTML');
 
-            \Faoxima\Core\Database\Db::update("PaySetting", "ValuePay", $text, "NamePay", "marchent_tronseller");
-            \Faoxima\Core\Database\Db::update("PaySetting", "ValuePay", $text, "NamePay", "api_nowpayment");
-            \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+            \SenXify\Core\Database\Db::update("PaySetting", "ValuePay", $text, "NamePay", "marchent_tronseller");
+            \SenXify\Core\Database\Db::update("PaySetting", "ValuePay", $text, "NamePay", "api_nowpayment");
+            \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
             break;
         case 10:
-            $row = \Faoxima\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "nowpayment_ipn_secret");
+            $row = \SenXify\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "nowpayment_ipn_secret");
             $currentSecret = is_array($row) ? (string)($row['ValuePay'] ?? '') : '';
             $masked = $currentSecret !== '' ? substr($currentSecret, 0, 4) . str_repeat('*', max(0, strlen($currentSecret) - 8)) . substr($currentSecret, -4) : '— تنظیم نشده';
             $textIpn = "🔐 IPN Secret درگاه NowPayments را از داشبورد NowPayments → Store Settings → IPN Secret دریافت و در این قسمت وارد کنید\n\n"
                      . "🔑 مقدار فعلی : <code>$masked</code>\n\n"
                      . "⚠️ این مقدار برای اعتبارسنجی امضای IPN استفاده می‌شود و باید با مقدار داخل داشبورد NowPayments دقیقاً یکی باشد.";
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textIpn, $backadmin, 'HTML');
-            \Faoxima\Telegram\Navigation\Steps::step('nowpayment_ipn_secret', $from_id);
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textIpn, $backadmin, 'HTML');
+            \SenXify\Telegram\Navigation\Steps::step('nowpayment_ipn_secret', $from_id);
             break;
         case 11:
-            \Faoxima\Core\Database\Db::update("PaySetting", "ValuePay", trim($text), "NamePay", "nowpayment_ipn_secret");
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "✅ IPN Secret با موفقیت تنظیم گردید.", $keyboardadmin, 'HTML');
-            \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+            \SenXify\Core\Database\Db::update("PaySetting", "ValuePay", trim($text), "NamePay", "nowpayment_ipn_secret");
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "✅ IPN Secret با موفقیت تنظیم گردید.", $keyboardadmin, 'HTML');
+            \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
             break;
         case 12:
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📌 یک گزینه را انتخاب کنید", $keyboardzarinpal, 'HTML');
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📌 یک گزینه را انتخاب کنید", $keyboardzarinpal, 'HTML');
             break;
         case 13:
-            $PaySetting = \Faoxima\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "merchant_zarinpal")['ValuePay'];
+            $PaySetting = \SenXify\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "merchant_zarinpal")['ValuePay'];
             $textaqayepardakht = "💳 مرچنت کد خود را از زرین پال دریافت و در این قسمت وارد کنید
 
 مرچنت کد فعلی شما : $PaySetting";
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textaqayepardakht, $backadmin, 'HTML');
-            \Faoxima\Telegram\Navigation\Steps::step('merchant_zarinpal', $from_id);
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textaqayepardakht, $backadmin, 'HTML');
+            \SenXify\Telegram\Navigation\Steps::step('merchant_zarinpal', $from_id);
             break;
         case 14:
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['SettingnowPayment']['Savaapi'], $keyboardzarinpal, 'HTML');
-            \Faoxima\Core\Database\Db::update("PaySetting", "ValuePay", $text, "NamePay", "merchant_zarinpal");
-            \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['SettingnowPayment']['Savaapi'], $keyboardzarinpal, 'HTML');
+            \SenXify\Core\Database\Db::update("PaySetting", "ValuePay", $text, "NamePay", "merchant_zarinpal");
+            \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
             break;
         case 15:
-            \Faoxima\Core\Database\Db::update("user", "Processing_value", "0", "id", $from_id);
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['managepanel']['getloc'], $json_list_marzban_panel, 'HTML');
-            \Faoxima\Telegram\Navigation\Steps::step('GetLocationEdit', $from_id);
+            \SenXify\Core\Database\Db::update("user", "Processing_value", "0", "id", $from_id);
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['managepanel']['getloc'], $json_list_marzban_panel, 'HTML');
+            \SenXify\Telegram\Navigation\Steps::step('GetLocationEdit', $from_id);
             break;
         }
 

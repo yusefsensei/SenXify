@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Telegram\Handlers;
+namespace SenXify\Telegram\Handlers;
 
 use CURLFile;
 
@@ -36,13 +36,13 @@ final class ConfigurationDelivery
                     sendmessage($from_id, $textbotlang['users']['stateus']['UserNotFound'], null, 'html');
                     return;
                 }
-                $nameloc = \Faoxima\Core\Database\Db::select("invoice", "*", "username", $id_invoice, "select");
+                $nameloc = \SenXify\Core\Database\Db::select("invoice", "*", "username", $id_invoice, "select");
                 if ($nameloc['id_user'] != $from_id) {
                     $nameloc = false;
                 }
             } else {
                 $id_invoice = $dataget[1];
-                $nameloc = \Faoxima\Core\Database\Db::select("invoice", "*", "id_invoice", $id_invoice, "select");
+                $nameloc = \SenXify\Core\Database\Db::select("invoice", "*", "id_invoice", $id_invoice, "select");
 
                 if (is_array($nameloc) && (string)($nameloc['id_user'] ?? '') !== (string)$from_id) {
                     if (function_exists('rx_log_event')) {
@@ -57,20 +57,20 @@ final class ConfigurationDelivery
                 sendmessage($from_id, $textbotlang['users']['stateus']['UserNotFound'], null, 'html');
                 return;
             }
-            if (method_exists(\Faoxima\Services\Fulfillment\StockPresentation::class, 'nmMaybeShowStockInvoiceDetails') && \Faoxima\Services\Fulfillment\StockPresentation::nmMaybeShowStockInvoiceDetails($from_id, $message_id ?? null, $nameloc)) { \Faoxima\Telegram\Navigation\Steps::step('home', $from_id); return; }
-            if (method_exists(\Faoxima\Services\Fulfillment\StockPresentation::class, 'nmStopIfServicePanelBlocked') && \Faoxima\Services\Fulfillment\StockPresentation::nmStopIfServicePanelBlocked($nameloc, $from_id, null)) return;
-            $_configPanelChk = \Faoxima\Core\Database\Db::select("marzban_panel", "*", "name_panel", $nameloc['Service_location'], "select");
+            if (method_exists(\SenXify\Services\Fulfillment\StockPresentation::class, 'nmMaybeShowStockInvoiceDetails') && \SenXify\Services\Fulfillment\StockPresentation::nmMaybeShowStockInvoiceDetails($from_id, $message_id ?? null, $nameloc)) { \SenXify\Telegram\Navigation\Steps::step('home', $from_id); return; }
+            if (method_exists(\SenXify\Services\Fulfillment\StockPresentation::class, 'nmStopIfServicePanelBlocked') && \SenXify\Services\Fulfillment\StockPresentation::nmStopIfServicePanelBlocked($nameloc, $from_id, null)) return;
+            $_configPanelChk = \SenXify\Core\Database\Db::select("marzban_panel", "*", "name_panel", $nameloc['Service_location'], "select");
             if (is_array($_configPanelChk) && ($_configPanelChk['type'] ?? '') === "Manualsale") {
-                $manualDelivery = \Faoxima\Services\Fulfillment\DeliveryState::manualsaleDelivery($nameloc['username']);
-                $manualFileItems = \Faoxima\Services\Delivery\ServiceDelivery::rxManualsaleFileItems($manualDelivery['items'] ?? []);
+                $manualDelivery = \SenXify\Services\Fulfillment\DeliveryState::manualsaleDelivery($nameloc['username']);
+                $manualFileItems = \SenXify\Services\Delivery\ServiceDelivery::rxManualsaleFileItems($manualDelivery['items'] ?? []);
                 if (!empty($manualFileItems)) {
                     $manualBackKb = json_encode(['inline_keyboard' => [[
                         ['text' => $textbotlang['users']['stateus']['backinfo'], 'callback_data' => "product_{$nameloc['id_invoice']}"],
                     ]]], JSON_UNESCAPED_UNICODE);
-                    \Faoxima\Services\Delivery\ServiceDelivery::rxManualsaleSendFileItems($from_id, $nameloc['username'], $manualFileItems, '', $manualBackKb, 0, 0, $manualDeliveryResult);
+                    \SenXify\Services\Delivery\ServiceDelivery::rxManualsaleSendFileItems($from_id, $nameloc['username'], $manualFileItems, '', $manualBackKb, 0, 0, $manualDeliveryResult);
                     $deliveryStatus = $manualDeliveryResult['delivery_status'];
                     if ($deliveryStatus !== 'completed') {
-                        $notice = \Faoxima\Telegram\Support\NavigationFunctionsHelpers::rxConfigDeliveryNotice($deliveryStatus, $datatextbot['dyn_errors_config_read_error'] ?? "❌  خطا در خواندن اطلاعات کانفیگ با پشتیبانی در ارتباط باشید.");
+                        $notice = \SenXify\Telegram\Support\NavigationFunctionsHelpers::rxConfigDeliveryNotice($deliveryStatus, $datatextbot['dyn_errors_config_read_error'] ?? "❌  خطا در خواندن اطلاعات کانفیگ با پشتیبانی در ارتباط باشید.");
                         sendmessage($from_id, $notice, $manualDeliveryResult['keyboard_state'] === 'failed' ? $manualBackKb : null, 'HTML');
                     }
                     return;
@@ -82,14 +82,14 @@ final class ConfigurationDelivery
                     sendmessage($from_id, $datatextbot['dyn_errors_config_read_error'] ?? "❌  خطا در خواندن اطلاعات کانفیگ با پشتیبانی در ارتباط باشید.", null, 'html');
                     return;
                 }
-                \Faoxima\Telegram\Conversation\OnboardingHelpers::rx_config_deliver_list($from_id, $message_id, \Faoxima\Telegram\Support\MessageTemplates::get('service_select_config_from_list'), \Faoxima\Telegram\Keyboard\LegacyFunctionsHelpers::keyboard_config($manualConfigs, $nameloc['id_invoice']));
+                \SenXify\Telegram\Conversation\OnboardingHelpers::rx_config_deliver_list($from_id, $message_id, \SenXify\Telegram\Support\MessageTemplates::get('service_select_config_from_list'), \SenXify\Telegram\Keyboard\LegacyFunctionsHelpers::keyboard_config($manualConfigs, $nameloc['id_invoice']));
                 return;
             }
             $DataUserOut = $ManagePanel->DataUser($nameloc['Service_location'], $nameloc['username']);
             if ($DataUserOut['status'] == "Unsuccessful") {
-                $offlinePanel = \Faoxima\Core\Database\Db::select("marzban_panel", "*", "name_panel", $nameloc['Service_location'], "select");
+                $offlinePanel = \SenXify\Core\Database\Db::select("marzban_panel", "*", "name_panel", $nameloc['Service_location'], "select");
                 $offlineKeyboard = json_encode(['inline_keyboard' => [
-                    [['text' => \Faoxima\Telegram\Support\MessageTemplates::plain('service_btn_renew'), 'callback_data' => 'extend_' . $nameloc['id_invoice']], ['text' => \Faoxima\Telegram\Support\MessageTemplates::plain('service_btn_buy_new'), 'callback_data' => 'buy_service']],
+                    [['text' => \SenXify\Telegram\Support\MessageTemplates::plain('service_btn_renew'), 'callback_data' => 'extend_' . $nameloc['id_invoice']], ['text' => \SenXify\Telegram\Support\MessageTemplates::plain('service_btn_buy_new'), 'callback_data' => 'buy_service']],
                     [['text' => $textbotlang['users']['stateus']['backlist'], 'callback_data' => 'backorder']]
                 ]]);
                 sendmessage($from_id, $datatextbot['dyn_errors_panel_connection_error'] ?? "❌ سامانه استعلام سرویس مورد نظر درحال حاضر در دسترس نیست.", $offlineKeyboard, 'html');
@@ -99,28 +99,28 @@ final class ConfigurationDelivery
                 sendmessage($from_id, $datatextbot['dyn_errors_config_read_error'] ?? "❌  خطا در خواندن اطلاعات کانفیگ با پشتیبانی در ارتباط باشید.", null, 'html');
                 return;
             }
-            $_remnaPanelChk = \Faoxima\Core\Database\Db::select("marzban_panel", "*", "name_panel", $nameloc['Service_location'], "select");
-            if (is_array($_remnaPanelChk) && ($_remnaPanelChk['type'] ?? '') === "remnawave" && method_exists(\Faoxima\Services\Panels\Drivers\Remnawave::class, 'remnawave_get_configs')) {
-                $remnaConfigs = \Faoxima\Services\Panels\Drivers\Remnawave::remnawave_get_configs($nameloc['Service_location'], $nameloc['username']);
+            $_remnaPanelChk = \SenXify\Core\Database\Db::select("marzban_panel", "*", "name_panel", $nameloc['Service_location'], "select");
+            if (is_array($_remnaPanelChk) && ($_remnaPanelChk['type'] ?? '') === "remnawave" && method_exists(\SenXify\Services\Panels\Drivers\Remnawave::class, 'remnawave_get_configs')) {
+                $remnaConfigs = \SenXify\Services\Panels\Drivers\Remnawave::remnawave_get_configs($nameloc['Service_location'], $nameloc['username']);
                 if (($remnaConfigs['status'] ?? '') === 'successful' && !empty($remnaConfigs['links'])) {
                     $DataUserOut['links'] = $remnaConfigs['links'];
                 }
             }
             if (count($DataUserOut['links']) === 0) {
-                sendmessage($from_id, \Faoxima\Telegram\Keyboard\LegacyFunctionsHelpers::keyboard_config_unavailable_text($DataUserOut), null, 'html');
+                sendmessage($from_id, \SenXify\Telegram\Keyboard\LegacyFunctionsHelpers::keyboard_config_unavailable_text($DataUserOut), null, 'html');
                 return;
             }
             $configKeyboardRows = 0;
-            $configKeyboard = \Faoxima\Telegram\Keyboard\LegacyFunctionsHelpers::keyboard_config($DataUserOut['links'], $nameloc['id_invoice'], true, 0, $configKeyboardRows);
+            $configKeyboard = \SenXify\Telegram\Keyboard\LegacyFunctionsHelpers::keyboard_config($DataUserOut['links'], $nameloc['id_invoice'], true, 0, $configKeyboardRows);
             if ($configKeyboardRows === 0 || !is_string($configKeyboard)) {
-                sendmessage($from_id, \Faoxima\Telegram\Keyboard\LegacyFunctionsHelpers::keyboard_config_unavailable_text($DataUserOut, 'invalid'), null, 'html');
+                sendmessage($from_id, \SenXify\Telegram\Keyboard\LegacyFunctionsHelpers::keyboard_config_unavailable_text($DataUserOut, 'invalid'), null, 'html');
                 return;
             }
-            \Faoxima\Telegram\Conversation\OnboardingHelpers::rx_config_deliver_list($from_id, $message_id, \Faoxima\Telegram\Support\MessageTemplates::get('service_select_config_from_list'), $configKeyboard);
+            \SenXify\Telegram\Conversation\OnboardingHelpers::rx_config_deliver_list($from_id, $message_id, \SenXify\Telegram\Support\MessageTemplates::get('service_select_config_from_list'), $configKeyboard);
             break;
         case 'config_item':
             $id_invoice = $dataget[1];
-            $nameloc = \Faoxima\Core\Database\Db::select("invoice", "*", "id_invoice", $id_invoice, "select");
+            $nameloc = \SenXify\Core\Database\Db::select("invoice", "*", "id_invoice", $id_invoice, "select");
 
             if (is_array($nameloc) && (string)($nameloc['id_user'] ?? '') !== (string)$from_id) {
                 if (function_exists('rx_log_event')) {
@@ -134,15 +134,15 @@ final class ConfigurationDelivery
                 sendmessage($from_id, $textbotlang['users']['stateus']['UserNotFound'], null, 'html');
                 return;
             }
-            $_configgetPanelChk = \Faoxima\Core\Database\Db::select("marzban_panel", "*", "name_panel", $nameloc['Service_location'], "select");
+            $_configgetPanelChk = \SenXify\Core\Database\Db::select("marzban_panel", "*", "name_panel", $nameloc['Service_location'], "select");
             if (is_array($_configgetPanelChk) && ($_configgetPanelChk['type'] ?? '') === "Manualsale") {
-                $manualDelivery = \Faoxima\Services\Fulfillment\DeliveryState::manualsaleDelivery($nameloc['username']);
-                $manualFileItems = \Faoxima\Services\Delivery\ServiceDelivery::rxManualsaleFileItems($manualDelivery['items'] ?? []);
+                $manualDelivery = \SenXify\Services\Fulfillment\DeliveryState::manualsaleDelivery($nameloc['username']);
+                $manualFileItems = \SenXify\Services\Delivery\ServiceDelivery::rxManualsaleFileItems($manualDelivery['items'] ?? []);
                 if (!empty($manualFileItems)) {
-                    \Faoxima\Services\Delivery\ServiceDelivery::rxManualsaleSendFileItems($from_id, $nameloc['username'], $manualFileItems, '', null, 0, 0, $manualDeliveryResult);
+                    \SenXify\Services\Delivery\ServiceDelivery::rxManualsaleSendFileItems($from_id, $nameloc['username'], $manualFileItems, '', null, 0, 0, $manualDeliveryResult);
                     $deliveryStatus = $manualDeliveryResult['delivery_status'];
                     if ($deliveryStatus !== 'completed') {
-                        $notice = \Faoxima\Telegram\Support\NavigationFunctionsHelpers::rxConfigDeliveryNotice($deliveryStatus, $datatextbot['dyn_errors_config_read_from_panel_error'] ?? "❌ خطا در خواندن کانفیگ از پنل.");
+                        $notice = \SenXify\Telegram\Support\NavigationFunctionsHelpers::rxConfigDeliveryNotice($deliveryStatus, $datatextbot['dyn_errors_config_read_from_panel_error'] ?? "❌ خطا در خواندن کانفیگ از پنل.");
                         sendmessage($from_id, $notice, null, 'HTML');
                     }
                     return;
@@ -156,7 +156,7 @@ final class ConfigurationDelivery
                 }
                 if ($dataget[2] == "1520") {
                     for ($i = 0; $i < count($manualConfigs); ++$i) {
-                        sendmessage($from_id, "<code>" . htmlspecialchars($manualConfigs[$i], ENT_QUOTES, 'UTF-8') . "</code>", \Faoxima\Telegram\Support\Transport::rx_copy_button_keyboard($manualConfigs[$i], \Faoxima\Telegram\Support\MessageTemplates::plain('service_btn_copy_config'), null, 'config_copy:' . substr(sha1($manualConfigs[$i]), 0, 16)), 'HTML');
+                        sendmessage($from_id, "<code>" . htmlspecialchars($manualConfigs[$i], ENT_QUOTES, 'UTF-8') . "</code>", \SenXify\Telegram\Support\Transport::rx_copy_button_keyboard($manualConfigs[$i], \SenXify\Telegram\Support\MessageTemplates::plain('service_btn_copy_config'), null, 'config_copy:' . substr(sha1($manualConfigs[$i]), 0, 16)), 'HTML');
                     }
                     return;
                 }
@@ -164,7 +164,7 @@ final class ConfigurationDelivery
                     sendmessage($from_id, $datatextbot['dyn_errors_config_read_from_panel_error'] ?? "❌ خطا در خواندن کانفیگ از پنل.", null, 'html');
                     return;
                 }
-                sendmessage($from_id, "<code>" . htmlspecialchars($manualConfigs[$dataget[2]], ENT_QUOTES, 'UTF-8') . "</code>", \Faoxima\Telegram\Support\Transport::rx_copy_button_keyboard($manualConfigs[$dataget[2]], \Faoxima\Telegram\Support\MessageTemplates::plain('service_btn_copy_config'), null, 'config_copy:' . substr(sha1($manualConfigs[$dataget[2]]), 0, 16)), 'HTML');
+                sendmessage($from_id, "<code>" . htmlspecialchars($manualConfigs[$dataget[2]], ENT_QUOTES, 'UTF-8') . "</code>", \SenXify\Telegram\Support\Transport::rx_copy_button_keyboard($manualConfigs[$dataget[2]], \SenXify\Telegram\Support\MessageTemplates::plain('service_btn_copy_config'), null, 'config_copy:' . substr(sha1($manualConfigs[$dataget[2]]), 0, 16)), 'HTML');
                 return;
             }
             $DataUserOut = $ManagePanel->DataUser($nameloc['Service_location'], $nameloc['username']);
@@ -179,15 +179,15 @@ final class ConfigurationDelivery
                 sendmessage($from_id, $datatextbot['dyn_errors_panel_unavailable_dot'] ?? "❌ پنل در دسترس نیست.", null, 'html');
                 return;
             }
-            $_remnaPanelChk = \Faoxima\Core\Database\Db::select("marzban_panel", "*", "name_panel", $nameloc['Service_location'], "select");
-            if (is_array($_remnaPanelChk) && ($_remnaPanelChk['type'] ?? '') === "remnawave" && method_exists(\Faoxima\Services\Panels\Drivers\Remnawave::class, 'remnawave_get_configs')) {
-                $remnaConfigs = \Faoxima\Services\Panels\Drivers\Remnawave::remnawave_get_configs($nameloc['Service_location'], $nameloc['username']);
+            $_remnaPanelChk = \SenXify\Core\Database\Db::select("marzban_panel", "*", "name_panel", $nameloc['Service_location'], "select");
+            if (is_array($_remnaPanelChk) && ($_remnaPanelChk['type'] ?? '') === "remnawave" && method_exists(\SenXify\Services\Panels\Drivers\Remnawave::class, 'remnawave_get_configs')) {
+                $remnaConfigs = \SenXify\Services\Panels\Drivers\Remnawave::remnawave_get_configs($nameloc['Service_location'], $nameloc['username']);
                 if (($remnaConfigs['status'] ?? '') === 'successful' && !empty($remnaConfigs['links'])) {
                     $DataUserOut['links'] = $remnaConfigs['links'];
                 }
             }
             if (!isset($DataUserOut['links']) || !is_array($DataUserOut['links']) || count($DataUserOut['links']) === 0) {
-                sendmessage($from_id, \Faoxima\Telegram\Keyboard\LegacyFunctionsHelpers::keyboard_config_unavailable_text($DataUserOut), null, 'html');
+                sendmessage($from_id, \SenXify\Telegram\Keyboard\LegacyFunctionsHelpers::keyboard_config_unavailable_text($DataUserOut), null, 'html');
                 return;
             }
             $rwCgSel = $DataUserOut['links'][$dataget[2]] ?? '';
@@ -196,24 +196,24 @@ final class ConfigurationDelivery
                 return;
             }
             $config = "";
-            $rxAllWgKeyCounts = \Faoxima\Services\Delivery\FileNaming::rxFileNamingEnabled() ? \Faoxima\Services\Delivery\FileNaming::rxFileNamingLinkKeyCounts($DataUserOut['links'], $_configgetPanelChk) : [];
+            $rxAllWgKeyCounts = \SenXify\Services\Delivery\FileNaming::rxFileNamingEnabled() ? \SenXify\Services\Delivery\FileNaming::rxFileNamingLinkKeyCounts($DataUserOut['links'], $_configgetPanelChk) : [];
             if ($dataget[2] == "1520") {
                 $rxDeliveredConfigHashes = [];
                 for ($i = 0; $i < count($DataUserOut['links']); ++$i) {
                     if ($i === 0 && !empty($DataUserOut['single_config_file']) && is_array($DataUserOut['single_config_file'])) {
                         $allSingleFile = $DataUserOut['single_config_file'];
                         $allSingleName = normalizeConfigFilename($allSingleFile['filename'], '', true);
-                        $allSingleKey = \Faoxima\Services\Delivery\FileNaming::rxFileNamingScopedKey(\Faoxima\Services\Delivery\FileNaming::rxFileNamingKeyFile($allSingleFile['filename']), $allSingleFile['protocol'] ?? 'wireguard');
-                        $allSingleResolved = \Faoxima\Services\Delivery\FileNaming::rxFileNamingResolve($_configgetPanelChk, 'xui_file', $allSingleKey, $allSingleName, '');
+                        $allSingleKey = \SenXify\Services\Delivery\FileNaming::rxFileNamingScopedKey(\SenXify\Services\Delivery\FileNaming::rxFileNamingKeyFile($allSingleFile['filename']), $allSingleFile['protocol'] ?? 'wireguard');
+                        $allSingleResolved = \SenXify\Services\Delivery\FileNaming::rxFileNamingResolve($_configgetPanelChk, 'xui_file', $allSingleKey, $allSingleName, '');
                         $allSingleTemp = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'rxconf-' . bin2hex(random_bytes(8)) . '.conf';
                         try {
                             if (file_put_contents($allSingleTemp, (string) $allSingleFile['value']) === false) {
-                                sendmessage($from_id, \Faoxima\Telegram\Support\MessageTemplates::get('service_config_file_prepare_failed'), null, 'HTML');
+                                sendmessage($from_id, \SenXify\Telegram\Support\MessageTemplates::get('service_config_file_prepare_failed'), null, 'HTML');
                                 return;
                             }
                             sendDocument($from_id, $allSingleTemp, $allSingleResolved['caption'], $allSingleResolved['filename'], $configDelivery);
                             if ($configDelivery['delivery_status'] !== 'completed') {
-                                sendmessage($from_id, \Faoxima\Telegram\Support\NavigationFunctionsHelpers::rxConfigDeliveryNotice($configDelivery['delivery_status']), null, 'HTML');
+                                sendmessage($from_id, \SenXify\Telegram\Support\NavigationFunctionsHelpers::rxConfigDeliveryNotice($configDelivery['delivery_status']), null, 'HTML');
                                 if ($configDelivery['media_state'] !== 'confirmed') {
                                     return;
                                 }
@@ -225,36 +225,36 @@ final class ConfigurationDelivery
                         continue;
                     }
                     $allConfigItem = (string) $DataUserOut['links'][$i];
-                    if (method_exists(\Faoxima\Services\Panels\Drivers\JovadPanel::class, 'jovadIsProtocolMarker') && \Faoxima\Services\Panels\Drivers\JovadPanel::jovadIsProtocolMarker($allConfigItem)) {
-                        $jovadAllResult = \Faoxima\Services\Panels\Drivers\JovadPanel::jovadpanelDeliverMarkerFiles($from_id, $_configgetPanelChk, $allConfigItem, null);
+                    if (method_exists(\SenXify\Services\Panels\Drivers\JovadPanel::class, 'jovadIsProtocolMarker') && \SenXify\Services\Panels\Drivers\JovadPanel::jovadIsProtocolMarker($allConfigItem)) {
+                        $jovadAllResult = \SenXify\Services\Panels\Drivers\JovadPanel::jovadpanelDeliverMarkerFiles($from_id, $_configgetPanelChk, $allConfigItem, null);
                         if (empty($jovadAllResult['ok'])) {
-                            sendmessage($from_id, htmlspecialchars((string) ($jovadAllResult['msg'] ?? \Faoxima\Telegram\Support\MessageTemplates::plain('service_config_file_fetch_failed_default')), ENT_QUOTES, 'UTF-8'), null, 'html');
+                            sendmessage($from_id, htmlspecialchars((string) ($jovadAllResult['msg'] ?? \SenXify\Telegram\Support\MessageTemplates::plain('service_config_file_fetch_failed_default')), ENT_QUOTES, 'UTF-8'), null, 'html');
                             return;
                         }
                         continue;
                     }
-                    if (method_exists(\Faoxima\Services\Panels\Drivers\XuiSingle::class, 'xui_wg_conf_from_link')) {
-                        $allWgConf = \Faoxima\Services\Panels\Drivers\XuiSingle::xui_wg_conf_from_link($allConfigItem);
+                    if (method_exists(\SenXify\Services\Panels\Drivers\XuiSingle::class, 'xui_wg_conf_from_link')) {
+                        $allWgConf = \SenXify\Services\Panels\Drivers\XuiSingle::xui_wg_conf_from_link($allConfigItem);
                         if (is_array($allWgConf)) {
                             $allWgHash = hash('sha256', (string) $allWgConf['conf']);
                             if (isset($rxDeliveredConfigHashes[$allWgHash])) {
                                 continue;
                             }
-                            $allWgName = normalizeConfigFilename(\Faoxima\Services\Panels\Drivers\XuiSingle::xui_wg_conf_filename($allConfigItem, $allWgConf['protocol'], $i), '', true);
-                            $allWgDescriptor = \Faoxima\Services\Delivery\FileNaming::rxFileNamingEnabled() ? \Faoxima\Services\Delivery\FileNaming::rxFileNamingDescriptorFromLink($allConfigItem) : null;
+                            $allWgName = normalizeConfigFilename(\SenXify\Services\Panels\Drivers\XuiSingle::xui_wg_conf_filename($allConfigItem, $allWgConf['protocol'], $i), '', true);
+                            $allWgDescriptor = \SenXify\Services\Delivery\FileNaming::rxFileNamingEnabled() ? \SenXify\Services\Delivery\FileNaming::rxFileNamingDescriptorFromLink($allConfigItem) : null;
                             $allWgKey = is_array($allWgDescriptor) ? (string) ($allWgDescriptor['key'] ?? '') : '';
                             $allWgAmbiguous = ($allWgKey !== '' && (($rxAllWgKeyCounts[$allWgKey] ?? 0) > 1));
-                            $allWgResolved = \Faoxima\Services\Delivery\FileNaming::rxFileNamingResolve($_configgetPanelChk, 'xui_wg', $allWgKey, $allWgName, '', $allWgAmbiguous);
+                            $allWgResolved = \SenXify\Services\Delivery\FileNaming::rxFileNamingResolve($_configgetPanelChk, 'xui_wg', $allWgKey, $allWgName, '', $allWgAmbiguous);
                             $allWgName = $allWgResolved['filename'];
                             $allWgDest = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'rxconf-' . bin2hex(random_bytes(8)) . '.conf';
                             try {
                                 if (file_put_contents($allWgDest, $allWgConf['conf']) === false) {
-                                    sendmessage($from_id, \Faoxima\Telegram\Support\MessageTemplates::get('service_config_file_prepare_failed'), null, 'HTML');
+                                    sendmessage($from_id, \SenXify\Telegram\Support\MessageTemplates::get('service_config_file_prepare_failed'), null, 'HTML');
                                     return;
                                 }
                                 sendDocument($from_id, $allWgDest, $allWgResolved['caption'], $allWgName, $configDelivery);
                                 if ($configDelivery['delivery_status'] !== 'completed') {
-                                    sendmessage($from_id, \Faoxima\Telegram\Support\NavigationFunctionsHelpers::rxConfigDeliveryNotice($configDelivery['delivery_status']), null, 'HTML');
+                                    sendmessage($from_id, \SenXify\Telegram\Support\NavigationFunctionsHelpers::rxConfigDeliveryNotice($configDelivery['delivery_status']), null, 'HTML');
                                     if ($configDelivery['media_state'] !== 'confirmed') {
                                         return;
                                     }
@@ -266,22 +266,22 @@ final class ConfigurationDelivery
                             continue;
                         }
                     }
-                    $allRebeccaInfo = method_exists(\Faoxima\Services\Panels\Drivers\Rebecca::class, 'rebeccaConfigDownloadInfo') ? \Faoxima\Services\Panels\Drivers\Rebecca::rebeccaConfigDownloadInfo($allConfigItem) : null;
+                    $allRebeccaInfo = method_exists(\SenXify\Services\Panels\Drivers\Rebecca::class, 'rebeccaConfigDownloadInfo') ? \SenXify\Services\Panels\Drivers\Rebecca::rebeccaConfigDownloadInfo($allConfigItem) : null;
                     if (is_array($allRebeccaInfo)) {
-                        $allRebeccaDescriptor = \Faoxima\Services\Delivery\FileNaming::rxFileNamingDescriptorFromLink($allConfigItem);
+                        $allRebeccaDescriptor = \SenXify\Services\Delivery\FileNaming::rxFileNamingDescriptorFromLink($allConfigItem);
                         $allRebeccaKey = is_array($allRebeccaDescriptor) ? $allRebeccaDescriptor['key'] : '';
                         $allRebeccaName = normalizeConfigFilename($allRebeccaInfo['filename'], '', $allRebeccaInfo['kind'] === 'wireguard');
                         $allRebeccaAmbiguous = $allRebeccaKey !== '' && (($rxAllWgKeyCounts[$allRebeccaKey] ?? 0) > 1);
-                        $allRebeccaResolved = \Faoxima\Services\Delivery\FileNaming::rxFileNamingResolve($_configgetPanelChk, 'rebecca', $allRebeccaKey, $allRebeccaName, '', $allRebeccaAmbiguous);
+                        $allRebeccaResolved = \SenXify\Services\Delivery\FileNaming::rxFileNamingResolve($_configgetPanelChk, 'rebecca', $allRebeccaKey, $allRebeccaName, '', $allRebeccaAmbiguous);
                         $allRebeccaTemp = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'rxconf-' . bin2hex(random_bytes(8)) . '.tmp';
                         try {
-                            if (!\Faoxima\Services\Panels\Drivers\Rebecca::rebeccaDownloadConfigFile($allRebeccaInfo['url'], $allRebeccaTemp)) {
-                                sendmessage($from_id, \Faoxima\Telegram\Support\MessageTemplates::get('service_config_file_panel_failed'), null, 'HTML');
+                            if (!\SenXify\Services\Panels\Drivers\Rebecca::rebeccaDownloadConfigFile($allRebeccaInfo['url'], $allRebeccaTemp)) {
+                                sendmessage($from_id, \SenXify\Telegram\Support\MessageTemplates::get('service_config_file_panel_failed'), null, 'HTML');
                                 return;
                             }
                             sendDocument($from_id, $allRebeccaTemp, $allRebeccaResolved['caption'], $allRebeccaResolved['filename'], $configDelivery);
                             if ($configDelivery['delivery_status'] !== 'completed') {
-                                sendmessage($from_id, \Faoxima\Telegram\Support\NavigationFunctionsHelpers::rxConfigDeliveryNotice($configDelivery['delivery_status']), null, 'HTML');
+                                sendmessage($from_id, \SenXify\Telegram\Support\NavigationFunctionsHelpers::rxConfigDeliveryNotice($configDelivery['delivery_status']), null, 'HTML');
                                 if ($configDelivery['media_state'] !== 'confirmed') {
                                     return;
                                 }
@@ -294,7 +294,7 @@ final class ConfigurationDelivery
                     if (preg_match('/^https?:\/\//i', $allConfigItem)) {
                         $allConfigItem = strtok($allConfigItem, '#');
                     }
-                    sendmessage($from_id, "<code>{$allConfigItem}</code>", \Faoxima\Telegram\Support\Transport::rx_copy_button_keyboard($allConfigItem, \Faoxima\Telegram\Support\MessageTemplates::plain('service_btn_copy_config'), null, 'config_copy:' . substr(sha1($allConfigItem), 0, 16)), 'HTML');
+                    sendmessage($from_id, "<code>{$allConfigItem}</code>", \SenXify\Telegram\Support\Transport::rx_copy_button_keyboard($allConfigItem, \SenXify\Telegram\Support\MessageTemplates::plain('service_btn_copy_config'), null, 'config_copy:' . substr(sha1($allConfigItem), 0, 16)), 'HTML');
                 }
                 return;
             }
@@ -302,36 +302,36 @@ final class ConfigurationDelivery
             if ((int) $dataget[2] === 0 && !empty($DataUserOut['single_config_file']) && is_array($DataUserOut['single_config_file'])) {
                 $singleConfigFile = $DataUserOut['single_config_file'];
                 $xuiFileName = normalizeConfigFilename($singleConfigFile['filename'], '', true);
-                $xuiFileKey = \Faoxima\Services\Delivery\FileNaming::rxFileNamingScopedKey(\Faoxima\Services\Delivery\FileNaming::rxFileNamingKeyFile($singleConfigFile['filename']), $singleConfigFile['protocol'] ?? 'wireguard');
-                $xuiFileResolved = \Faoxima\Services\Delivery\FileNaming::rxFileNamingResolve($_configgetPanelChk, 'xui_file', $xuiFileKey, $xuiFileName, '');
+                $xuiFileKey = \SenXify\Services\Delivery\FileNaming::rxFileNamingScopedKey(\SenXify\Services\Delivery\FileNaming::rxFileNamingKeyFile($singleConfigFile['filename']), $singleConfigFile['protocol'] ?? 'wireguard');
+                $xuiFileResolved = \SenXify\Services\Delivery\FileNaming::rxFileNamingResolve($_configgetPanelChk, 'xui_file', $xuiFileKey, $xuiFileName, '');
                 $xuiFileName = $xuiFileResolved['filename'];
                 $xuiFileDest = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'rxconf-' . bin2hex(random_bytes(8)) . '.conf';
                 file_put_contents($xuiFileDest, $singleConfigFile['value']);
                 try {
                     sendDocument($from_id, $xuiFileDest, $xuiFileResolved['caption'], $xuiFileName, $configDelivery);
                     if ($configDelivery['delivery_status'] !== 'completed') {
-                        sendmessage($from_id, \Faoxima\Telegram\Support\NavigationFunctionsHelpers::rxConfigDeliveryNotice($configDelivery['delivery_status']), null, 'HTML');
+                        sendmessage($from_id, \SenXify\Telegram\Support\NavigationFunctionsHelpers::rxConfigDeliveryNotice($configDelivery['delivery_status']), null, 'HTML');
                     }
                 } finally {
                     @unlink($xuiFileDest);
                 }
                 return;
             }
-            if (method_exists(\Faoxima\Services\Panels\Drivers\XuiSingle::class, 'xui_wg_conf_from_link')) {
-                $xuiWgConf = \Faoxima\Services\Panels\Drivers\XuiSingle::xui_wg_conf_from_link($selectedConfig);
+            if (method_exists(\SenXify\Services\Panels\Drivers\XuiSingle::class, 'xui_wg_conf_from_link')) {
+                $xuiWgConf = \SenXify\Services\Panels\Drivers\XuiSingle::xui_wg_conf_from_link($selectedConfig);
                 if (is_array($xuiWgConf)) {
-                    $xuiWgName = normalizeConfigFilename(\Faoxima\Services\Panels\Drivers\XuiSingle::xui_wg_conf_filename($selectedConfig, $xuiWgConf['protocol'], (int) $dataget[2]), '', true);
-                    $xuiWgDescriptor = \Faoxima\Services\Delivery\FileNaming::rxFileNamingDescriptorFromLink($selectedConfig);
+                    $xuiWgName = normalizeConfigFilename(\SenXify\Services\Panels\Drivers\XuiSingle::xui_wg_conf_filename($selectedConfig, $xuiWgConf['protocol'], (int) $dataget[2]), '', true);
+                    $xuiWgDescriptor = \SenXify\Services\Delivery\FileNaming::rxFileNamingDescriptorFromLink($selectedConfig);
                     $xuiWgKey = is_array($xuiWgDescriptor) ? (string) ($xuiWgDescriptor['key'] ?? '') : '';
                     $xuiWgAmbiguous = $xuiWgKey !== '' && (($rxAllWgKeyCounts[$xuiWgKey] ?? 0) > 1);
-                    $xuiWgResolved = \Faoxima\Services\Delivery\FileNaming::rxFileNamingResolve($_configgetPanelChk, 'xui_wg', $xuiWgKey, $xuiWgName, '', $xuiWgAmbiguous);
+                    $xuiWgResolved = \SenXify\Services\Delivery\FileNaming::rxFileNamingResolve($_configgetPanelChk, 'xui_wg', $xuiWgKey, $xuiWgName, '', $xuiWgAmbiguous);
                     $xuiWgName = $xuiWgResolved['filename'];
                     $xuiWgDest = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'rxconf-' . bin2hex(random_bytes(8)) . '.conf';
                     file_put_contents($xuiWgDest, $xuiWgConf['conf']);
                     try {
                         sendDocument($from_id, $xuiWgDest, $xuiWgResolved['caption'], $xuiWgName, $configDelivery);
                         if ($configDelivery['delivery_status'] !== 'completed') {
-                            sendmessage($from_id, \Faoxima\Telegram\Support\NavigationFunctionsHelpers::rxConfigDeliveryNotice($configDelivery['delivery_status']), null, 'HTML');
+                            sendmessage($from_id, \SenXify\Telegram\Support\NavigationFunctionsHelpers::rxConfigDeliveryNotice($configDelivery['delivery_status']), null, 'HTML');
                         }
                     } finally {
                         @unlink($xuiWgDest);
@@ -339,35 +339,35 @@ final class ConfigurationDelivery
                     return;
                 }
             }
-            if (method_exists(\Faoxima\Services\Panels\Drivers\JovadPanel::class, 'jovadIsProtocolMarker') && \Faoxima\Services\Panels\Drivers\JovadPanel::jovadIsProtocolMarker($selectedConfig)) {
+            if (method_exists(\SenXify\Services\Panels\Drivers\JovadPanel::class, 'jovadIsProtocolMarker') && \SenXify\Services\Panels\Drivers\JovadPanel::jovadIsProtocolMarker($selectedConfig)) {
                 $jovadSingleKeyboard = json_encode([
                     'inline_keyboard' => [
                         [['text' => $textbotlang['users']['stateus']['backinfo'], 'callback_data' => "productcheckdata"]],
                     ],
                 ], JSON_UNESCAPED_UNICODE);
-                $jovadSingleResult = \Faoxima\Services\Panels\Drivers\JovadPanel::jovadpanelDeliverMarkerFiles($from_id, $_configgetPanelChk, $selectedConfig, $jovadSingleKeyboard);
+                $jovadSingleResult = \SenXify\Services\Panels\Drivers\JovadPanel::jovadpanelDeliverMarkerFiles($from_id, $_configgetPanelChk, $selectedConfig, $jovadSingleKeyboard);
                 if (empty($jovadSingleResult['ok'])) {
-                    sendmessage($from_id, htmlspecialchars((string) ($jovadSingleResult['msg'] ?? \Faoxima\Telegram\Support\MessageTemplates::plain('service_config_file_fetch_failed_default')), ENT_QUOTES, 'UTF-8'), null, 'html');
+                    sendmessage($from_id, htmlspecialchars((string) ($jovadSingleResult['msg'] ?? \SenXify\Telegram\Support\MessageTemplates::plain('service_config_file_fetch_failed_default')), ENT_QUOTES, 'UTF-8'), null, 'html');
                 }
                 return;
             }
-            if (method_exists(\Faoxima\Services\Panels\Drivers\Rebecca::class, 'rebeccaConfigDownloadInfo')) {
-                $rebeccaDownloadInfo = \Faoxima\Services\Panels\Drivers\Rebecca::rebeccaConfigDownloadInfo($selectedConfig);
+            if (method_exists(\SenXify\Services\Panels\Drivers\Rebecca::class, 'rebeccaConfigDownloadInfo')) {
+                $rebeccaDownloadInfo = \SenXify\Services\Panels\Drivers\Rebecca::rebeccaConfigDownloadInfo($selectedConfig);
                 if ($rebeccaDownloadInfo !== null) {
                     $rebeccaPublicName = normalizeConfigFilename($rebeccaDownloadInfo['filename'], '', $rebeccaDownloadInfo['kind'] === 'wireguard');
-                    $rebeccaDescriptor = \Faoxima\Services\Delivery\FileNaming::rxFileNamingDescriptorFromLink($selectedConfig);
+                    $rebeccaDescriptor = \SenXify\Services\Delivery\FileNaming::rxFileNamingDescriptorFromLink($selectedConfig);
                     $rebeccaKey = is_array($rebeccaDescriptor) ? (string) ($rebeccaDescriptor['key'] ?? '') : '';
                     $rebeccaAmbiguous = $rebeccaKey !== '' && (($rxAllWgKeyCounts[$rebeccaKey] ?? 0) > 1);
-                    $rebeccaResolved = \Faoxima\Services\Delivery\FileNaming::rxFileNamingResolve($_configgetPanelChk, 'rebecca', $rebeccaKey, $rebeccaPublicName, '', $rebeccaAmbiguous);
+                    $rebeccaResolved = \SenXify\Services\Delivery\FileNaming::rxFileNamingResolve($_configgetPanelChk, 'rebecca', $rebeccaKey, $rebeccaPublicName, '', $rebeccaAmbiguous);
                     $rebeccaPublicName = $rebeccaResolved['filename'];
                     $rebeccaTempExt = strtolower((string) pathinfo($rebeccaPublicName, PATHINFO_EXTENSION));
                     $rebeccaTempExt = preg_match('/^[a-z0-9]{1,10}$/', $rebeccaTempExt) ? '.' . $rebeccaTempExt : '.tmp';
                     $rebeccaDownloadDest = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'rxconf-' . bin2hex(random_bytes(8)) . $rebeccaTempExt;
-                    if (\Faoxima\Services\Panels\Drivers\Rebecca::rebeccaDownloadConfigFile($rebeccaDownloadInfo['url'], $rebeccaDownloadDest)) {
+                    if (\SenXify\Services\Panels\Drivers\Rebecca::rebeccaDownloadConfigFile($rebeccaDownloadInfo['url'], $rebeccaDownloadDest)) {
                         sendDocument($from_id, $rebeccaDownloadDest, $rebeccaResolved['caption'], $rebeccaPublicName, $configDelivery);
                         @unlink($rebeccaDownloadDest);
                         if ($configDelivery['delivery_status'] !== 'completed') {
-                            sendmessage($from_id, \Faoxima\Telegram\Support\NavigationFunctionsHelpers::rxConfigDeliveryNotice($configDelivery['delivery_status']), null, 'HTML');
+                            sendmessage($from_id, \SenXify\Telegram\Support\NavigationFunctionsHelpers::rxConfigDeliveryNotice($configDelivery['delivery_status']), null, 'HTML');
                         }
                     } else {
                         sendmessage($from_id, $datatextbot['dyn_errors_config_read_from_panel_error'] ?? "❌ خطا در خواندن کانفیگ از پنل.", null, 'html');
@@ -379,14 +379,14 @@ final class ConfigurationDelivery
                 $selectedConfig = strtok($selectedConfig, '#');
             }
             $isStructuredConnectionInfo = strpos($selectedConfig, "\n") !== false && !preg_match('/^[a-zA-Z][a-zA-Z0-9+.\-]*:\/\//', $selectedConfig);
-            $qrWantedForConfig = (!method_exists(\Faoxima\Telegram\Support\InfoCardRenderer::class, 'isQrDisabled') || !\Faoxima\Telegram\Support\InfoCardRenderer::isQrDisabled())
-                && !(method_exists(\Faoxima\Services\Fulfillment\StockPresentation::class, 'nmPanelNationalEnabled') && \Faoxima\Services\Fulfillment\Inventory::nmPanelNationalEnabled($_configgetPanelChk))
+            $qrWantedForConfig = (!method_exists(\SenXify\Telegram\Support\InfoCardRenderer::class, 'isQrDisabled') || !\SenXify\Telegram\Support\InfoCardRenderer::isQrDisabled())
+                && !(method_exists(\SenXify\Services\Fulfillment\StockPresentation::class, 'nmPanelNationalEnabled') && \SenXify\Services\Fulfillment\Inventory::nmPanelNationalEnabled($_configgetPanelChk))
                 && !$isStructuredConnectionInfo
                 && !preg_match('#^(tg|tg-proxy|proxy|wireguard|wg|vpn|awg|amneziawg)://#i', trim($selectedConfig))
                 && trim($selectedConfig) !== '';
-            $selectedConfigCopyKb = \Faoxima\Telegram\Support\Transport::rx_copy_button_keyboard($selectedConfig, \Faoxima\Telegram\Support\MessageTemplates::plain('service_btn_copy_config'), null, 'config_copy:' . substr(sha1($selectedConfig), 0, 16));
+            $selectedConfigCopyKb = \SenXify\Telegram\Support\Transport::rx_copy_button_keyboard($selectedConfig, \SenXify\Telegram\Support\MessageTemplates::plain('service_btn_copy_config'), null, 'config_copy:' . substr(sha1($selectedConfig), 0, 16));
             if ($qrWantedForConfig) {
-                $qrCode = \Faoxima\Telegram\Support\QrAndKeys::createqrcode($selectedConfig);
+                $qrCode = \SenXify\Telegram\Support\QrAndKeys::createqrcode($selectedConfig);
                 if ($qrCode === null) {
                     sendmessage($from_id, "<code>{$selectedConfig}</code>", $selectedConfigCopyKb, 'HTML');
                     sendmessage($from_id, $datatextbot['dyn_errors_qr_too_long'] ?? "❌ ساخت QR کد برای این کانفیگ ممکن نیست — محتوای آن طولانی‌تر از ظرفیت QR کد است. از متن بالا کپی کنید.", null, 'HTML');
@@ -394,7 +394,7 @@ final class ConfigurationDelivery
                 }
                 $urlimage = "{$from_id}" . bin2hex(random_bytes(3)) . ".png";
                 file_put_contents($urlimage, $qrCode->getString());
-                \Faoxima\Telegram\Support\QrAndKeys::addBackgroundImage($urlimage, $qrCode, 'images.jpg');
+                \SenXify\Telegram\Support\QrAndKeys::addBackgroundImage($urlimage, $qrCode, 'images.jpg');
                 $photoPayload = [
                     'chat_id' => $from_id,
                     'photo' => new CURLFile($urlimage),

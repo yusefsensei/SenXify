@@ -1,39 +1,39 @@
 <?php
 
-namespace Faoxima\Admin\Web\Pages;
+namespace SenXify\Admin\Web\Pages;
 
 use PDO;
 use RuntimeException;
 
 final class StockRequestHelpers
 {
-    public static function faoxima_stock_days_qs(): string
+    public static function senxify_stock_days_qs(): string
 {
     $raw = isset($_POST['days']) ? trim((string)$_POST['days']) : '';
     if ($raw === '' || !ctype_digit($raw)) return '';
-    return '&days=' . (int)$raw . '&dmode=' . urlencode(\Faoxima\Admin\Web\Support\Remaining::faoxima_remaining_dmode($_POST['dmode'] ?? ''));
+    return '&days=' . (int)$raw . '&dmode=' . urlencode(\SenXify\Admin\Web\Support\Remaining::senxify_remaining_dmode($_POST['dmode'] ?? ''));
 }
 
-    public static function faoxima_product_name(array $p): string
+    public static function senxify_product_name(array $p): string
 {
     return (string)($p['name_product'] ?? $p['Name_product'] ?? '');
 }
 
-    public static function faoxima_product_volume(array $p): float
+    public static function senxify_product_volume(array $p): float
 {
     if (isset($p['Volume_constraint'])) return (float)$p['Volume_constraint'];
     if (isset($p['volume_product']))    return (float)$p['volume_product'];
     return 0.0;
 }
 
-    public static function faoxima_product_days(array $p): int
+    public static function senxify_product_days(array $p): int
 {
     if (isset($p['Service_time'])) return (int)$p['Service_time'];
     if (isset($p['time_product'])) return (int)$p['time_product'];
     return 0;
 }
 
-    public static function faoxima_product_price(array $p): int
+    public static function senxify_product_price(array $p): int
 {
     if (isset($p['Price_product'])) return (int)$p['Price_product'];
     if (isset($p['price_product'])) return (int)$p['price_product'];
@@ -52,10 +52,10 @@ final class StockRequestHelpers
     $price       = (int)($post['price']          ?? 0);
     if (isset($productByCode[$codeProduct])) {
         $p = $productByCode[$codeProduct];
-        $productName = self::faoxima_product_name($p);
-        if ($volumeGb    <= 0) $volumeGb    = self::faoxima_product_volume($p);
-        if ($serviceDays <= 0) $serviceDays = self::faoxima_product_days($p);
-        if ($price       <= 0) $price       = self::faoxima_product_price($p);
+        $productName = self::senxify_product_name($p);
+        if ($volumeGb    <= 0) $volumeGb    = self::senxify_product_volume($p);
+        if ($serviceDays <= 0) $serviceDays = self::senxify_product_days($p);
+        if ($price       <= 0) $price       = self::senxify_product_price($p);
     }
 
     $errors = [];
@@ -115,7 +115,7 @@ final class StockRequestHelpers
 
     public static function fx_stock_import_configs(PDO $pdo, int $shelfId, array $entries): array
 {
-    return \Faoxima\Admin\Web\Support\BulkDelete::fx_admin_config_transaction($pdo, 'nm_config_stock', 'stock_import', static function () use ($pdo, $shelfId, $entries): array {
+    return \SenXify\Admin\Web\Support\BulkDelete::fx_admin_config_transaction($pdo, 'nm_config_stock', 'stock_import', static function () use ($pdo, $shelfId, $entries): array {
         $lockShelf = $pdo->prepare('SELECT * FROM nm_stock_shelves WHERE id = ? FOR UPDATE');
         $lockShelf->execute([$shelfId]);
         $shelf = $lockShelf->fetch(PDO::FETCH_ASSOC);
@@ -167,14 +167,14 @@ final class StockRequestHelpers
                     throw $e;
                 }
                 $bad++;
-                \Faoxima\Admin\Web\Support\BulkDelete::fx_delete_log_error('stock_import_item', 'nm_config_stock', $e);
+                \SenXify\Admin\Web\Support\BulkDelete::fx_delete_log_error('stock_import_item', 'nm_config_stock', $e);
             }
         }
         return [$ok, $duplicate, $bad, $badSub];
     });
 }
 
-    public static function faoxima_stock_resolve_remaining(PDO $pdo, array $rows, int $shelfDays, bool $invoiceMissing): array
+    public static function senxify_stock_resolve_remaining(PDO $pdo, array $rows, int $shelfDays, bool $invoiceMissing): array
 {
     $out = [];
     $sold = ['reserved' => true, 'delivered' => true];
@@ -185,7 +185,7 @@ final class StockRequestHelpers
         $iv = trim((string)($r['assigned_invoice'] ?? ''));
         if ($iv !== '') $invIds[] = $iv;
     }
-    $inv = ($invIds && !$invoiceMissing) ? \Faoxima\Admin\Web\Support\Remaining::faoxima_remaining_fetch_by_invoice($pdo, $invIds) : [];
+    $inv = ($invIds && !$invoiceMissing) ? \SenXify\Admin\Web\Support\Remaining::senxify_remaining_fetch_by_invoice($pdo, $invIds) : [];
 
     foreach ($rows as $r) {
         $id = (int)$r['id'];
@@ -205,22 +205,22 @@ final class StockRequestHelpers
 
         $uname    = $r['assigned_user'] ?? ($invRow['username'] ?? '');
         $prodName = $invRow['name_product'] ?? '';
-        $out[$id] = \Faoxima\Admin\Web\Support\Remaining::faoxima_remaining_days($sellTs, $shelfDays, $uname, $prodName);
+        $out[$id] = \SenXify\Admin\Web\Support\Remaining::senxify_remaining_days($sellTs, $shelfDays, $uname, $prodName);
     }
     return $out;
 }
 
-    public static function faoxima_stock_status_label(string $s): array
+    public static function senxify_stock_status_label(string $s): array
 {
     switch ($s) {
         case 'active':
-            return [\Faoxima\Admin\Web\Support\Icons::icon('circle-check', 'svg-icon svg-sm') . ' موجود', 'badge-active'];
+            return [\SenXify\Admin\Web\Support\Icons::icon('circle-check', 'svg-icon svg-sm') . ' موجود', 'badge-active'];
         case 'reserved':
-            return [\Faoxima\Admin\Web\Support\Icons::icon('lock', 'svg-icon svg-sm') . ' رزرو', 'badge-warning'];
+            return [\SenXify\Admin\Web\Support\Icons::icon('lock', 'svg-icon svg-sm') . ' رزرو', 'badge-warning'];
         case 'delivered':
-            return [\Faoxima\Admin\Web\Support\Icons::icon('package', 'svg-icon svg-sm') . ' تحویل شده', 'badge-info'];
+            return [\SenXify\Admin\Web\Support\Icons::icon('package', 'svg-icon svg-sm') . ' تحویل شده', 'badge-info'];
         case 'disabled':
-            return [\Faoxima\Admin\Web\Support\Icons::icon('xmark', 'svg-icon svg-sm') . ' غیرفعال', 'badge-block'];
+            return [\SenXify\Admin\Web\Support\Icons::icon('xmark', 'svg-icon svg-sm') . ' غیرفعال', 'badge-block'];
         default:
             return [htmlspecialchars($s, ENT_QUOTES), 'badge-gray'];
     }

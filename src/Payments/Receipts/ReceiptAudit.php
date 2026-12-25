@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Payments\Receipts;
+namespace SenXify\Payments\Receipts;
 
 use PDO;
 use Throwable;
@@ -9,21 +9,21 @@ final class ReceiptAudit
 {
     public static function cashback($runtimePdo, array $report): int
     {
-        if (!method_exists(\Faoxima\Payments\Settlement\SettlementRuntime::class, 'rx_cashback_credit_once') || !\Faoxima\Core\Database\Db::runtimeReady()) {
+        if (!method_exists(\SenXify\Payments\Settlement\SettlementRuntime::class, 'rx_cashback_credit_once') || !\SenXify\Core\Database\Db::runtimeReady()) {
             return 0;
         }
         try {
-            $user = \Faoxima\Core\Database\Db::select('user', '*', 'id', $report['id_user'], 'select', ['cache' => false]);
+            $user = \SenXify\Core\Database\Db::select('user', '*', 'id', $report['id_user'], 'select', ['cache' => false]);
             if (!is_array($user)) {
                 return 0;
             }
-            $row = \Faoxima\Core\Database\Db::select('PaySetting', 'ValuePay', 'NamePay', 'chashbackcart', 'select');
+            $row = \SenXify\Core\Database\Db::select('PaySetting', 'ValuePay', 'NamePay', 'chashbackcart', 'select');
             $pct = is_array($row) ? (string) ($row['ValuePay'] ?? '0') : '0';
             if ($pct === '0' || $pct === '' || !is_numeric($pct)) {
                 return 0;
             }
-            $eligible = !method_exists(\Faoxima\Admin\Telegram\AgentCashbackKeyboards::class, 'rx_cashbackEligibleForKey')
-                || \Faoxima\Cashback\Eligibility::cashbackEligibleForKey($runtimePdo, 'chashbackcart', $user['register'] ?? null, $report['id_invoice'] ?? null, $user['id'] ?? null, $report['id_order'] ?? null);
+            $eligible = !method_exists(\SenXify\Admin\Telegram\AgentCashbackKeyboards::class, 'rx_cashbackEligibleForKey')
+                || \SenXify\Cashback\Eligibility::cashbackEligibleForKey($runtimePdo, 'chashbackcart', $user['register'] ?? null, $report['id_invoice'] ?? null, $user['id'] ?? null, $report['id_order'] ?? null);
             if (!$eligible) {
                 return 0;
             }
@@ -31,15 +31,15 @@ final class ReceiptAudit
             if ($amount <= 0) {
                 return 0;
             }
-            if (\Faoxima\Cashback\Credits::creditOnce($runtimePdo, $report['id_order'], $user['id'], $amount, 'chashbackcart', 'هدیه بازگشت وجه کارت به کارت (تأیید با بررسی)') !== 'credited') {
+            if (\SenXify\Cashback\Credits::creditOnce($runtimePdo, $report['id_order'], $user['id'], $amount, 'chashbackcart', 'هدیه بازگشت وجه کارت به کارت (تأیید با بررسی)') !== 'credited') {
                 return 0;
             }
             if (function_exists('sendmessage')) {
-                sendmessage($user['id'], \Faoxima\Telegram\Support\MessageTemplates::get('notify_cashback_gift', ['amount' => (method_exists(\Faoxima\Core\Support\Formatting::class, 'rxFormatToman') ? \Faoxima\Core\Support\Formatting::rxFormatToman($amount) : number_format($amount))]), null, 'HTML');
+                sendmessage($user['id'], \SenXify\Telegram\Support\MessageTemplates::get('notify_cashback_gift', ['amount' => (method_exists(\SenXify\Core\Support\Formatting::class, 'rxFormatToman') ? \SenXify\Core\Support\Formatting::rxFormatToman($amount) : number_format($amount))]), null, 'HTML');
             }
             return $amount;
         } catch (Throwable $e) {
-            \Faoxima\Payments\Receipts\Settings::log('SBV_CASHBACK_FAILED', $e->getMessage(), ['id_order' => $report['id_order'] ?? null]);
+            \SenXify\Payments\Receipts\Settings::log('SBV_CASHBACK_FAILED', $e->getMessage(), ['id_order' => $report['id_order'] ?? null]);
             return 0;
         }
     }
@@ -52,7 +52,7 @@ final class ReceiptAudit
             $row = $stmt->fetch(PDO::FETCH_ASSOC);
             return $row === false ? null : $row;
         } catch (Throwable $e) {
-            \Faoxima\Payments\Receipts\Settings::log('SBV_REPORT_MARKER_READ_FAILED', $e->getMessage(), ['action' => $action, 'deposit_id' => $depositId]);
+            \SenXify\Payments\Receipts\Settings::log('SBV_REPORT_MARKER_READ_FAILED', $e->getMessage(), ['action' => $action, 'deposit_id' => $depositId]);
             throw $e;
         }
     }
@@ -90,7 +90,7 @@ final class ReceiptAudit
             ]);
             return (int) $pdo->lastInsertId();
         } catch (Throwable $e) {
-            \Faoxima\Payments\Receipts\Settings::log('SBV_REPORT_MARKER_WRITE_FAILED', $e->getMessage(), ['action' => $action, 'deposit_id' => $depositId]);
+            \SenXify\Payments\Receipts\Settings::log('SBV_REPORT_MARKER_WRITE_FAILED', $e->getMessage(), ['action' => $action, 'deposit_id' => $depositId]);
             return null;
         }
     }

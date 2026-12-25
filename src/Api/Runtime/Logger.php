@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Faoxima\Api\Runtime;
+namespace SenXify\Api\Runtime;
 
 use Throwable;
 
@@ -48,14 +48,14 @@ final class Logger
 
         self::$logDir = $base;
 
-        $envLevel = getenv('FAOXIMA_LOG_LEVEL');
+        $envLevel = getenv('SENXIFY_LOG_LEVEL');
         if (is_string($envLevel) && $envLevel !== '') {
             $envLevel = strtolower(trim($envLevel));
             if (isset(self::LEVEL_RANK[$envLevel])) {
                 self::$minLevel = $envLevel;
             }
-        } elseif (defined('FAOXIMA_LOG_LEVEL')) {
-            $constLevel = strtolower((string) constant('FAOXIMA_LOG_LEVEL'));
+        } elseif (defined('SENXIFY_LOG_LEVEL')) {
+            $constLevel = strtolower((string) constant('SENXIFY_LOG_LEVEL'));
             if (isset(self::LEVEL_RANK[$constLevel])) {
                 self::$minLevel = $constLevel;
             }
@@ -94,7 +94,7 @@ final class Logger
             }
         }
         $fxDedupKey = 'fx|' . $level . '|' . substr($message, 0, 120) . $fxCtxFingerprint;
-        $fxCacheDir = sys_get_temp_dir() . '/faoxima_log_dedup';
+        $fxCacheDir = sys_get_temp_dir() . '/senxify_log_dedup';
         if (!is_dir($fxCacheDir)) {
             @mkdir($fxCacheDir, 0700, true);
         }
@@ -127,7 +127,7 @@ final class Logger
         $written = @file_put_contents($file, $line . PHP_EOL, FILE_APPEND | LOCK_EX);
         if ($written === false) {
 
-            error_log('[FaoximaLogger fallback] ' . $line);
+            error_log('[SenXifyLogger fallback] ' . $line);
         }
     }
 
@@ -189,5 +189,5 @@ final class Logger
     }
 }
 
-\Faoxima\Api\Runtime\Logger::init();
+\SenXify\Api\Runtime\Logger::init();
 

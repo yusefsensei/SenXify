@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Telegram\Conversation;
+namespace SenXify\Telegram\Conversation;
 
 final class OnboardingHelpers
 {
@@ -16,7 +16,7 @@ final class OnboardingHelpers
             $ok = is_array($result) && !empty($result['ok']);
         }
         if (!$ok) {
-            sendmessage($chatId, \Faoxima\Telegram\Support\MessageTemplates::get('service_config_list_failed'), null, 'html');
+            sendmessage($chatId, \SenXify\Telegram\Support\MessageTemplates::get('service_config_list_failed'), null, 'html');
         }
         return $ok;
     }

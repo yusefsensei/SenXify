@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Telegram\Routing;
+namespace SenXify\Admin\Telegram\Routing;
 
 /**
  * Handler stage. Inherited by value: $adminExecution, $adminrulecheck, $backadmin, $callback_query_id, $datain, $from_id, $pdo, $rxPemTotal, $update, $user.
@@ -24,7 +24,7 @@ final class PremiumEmojiPacks
         $update,
         $user
     ) {
-        if (!isset($adminExecution) || !$adminExecution instanceof \Faoxima\Admin\Security\TelegramAccess) {
+        if (!isset($adminExecution) || !$adminExecution instanceof \SenXify\Admin\Security\TelegramAccess) {
             return;
         }
 
@@ -70,7 +70,7 @@ final class PremiumEmojiPacks
         }
         $adminRouteMatched = true;
 
-        return \Faoxima\Admin\Telegram\Handlers\PremiumEmojiPacks::handle(
+        return \SenXify\Admin\Telegram\Handlers\PremiumEmojiPacks::handle(
             adminAction: $adminAction ?? null,
             adminExecution: $adminExecution ?? null,
             backadmin: $backadmin ?? null,

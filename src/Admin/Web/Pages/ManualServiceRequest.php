@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Web\Pages;
+namespace SenXify\Admin\Web\Pages;
 
 use PDO;
 
@@ -28,7 +28,7 @@ final class ManualServiceRequest
         &$tableMissing,
         &$totalStorageUsedBytes
     ) {
-        \Faoxima\Admin\Web\Support\Csrf::fx_admin_require_access($pdo);
+        \SenXify\Admin\Web\Support\Csrf::fx_admin_require_access($pdo);
 
         $tableMissing = true;
         try {
@@ -66,10 +66,10 @@ final class ManualServiceRequest
 
 
 
-        $maxStorageGb = (float)\Faoxima\Admin\Web\Pages\ManualServiceRequestHelpers::faoxima_get_ms_setting($pdo, 'max_storage_gb', '5');
+        $maxStorageGb = (float)\SenXify\Admin\Web\Pages\ManualServiceRequestHelpers::senxify_get_ms_setting($pdo, 'max_storage_gb', '5');
         if ($maxStorageGb <= 0) $maxStorageGb = 5.0;
 
-        $totalStorageUsedBytes = \Faoxima\Admin\Web\Pages\ManualServiceRequestHelpers::faoxima_get_total_storage_used_bytes($pdo);
+        $totalStorageUsedBytes = \SenXify\Admin\Web\Pages\ManualServiceRequestHelpers::senxify_get_total_storage_used_bytes($pdo);
         $maxStorageBytes = (int)round($maxStorageGb * 1073741824);
 
         try {

@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Telegram\Handlers;
+namespace SenXify\Telegram\Handlers;
 
 use PDO;
 
@@ -33,7 +33,7 @@ final class PrivacyAndPrices
             sendmessage($from_id, $datatextbot['text_roll'], null, 'HTML');
             break;
         case 'prize_wheel':
-            if (!\Faoxima\Telegram\Support\Transport::check_active_btn($setting['keyboardmain'], "text_wheel_luck")) {
+            if (!\SenXify\Telegram\Support\Transport::check_active_btn($setting['keyboardmain'], "text_wheel_luck")) {
                 sendmessage($from_id, $datatextbot['dyn_errors_button_disabled'] ?? "❌ این دکمه غیرفعال می باشد", null, 'HTML');
                 return;
             }
@@ -108,14 +108,14 @@ final class PrivacyAndPrices
             }
             if ($status) {
                 $wheelPrize = intval($setting['wheelـluck_price']);
-                if (is_callable([\Faoxima\Wallet\Balance\Balances::class, 'credit']) && $wheelPrize > 0) {
-                    $__wheelOk = \Faoxima\Wallet\Balance\Balances::credit($pdo, $from_id, $wheelPrize);
-                    if ($__wheelOk && is_callable([\Faoxima\Wallet\Ledger\Ledger::class, 'record'])) {
-                        \Faoxima\Wallet\Ledger\Ledger::record($pdo, $from_id, 'credit', $wheelPrize, 'lottery', 'جایزه گردونه شانس', null, 'wheel_list', (string)$from_id);
+                if (is_callable([\SenXify\Wallet\Balance\Balances::class, 'credit']) && $wheelPrize > 0) {
+                    $__wheelOk = \SenXify\Wallet\Balance\Balances::credit($pdo, $from_id, $wheelPrize);
+                    if ($__wheelOk && is_callable([\SenXify\Wallet\Ledger\Ledger::class, 'record'])) {
+                        \SenXify\Wallet\Ledger\Ledger::record($pdo, $from_id, 'credit', $wheelPrize, 'lottery', 'جایزه گردونه شانس', null, 'wheel_list', (string)$from_id);
                     }
                 } else {
                     $balance_last = $wheelPrize + $user['Balance'];
-                    \Faoxima\Core\Database\Db::update("user", "Balance", $balance_last, "id", $from_id);
+                    \SenXify\Core\Database\Db::update("user", "Balance", $balance_last, "id", $from_id);
                 }
                 $price = number_format($setting['wheelـluck_price']);
                 sendmessage($from_id, sprintf($textbotlang['users']['wheel_luck']['winner-congratulations'], $price), null, 'HTML');
@@ -132,7 +132,7 @@ final class PrivacyAndPrices
             }
             break;
         case 'tron_price':
-            $rates = \Faoxima\Payments\Gateways\Tronado\Runtime::requireTronRates(['TRX']);
+            $rates = \SenXify\Payments\Gateways\Tronado\Runtime::requireTronRates(['TRX']);
             if ($rates === null) {
                 sendmessage($from_id, $datatextbot['dyn_wheel_price_unavailable'] ?? "❌ دریافت قیمت در حال حاضر امکان پذیر نیست. لطفاً بعداً تلاش کنید.", null, 'HTML');
                 return;
@@ -141,7 +141,7 @@ final class PrivacyAndPrices
             sendmessage($from_id, sprintf($textbotlang['users']['pricearze']['tron-price'], $price), null, 'HTML');
             break;
         case 'usd_price':
-            $rates = \Faoxima\Payments\Gateways\Tronado\Runtime::requireTronRates(['USD']);
+            $rates = \SenXify\Payments\Gateways\Tronado\Runtime::requireTronRates(['USD']);
             if ($rates === null) {
                 sendmessage($from_id, $datatextbot['dyn_wheel_price_unavailable'] ?? "❌ دریافت قیمت در حال حاضر امکان پذیر نیست. لطفاً بعداً تلاش کنید.", null, 'HTML');
                 return;

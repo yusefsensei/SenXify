@@ -7,7 +7,7 @@ require_once __DIR__ . '/../botapi.php';
 
 require_once __DIR__ . '/../src/bootstrap.php';
 
-return \Faoxima\Api\Endpoints\Settings::handle(
+return \SenXify\Api\Endpoints\Settings::handle(
     APIKEY: $APIKEY ?? null,
     pdo: $pdo ?? null,
     setting: $setting

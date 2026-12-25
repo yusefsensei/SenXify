@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Faoxima\Core\Database;
+namespace SenXify\Core\Database;
 
 use PDO;
 use PDOStatement;

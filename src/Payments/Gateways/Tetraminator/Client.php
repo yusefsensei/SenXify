@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Payments\Gateways\Tetraminator;
+namespace SenXify\Payments\Gateways\Tetraminator;
 
 use PDO;
 use Throwable;
@@ -37,8 +37,8 @@ final class Client
 
     public static function setting($runtimePdo, $name, $default = '')
     {
-        if (\Faoxima\Core\Database\Db::runtimeReady()) {
-            $row = \Faoxima\Core\Database\Db::select('PaySetting', 'ValuePay', 'NamePay', (string) $name, 'select');
+        if (\SenXify\Core\Database\Db::runtimeReady()) {
+            $row = \SenXify\Core\Database\Db::select('PaySetting', 'ValuePay', 'NamePay', (string) $name, 'select');
             if (is_array($row)) {
                 return (string) ($row['ValuePay'] ?? $default);
             }
@@ -72,8 +72,8 @@ final class Client
                 $stmt = $pdo->prepare('INSERT INTO PaySetting (ValuePay, NamePay) VALUES (?, ?)');
             }
             $stmt->execute([(string) $value, (string) $name]);
-            if (method_exists(\Faoxima\Core\Database\SelectCache::class, 'clearSelectCacheRow')) {
-                \Faoxima\Core\Database\SelectCache::clearSelectCacheRow('PaySetting', 'NamePay', (string) $name);
+            if (method_exists(\SenXify\Core\Database\SelectCache::class, 'clearSelectCacheRow')) {
+                \SenXify\Core\Database\SelectCache::clearSelectCacheRow('PaySetting', 'NamePay', (string) $name);
             }
             return true;
         } catch (Throwable $e) {
@@ -94,14 +94,14 @@ final class Client
 
     public static function displayName(): string
     {
-        if (method_exists(\Faoxima\Telegram\Support\Texts::class, 'faoxima_textbot_get')) {
-            $value = trim((string) \Faoxima\Telegram\Support\Texts::faoxima_textbot_get('tetraminator', ''));
+        if (method_exists(\SenXify\Telegram\Support\Texts::class, 'senxify_textbot_get')) {
+            $value = trim((string) \SenXify\Telegram\Support\Texts::senxify_textbot_get('tetraminator', ''));
             if ($value !== '') {
                 return $value;
             }
         }
-        if (\Faoxima\Core\Database\Db::runtimeReady()) {
-            $row = \Faoxima\Core\Database\Db::select('textbot', 'text', 'id_text', 'tetraminator', 'select');
+        if (\SenXify\Core\Database\Db::runtimeReady()) {
+            $row = \SenXify\Core\Database\Db::select('textbot', 'text', 'id_text', 'tetraminator', 'select');
             $value = is_array($row) ? trim((string) ($row['text'] ?? '')) : '';
             if ($value !== '') {
                 return $value;

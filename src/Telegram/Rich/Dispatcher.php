@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Telegram\Rich;
+namespace SenXify\Telegram\Rich;
 
 use PDO;
 use Throwable;
@@ -78,7 +78,7 @@ final class Dispatcher
     {
         $variants = [['full', $textHtml]];
         if (preg_match('~<table\b~i', $textHtml)) {
-            $tableTextHtml = \Faoxima\Telegram\Rich\Markup::rx_richUi_replaceTablesWithText($textHtml);
+            $tableTextHtml = \SenXify\Telegram\Rich\Markup::rx_richUi_replaceTablesWithText($textHtml);
             if ($tableTextHtml !== '' && $tableTextHtml !== $textHtml) {
                 $variants[] = ['table_text_html', $tableTextHtml];
             }
@@ -94,8 +94,8 @@ final class Dispatcher
             if ($withRemove) {
                 $payload['reply_markup'] = json_encode(['remove_keyboard' => true]);
             }
-            $richMessage = \Faoxima\Telegram\Rich\Markup::rx_richUi_buildMessage($html, $buttonsHtml, $media, $rtlOverride);
-            $validation = \Faoxima\Telegram\Rich\Validation::rx_richUi_validateRichPayload($richMessage, ['text' => $html, 'media_count' => count($media), 'method' => $apiMethod] + $targetMeta);
+            $richMessage = \SenXify\Telegram\Rich\Markup::rx_richUi_buildMessage($html, $buttonsHtml, $media, $rtlOverride);
+            $validation = \SenXify\Telegram\Rich\Validation::rx_richUi_validateRichPayload($richMessage, ['text' => $html, 'media_count' => count($media), 'method' => $apiMethod] + $targetMeta);
             if (!$validation['valid']) {
                 $last = ['ok' => false, 'error_code' => 0, 'description' => 'rich table validation failed: ' . $validation['reason']];
                 continue;
@@ -105,8 +105,8 @@ final class Dispatcher
             if (is_array($result) && !empty($result['ok'])) {
                 if ($withRemove) {
                     unset($GLOBALS['rx_pending_reply_kb_remove'][$chatKey]);
-                    if (\Faoxima\Core\Database\Db::runtimeReady()) {
-                        \Faoxima\Core\Database\Db::update('user', 'reply_kb_cleared', '1', 'id', $chatKey);
+                    if (\SenXify\Core\Database\Db::runtimeReady()) {
+                        \SenXify\Core\Database\Db::update('user', 'reply_kb_cleared', '1', 'id', $chatKey);
                     }
                 }
                 return $result;
@@ -115,13 +115,13 @@ final class Dispatcher
             if ($label === 'full' && preg_match('~<table\b~i', $textHtml)) {
                 $description = is_array($result) ? self::rx_richUi_redactLogText((string) ($result['description'] ?? 'unknown response')) : 'invalid response';
                 $log = '[rich-template] ' . $apiMethod . ' rejected table: ' . $description;
-                if (method_exists(\Faoxima\Services\Panels\PanelHttp::class, 'faoxima_dedup_error_log')) {
-                    \Faoxima\Services\Panels\PanelHttp::faoxima_dedup_error_log('rich_template_' . hash('sha256', $log), $log, 300);
+                if (method_exists(\SenXify\Services\Panels\PanelHttp::class, 'senxify_dedup_error_log')) {
+                    \SenXify\Services\Panels\PanelHttp::senxify_dedup_error_log('rich_template_' . hash('sha256', $log), $log, 300);
                 } else {
                     error_log($log);
                 }
             }
-            if (!\Faoxima\Telegram\Rich\Validation::rx_richUi_isFallbackError($result)) {
+            if (!\SenXify\Telegram\Rich\Validation::rx_richUi_isFallbackError($result)) {
                 return $result;
             }
         }
@@ -155,7 +155,7 @@ final class Dispatcher
         if ($text === '') {
             return null;
         }
-        $plain = \Faoxima\Telegram\Rich\Markup::rx_richUi_plainText($text, $datas['parse_mode'] ?? '');
+        $plain = \SenXify\Telegram\Rich\Markup::rx_richUi_plainText($text, $datas['parse_mode'] ?? '');
         if (trim($plain) === '') {
             return null;
         }
@@ -257,7 +257,7 @@ final class Dispatcher
         if ($caption === '') {
             return null;
         }
-        $plain = \Faoxima\Telegram\Rich\Markup::rx_richUi_plainText($caption, $datas['parse_mode'] ?? '', true);
+        $plain = \SenXify\Telegram\Rich\Markup::rx_richUi_plainText($caption, $datas['parse_mode'] ?? '', true);
         $payload = $datas;
         $payload['caption'] = trim($plain) === '' ? $caption : htmlspecialchars($plain, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
         $payload['_rx_already_transformed'] = true;
@@ -277,7 +277,7 @@ final class Dispatcher
             if (is_string($prebuilt) ? $prebuilt !== '' : !empty($prebuilt)) {
                 $decodedRichMessage = is_string($rawRichMessage) ? json_decode($rawRichMessage, true) : (is_array($rawRichMessage) ? $rawRichMessage : null);
                 $prebuiltValidation = is_array($decodedRichMessage)
-                    ? \Faoxima\Telegram\Rich\Validation::rx_richUi_validateRichPayload($decodedRichMessage, ['method' => (string) $method])
+                    ? \SenXify\Telegram\Rich\Validation::rx_richUi_validateRichPayload($decodedRichMessage, ['method' => (string) $method])
                     : ['valid' => false, 'reason' => 'rich_json_invalid', 'mode' => 'unknown'];
                 if (empty($prebuiltValidation['valid'])) {
                     $validationReason = (string) ($prebuiltValidation['reason'] ?? 'rich_validation_failed');
@@ -312,12 +312,12 @@ final class Dispatcher
         }
         $rawText = isset($datas['text']) && is_string($datas['text']) ? $datas['text'] : '';
         $rawCaption = isset($datas['caption']) && is_string($datas['caption']) ? $datas['caption'] : '';
-        $rtlOverride = \Faoxima\Telegram\Rich\Markup::rx_richUi_rtlMarker($rawText);
+        $rtlOverride = \SenXify\Telegram\Rich\Markup::rx_richUi_rtlMarker($rawText);
         if ($rtlOverride === null) {
-            $rtlOverride = \Faoxima\Telegram\Rich\Markup::rx_richUi_rtlMarker($rawCaption);
+            $rtlOverride = \SenXify\Telegram\Rich\Markup::rx_richUi_rtlMarker($rawCaption);
         }
-        $htmlLike = \Faoxima\Telegram\Rich\Markup::rx_richUi_htmlLike($rawText) || \Faoxima\Telegram\Rich\Markup::rx_richUi_htmlLike($rawCaption);
-        $needsRich = \Faoxima\Telegram\Rich\Markup::rx_richUi_requiresRich($rawText) || \Faoxima\Telegram\Rich\Markup::rx_richUi_requiresRich($rawCaption);
+        $htmlLike = \SenXify\Telegram\Rich\Markup::rx_richUi_htmlLike($rawText) || \SenXify\Telegram\Rich\Markup::rx_richUi_htmlLike($rawCaption);
+        $needsRich = \SenXify\Telegram\Rich\Markup::rx_richUi_requiresRich($rawText) || \SenXify\Telegram\Rich\Markup::rx_richUi_requiresRich($rawCaption);
         $needsIntercept = $needsRich || ($mode !== 'html' && $htmlLike);
         $isUserUi = self::rx_richUi_chatIsUserUi($chatId);
         if (!$isUserUi) {
@@ -335,7 +335,7 @@ final class Dispatcher
             return null;
         }
         $explicitRich = $rtlOverride !== null || preg_match('~<table\b~i', $rawText . $rawCaption) === 1;
-        $embedButtons = method_exists(\Faoxima\Telegram\Presentation\Sections::class, 'rx_richActiveForSend') && \Faoxima\Telegram\Presentation\Sections::rx_richActiveForSend($chatId, $datas['reply_markup'] ?? null);
+        $embedButtons = method_exists(\SenXify\Telegram\Presentation\Sections::class, 'rx_richActiveForSend') && \SenXify\Telegram\Presentation\Sections::rx_richActiveForSend($chatId, $datas['reply_markup'] ?? null);
         $destRich = $explicitRich || $embedButtons;
         if ($m === 'editmessagetext') {
             $editId = (int) ($datas['message_id'] ?? 0);
@@ -388,7 +388,7 @@ final class Dispatcher
                 }
                 return null;
             }
-            if ($embedButtons) $buttonsHtml = \Faoxima\Telegram\Rich\Markup::rx_richUi_buttonsHtml($markup['inline_keyboard']);
+            if ($embedButtons) $buttonsHtml = \SenXify\Telegram\Rich\Markup::rx_richUi_buttonsHtml($markup['inline_keyboard']);
             if ($buttonsHtml === null) {
                 if ($needsIntercept && ($m === 'sendmessage' || $m === 'editmessagetext')) {
                     $fallback = self::rx_richUi_sendPlainFallback($m, $datas, $token);
@@ -423,8 +423,8 @@ final class Dispatcher
             if ($buttonsHtml === '' && !$needsIntercept && !$explicitRich) {
                 return null;
             }
-            $textHtml = \Faoxima\Telegram\Rich\Markup::rx_richUi_textToHtml($datas['text'], $parseMode);
-            $plainHtml = (string) \Faoxima\Telegram\Rich\Markup::rx_richUi_plainHtml($datas['text'], $parseMode);
+            $textHtml = \SenXify\Telegram\Rich\Markup::rx_richUi_textToHtml($datas['text'], $parseMode);
+            $plainHtml = (string) \SenXify\Telegram\Rich\Markup::rx_richUi_plainHtml($datas['text'], $parseMode);
             if ($textHtml === null || $textHtml === '') {
                 return null;
             }
@@ -438,7 +438,7 @@ final class Dispatcher
                 $base['reply_parameters'] = json_encode(['message_id' => (int) $datas['reply_to_message_id']]);
             }
             $apiMethod = 'sendRichMessage';
-            if (\Faoxima\Telegram\Presentation\Sections::rx_ui_section_for_send($chatId, $datas['reply_markup'] ?? null) === 'main_menu') {
+            if (\SenXify\Telegram\Presentation\Sections::rx_ui_section_for_send($chatId, $datas['reply_markup'] ?? null) === 'main_menu') {
                 self::rx_richUi_markMainMenuKeyboardRemoval($chatId);
             }
         } else {
@@ -452,7 +452,7 @@ final class Dispatcher
                     return null;
                 }
                 $cbRich = $GLOBALS['update']['callback_query']['message']['rich_message'] ?? null;
-                return \Faoxima\Telegram\Rich\Markup::rx_richUi_editRichButtons($datas, is_array($cbRich) ? $cbRich : [], $markup['inline_keyboard'] ?? [], $token);
+                return \SenXify\Telegram\Rich\Markup::rx_richUi_editRichButtons($datas, is_array($cbRich) ? $cbRich : [], $markup['inline_keyboard'] ?? [], $token);
             } else {
                 if ($buttonsHtml === '' && !$targetIsRich && !$needsIntercept) {
                     return null;
@@ -460,8 +460,8 @@ final class Dispatcher
                 if (!isset($datas['text']) || !is_string($datas['text'])) {
                     return null;
                 }
-                $textHtml = \Faoxima\Telegram\Rich\Markup::rx_richUi_textToHtml($datas['text'], $parseMode);
-                $plainHtml = (string) \Faoxima\Telegram\Rich\Markup::rx_richUi_plainHtml($datas['text'], $parseMode);
+                $textHtml = \SenXify\Telegram\Rich\Markup::rx_richUi_textToHtml($datas['text'], $parseMode);
+                $plainHtml = (string) \SenXify\Telegram\Rich\Markup::rx_richUi_plainHtml($datas['text'], $parseMode);
             }
             if ($textHtml === null || $textHtml === '') {
                 return null;
@@ -507,7 +507,7 @@ final class Dispatcher
             return null;
         }
         if ($toLegacy) {
-            $text = \Faoxima\Telegram\Rich\Markup::rx_richUi_plainText($text, $parseMode);
+            $text = \SenXify\Telegram\Rich\Markup::rx_richUi_plainText($text, $parseMode);
             $parseMode = null;
             if (trim($text) === '') {
                 return null;
@@ -542,11 +542,11 @@ final class Dispatcher
     public static function rx_richUi_markMainMenuKeyboardRemoval($chatId): void
     {
         $chatKey = trim((string) $chatId);
-        if ($chatKey === '' || !ctype_digit($chatKey) || !function_exists('rx_autoRemoveReplyKeyboardOn') || !rx_autoRemoveReplyKeyboardOn() || !\Faoxima\Core\Database\Db::runtimeReady()) {
+        if ($chatKey === '' || !ctype_digit($chatKey) || !function_exists('rx_autoRemoveReplyKeyboardOn') || !rx_autoRemoveReplyKeyboardOn() || !\SenXify\Core\Database\Db::runtimeReady()) {
             return;
         }
         try {
-            $flag = \Faoxima\Core\Database\Db::select('user', 'reply_kb_cleared', 'id', $chatKey, 'select', ['cache' => false]);
+            $flag = \SenXify\Core\Database\Db::select('user', 'reply_kb_cleared', 'id', $chatKey, 'select', ['cache' => false]);
             if (!is_scalar($flag) || (string) $flag !== '1') {
                 $GLOBALS['rx_pending_reply_kb_remove'][$chatKey] = true;
             }
@@ -560,7 +560,7 @@ final class Dispatcher
         $file = $datas[$kind] ?? null;
         $caption = isset($datas['caption']) && is_string($datas['caption']) ? $datas['caption'] : '';
         $parseMode = $datas['parse_mode'] ?? '';
-        $captionHtml = $caption === '' ? '' : \Faoxima\Telegram\Rich\Markup::rx_richUi_textToHtml($caption, $parseMode);
+        $captionHtml = $caption === '' ? '' : \SenXify\Telegram\Rich\Markup::rx_richUi_textToHtml($caption, $parseMode);
         if ($captionHtml === null) {
             return null;
         }
@@ -575,14 +575,14 @@ final class Dispatcher
             ];
             $tag = $tags[$kind];
             $mediaItem = [['id' => 'm1', 'media' => ['type' => $mediaType, 'media' => $file]]];
-            $plainCaption = $caption === '' ? '' : (string) \Faoxima\Telegram\Rich\Markup::rx_richUi_plainHtml($caption, $parseMode);
+            $plainCaption = $caption === '' ? '' : (string) \SenXify\Telegram\Rich\Markup::rx_richUi_plainHtml($caption, $parseMode);
             $base = ['chat_id' => $chatId];
             foreach ($passKeys as $passKey) {
                 if (isset($datas[$passKey])) {
                     $base[$passKey] = $datas[$passKey];
                 }
             }
-            $result = self::rx_richUi_attempt('sendRichMessage', $base, $tag . $captionHtml, $tag . $plainCaption, $buttonsHtml, $mediaItem, $token, \Faoxima\Telegram\Rich\Markup::rx_richUi_rtlMarker($caption));
+            $result = self::rx_richUi_attempt('sendRichMessage', $base, $tag . $captionHtml, $tag . $plainCaption, $buttonsHtml, $mediaItem, $token, \SenXify\Telegram\Rich\Markup::rx_richUi_rtlMarker($caption));
             if (!(is_array($result) && isset($result['__fallback']))) {
                 return $result;
             }
@@ -594,7 +594,7 @@ final class Dispatcher
             $mediaDatas['reply_markup'] = $datas['reply_markup'];
         }
         if (isset($mediaDatas['caption'])) {
-            $plainCaption = \Faoxima\Telegram\Rich\Markup::rx_richUi_plainText($caption, $parseMode, true);
+            $plainCaption = \SenXify\Telegram\Rich\Markup::rx_richUi_plainText($caption, $parseMode, true);
             $mediaDatas['caption'] = trim($plainCaption) !== ''
                 ? htmlspecialchars($plainCaption, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')
                 : $caption;
@@ -630,7 +630,7 @@ final class Dispatcher
 
     public static function rx_richUi_sendBanner($chatId, $fileId, $text, $keyboard, $parseMode, $section = null)
     {
-        if (!method_exists(\Faoxima\Telegram\Presentation\Sections::class, 'rx_richActiveForSend') || !\Faoxima\Telegram\Presentation\Sections::rx_richActiveForSend($chatId, $keyboard, $section)) {
+        if (!method_exists(\SenXify\Telegram\Presentation\Sections::class, 'rx_richActiveForSend') || !\SenXify\Telegram\Presentation\Sections::rx_richActiveForSend($chatId, $keyboard, $section)) {
             return null;
         }
         $fileId = trim((string) $fileId);
@@ -650,18 +650,18 @@ final class Dispatcher
         if (!is_array($markup) || !isset($markup['inline_keyboard']) || !is_array($markup['inline_keyboard'])) {
             return null;
         }
-        $buttonsHtml = \Faoxima\Telegram\Rich\Markup::rx_richUi_buttonsHtml($markup['inline_keyboard']);
-        $textHtml = \Faoxima\Telegram\Rich\Markup::rx_richUi_textToHtml($text, $parseMode);
+        $buttonsHtml = \SenXify\Telegram\Rich\Markup::rx_richUi_buttonsHtml($markup['inline_keyboard']);
+        $textHtml = \SenXify\Telegram\Rich\Markup::rx_richUi_textToHtml($text, $parseMode);
         if ($buttonsHtml === null || $buttonsHtml === '' || $textHtml === null) {
             return null;
         }
         $media = [['id' => 'banner', 'media' => ['type' => 'photo', 'media' => $fileId]]];
         $tag = '<figure><img src="tg://photo?id=banner"/></figure>';
-        $plainHtml = (string) \Faoxima\Telegram\Rich\Markup::rx_richUi_plainHtml($text, $parseMode);
-        $result = self::rx_richUi_attempt('sendRichMessage', ['chat_id' => $chatId], $tag . $textHtml, $tag . $plainHtml, $buttonsHtml, $media, null, \Faoxima\Telegram\Rich\Markup::rx_richUi_rtlMarker($text));
+        $plainHtml = (string) \SenXify\Telegram\Rich\Markup::rx_richUi_plainHtml($text, $parseMode);
+        $result = self::rx_richUi_attempt('sendRichMessage', ['chat_id' => $chatId], $tag . $textHtml, $tag . $plainHtml, $buttonsHtml, $media, null, \SenXify\Telegram\Rich\Markup::rx_richUi_rtlMarker($text));
         $accepted = is_array($result) && !empty($result['ok']);
-        $rxBannerResultState = is_array($result) && !isset($result['__fallback']) && is_callable([\Faoxima\Services\Fulfillment\DeliveryState::class, 'deliveryResultState'])
-            ? \Faoxima\Services\Fulfillment\DeliveryState::deliveryResultState($result)
+        $rxBannerResultState = is_array($result) && !isset($result['__fallback']) && is_callable([\SenXify\Services\Fulfillment\DeliveryState::class, 'deliveryResultState'])
+            ? \SenXify\Services\Fulfillment\DeliveryState::deliveryResultState($result)
             : ($accepted ? 'confirmed' : 'failed');
         if ($rxBannerResultState === 'unknown') {
             return $result;
@@ -688,14 +688,14 @@ final class Dispatcher
 
     public static function rx_richUi_refreshSettings(): void
     {
-        if (method_exists(\Faoxima\Core\Database\SelectCache::class, 'clearSelectCache')) {
-            \Faoxima\Core\Database\SelectCache::clearSelectCache('setting');
+        if (method_exists(\SenXify\Core\Database\SelectCache::class, 'clearSelectCache')) {
+            \SenXify\Core\Database\SelectCache::clearSelectCache('setting');
         }
-        if (method_exists(\Faoxima\Core\Database\SelectCache::class, 'faoxima_bust_bot_selectcache')) {
-            \Faoxima\Core\Database\SelectCache::faoxima_bust_bot_selectcache('setting');
+        if (method_exists(\SenXify\Core\Database\SelectCache::class, 'senxify_bust_bot_selectcache')) {
+            \SenXify\Core\Database\SelectCache::senxify_bust_bot_selectcache('setting');
         }
-        if (\Faoxima\Core\Database\Db::runtimeReady()) {
-            $fresh = \Faoxima\Core\Database\Db::select('setting', '*', null, null, 'select', ['cache' => false]);
+        if (\SenXify\Core\Database\Db::runtimeReady()) {
+            $fresh = \SenXify\Core\Database\Db::select('setting', '*', null, null, 'select', ['cache' => false]);
             if (is_array($fresh)) {
                 $GLOBALS['setting'] = $fresh;
             }

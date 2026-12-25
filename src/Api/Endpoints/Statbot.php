@@ -1,8 +1,8 @@
 <?php
 
-namespace Faoxima\Api\Endpoints;
+namespace SenXify\Api\Endpoints;
 
-use FaoximaApiCredential;
+use SenXifyApiCredential;
 
 /**
  * Handler stage. Inherited by value: $APIKEY, $data, $pdo.
@@ -25,8 +25,8 @@ final class Statbot
         ini_set('error_log', 'error_log');
 
         $headrs = getallheaders();
-        $setting = \Faoxima\Core\Database\Db::select("setting", "*");
-        if (!FaoximaApiCredential::validBotToken($headrs['Token'] ?? null, (string) ($APIKEY ?? ''))) {
+        $setting = \SenXify\Core\Database\Db::select("setting", "*");
+        if (!SenXifyApiCredential::validBotToken($headrs['Token'] ?? null, (string) ($APIKEY ?? ''))) {
             http_response_code(403);
             echo json_encode(array(
                 'status' => false,
@@ -37,19 +37,19 @@ final class Statbot
 
         $stmt = $pdo->prepare("INSERT IGNORE INTO logs_api (header,data,time,ip,actions) VALUES (:header,:data,:time,:ip,:actions)");
         $stmt->execute([
-            ':header' => json_encode(FaoximaApiCredential::redactHeaders($headrs)),
-            ':data' => json_encode(is_array($data ?? null) ? FaoximaApiCredential::redactAuditFields($data) : ($data ?? null)),
+            ':header' => json_encode(SenXifyApiCredential::redactHeaders($headrs)),
+            ':data' => json_encode(is_array($data ?? null) ? SenXifyApiCredential::redactAuditFields($data) : ($data ?? null)),
             ':time' => date('Y/m/d H:i:s'),
             ':ip' => $_SERVER['REMOTE_ADDR'] ?? null,
             ':actions' => $data['actions'] ?? null,
         ]);
 
 
-        $count_user = \Faoxima\Core\Database\Db::select("user","*",null,null,"count");
+        $count_user = \SenXify\Core\Database\Db::select("user","*",null,null,"count");
         $stmt = $pdo->prepare("SELECT * FROM user WHERE agent != 'f'");
         $stmt->execute();
         $count_agent = $stmt->rowCount();
-        $count_invoice = \Faoxima\Core\Database\Db::select("invoice","*",null,null,"count");
+        $count_invoice = \SenXify\Core\Database\Db::select("invoice","*",null,null,"count");
         echo json_encode(array(
             'count_user' => $count_user,
             'count_invoice' => $count_invoice,

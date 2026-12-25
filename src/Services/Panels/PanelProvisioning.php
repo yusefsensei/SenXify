@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Services\Panels;
+namespace SenXify\Services\Panels;
 
 use PDO;
 
@@ -61,7 +61,7 @@ trait PanelProvisioning
             return $Output;
         }
         for ($attempt = 1; $attempt <= 3; $attempt++) {
-            $candidate = \Faoxima\Services\Panels\PanelMessages::rx_panel_username_variant($requested);
+            $candidate = \SenXify\Services\Panels\PanelMessages::rx_panel_username_variant($requested);
             $Output = $this->createUserOnce($name_panel, $code_product, $candidate, $Data_Config, $requested);
             if (!$this->isDuplicateUsernameFailure($Output)) {
                 break;
@@ -94,7 +94,7 @@ trait PanelProvisioning
             return $Output;
         }
         if ($Get_Data_Panel['subvip'] == "onsubvip") {
-            $inoice = \Faoxima\Core\Database\Db::select("invoice", "*", "username", $invoiceUsername, "select");
+            $inoice = \SenXify\Core\Database\Db::select("invoice", "*", "username", $invoiceUsername, "select");
         } else {
             $inoice = false;
         }
@@ -118,7 +118,7 @@ trait PanelProvisioning
         $note = "{$Data_Config['from_id']} | {$Data_Config['username']} | {$Data_Config['type']}";
         if ($Get_Data_Panel['type'] == "marzban") {
 
-            $ConnectToPanel = \Faoxima\Services\Panels\Drivers\Marzban::adduser($Get_Data_Panel['name_panel'], $data_limit, $usernameC, $expire, $note, $Get_Data_Product['data_limit_reset'], $Get_Data_Product['name_product']);
+            $ConnectToPanel = \SenXify\Services\Panels\Drivers\Marzban::adduser($Get_Data_Panel['name_panel'], $data_limit, $usernameC, $expire, $note, $Get_Data_Product['data_limit_reset'], $Get_Data_Product['name_product']);
             if (!empty($ConnectToPanel['status']) && (int)$ConnectToPanel['status'] !== 200) {
                 return array(
                     'status' => 'Unsuccessful',
@@ -145,9 +145,9 @@ trait PanelProvisioning
                     $data_Output['subscription_url'] = $Get_Data_Panel['url_panel'] . "/" . ltrim($data_Output['subscription_url'], "/");
                 }
                 if ((string)($Get_Data_Panel['version_panel'] ?? '0') === '1') {
-                    $out_put_link = \Faoxima\Services\Delivery\ServiceDelivery::outputlunk($data_Output['subscription_url']);
-                    if (\Faoxima\Core\Support\Formatting::isBase64($out_put_link)) {
-                        $data_Output['links'] = base64_decode(\Faoxima\Services\Delivery\ServiceDelivery::outputlunk($data_Output['subscription_url']));
+                    $out_put_link = \SenXify\Services\Delivery\ServiceDelivery::outputlunk($data_Output['subscription_url']);
+                    if (\SenXify\Core\Support\Formatting::isBase64($out_put_link)) {
+                        $data_Output['links'] = base64_decode(\SenXify\Services\Delivery\ServiceDelivery::outputlunk($data_Output['subscription_url']));
                     }
                     $data_Output['links'] = explode("\n", $data_Output['links']);
                 }
@@ -160,7 +160,7 @@ trait PanelProvisioning
                 $Output['configs'] = $data_Output['links'];
             }
         } elseif ($Get_Data_Panel['type'] == "pasarguard") {
-            $ConnectToPanel = \Faoxima\Services\Panels\Drivers\PasarGuard::pasarguardAddUser($Get_Data_Panel['name_panel'], $data_limit, $usernameC, $expire, $note, $Get_Data_Product['data_limit_reset'], $Get_Data_Product['name_product']);
+            $ConnectToPanel = \SenXify\Services\Panels\Drivers\PasarGuard::pasarguardAddUser($Get_Data_Panel['name_panel'], $data_limit, $usernameC, $expire, $note, $Get_Data_Product['data_limit_reset'], $Get_Data_Product['name_product']);
             if (!empty($ConnectToPanel['status']) && (int)$ConnectToPanel['status'] !== 201) {
                 return array(
                     'status' => 'Unsuccessful',
@@ -203,7 +203,7 @@ trait PanelProvisioning
             $productHwidLimit = isset($Data_Config['hwid_limit'])
                 ? intval($Data_Config['hwid_limit'])
                 : (isset($Get_Data_Product['hwid_limit']) ? intval($Get_Data_Product['hwid_limit']) : 0);
-            $data_Output = \Faoxima\Services\Panels\Drivers\XuiSingle::addClient($Get_Data_Panel['name_panel'], $usernameC, $expire, $data_limit, \Faoxima\Core\Support\Formatting::generateUUID(), "", $subId, $inbounds, $Get_Data_Product['name_product'], $note, $productIpLimit, $productHwidLimit);
+            $data_Output = \SenXify\Services\Panels\Drivers\XuiSingle::addClient($Get_Data_Panel['name_panel'], $usernameC, $expire, $data_limit, \SenXify\Core\Support\Formatting::generateUUID(), "", $subId, $inbounds, $Get_Data_Product['name_product'], $note, $productIpLimit, $productHwidLimit);
             if (!empty($data_Output['error'])) {
                 return array(
                     'status' => 'Unsuccessful',
@@ -221,10 +221,10 @@ trait PanelProvisioning
                     $Output['msg'] = $data_Output['msg'];
                 } else {
                     if (!(isset($Get_Data_Product['inbounds']) and $Get_Data_Product['inbounds'] != null)) {
-                        \Faoxima\Services\Panels\XuiInboundSync::xsync_record_creation($Get_Data_Panel['name_panel'], $usernameC, \Faoxima\Services\Panels\Drivers\XuiSingle::xui_parse_inbound_ids($inbounds));
+                        \SenXify\Services\Panels\XuiInboundSync::xsync_record_creation($Get_Data_Panel['name_panel'], $usernameC, \SenXify\Services\Panels\Drivers\XuiSingle::xui_parse_inbound_ids($inbounds));
                     }
                     $subscriptionUrl = rtrim($Get_Data_Panel['linksubx'], '/') . "/{$subId}";
-                    $singleConfig = \Faoxima\Services\Panels\Drivers\XuiSingle::get_single_link_after_create(
+                    $singleConfig = \SenXify\Services\Panels\Drivers\XuiSingle::get_single_link_after_create(
                         $Get_Data_Panel['url_panel'],
                         $inbounds,
                         $subscriptionUrl,
@@ -236,7 +236,7 @@ trait PanelProvisioning
                     if ($singleConfig && $singleConfig['type'] === 'link') {
                         $links_user[] = $singleConfig['value'];
                     }
-                    $subscriptionLinks = \Faoxima\Services\Panels\Drivers\XuiSingle::get_subscription_links_with_retry($subscriptionUrl);
+                    $subscriptionLinks = \SenXify\Services\Panels\Drivers\XuiSingle::get_subscription_links_with_retry($subscriptionUrl);
                     if (is_array($subscriptionLinks)) {
                         foreach ($subscriptionLinks as $linkItem) {
                             if (!in_array($linkItem, $links_user, true)) {
@@ -266,7 +266,7 @@ trait PanelProvisioning
                     $serviceIdsSource = $decodedServices;
                 }
             }
-            $serviceResult = \Faoxima\Services\Panels\Drivers\Guard::guardResolveServiceIds($Get_Data_Panel['name_panel'], $serviceIdsSource);
+            $serviceResult = \SenXify\Services\Panels\Drivers\Guard::guardResolveServiceIds($Get_Data_Panel['name_panel'], $serviceIdsSource);
             if ($serviceResult['status'] === false) {
                 return array(
                     'status' => 'Unsuccessful',
@@ -287,10 +287,10 @@ trait PanelProvisioning
                 $guardOnHoldSeconds = max(60, $expire - time());
                 $guardSubscriptionEntry['limit_expire'] = -$guardOnHoldSeconds;
             } else {
-                $guardSubscriptionEntry['limit_expire'] = \Faoxima\Services\Panels\Drivers\Guard::guardNormalizeExpire($expire);
+                $guardSubscriptionEntry['limit_expire'] = \SenXify\Services\Panels\Drivers\Guard::guardNormalizeExpire($expire);
             }
             $payload = array($guardSubscriptionEntry);
-            $createResponse = \Faoxima\Services\Panels\Drivers\Guard::guardCreateSubscription($Get_Data_Panel['name_panel'], $payload);
+            $createResponse = \SenXify\Services\Panels\Drivers\Guard::guardCreateSubscription($Get_Data_Panel['name_panel'], $payload);
             if ($createResponse['status'] === false) {
                 return array(
                     'status' => 'Unsuccessful',
@@ -381,8 +381,8 @@ trait PanelProvisioning
                     $manualClaimedRows = array($candidate);
                 }
             }
-            if (method_exists(\Faoxima\Core\Database\SelectCache::class, 'clearSelectCache')) {
-                \Faoxima\Core\Database\SelectCache::clearSelectCache('manualsell');
+            if (method_exists(\SenXify\Core\Database\SelectCache::class, 'clearSelectCache')) {
+                \SenXify\Core\Database\SelectCache::clearSelectCache('manualsell');
             }
             if (!is_array($configman) || empty($configman['id'])) {
                 return array(
@@ -418,7 +418,7 @@ trait PanelProvisioning
             $Output['manual_sub_link'] = $manualUnifiedSubOut;
         } elseif ($Get_Data_Panel['type'] == "WGDashboard") {
             $data_limit = round($data_limit / (1024 * 1024 * 1024), 2);
-            $data_Output = \Faoxima\Services\Panels\Drivers\WgDashboard::addpear($Get_Data_Panel['name_panel'], $usernameC);
+            $data_Output = \SenXify\Services\Panels\Drivers\WgDashboard::addpear($Get_Data_Panel['name_panel'], $usernameC);
             if (isset($data_Output['status']) && $data_Output['status'] === false) {
                 return array(
                     'status' => 'Unsuccessful',
@@ -440,7 +440,7 @@ trait PanelProvisioning
             $data_Output = $data_Output['body'];
             $response = json_decode($data_Output['response'], true);
             if ($data_limit != 0) {
-                $jobResponse = \Faoxima\Services\Panels\Drivers\WgDashboard::setjob($Get_Data_Panel['name_panel'], "total_data", $data_limit, $data_Output['public_key']);
+                $jobResponse = \SenXify\Services\Panels\Drivers\WgDashboard::setjob($Get_Data_Panel['name_panel'], "total_data", $data_limit, $data_Output['public_key']);
                 if (isset($jobResponse['status']) && $jobResponse['status'] === false) {
                     return array(
                         'status' => 'Unsuccessful',
@@ -449,7 +449,7 @@ trait PanelProvisioning
                 }
             }
             if ($expire != 0) {
-                $jobResponse = \Faoxima\Services\Panels\Drivers\WgDashboard::setjob($Get_Data_Panel['name_panel'], "date", date('Y-m-d H:i:s', $expire), $data_Output['public_key']);
+                $jobResponse = \SenXify\Services\Panels\Drivers\WgDashboard::setjob($Get_Data_Panel['name_panel'], "date", date('Y-m-d H:i:s', $expire), $data_Output['public_key']);
                 if (isset($jobResponse['status']) && $jobResponse['status'] === false) {
                     return array(
                         'status' => 'Unsuccessful',
@@ -457,12 +457,12 @@ trait PanelProvisioning
                     );
                 }
             }
-            \Faoxima\Core\Database\Db::update("invoice", "user_info", json_encode($data_Output), "username", $usernameC);
+            \SenXify\Core\Database\Db::update("invoice", "user_info", json_encode($data_Output), "username", $usernameC);
             if (!$response['status']) {
                 $Output['status'] = 'Unsuccessful';
                 $Output['msg'] = $data_Output['msg'];
             } else {
-                $download_config = \Faoxima\Services\Panels\Drivers\WgDashboard::downloadconfig($Get_Data_Panel['name_panel'], $data_Output['public_key']);
+                $download_config = \SenXify\Services\Panels\Drivers\WgDashboard::downloadconfig($Get_Data_Panel['name_panel'], $data_Output['public_key']);
                 if (isset($download_config['status']) && $download_config['status'] === false) {
                     return array(
                         'status' => 'Unsuccessful',
@@ -493,7 +493,7 @@ trait PanelProvisioning
             $remnaHwidLimit = isset($Data_Config['hwid_limit'])
                 ? intval($Data_Config['hwid_limit'])
                 : (isset($Get_Data_Product['hwid_limit']) ? intval($Get_Data_Product['hwid_limit']) : 0);
-            $data_Output = \Faoxima\Services\Panels\Drivers\Remnawave::remnawave_adduser($Get_Data_Panel['name_panel'], $data_limit, $usernameC, $expire, $squad, $invoiceId, $remnaHwidLimit);
+            $data_Output = \SenXify\Services\Panels\Drivers\Remnawave::remnawave_adduser($Get_Data_Panel['name_panel'], $data_limit, $usernameC, $expire, $squad, $invoiceId, $remnaHwidLimit);
             if (($data_Output['status'] ?? '') !== 'successful') {
                 $Output['status'] = 'Unsuccessful';
                 $Output['msg'] = $data_Output['msg'] ?? '';
@@ -519,7 +519,7 @@ trait PanelProvisioning
             if ($rebeccaOnHoldEnabled && $expire != 0) {
                 $rebeccaOnHoldDuration = $expire - time();
             }
-            $createResponse = \Faoxima\Services\Panels\Drivers\Rebecca::rebeccaCreateUser($Get_Data_Panel['name_panel'], $usernameC, $data_limit, $expire, $rebeccaServiceValue, $note, $rebeccaIpLimit, $rebeccaOnHoldDuration);
+            $createResponse = \SenXify\Services\Panels\Drivers\Rebecca::rebeccaCreateUser($Get_Data_Panel['name_panel'], $usernameC, $data_limit, $expire, $rebeccaServiceValue, $note, $rebeccaIpLimit, $rebeccaOnHoldDuration);
             if ($createResponse['status'] === false) {
                 $Output['status'] = 'Unsuccessful';
                 $Output['msg'] = $createResponse['msg'];
@@ -530,8 +530,8 @@ trait PanelProvisioning
                 if (!preg_match('/^(https?:\/\/)?([a-zA-Z0-9-]+\.)+[a-zA-Z]{2,}(:\d+)?((\/[^\s\/]+)+)?$/', $subscriptionUrl)) {
                     $subscriptionUrl = rtrim((string) ($Get_Data_Panel['url_panel'] ?? ''), '/') . "/" . ltrim($subscriptionUrl, "/");
                 }
-                $configs = method_exists(\Faoxima\Services\Panels\Drivers\Rebecca::class, 'rebeccaBuildDisplayLinks') && is_array($createdData)
-                    ? \Faoxima\Services\Panels\Drivers\Rebecca::rebeccaBuildDisplayLinks($Get_Data_Panel['name_panel'], $createdData, $usernameC)
+                $configs = method_exists(\SenXify\Services\Panels\Drivers\Rebecca::class, 'rebeccaBuildDisplayLinks') && is_array($createdData)
+                    ? \SenXify\Services\Panels\Drivers\Rebecca::rebeccaBuildDisplayLinks($Get_Data_Panel['name_panel'], $createdData, $usernameC)
                     : [];
                 if (empty($configs) && !empty($subscriptionUrl)) {
                     $configs[] = $subscriptionUrl;
@@ -545,7 +545,7 @@ trait PanelProvisioning
                 $Output['configs'] = $configs;
             }
         } elseif ($Get_Data_Panel['type'] == "jovadpanel") {
-            $jovadOutput = \Faoxima\Services\Panels\Drivers\JovadPanel::jovadpanelCreateUser(
+            $jovadOutput = \SenXify\Services\Panels\Drivers\JovadPanel::jovadpanelCreateUser(
                 $Get_Data_Panel,
                 $code_product,
                 $usernameC,
@@ -569,12 +569,12 @@ trait PanelProvisioning
             $Output['status'] = 'Unsuccessful';
             $Output['msg'] = 'Panel Not Found';
         }
-        if (method_exists(\Faoxima\Services\Delivery\ServiceDelivery::class, 'normalizeServiceConfigs')) {
+        if (method_exists(\SenXify\Services\Delivery\ServiceDelivery::class, 'normalizeServiceConfigs')) {
             $rxNormalizeSubUrl = (($Get_Data_Panel['type'] ?? '') === 'jovadpanel') ? null : ($Output['subscription_url'] ?? null);
             if (isset($Output['status']) && $Output['status'] === 'successful') {
-                $Output['configs'] = \Faoxima\Services\Delivery\ServiceDelivery::normalizeServiceConfigs($Output['configs'] ?? null, $rxNormalizeSubUrl);
+                $Output['configs'] = \SenXify\Services\Delivery\ServiceDelivery::normalizeServiceConfigs($Output['configs'] ?? null, $rxNormalizeSubUrl);
             } else {
-                $Output['configs'] = \Faoxima\Services\Delivery\ServiceDelivery::normalizeServiceConfigs($Output['configs'] ?? null);
+                $Output['configs'] = \SenXify\Services\Delivery\ServiceDelivery::normalizeServiceConfigs($Output['configs'] ?? null);
             }
         } else {
             if (!isset($Output['configs'])) {

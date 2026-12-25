@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Telegram\Handlers;
+namespace SenXify\Telegram\Handlers;
 
 use InvalidArgumentException;
 use PDO;
@@ -56,7 +56,7 @@ final class ConfirmPurchase
             $userdate = json_decode($user['Processing_value'], true);
             if (!is_array($userdate) || empty($userdate['name_panel'])) {
                 sendmessage($from_id, $datatextbot['dyn_errors_purchase_info_incomplete'] ?? "❌ اطلاعات خرید کامل نیست؛ لطفا مراحل خرید را مجددا انجام دهید.", $keyboard, 'HTML');
-                \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+                \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
                 return;
             }
             rxRemoveMessageKeyboard($from_id, $message_id);
@@ -64,19 +64,19 @@ final class ConfirmPurchase
             $parts = explode("_", $user['Processing_value_one']);
         
             $partsdic = explode("_", $user['Processing_value_four']);
-            $marzban_list_get = \Faoxima\Core\Database\Db::select("marzban_panel", "*", "name_panel", $userdate['name_panel'], "select");
+            $marzban_list_get = \SenXify\Core\Database\Db::select("marzban_panel", "*", "name_panel", $userdate['name_panel'], "select");
             if (!is_array($marzban_list_get)) {
                 sendmessage($from_id, $datatextbot['dyn_errors_panel_not_found'] ?? "❌ پنل انتخاب‌شده یافت نشد؛ لطفا مراحل خرید را مجددا انجام دهید.", $keyboard, 'HTML');
-                \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+                \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
                 return;
             }
             if (!empty($message_id)) {
-                $confirmedInvoice = \Faoxima\Services\Fulfillment\Purchase::walletInvoiceForConfirmation(
+                $confirmedInvoice = \SenXify\Services\Fulfillment\Purchase::walletInvoiceForConfirmation(
                     $pdo, (string) $from_id, 'telegram:' . $message_id
                 );
                 if ($confirmedInvoice !== null) {
                     try {
-                        \Faoxima\Services\Fulfillment\Purchase::recoverWalletInvoice(
+                        \SenXify\Services\Fulfillment\Purchase::recoverWalletInvoice(
                             $pdo, (string) $from_id, $confirmedInvoice, $ManagePanel, $marzban_list_get
                         );
                     } catch (Throwable $error) {
@@ -88,30 +88,30 @@ final class ConfirmPurchase
             }
             if ($marzban_list_get['status'] == "disable") {
                 sendmessage($from_id, $datatextbot['dyn_errors_panel_unavailable_choose_other'] ?? "❌ این پنل در دسترس نیست لطفا از پنل دیگری خرید را انجام دهید.", $backuser, 'html');
-                \Faoxima\Telegram\Navigation\Steps::step("home", $from_id);
+                \SenXify\Telegram\Navigation\Steps::step("home", $from_id);
                 return;
             }
             $eextraprice = json_decode($marzban_list_get['pricecustomvolume'], true);
-            $custompricevalue = \Faoxima\Orders\Pricing\ExchangePricing::fxAdjustBaseToman($eextraprice[$user['agent']], $marzban_list_get, 'custom_volume');
+            $custompricevalue = \SenXify\Orders\Pricing\ExchangePricing::fxAdjustBaseToman($eextraprice[$user['agent']], $marzban_list_get, 'custom_volume');
             $eextraprice = json_decode($marzban_list_get['pricecustomtime'], true);
-            $customtimevalueprice = \Faoxima\Orders\Pricing\ExchangePricing::fxAdjustBaseToman($eextraprice[$user['agent']], $marzban_list_get, 'custom_time');
+            $customtimevalueprice = \SenXify\Orders\Pricing\ExchangePricing::fxAdjustBaseToman($eextraprice[$user['agent']], $marzban_list_get, 'custom_time');
             if ($parts[0] == "customvolume") {
                 $info_product['Volume_constraint'] = $parts[2];
                 $info_product['name_product'] = $textbotlang['users']['customsellvolume']['title'];
                 $info_product['code_product'] = "customvolume";
                 $info_product['Service_time'] = $parts[1];
                 try {
-                    $info_product['price_product'] = \Faoxima\Orders\Pricing\CustomDuration::fx_custom_price($marzban_list_get, $user['agent'], $parts[2], $parts[1]);
+                    $info_product['price_product'] = \SenXify\Orders\Pricing\CustomDuration::fx_custom_price($marzban_list_get, $user['agent'], $parts[2], $parts[1]);
                 } catch (InvalidArgumentException $e) {
-                    sendmessage($from_id, $e->getMessage(), json_encode(['inline_keyboard' => [[['text' => \Faoxima\Telegram\Support\MessageTemplates::plain('common_btn_back'), 'callback_data' => 'backuser']]]]), 'HTML');
+                    sendmessage($from_id, $e->getMessage(), json_encode(['inline_keyboard' => [[['text' => \SenXify\Telegram\Support\MessageTemplates::plain('common_btn_back'), 'callback_data' => 'backuser']]]]), 'HTML');
                     return;
                 }
                 $info_product['data_limit_reset'] = "no_reset";
             } else {
-                if (method_exists(\Faoxima\Admin\Keyboard\SharedCatalogLookupHelpers::class, 'rxResolveProductForPanel')) {
-                    $info_product = \Faoxima\Admin\Keyboard\SharedCatalogLookupHelpers::rxResolveProductForPanel($user['Processing_value_one'], $userdate['name_panel'], $user['agent'], $userdate['category'] ?? null, $userdate['monthproduct'] ?? null);
-                } elseif (method_exists(\Faoxima\Orders\Catalog\CatalogLookups::class, 'nmProductByCodeForPanel')) {
-                    $info_product = \Faoxima\Orders\Catalog\Products::nmProductByCodeForPanel($pdo, $user['Processing_value_one'], $userdate['name_panel'], $user['agent']);
+                if (method_exists(\SenXify\Admin\Keyboard\SharedCatalogLookupHelpers::class, 'rxResolveProductForPanel')) {
+                    $info_product = \SenXify\Admin\Keyboard\SharedCatalogLookupHelpers::rxResolveProductForPanel($user['Processing_value_one'], $userdate['name_panel'], $user['agent'], $userdate['category'] ?? null, $userdate['monthproduct'] ?? null);
+                } elseif (method_exists(\SenXify\Orders\Catalog\CatalogLookups::class, 'nmProductByCodeForPanel')) {
+                    $info_product = \SenXify\Orders\Catalog\Products::nmProductByCodeForPanel($pdo, $user['Processing_value_one'], $userdate['name_panel'], $user['agent']);
                 } else {
                     $stmt = $pdo->prepare("SELECT * FROM product WHERE code_product = :code_product AND (FIND_IN_SET(:location, Location) > 0 OR Location = '/all') AND (FIND_IN_SET(:agent, REPLACE(agent, ' ', '')) > 0 OR agent IN ('all', 'allusers')) LIMIT 1");
                     $stmt->execute([
@@ -125,7 +125,7 @@ final class ConfirmPurchase
             if (!is_array($info_product) || !isset($info_product['price_product'])) {
                 error_log('Purchase confirmation failed: product not found for code=' . ($user['Processing_value_one'] ?? '') . ', panel=' . ($userdate['name_panel'] ?? '') . ', agent=' . ($user['agent'] ?? ''));
                 sendmessage($from_id, $datatextbot['dyn_errors_verification_failed'] ?? "❌ خطایی در تایید انجام شده است لطفا مراحل پرداخت را مجددا انجام دهید", $keyboard, 'HTML');
-                \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+                \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
                 return;
             }
         
@@ -137,58 +137,58 @@ final class ConfirmPurchase
             }
             $fxBuyKinds = $parts[0] == "customvolume" ? ['custom_volume', 'custom_time'] : 'product';
             if ($parts[0] != "customvolume") {
-                $info_product = \Faoxima\Orders\Pricing\ExchangePricing::fxApplyToProduct($info_product, $marzban_list_get);
+                $info_product = \SenXify\Orders\Pricing\ExchangePricing::fxApplyToProduct($info_product, $marzban_list_get);
             }
             if ($datain == "confirmandgetserviceDiscount") {
-                $discountcode = \Faoxima\Core\Database\Db::select("DiscountSell", "*", "codeDiscount", $partsdic[0], "count");
+                $discountcode = \SenXify\Core\Database\Db::select("DiscountSell", "*", "codeDiscount", $partsdic[0], "count");
                 if ($discountcode == 0) {
                     sendmessage($from_id, $datatextbot['dyn_errors_discount_code_not_applicable'] ?? "❌ امکان خرید با این کد کد تخفیف وجود ندارد", null, 'HTML');
                     return;
                 }
                 $priceproduct = $partsdic[1];
-                $fxBuyDiscountKey = \Faoxima\Orders\Pricing\ExchangePricing::fxQuoteContextKey('buy_discount', (string) $user['Processing_value_one']);
-                if (!\Faoxima\Orders\Pricing\ExchangePricing::fxQuoteCheck($from_id, $fxBuyDiscountKey, $priceproduct, $marzban_list_get, $fxBuyKinds)) {
-                    $fxRecheck = \Faoxima\Orders\Discounts\DiscountRules::validateSell($pdo, (string) $partsdic[0], 'buy', (string)($info_product['code_product'] ?? ''), (string)($marzban_list_get['code_panel'] ?? ''), (string)($info_product['category'] ?? ''), $user);
+                $fxBuyDiscountKey = \SenXify\Orders\Pricing\ExchangePricing::fxQuoteContextKey('buy_discount', (string) $user['Processing_value_one']);
+                if (!\SenXify\Orders\Pricing\ExchangePricing::fxQuoteCheck($from_id, $fxBuyDiscountKey, $priceproduct, $marzban_list_get, $fxBuyKinds)) {
+                    $fxRecheck = \SenXify\Orders\Discounts\DiscountRules::validateSell($pdo, (string) $partsdic[0], 'buy', (string)($info_product['code_product'] ?? ''), (string)($marzban_list_get['code_panel'] ?? ''), (string)($info_product['category'] ?? ''), $user);
                     if (empty($fxRecheck['ok'])) {
                         sendmessage($from_id, (string)($fxRecheck['reason'] ?? $textbotlang['Admin']['Discount']['invalidcodedis']), null, 'HTML');
                         return;
                     }
-                    $fxNewDiscounted = \Faoxima\Orders\Pricing\ExchangePricing::fxApplyDiscountRule(\Faoxima\Orders\Pricing\ExchangePricing::fxFinalizeAmount($info_product['price_product'], $marzban_list_get, $fxBuyKinds), (string) $fxRecheck['value_type'], (float) $fxRecheck['value']);
-                    $fxNewDiscounted = \Faoxima\Orders\Pricing\ExchangePricing::fxFinalizeAmount($fxNewDiscounted, $marzban_list_get, $fxBuyKinds);
-                    \Faoxima\Core\Database\Db::update("user", "Processing_value_four", $partsdic[0] . "_" . $fxNewDiscounted, "id", $from_id);
-                    \Faoxima\Orders\Pricing\ExchangePricing::fxQuoteStore($from_id, $fxBuyDiscountKey, $fxNewDiscounted, $marzban_list_get, $fxBuyKinds);
+                    $fxNewDiscounted = \SenXify\Orders\Pricing\ExchangePricing::fxApplyDiscountRule(\SenXify\Orders\Pricing\ExchangePricing::fxFinalizeAmount($info_product['price_product'], $marzban_list_get, $fxBuyKinds), (string) $fxRecheck['value_type'], (float) $fxRecheck['value']);
+                    $fxNewDiscounted = \SenXify\Orders\Pricing\ExchangePricing::fxFinalizeAmount($fxNewDiscounted, $marzban_list_get, $fxBuyKinds);
+                    \SenXify\Core\Database\Db::update("user", "Processing_value_four", $partsdic[0] . "_" . $fxNewDiscounted, "id", $from_id);
+                    \SenXify\Orders\Pricing\ExchangePricing::fxQuoteStore($from_id, $fxBuyDiscountKey, $fxNewDiscounted, $marzban_list_get, $fxBuyKinds);
                     $_rx_nav_s = (isset($_rx_nav_styles) && is_array($_rx_nav_styles)) ? $_rx_nav_styles : [];
-                    sendmessage($from_id, \Faoxima\Orders\Pricing\ExchangePricing::fxPriceChangedText($fxNewDiscounted) . (($parts[0] ?? '') === 'customvolume' ? \Faoxima\Orders\Pricing\CustomDuration::fx_custom_price_text($marzban_list_get, $user['agent'], $parts[2], $parts[1], $fxNewDiscounted) : ''), json_encode(['inline_keyboard' => [
-                        [['text' => \Faoxima\Telegram\Support\MessageTemplates::plain('service_btn_pay_and_get'), 'callback_data' => "confirmandgetserviceDiscount"]],
-                        [\Faoxima\Telegram\Keyboard\LayoutFunctions::rx_kb_style(['text' => $textbotlang['users']['backbtn'], 'callback_data' => "backuser"], 'backuser', $_rx_nav_s)],
+                    sendmessage($from_id, \SenXify\Orders\Pricing\ExchangePricing::fxPriceChangedText($fxNewDiscounted) . (($parts[0] ?? '') === 'customvolume' ? \SenXify\Orders\Pricing\CustomDuration::fx_custom_price_text($marzban_list_get, $user['agent'], $parts[2], $parts[1], $fxNewDiscounted) : ''), json_encode(['inline_keyboard' => [
+                        [['text' => \SenXify\Telegram\Support\MessageTemplates::plain('service_btn_pay_and_get'), 'callback_data' => "confirmandgetserviceDiscount"]],
+                        [\SenXify\Telegram\Keyboard\LayoutFunctions::rx_kb_style(['text' => $textbotlang['users']['backbtn'], 'callback_data' => "backuser"], 'backuser', $_rx_nav_s)],
                     ]]), 'HTML');
                     return;
                 }
             } else {
                 $priceproduct = $info_product['price_product'];
-                $fxBuyCheckAmount = \Faoxima\Orders\Pricing\ExchangePricing::fxFinalizeAmount(\Faoxima\Orders\Pricing\ExchangePricing::fxApplyUserDiscount($priceproduct, $user['pricediscount']), $marzban_list_get, $fxBuyKinds);
-                $fxBuyQuoteKey = \Faoxima\Orders\Pricing\ExchangePricing::fxQuoteContextKey('buy', (string) $user['Processing_value_one']);
-                if (!\Faoxima\Orders\Pricing\ExchangePricing::fxQuoteCheck($from_id, $fxBuyQuoteKey, $fxBuyCheckAmount, $marzban_list_get, $fxBuyKinds)) {
-                    \Faoxima\Orders\Pricing\ExchangePricing::fxQuoteStore($from_id, $fxBuyQuoteKey, $fxBuyCheckAmount, $marzban_list_get, $fxBuyKinds);
-                    sendmessage($from_id, \Faoxima\Orders\Pricing\ExchangePricing::fxPriceChangedText($fxBuyCheckAmount) . (($parts[0] ?? '') === 'customvolume' ? \Faoxima\Orders\Pricing\CustomDuration::fx_custom_price_text($marzban_list_get, $user['agent'], $parts[2], $parts[1], $fxBuyCheckAmount) : ''), $paymentom, 'HTML');
+                $fxBuyCheckAmount = \SenXify\Orders\Pricing\ExchangePricing::fxFinalizeAmount(\SenXify\Orders\Pricing\ExchangePricing::fxApplyUserDiscount($priceproduct, $user['pricediscount']), $marzban_list_get, $fxBuyKinds);
+                $fxBuyQuoteKey = \SenXify\Orders\Pricing\ExchangePricing::fxQuoteContextKey('buy', (string) $user['Processing_value_one']);
+                if (!\SenXify\Orders\Pricing\ExchangePricing::fxQuoteCheck($from_id, $fxBuyQuoteKey, $fxBuyCheckAmount, $marzban_list_get, $fxBuyKinds)) {
+                    \SenXify\Orders\Pricing\ExchangePricing::fxQuoteStore($from_id, $fxBuyQuoteKey, $fxBuyCheckAmount, $marzban_list_get, $fxBuyKinds);
+                    sendmessage($from_id, \SenXify\Orders\Pricing\ExchangePricing::fxPriceChangedText($fxBuyCheckAmount) . (($parts[0] ?? '') === 'customvolume' ? \SenXify\Orders\Pricing\CustomDuration::fx_custom_price_text($marzban_list_get, $user['agent'], $parts[2], $parts[1], $fxBuyCheckAmount) : ''), $paymentom, 'HTML');
                     return;
                 }
             }
             $fxBuyListPrice = $info_product['price_product'];
             $username_ac = strtolower($user['Processing_value_tow']);
             $DataUserOut = $marzban_list_get['type'] != "Manualsale" ? $ManagePanel->DataUser($marzban_list_get['name_panel'], $username_ac) : null;
-            if (isset($DataUserOut['username']) || \Faoxima\Core\Database\Db::rxTableValueExists('invoice', 'username', $username_ac)) {
+            if (isset($DataUserOut['username']) || \SenXify\Core\Database\Db::rxTableValueExists('invoice', 'username', $username_ac)) {
                 sendmessage($from_id, $datatextbot['dyn_errors_restart_buy_process_short'] ?? "❌ لطفا مراحل خرید را مجددا انجام دهید", null, 'HTML');
                 return;
             }
             $date = time();
             $randomString = bin2hex(random_bytes(4));
             $random_number = rand(1000000, 9999999);
-            if (\Faoxima\Core\Database\Db::rxTableValueExists('invoice', 'id_invoice', $randomString)) {
+            if (\SenXify\Core\Database\Db::rxTableValueExists('invoice', 'id_invoice', $randomString)) {
                 $randomString = $random_number . $randomString;
             }
             if ($marzban_list_get['type'] == "Manualsale") {
-                $marzban_list_get = \Faoxima\Core\Database\Db::select("marzban_panel", "*", "name_panel", $userdate['name_panel'], "select");
+                $marzban_list_get = \SenXify\Core\Database\Db::select("marzban_panel", "*", "name_panel", $userdate['name_panel'], "select");
                 $stmt = $pdo->prepare("SELECT * FROM manualsell WHERE codepanel = :codepanel AND codeproduct = :codeproduct AND status = 'active'");
                 $stmt->bindParam(':codepanel', $marzban_list_get['code_panel']);
                 $stmt->bindParam(':codeproduct', $info_product['code_product']);
@@ -204,24 +204,24 @@ final class ConfirmPurchase
                 $priceproduct = $priceproduct - $result;
                 sendmessage($from_id, sprintf($textbotlang['users']['Discount']['discountapplied'], $user['pricediscount']), null, 'HTML');
             }
-            $priceproduct = \Faoxima\Orders\Pricing\ExchangePricing::fxFinalizeAmount($priceproduct, $marzban_list_get, $fxBuyKinds);
+            $priceproduct = \SenXify\Orders\Pricing\ExchangePricing::fxFinalizeAmount($priceproduct, $marzban_list_get, $fxBuyKinds);
             if (($marzban_list_get['type'] ?? '') === 'jovadpanel' && is_numeric($info_product['Volume_constraint']) && (float) $info_product['Volume_constraint'] === 0.0) {
-                $rxJovadFreeze = method_exists(\Faoxima\Services\Panels\Drivers\JovadPanel::class, 'jovadpanelFreezeUnlimitedOrder')
-                    ? \Faoxima\Services\Panels\Drivers\JovadPanel::jovadpanelFreezeUnlimitedOrder($marzban_list_get, $randomString, $username_ac, $info_product['Service_time'])
+                $rxJovadFreeze = method_exists(\SenXify\Services\Panels\Drivers\JovadPanel::class, 'jovadpanelFreezeUnlimitedOrder')
+                    ? \SenXify\Services\Panels\Drivers\JovadPanel::jovadpanelFreezeUnlimitedOrder($marzban_list_get, $randomString, $username_ac, $info_product['Service_time'])
                     : ['status' => false, 'msg' => 'خرید محصول نامحدود این پنل در حال حاضر امکان‌پذیر نیست.'];
                 if (empty($rxJovadFreeze['status'])) {
                     Editmessagetext($from_id, $message_id, (string) ($rxJovadFreeze['msg'] ?? 'خرید محصول نامحدود این پنل امکان‌پذیر نیست.'), null, 'HTML');
-                    \Faoxima\Telegram\Navigation\Steps::step('getprice', $from_id);
+                    \SenXify\Telegram\Navigation\Steps::step('getprice', $from_id);
                     return;
                 }
             }
             if (($marzban_list_get['type'] ?? '') === 'jovadpanel' && is_numeric($info_product['Volume_constraint']) && (float) $info_product['Volume_constraint'] > 0) {
-                $rxJovadChannelFreeze = method_exists(\Faoxima\Services\Panels\Drivers\JovadPanel::class, 'jovadpanelFreezeChannelOrder')
-                    ? \Faoxima\Services\Panels\Drivers\JovadPanel::jovadpanelFreezeChannelOrder($marzban_list_get, $randomString, $username_ac, is_array($info_product) ? $info_product : array())
+                $rxJovadChannelFreeze = method_exists(\SenXify\Services\Panels\Drivers\JovadPanel::class, 'jovadpanelFreezeChannelOrder')
+                    ? \SenXify\Services\Panels\Drivers\JovadPanel::jovadpanelFreezeChannelOrder($marzban_list_get, $randomString, $username_ac, is_array($info_product) ? $info_product : array())
                     : ['status' => false, 'msg' => 'انتخاب کانال‌های این محصول در دسترس نیست؛ خرید انجام نشد.'];
                 if (empty($rxJovadChannelFreeze['status'])) {
                     Editmessagetext($from_id, $message_id, (string) ($rxJovadChannelFreeze['msg'] ?? 'انتخاب کانال‌های این محصول معتبر نیست؛ خرید انجام نشد.'), null, 'HTML');
-                    \Faoxima\Telegram\Navigation\Steps::step('getprice', $from_id);
+                    \SenXify\Telegram\Navigation\Steps::step('getprice', $from_id);
                     return;
                 }
             }
@@ -239,15 +239,15 @@ final class ConfirmPurchase
             $stmt->execute();
             $invoiceInserted = $stmt->affected_rows === 1;
             $stmt->close();
-            $fxBuyBasePrice = $parts[0] == "customvolume" ? \Faoxima\Orders\Pricing\ExchangePricing::fxCustomBasePrice($marzban_list_get, $user['agent'], $parts[2], $parts[1]) : ($info_product['fx_base_price'] ?? $fxBuyListPrice);
-            $fxBuySnapshot = \Faoxima\Orders\Pricing\ExchangePricing::fxPricingSnapshot($marzban_list_get, $fxBuyKinds, $fxBuyBasePrice, $priceproduct, (float) $fxBuyListPrice - (float) $priceproduct, ['product' => (string)($info_product['code_product'] ?? '')]);
+            $fxBuyBasePrice = $parts[0] == "customvolume" ? \SenXify\Orders\Pricing\ExchangePricing::fxCustomBasePrice($marzban_list_get, $user['agent'], $parts[2], $parts[1]) : ($info_product['fx_base_price'] ?? $fxBuyListPrice);
+            $fxBuySnapshot = \SenXify\Orders\Pricing\ExchangePricing::fxPricingSnapshot($marzban_list_get, $fxBuyKinds, $fxBuyBasePrice, $priceproduct, (float) $fxBuyListPrice - (float) $priceproduct, ['product' => (string)($info_product['code_product'] ?? '')]);
             if (($parts[0] ?? '') === 'customvolume') {
-                $fxBuySnapshot = \Faoxima\Orders\Pricing\CustomDuration::fx_custom_snapshot($marzban_list_get, $user['agent'], $parts[2], $parts[1], $priceproduct, $fxBuySnapshot);
+                $fxBuySnapshot = \SenXify\Orders\Pricing\CustomDuration::fx_custom_snapshot($marzban_list_get, $user['agent'], $parts[2], $parts[1], $priceproduct, $fxBuySnapshot);
             }
             if ($invoiceInserted) {
-                \Faoxima\Telegram\Support\ServiceProductIdentity::recordPurchase($randomString, $info_product, $fxBuySnapshot);
+                \SenXify\Telegram\Support\ServiceProductIdentity::recordPurchase($randomString, $info_product, $fxBuySnapshot);
             }
-            if ($priceproduct > \Faoxima\Orders\Checkout\Checkout::availableForUser($user) && $user['agent'] != "n2" && intval($priceproduct) != 0) {
+            if ($priceproduct > \SenXify\Orders\Checkout\Checkout::availableForUser($user) && $user['agent'] != "n2" && intval($priceproduct) != 0) {
                 if ($invoiceInserted) {
                     try {
                         $delStmt = $connect->prepare("DELETE FROM invoice WHERE id_invoice = ? AND id_user = ? AND Status = 'unpaid'");
@@ -256,8 +256,8 @@ final class ConfirmPurchase
                         $delStmt->close();
                     } catch (\Throwable $__delErr) {}
                 }
-                $minRow = \Faoxima\Core\Database\Db::select("PaySetting", "*", "NamePay", "minbalance", "select");
-                $maxRow = \Faoxima\Core\Database\Db::select("PaySetting", "*", "NamePay", "maxbalance", "select");
+                $minRow = \SenXify\Core\Database\Db::select("PaySetting", "*", "NamePay", "minbalance", "select");
+                $maxRow = \SenXify\Core\Database\Db::select("PaySetting", "*", "NamePay", "maxbalance", "select");
                 $minMap = is_array($minRow) ? json_decode((string)($minRow['ValuePay'] ?? ''), true) : null;
                 $maxMap = is_array($maxRow) ? json_decode((string)($maxRow['ValuePay'] ?? ''), true) : null;
                 $minVal = is_array($minMap) ? (int)($minMap[$user['agent']] ?? $minMap['f'] ?? 1000) : (is_numeric($minRow['ValuePay'] ?? null) ? (int)$minRow['ValuePay'] : 1000);
@@ -275,7 +275,7 @@ final class ConfirmPurchase
                     ]
                 ]);
                 Editmessagetext($from_id, $message_id, sprintf($textbotlang['users']['Balance']['insufficientbalance'], $minbalance, $maxbalance), $bakinfos, 'HTML');
-                \Faoxima\Telegram\Navigation\Steps::step('getprice', $from_id);
+                \SenXify\Telegram\Navigation\Steps::step('getprice', $from_id);
                 return;
             }
             if (intval($user['maxbuyagent']) != 0 and $user['agent'] == "n2") {
@@ -284,14 +284,14 @@ final class ConfirmPurchase
                     return;
                 }
             }
-            $rxProgress = rxBeginProgressMessage($from_id, $message_id, \Faoxima\Telegram\Support\MessageTemplates::get('service_provisioning_progress'));
+            $rxProgress = rxBeginProgressMessage($from_id, $message_id, \SenXify\Telegram\Support\MessageTemplates::get('service_provisioning_progress'));
             $SellDiscountlimit = false;
             if ($datain == "confirmandgetserviceDiscount") {
-                $SellDiscountlimit = \Faoxima\Core\Database\Db::select("DiscountSell", "*", "codeDiscount", $partsdic[0], "select");
+                $SellDiscountlimit = \SenXify\Core\Database\Db::select("DiscountSell", "*", "codeDiscount", $partsdic[0], "select");
                 if ($SellDiscountlimit != false) {
-                    \Faoxima\Core\Database\Db::update('invoice', 'discount_code', $partsdic[0], 'id_invoice', $randomString);
-                    \Faoxima\Core\Database\Db::update('invoice', 'discount_amount', (string)((float)($info_product['price_product'] ?? 0) - (float)$priceproduct), 'id_invoice', $randomString);
-                    \Faoxima\Core\Database\Db::update('invoice', 'price_before_discount', (string)($info_product['price_product'] ?? 0), 'id_invoice', $randomString);
+                    \SenXify\Core\Database\Db::update('invoice', 'discount_code', $partsdic[0], 'id_invoice', $randomString);
+                    \SenXify\Core\Database\Db::update('invoice', 'discount_amount', (string)((float)($info_product['price_product'] ?? 0) - (float)$priceproduct), 'id_invoice', $randomString);
+                    \SenXify\Core\Database\Db::update('invoice', 'price_before_discount', (string)($info_product['price_product'] ?? 0), 'id_invoice', $randomString);
                 }
             }
             $datetimestep = strtotime("+" . $info_product['Service_time'] . "days");
@@ -317,33 +317,33 @@ final class ConfirmPurchase
             ];
             $discountCode = is_array($SellDiscountlimit) ? (string) $partsdic[0] : '';
             $confirmation = 'telegram:' . ($message_id ?: 'invoice:' . $randomString);
-            $stockPurchase = \Faoxima\Services\Fulfillment\Inventory::nmPanelNationalEnabled($marzban_list_get);
-            $existingInvoice = \Faoxima\Services\Fulfillment\Purchase::walletInvoiceForConfirmation($pdo, (string) $from_id, $confirmation);
-            $panelLimitLock = \Faoxima\Services\Panels\PanelLimits::panel_limit_lock_acquire((string) $marzban_list_get['name_panel']);
+            $stockPurchase = \SenXify\Services\Fulfillment\Inventory::nmPanelNationalEnabled($marzban_list_get);
+            $existingInvoice = \SenXify\Services\Fulfillment\Purchase::walletInvoiceForConfirmation($pdo, (string) $from_id, $confirmation);
+            $panelLimitLock = \SenXify\Services\Panels\PanelLimits::panel_limit_lock_acquire((string) $marzban_list_get['name_panel']);
             try {
                 if ($existingInvoice !== null) {
                     $fund = ['ok' => false, 'reason' => 'invoice_already_claimed', 'existing_invoice' => $existingInvoice];
-                } elseif ($panelLimitLock === null || \Faoxima\Services\Panels\PanelLimits::panel_creation_limit_reached_unlocked($marzban_list_get)) {
+                } elseif ($panelLimitLock === null || \SenXify\Services\Panels\PanelLimits::panel_creation_limit_reached_unlocked($marzban_list_get)) {
                     $fund = ['ok' => false, 'reason' => 'panel_limit'];
                 } else {
-                    $fund = \Faoxima\Services\Fulfillment\Purchase::fundWalletInvoice(
+                    $fund = \SenXify\Services\Fulfillment\Purchase::fundWalletInvoice(
                         $pdo, ['id' => $from_id] + $user, (string) $randomString,
                         (string) $marzban_list_get['name_panel'], (string) $username_ac, (float) (int) $priceproduct,
                         $discountCode, 'خرید سرویس', $confirmation,
-                        \Faoxima\Services\Fulfillment\WalletPurchaseEffects::plan(
-                            $setting, (array) \Faoxima\Core\Database\Db::select('affiliates', '*', null, null, 'select'), $user, $admin_ids, (float) $priceproduct,
-                            \Faoxima\Cashback\AffiliateCommissions::affiliatePaidInvoiceCount($pdo, $from_id) + 1,
+                        \SenXify\Services\Fulfillment\WalletPurchaseEffects::plan(
+                            $setting, (array) \SenXify\Core\Database\Db::select('affiliates', '*', null, null, 'select'), $user, $admin_ids, (float) $priceproduct,
+                            \SenXify\Cashback\AffiliateCommissions::affiliatePaidInvoiceCount($pdo, $from_id) + 1,
                             true, (string) ($buyreport ?? ''), $stockPurchase
                         )
                     );
                 }
             } finally {
-                \Faoxima\Services\Panels\PanelLimits::panel_limit_lock_release($panelLimitLock);
+                \SenXify\Services\Panels\PanelLimits::panel_limit_lock_release($panelLimitLock);
             }
             if (empty($fund['ok'])) {
                 if (!empty($fund['existing_invoice'])) {
                     try {
-                        \Faoxima\Services\Fulfillment\Purchase::recoverWalletInvoice(
+                        \SenXify\Services\Fulfillment\Purchase::recoverWalletInvoice(
                             $pdo, (string) $from_id, $fund['existing_invoice'], $ManagePanel, $marzban_list_get
                         );
                     } catch (Throwable $error) {
@@ -352,62 +352,62 @@ final class ConfirmPurchase
                 }
                 rxEndProgressMessage($from_id, $rxProgress);
                 sendmessage($from_id, $textbotlang['users']['sell']['ErrorConfig'], $keyboard, 'HTML');
-                \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+                \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
                 return;
             }
             $purchaseAmount =(float) (int) $priceproduct;
             if ($stockPurchase) {
-                $stock = \Faoxima\Services\Fulfillment\Purchase::settleWalletStock(
+                $stock = \SenXify\Services\Fulfillment\Purchase::settleWalletStock(
                     $pdo, (string) $from_id, (string) $randomString, $marzban_list_get, $info_product, 'national_buy'
                 );
                 if ($stock !== null) {
                     $invoice = ['id_user' => $from_id, 'id_invoice' => $randomString, 'username' => $username_ac,
                         'Service_location' => $marzban_list_get['name_panel'], 'name_product' => $info_product['name_product'],
                         'Volume' => $info_product['Volume_constraint'], 'Service_time' => $info_product['Service_time']];
-                    \Faoxima\Services\Fulfillment\WalletPurchaseEffects::send($pdo, (string) $from_id, (string) $randomString, 'delivery',
-                        static fn () => \Faoxima\Services\Fulfillment\StockPresentation::nmStockDeliverConfig($stock, $invoice, '✅ وضعیت نت ملی فعال است؛ اشتراک از انبار پشتیبان تحویل شد')
+                    \SenXify\Services\Fulfillment\WalletPurchaseEffects::send($pdo, (string) $from_id, (string) $randomString, 'delivery',
+                        static fn () => \SenXify\Services\Fulfillment\StockPresentation::nmStockDeliverConfig($stock, $invoice, '✅ وضعیت نت ملی فعال است؛ اشتراک از انبار پشتیبان تحویل شد')
                     );
-                    if (method_exists(\Faoxima\Services\Fulfillment\StockPresentation::class, 'nmStockNotifyExtend')) {
-                        \Faoxima\Services\Fulfillment\StockPresentation::nmStockNotifyExtend($from_id, $user, $invoice, $info_product, $marzban_list_get, 'stock', (string) $username_ac, $purchaseAmount, 'buy');
+                    if (method_exists(\SenXify\Services\Fulfillment\StockPresentation::class, 'nmStockNotifyExtend')) {
+                        \SenXify\Services\Fulfillment\StockPresentation::nmStockNotifyExtend($from_id, $user, $invoice, $info_product, $marzban_list_get, 'stock', (string) $username_ac, $purchaseAmount, 'buy');
                     }
                     rxEndProgressMessage($from_id, $rxProgress);
                     sendmessage($from_id, $textbotlang['users']['selectoption'], $keyboard, 'HTML');
-                    \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+                    \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
                     return;
                 }
-                \Faoxima\Services\Fulfillment\Purchase::refundWalletInvoice(
+                \SenXify\Services\Fulfillment\Purchase::refundWalletInvoice(
                     $pdo, (string) $from_id, (string) $randomString,
                     $purchaseAmount, $discountCode, 'بازگشت وجه به دلیل خطای انبار'
                 );
                 rxEndProgressMessage($from_id, $rxProgress);
-                sendmessage($from_id, \Faoxima\Telegram\Support\MessageTemplates::get('service_stock_empty_choose_another'), $keyboard, 'HTML');
-                \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+                sendmessage($from_id, \SenXify\Telegram\Support\MessageTemplates::get('service_stock_empty_choose_another'), $keyboard, 'HTML');
+                \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
                 return;
             }
-            $provision = \Faoxima\Services\Fulfillment\Purchase::provisionFunded(
+            $provision = \SenXify\Services\Fulfillment\Purchase::provisionFunded(
                 $pdo, (string) $from_id, (string) $randomString, $ManagePanel,
                 $marzban_list_get, $info_product, (string) $username_ac, $datac
             );
             $dataoutput = $provision['remote'];
             if ($provision['uncertain']) {
                 if (empty($provision['claim_unavailable'])) {
-                    \Faoxima\Services\Fulfillment\Purchase::finishWalletInvoice($pdo, (string) $from_id, (string) $randomString, 'manual_review');
+                    \SenXify\Services\Fulfillment\Purchase::finishWalletInvoice($pdo, (string) $from_id, (string) $randomString, 'manual_review');
                 }
-                if (is_callable([\Faoxima\Payments\Fulfillment\Settlement::class, 'alertAdmin'])) {
+                if (is_callable([\SenXify\Payments\Fulfillment\Settlement::class, 'alertAdmin'])) {
                     $reviewKey = ($marzban_list_get['type'] ?? '') === 'jovadpanel' ? 'jovad:' : 'wallet_purchase:';
-                    \Faoxima\Payments\Fulfillment\Settlement::alertAdmin($reviewKey . $randomString, 'نتیجه ساخت اشتراک کیف پول نامشخص است؛ پیش از ساخت مجدد، سرویس و تسویه بررسی شود.', ['username' => $username_ac, 'panel' => $marzban_list_get['name_panel'], 'invoice' => $randomString]);
+                    \SenXify\Payments\Fulfillment\Settlement::alertAdmin($reviewKey . $randomString, 'نتیجه ساخت اشتراک کیف پول نامشخص است؛ پیش از ساخت مجدد، سرویس و تسویه بررسی شود.', ['username' => $username_ac, 'panel' => $marzban_list_get['name_panel'], 'invoice' => $randomString]);
                 }
                 rxEndProgressMessage($from_id, $rxProgress);
-                sendmessage($from_id, \Faoxima\Telegram\Support\MessageTemplates::get('service_provision_result_unknown'), $keyboard, 'HTML');
-                \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+                sendmessage($from_id, \SenXify\Telegram\Support\MessageTemplates::get('service_provision_result_unknown'), $keyboard, 'HTML');
+                \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
                 return;
             }
             if (!isset($dataoutput['username']) || $dataoutput['username'] === null || $dataoutput['username'] === '') {
-                \Faoxima\Services\Fulfillment\Purchase::refundWalletInvoice(
+                \SenXify\Services\Fulfillment\Purchase::refundWalletInvoice(
                     $pdo, (string) $from_id, (string) $randomString,
                     $purchaseAmount, $discountCode, 'بازگشت وجه به دلیل خطای ساخت سرویس'
                 );
-                $dataoutput['msg'] = \Faoxima\Services\Panels\PanelMessages::rx_panel_error_text($dataoutput['msg'] ?? null, $dataoutput['detail'] ?? null);
+                $dataoutput['msg'] = \SenXify\Services\Panels\PanelMessages::rx_panel_error_text($dataoutput['msg'] ?? null, $dataoutput['detail'] ?? null);
                 rxEndProgressMessage($from_id, $rxProgress);
                 sendmessage($from_id, $textbotlang['users']['sell']['ErrorConfig'], $keyboard, 'HTML');
                 $texterros = "⭕️ خطای ساخت اشتراک
@@ -424,27 +424,27 @@ final class ConfirmPurchase
                         'parse_mode' => "HTML"
                     ]);
                 }
-                \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+                \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
                 return;
             }
-            $username_ac = \Faoxima\Services\Panels\PanelMessages::rx_adopt_created_username($dataoutput, $username_ac, $randomString);
-            \Faoxima\Services\Panels\PanelMessages::rx_notify_username_renamed($from_id, $dataoutput, $marzban_list_get);
-            if (!\Faoxima\Services\Fulfillment\Purchase::finishWalletInvoice($pdo, (string) $from_id, (string) $randomString, 'active')) {
+            $username_ac = \SenXify\Services\Panels\PanelMessages::rx_adopt_created_username($dataoutput, $username_ac, $randomString);
+            \SenXify\Services\Panels\PanelMessages::rx_notify_username_renamed($from_id, $dataoutput, $marzban_list_get);
+            if (!\SenXify\Services\Fulfillment\Purchase::finishWalletInvoice($pdo, (string) $from_id, (string) $randomString, 'active')) {
                 rxEndProgressMessage($from_id, $rxProgress);
                 sendmessage($from_id, $textbotlang['users']['sell']['ErrorConfig'], $keyboard, 'HTML');
-                \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+                \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
                 return;
             }
             if ($pdo instanceof \PDO && ($marzban_list_get['type'] ?? '') !== 'Manualsale') {
-                \Faoxima\Services\Fulfillment\Purchase::persistProvisionedUserInfo($pdo, (string) $randomString, is_array($dataoutput) ? $dataoutput : []);
-                \Faoxima\Services\Delivery\AutoFileQueue::enqueue($pdo, $marzban_list_get, (string) $randomString, (string) $from_id);
+                \SenXify\Services\Fulfillment\Purchase::persistProvisionedUserInfo($pdo, (string) $randomString, is_array($dataoutput) ? $dataoutput : []);
+                \SenXify\Services\Delivery\AutoFileQueue::enqueue($pdo, $marzban_list_get, (string) $randomString, (string) $from_id);
             }
             $output_config_link = "";
             $config = "";
-            $marzban_list_get = \Faoxima\Services\Delivery\ServiceDelivery::rxPurchaseDeliveryPanel($marzban_list_get, $dataoutput['subscription_url'] ?? '');
-            $output_config_link = \Faoxima\Services\Delivery\ServiceDelivery::rxShouldShowConnectionLink($marzban_list_get, $dataoutput['file_ext'] ?? null) ? \Faoxima\Services\Delivery\ServiceDelivery::rxResolveConnectionLink($marzban_list_get, $dataoutput['subscription_url'], $dataoutput['file_ext'] ?? null) : "";
+            $marzban_list_get = \SenXify\Services\Delivery\ServiceDelivery::rxPurchaseDeliveryPanel($marzban_list_get, $dataoutput['subscription_url'] ?? '');
+            $output_config_link = \SenXify\Services\Delivery\ServiceDelivery::rxShouldShowConnectionLink($marzban_list_get, $dataoutput['file_ext'] ?? null) ? \SenXify\Services\Delivery\ServiceDelivery::rxResolveConnectionLink($marzban_list_get, $dataoutput['subscription_url'], $dataoutput['file_ext'] ?? null) : "";
             if ($marzban_list_get['config'] == "onconfig" && is_array($dataoutput['configs'])) {
-                $rxTestTextConfigs = method_exists(\Faoxima\Services\Panels\Drivers\JovadPanel::class, 'rxDeliveryTextConfigs') ? \Faoxima\Services\Panels\Drivers\JovadPanel::rxDeliveryTextConfigs($dataoutput['configs']) : $dataoutput['configs'];
+                $rxTestTextConfigs = method_exists(\SenXify\Services\Panels\Drivers\JovadPanel::class, 'rxDeliveryTextConfigs') ? \SenXify\Services\Panels\Drivers\JovadPanel::rxDeliveryTextConfigs($dataoutput['configs']) : $dataoutput['configs'];
                 for ($i = 0; $i < count($rxTestTextConfigs); ++$i) {
                     $config .= "\n" . $rxTestTextConfigs[$i];
                 }
@@ -456,26 +456,26 @@ final class ConfirmPurchase
                 $info_product['Service_time'] = $textbotlang['users']['stateus']['Unlimited'];
             if (($marzban_list_get['type'] ?? '') === 'jovadpanel' ? (is_numeric($info_product['Volume_constraint']) && (float) $info_product['Volume_constraint'] === 0.0) : intval($info_product['Volume_constraint']) == 0)
                 $info_product['Volume_constraint'] = $textbotlang['users']['stateus']['Unlimited'];
-            $textcreatuser = str_replace('{username}', "<code>" . \Faoxima\Services\Panels\Drivers\Guard::guardDisplayUsername($dataoutput['username'], $marzban_list_get) . "</code>", $datatextbot['textafterpay']);
+            $textcreatuser = str_replace('{username}', "<code>" . \SenXify\Services\Panels\Drivers\Guard::guardDisplayUsername($dataoutput['username'], $marzban_list_get) . "</code>", $datatextbot['textafterpay']);
             $textcreatuser = str_replace('{name_service}', $info_product['name_product'], $textcreatuser);
             $textcreatuser = str_replace('{location}', $marzban_list_get['name_panel'], $textcreatuser);
             $textcreatuser = str_replace('{day}', $info_product['Service_time'], $textcreatuser);
             $textcreatuser = str_replace('{volume}', $info_product['Volume_constraint'], $textcreatuser);
             if (($parts[0] ?? '') === 'customvolume') {
-                $textcreatuser .= \Faoxima\Orders\Pricing\CustomDuration::fx_custom_price_text($marzban_list_get, $user['agent'], $parts[2], $parts[1], $priceproduct);
+                $textcreatuser .= \SenXify\Orders\Pricing\CustomDuration::fx_custom_price_text($marzban_list_get, $user['agent'], $parts[2], $parts[1], $priceproduct);
             }
-            $textcreatuser = \Faoxima\Core\Database\Db::applyConnectionPlaceholders($textcreatuser, $output_config_link, $config);
+            $textcreatuser = \SenXify\Core\Database\Db::applyConnectionPlaceholders($textcreatuser, $output_config_link, $config);
             if (($marzban_list_get['type'] ?? '') === 'jovadpanel' ? $info_product['Volume_constraint'] === $textbotlang['users']['stateus']['Unlimited'] : intval($info_product['Volume_constraint']) == 0) {
                 $textcreatuser = str_replace('گیگابایت', "", $textcreatuser);
             }
             if ($marzban_list_get['type'] == "Manualsale") {
                 $textcreatuser = str_replace('{password}', $dataoutput['subscription_url'], $textcreatuser);
-                \Faoxima\Core\Database\Db::update("invoice", "user_info", $dataoutput['subscription_url'], "id_invoice", $randomString);
+                \SenXify\Core\Database\Db::update("invoice", "user_info", $dataoutput['subscription_url'], "id_invoice", $randomString);
             }
-            \Faoxima\Services\Fulfillment\WalletPurchaseEffects::send($pdo, (string) $from_id, (string) $randomString, 'delivery',
+            \SenXify\Services\Fulfillment\WalletPurchaseEffects::send($pdo, (string) $from_id, (string) $randomString, 'delivery',
                 static function () use ($marzban_list_get, $dataoutput, $output_config_link, $Shoppinginfo, $textcreatuser, $randomString, $from_id) {
                     $deliveryResult = null;
-                    \Faoxima\Services\Delivery\ServiceDelivery::sendMessageService($marzban_list_get, $dataoutput['configs'], $output_config_link, $dataoutput['username'],
+                    \SenXify\Services\Delivery\ServiceDelivery::sendMessageService($marzban_list_get, $dataoutput['configs'], $output_config_link, $dataoutput['username'],
                         $Shoppinginfo, $textcreatuser, $randomString, $from_id, 'images.jpg', false, $deliveryResult);
                     return !empty($deliveryResult['ok']);
                 }
@@ -484,17 +484,17 @@ final class ConfirmPurchase
             sendmessage($from_id, $textbotlang['users']['selectoption'], $keyboard, 'HTML');
             if ($marzban_list_get['MethodUsername'] == "متن دلخواه + عدد ترتیبی" || $marzban_list_get['MethodUsername'] == "نام کاربری + عدد به ترتیب" || $marzban_list_get['MethodUsername'] == "آیدی عددی+عدد ترتیبی" || $marzban_list_get['MethodUsername'] == "متن دلخواه نماینده + عدد ترتیبی") {
                 $value = intval($user['number_username']) + 1;
-                \Faoxima\Core\Database\Db::update("user", "number_username", $value, "id", $from_id);
+                \SenXify\Core\Database\Db::update("user", "number_username", $value, "id", $from_id);
                 if ($marzban_list_get['MethodUsername'] == "متن دلخواه + عدد ترتیبی" || $marzban_list_get['MethodUsername'] == "متن دلخواه نماینده + عدد ترتیبی") {
                     $value = intval($setting['numbercount']) + 1;
-                    \Faoxima\Core\Database\Db::update("setting", "numbercount", $value);
+                    \SenXify\Core\Database\Db::update("setting", "numbercount", $value);
                 }
             }
-            $countinvoice = \Faoxima\Cashback\AffiliateCommissions::affiliatePaidInvoiceCount($pdo, $from_id);
+            $countinvoice = \SenXify\Cashback\AffiliateCommissions::affiliatePaidInvoiceCount($pdo, $from_id);
             $referrer = (string) ($user['affiliates'] ?? '');
-            $commission = \Faoxima\Services\Fulfillment\WalletPurchaseEffects::commission(
+            $commission = \SenXify\Services\Fulfillment\WalletPurchaseEffects::commission(
                 $pdo, (string) $from_id, (string) $randomString,
-                \Faoxima\Telegram\Support\Texts::faoxima_textbot_get('dyn_purchase_affiliate_commission_ledger_note', 'پورسانت خرید زیرمجموعه')
+                \SenXify\Telegram\Support\Texts::senxify_textbot_get('dyn_purchase_affiliate_commission_ledger_note', 'پورسانت خرید زیرمجموعه')
             );
             if ($commission !== null) {
                 if ($commission['awarded_points']) {
@@ -503,7 +503,7 @@ final class ConfirmPurchase
                 }
                 $result = number_format($commission['amount']);
                 $dateacc = date('Y/m/d H:i:s');
-                $textadd = \Faoxima\Telegram\Support\Texts::faoxima_render_text(\Faoxima\Telegram\Support\Texts::faoxima_textbot_get('dyn_purchase_affiliate_commission_user_tpl', "🎁  پرداخت پورسانت
+                $textadd = \SenXify\Telegram\Support\Texts::senxify_render_text(\SenXify\Telegram\Support\Texts::senxify_textbot_get('dyn_purchase_affiliate_commission_user_tpl', "🎁  پرداخت پورسانت
 
         مبلغ {amount} تومان به حساب شما از طرف  زیر مجموعه تان به کیف پول شما واریز گردید"), ['amount' => $result]);
                 $textreportport = "
@@ -523,16 +523,16 @@ final class ConfirmPurchase
                 $rxPointsEarnedTpl = $datatextbot['dyn_rewards_points_earned'] ?? "📌شما %s امتیاز جدید کسب کردید.";
                 sendmessage($from_id, sprintf($rxPointsEarnedTpl, 1), null, 'html');
                 $scorenew = $user['score'] + 1;
-                \Faoxima\Core\Database\Db::update("user", "score", $scorenew, "id", $from_id);
+                \SenXify\Core\Database\Db::update("user", "score", $scorenew, "id", $from_id);
             }
-            $balanceformatsell = number_format(\Faoxima\Core\Database\Db::select("user", "Balance", "id", $from_id, "select")['Balance'], 0);
+            $balanceformatsell = number_format(\SenXify\Core\Database\Db::select("user", "Balance", "id", $from_id, "select")['Balance'], 0);
             $textonebuy = "";
             if ($countinvoice == 1) {
-                $textonebuy = \Faoxima\Telegram\Support\Texts::faoxima_textbot_get('dyn_purchase_first_buy_flag', "📌 خرید اول کاربر");
+                $textonebuy = \SenXify\Telegram\Support\Texts::senxify_textbot_get('dyn_purchase_first_buy_flag', "📌 خرید اول کاربر");
             }
             $balanceformatsellbefore = number_format($user['Balance'], 0);
-            $rxFmtInfoProductPrice = \Faoxima\Core\Support\Formatting::rxFormatToman($info_product['price_product']);
-            $rxFmtPriceproduct = \Faoxima\Core\Support\Formatting::rxFormatToman($priceproduct);
+            $rxFmtInfoProductPrice = \SenXify\Core\Support\Formatting::rxFormatToman($info_product['price_product']);
+            $rxFmtPriceproduct = \SenXify\Core\Support\Formatting::rxFormatToman($priceproduct);
             $Response = json_encode([
                 'inline_keyboard' => [
                     [
@@ -546,7 +546,7 @@ final class ConfirmPurchase
 $textonebuy
 <blockquote>▫️آیدی عددی کاربر : <code>$from_id</code></blockquote>
 <blockquote>▫️نام کاربری کاربر :@$username</blockquote>
-<blockquote>▫️نام کاربری کانفیگ :" . \Faoxima\Services\Panels\Drivers\Guard::guardDisplayUsername($username_ac, $marzban_list_get) . "</blockquote>
+<blockquote>▫️نام کاربری کانفیگ :" . \SenXify\Services\Panels\Drivers\Guard::guardDisplayUsername($username_ac, $marzban_list_get) . "</blockquote>
 <blockquote>▫️نام کاربر : $first_name</blockquote>
 <blockquote>▫️موقعیت سرویس سرویس : {$userdate['name_panel']}</blockquote>
 <blockquote>▫️نام محصول :{$info_product['name_product']}</blockquote>
@@ -562,8 +562,8 @@ $textonebuy
 <blockquote>▫️قیمت نهایی : {$rxFmtPriceproduct} تومان</blockquote>
 <blockquote>▫️زمان خرید : $timejalali</blockquote>";
             if (strlen($setting['Channel_Report'] ?? '') > 0) {
-                \Faoxima\Services\Fulfillment\WalletPurchaseEffects::send($pdo, (string) $from_id, (string) $randomString, 'report',
-                    static fn () => \Faoxima\Telegram\Support\Transport::rx_sendTopicReport([
+                \SenXify\Services\Fulfillment\WalletPurchaseEffects::send($pdo, (string) $from_id, (string) $randomString, 'report',
+                    static fn () => \SenXify\Telegram\Support\Transport::rx_sendTopicReport([
                     'chat_id' => $setting['Channel_Report'],
                     'message_thread_id' => $buyreport,
                     'text' => $text_report,
@@ -572,8 +572,8 @@ $textonebuy
                 ], ['flow' => 'buy', 'order_id' => (string) ($randomString ?? ''), 'user_id' => (string) $from_id])
                 );
             }
-            if (method_exists(\Faoxima\Telegram\Support\Texts::class, 'faoxima_public_purchase_log_event')) {
-                \Faoxima\Telegram\Support\Texts::faoxima_public_purchase_log_event('new_sub', [
+            if (method_exists(\SenXify\Telegram\Support\Texts::class, 'senxify_public_purchase_log_event')) {
+                \SenXify\Telegram\Support\Texts::senxify_public_purchase_log_event('new_sub', [
                     'user_id'    => $from_id,
                     'amount'     => $info_product['name_product'],
                     'price'      => number_format((float)$priceproduct),
@@ -581,8 +581,8 @@ $textonebuy
                     'category'   => $info_product['category'] ?? '',
                 ], $setting);
             }
-            \Faoxima\Core\Database\Db::update("user", "Processing_value_four", "none", "id", $from_id);
-            \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+            \SenXify\Core\Database\Db::update("user", "Processing_value_four", "none", "id", $from_id);
+            \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
             break;
         }
         

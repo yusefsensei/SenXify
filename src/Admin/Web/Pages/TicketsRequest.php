@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Web\Pages;
+namespace SenXify\Admin\Web\Pages;
 
 /**
  * Handler stage. Inherited by value: $pdo.
@@ -14,10 +14,10 @@ final class TicketsRequest
         $pdo,
         &$setting
     ) {
-        $admin = \Faoxima\Admin\Web\Support\Csrf::fx_admin_require_access($pdo);
-        $_csrf = \Faoxima\Admin\Web\Support\Csrf::fx_csrf_token();
+        $admin = \SenXify\Admin\Web\Support\Csrf::fx_admin_require_access($pdo);
+        $_csrf = \SenXify\Admin\Web\Support\Csrf::fx_csrf_token();
 
-        $setting = \Faoxima\Core\Database\Db::select("setting", "*", null, null);
+        $setting = \SenXify\Core\Database\Db::select("setting", "*", null, null);
 
 
 

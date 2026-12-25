@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Telegram\Conversation;
+namespace SenXify\Admin\Telegram\Conversation;
 
 use PDO;
 
@@ -58,7 +58,7 @@ final class Navigation
         &$user,
         $variza
     ) {
-        if (!isset($adminExecution) || !$adminExecution instanceof \Faoxima\Admin\Security\TelegramAccess) {
+        if (!isset($adminExecution) || !$adminExecution instanceof \SenXify\Admin\Security\TelegramAccess) {
             return;
         }
 
@@ -73,16 +73,16 @@ final class Navigation
 
         $rx_nav_is_backmenu = false;
 
-        if (\Faoxima\Admin\Telegram\Support\NavigationFunctionsHelpers::rxAdminHasNavigationInput($from_id ?? null, $admin_ids ?? null, $text ?? null)) {
-            if (empty($callback_query_id) && empty($datain) && method_exists(\Faoxima\Telegram\Support\AdminInput::class, 'rx_normalizeAdminButtonText')) {
-                $text = \Faoxima\Telegram\Support\AdminInput::rx_normalizeAdminButtonText($text);
+        if (\SenXify\Admin\Telegram\Support\NavigationFunctionsHelpers::rxAdminHasNavigationInput($from_id ?? null, $admin_ids ?? null, $text ?? null)) {
+            if (empty($callback_query_id) && empty($datain) && method_exists(\SenXify\Telegram\Support\AdminInput::class, 'rx_normalizeAdminButtonText')) {
+                $text = \SenXify\Telegram\Support\AdminInput::rx_normalizeAdminButtonText($text);
             }
-            [$text, $rx_nav_is_backmenu] = \Faoxima\Admin\Telegram\Support\NavigationFunctionsHelpers::rxAdminCanonicalNavigation($text, $textbotlang['Admin'] ?? []);
+            [$text, $rx_nav_is_backmenu] = \SenXify\Admin\Telegram\Support\NavigationFunctionsHelpers::rxAdminCanonicalNavigation($text, $textbotlang['Admin'] ?? []);
         }
 
 
         if (
-            \Faoxima\Admin\Telegram\Support\NavigationFunctionsHelpers::rxAdminHasNavigationInput($from_id ?? null, $admin_ids ?? null, $text ?? null)
+            \SenXify\Admin\Telegram\Support\NavigationFunctionsHelpers::rxAdminHasNavigationInput($from_id ?? null, $admin_ids ?? null, $text ?? null)
             && isset($user)
             && is_array($user)
             && isset($user['step'])
@@ -183,10 +183,10 @@ final class Navigation
 
             $rx_nav_is_dynamic_selection = false;
             if (in_array((string) $user['step'], ['channel', 'channel_manage'], true)
-                && method_exists(\Faoxima\Admin\Telegram\ChannelNavigation::class, 'rx_find_channel_from_input')
+                && method_exists(\SenXify\Admin\Telegram\ChannelNavigation::class, 'rx_find_channel_from_input')
                 && isset($pdo)
                 && ($pdo instanceof PDO)) {
-                $rx_nav_dynamic_match = \Faoxima\Admin\Telegram\ChannelNavigation::rx_find_channel_from_input((string) $text, isset($datain) ? (string) $datain : '', $pdo);
+                $rx_nav_dynamic_match = \SenXify\Admin\Telegram\ChannelNavigation::rx_find_channel_from_input((string) $text, isset($datain) ? (string) $datain : '', $pdo);
                 if (is_array($rx_nav_dynamic_match) && !empty($rx_nav_dynamic_match['id'])) {
                     $rx_nav_is_dynamic_selection = true;
                 }
@@ -194,7 +194,7 @@ final class Navigation
             }
 
             if (!empty($rx_nav_targets) && in_array((string) $text, $rx_nav_targets, true) && empty($rx_nav_is_backmenu) && !$rx_nav_is_dynamic_selection) {
-                \Faoxima\Admin\Telegram\Support\NavigationFunctionsHelpers::rxAdminResetStepForNavigation($from_id, $text, $user);
+                \SenXify\Admin\Telegram\Support\NavigationFunctionsHelpers::rxAdminResetStepForNavigation($from_id, $text, $user);
             }
 
             unset($rx_nav_targets, $rx_nav_key, $rx_hardcoded_nav, $rx_nav_is_dynamic_selection);

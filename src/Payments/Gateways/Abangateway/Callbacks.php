@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Payments\Gateways\Abangateway;
+namespace SenXify\Payments\Gateways\Abangateway;
 
 final class Callbacks
 {

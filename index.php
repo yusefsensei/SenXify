@@ -18,12 +18,12 @@ try {
     ini_set('default_charset', 'UTF-8');
     ini_set('error_log', 'error_log');
     ini_set('memory_limit', '-1');
-    if (!defined('FAOXIMA_LAZY_MYSQLI')) {
-        define('FAOXIMA_LAZY_MYSQLI', true);
+    if (!defined('SENXIFY_LAZY_MYSQLI')) {
+        define('SENXIFY_LAZY_MYSQLI', true);
     }
     require_once 'config.php';
     require_once REFACTORED_LEGACY_ROOT . '/lib/WebhookAuth.php';
-    FaoximaWebhookAuth::enforce((string) ($APIKEY ?? ''));
+    SenXifyWebhookAuth::enforce((string) ($APIKEY ?? ''));
     if (!defined('RX_DEFER_UPDATE_DEDUPE')) {
         define('RX_DEFER_UPDATE_DEDUPE', true);
     }
@@ -39,7 +39,7 @@ try {
     require_once 'keyboard.php';
     require_once 'vendor/autoload.php';
     require_once 'panels.php';
-    if (\Faoxima\Telegram\Runtime\Webhook::run() !== true) {
+    if (\SenXify\Telegram\Runtime\Webhook::run() !== true) {
         return;
     }
 
@@ -52,7 +52,7 @@ try {
     $connect->close();
 
 } catch (Throwable $__rx_throwable) {
-    \Faoxima\Core\Logging\RuntimeLog::throwable('index', $__rx_throwable);
+    \SenXify\Core\Logging\RuntimeLog::throwable('index', $__rx_throwable);
     throw $__rx_throwable;
 } finally {
     unset($telegramRoot, $telegramStage, $telegramRoute, $telegramHandler);

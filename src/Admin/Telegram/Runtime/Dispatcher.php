@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Telegram\Runtime;
+namespace SenXify\Admin\Telegram\Runtime;
 
 use Throwable;
 
@@ -262,14 +262,14 @@ final class Dispatcher
         $wheelkeyboard = &$GLOBALS['wheelkeyboard'];
         $wl_text = &$GLOBALS['wl_text'];
 
-        $adminExecution = \Faoxima\Admin\Security\TelegramAccess::forSender($from_id ?? null, $admin_ids ?? null);
+        $adminExecution = \SenXify\Admin\Security\TelegramAccess::forSender($from_id ?? null, $admin_ids ?? null);
         if ($adminExecution === null) {
             return;
         }
 
         $adminModuleRoot = REFACTORED_LEGACY_ROOT . '/src/Admin';
         try {
-            \Faoxima\Admin\Telegram\Conversation\Navigation::handle(
+            \SenXify\Admin\Telegram\Conversation\Navigation::handle(
                 CartManage: $CartManage ?? null,
                 Feature_status: $Feature_status ?? null,
                 NowPaymentsManage: $NowPaymentsManage ?? null,
@@ -316,10 +316,10 @@ final class Dispatcher
                 user: $user,
                 variza: $variza ?? null
             );
-            \Faoxima\Core\ProtectedRuntime\Bootstrap::run();
+            \SenXify\Core\ProtectedRuntime\Bootstrap::run();
 
             $domainhostsEscaped = htmlspecialchars($domainhosts, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-            if (\Faoxima\Admin\Telegram\Conversation\CallbackNormalization::handle(
+            if (\SenXify\Admin\Telegram\Conversation\CallbackNormalization::handle(
                 adminExecution: $adminExecution ?? null,
                 admin_ids: $admin_ids ?? null,
                 datain: $datain ?? null,
@@ -330,7 +330,7 @@ final class Dispatcher
             ) !== true) {
                 return;
             }
-            if (\Faoxima\Admin\Telegram\Bootstrap\PreDispatch::handle(
+            if (\SenXify\Admin\Telegram\Bootstrap\PreDispatch::handle(
                 adminExecution: $adminExecution ?? null,
                 adminrulecheck: $adminrulecheck ?? null,
                 callback_query_id: $callback_query_id ?? null,
@@ -344,7 +344,7 @@ final class Dispatcher
             ) !== true) {
                 return;
             }
-            if (\Faoxima\Admin\Telegram\Routing\DashboardAndNavigation::handle(
+            if (\SenXify\Admin\Telegram\Routing\DashboardAndNavigation::handle(
                 CartManage: $CartManage ?? null,
                 NowPaymentsManage: $NowPaymentsManage ?? null,
                 Startelegram: $Startelegram ?? null,
@@ -398,7 +398,7 @@ final class Dispatcher
             ) !== true) {
                 return;
             }
-            if (\Faoxima\Admin\Telegram\Routing\ChannelManagement::handle(
+            if (\SenXify\Admin\Telegram\Routing\ChannelManagement::handle(
                 adminAction: $adminAction,
                 adminExecution: $adminExecution ?? null,
                 adminRouteMatched: $adminRouteMatched,
@@ -417,7 +417,7 @@ final class Dispatcher
             ) !== true) {
                 return;
             }
-            if (\Faoxima\Admin\Telegram\Routing\SettingsAndReports::handle(
+            if (\SenXify\Admin\Telegram\Routing\SettingsAndReports::handle(
                 adminAction: $adminAction,
                 adminExecution: $adminExecution ?? null,
                 adminRouteMatched: $adminRouteMatched,
@@ -443,7 +443,7 @@ final class Dispatcher
             ) !== true) {
                 return;
             }
-            if (\Faoxima\Admin\Telegram\Routing\ReportsAndTicketDepartments::handle(
+            if (\SenXify\Admin\Telegram\Routing\ReportsAndTicketDepartments::handle(
                 adminAction: $adminAction,
                 adminExecution: $adminExecution ?? null,
                 adminRouteMatched: $adminRouteMatched,
@@ -462,7 +462,7 @@ final class Dispatcher
             ) !== true) {
                 return;
             }
-            if (\Faoxima\Admin\Telegram\Routing\ReferralAndPanelSetup::handle(
+            if (\SenXify\Admin\Telegram\Routing\ReferralAndPanelSetup::handle(
                 adminAction: $adminAction,
                 adminExecution: $adminExecution ?? null,
                 adminRouteMatched: $adminRouteMatched,
@@ -481,7 +481,7 @@ final class Dispatcher
             ) !== true) {
                 return;
             }
-            if (\Faoxima\Admin\Telegram\Routing\ProviderCredentials::handle(
+            if (\SenXify\Admin\Telegram\Routing\ProviderCredentials::handle(
                 MethodUsername: $MethodUsername,
                 adminAction: $adminAction,
                 adminExecution: $adminExecution ?? null,
@@ -506,7 +506,7 @@ final class Dispatcher
             ) !== true) {
                 return;
             }
-            if (\Faoxima\Admin\Telegram\Routing\ProviderTypeSelection::handle(
+            if (\SenXify\Admin\Telegram\Routing\ProviderTypeSelection::handle(
                 adminAction: $adminAction,
                 adminExecution: $adminExecution ?? null,
                 adminPanelsMenu: $adminPanelsMenu ?? null,
@@ -524,7 +524,7 @@ final class Dispatcher
             ) !== true) {
                 return;
             }
-            if (\Faoxima\Admin\Telegram\Routing\ProviderTypeConfirmation::handle(
+            if (\SenXify\Admin\Telegram\Routing\ProviderTypeConfirmation::handle(
                 adminAction: $adminAction,
                 adminExecution: $adminExecution ?? null,
                 adminRouteMatched: $adminRouteMatched,
@@ -541,7 +541,7 @@ final class Dispatcher
             ) !== true) {
                 return;
             }
-            if (\Faoxima\Admin\Telegram\Routing\BroadcastAudience::handle(
+            if (\SenXify\Admin\Telegram\Routing\BroadcastAudience::handle(
                 adminAction: $adminAction,
                 adminExecution: $adminExecution ?? null,
                 adminRouteMatched: $adminRouteMatched,
@@ -560,7 +560,7 @@ final class Dispatcher
             ) !== true) {
                 return;
             }
-            if (\Faoxima\Admin\Telegram\Routing\BroadcastQueue::handle(
+            if (\SenXify\Admin\Telegram\Routing\BroadcastQueue::handle(
                 adminAction: $adminAction,
                 adminExecution: $adminExecution ?? null,
                 adminRouteMatched: $adminRouteMatched,
@@ -581,7 +581,7 @@ final class Dispatcher
             ) !== true) {
                 return;
             }
-            if (\Faoxima\Admin\Telegram\Routing\TextAndHelpSettings::handle(
+            if (\SenXify\Admin\Telegram\Routing\TextAndHelpSettings::handle(
                 adminAction: $adminAction,
                 adminExecution: $adminExecution ?? null,
                 adminRouteMatched: $adminRouteMatched,
@@ -606,7 +606,7 @@ final class Dispatcher
             ) !== true) {
                 return;
             }
-            if (\Faoxima\Admin\Telegram\Routing\PremiumEmojiAndHelp::handle(
+            if (\SenXify\Admin\Telegram\Routing\PremiumEmojiAndHelp::handle(
                 Response: $Response,
                 adminAction: $adminAction,
                 adminExecution: $adminExecution ?? null,
@@ -638,7 +638,7 @@ final class Dispatcher
             ) !== true) {
                 return;
             }
-            if (\Faoxima\Admin\Telegram\Routing\TicketRepliesAndDiagnostics::handle(
+            if (\SenXify\Admin\Telegram\Routing\TicketRepliesAndDiagnostics::handle(
                 adminAction: $adminAction,
                 adminExecution: $adminExecution ?? null,
                 adminRouteMatched: $adminRouteMatched,
@@ -664,7 +664,7 @@ final class Dispatcher
             ) !== true) {
                 return;
             }
-            if (\Faoxima\Admin\Telegram\Routing\AntiSpamSettings::handle(
+            if (\SenXify\Admin\Telegram\Routing\AntiSpamSettings::handle(
                 adminAction: $adminAction,
                 adminExecution: $adminExecution,
                 adminRouteMatched: $adminRouteMatched,
@@ -684,7 +684,7 @@ final class Dispatcher
             ) !== true) {
                 return;
             }
-            if (\Faoxima\Admin\Telegram\Routing\ReportRouting::handle(
+            if (\SenXify\Admin\Telegram\Routing\ReportRouting::handle(
                 adminAction: $adminAction,
                 adminChannelMenu: $adminChannelMenu ?? null,
                 adminExecution: $adminExecution ?? null,
@@ -708,7 +708,7 @@ final class Dispatcher
             ) !== true) {
                 return;
             }
-            if (\Faoxima\Admin\Telegram\Routing\UserNotesAndReceipts::handle(
+            if (\SenXify\Admin\Telegram\Routing\UserNotesAndReceipts::handle(
                 adminAction: $adminAction,
                 adminChannelMenu: $adminChannelMenu ?? null,
                 adminExecution: $adminExecution ?? null,
@@ -738,7 +738,7 @@ final class Dispatcher
             ) !== true) {
                 return;
             }
-            if (\Faoxima\Admin\Telegram\Routing\ReceiptRejectionAndInventory::handle(
+            if (\SenXify\Admin\Telegram\Routing\ReceiptRejectionAndInventory::handle(
                 adminAction: $adminAction,
                 adminExecution: $adminExecution ?? null,
                 adminRouteMatched: $adminRouteMatched,
@@ -759,7 +759,7 @@ final class Dispatcher
             ) !== true) {
                 return;
             }
-            if (\Faoxima\Admin\Telegram\Routing\ManualInventoryAndProducts::handle(
+            if (\SenXify\Admin\Telegram\Routing\ManualInventoryAndProducts::handle(
                 Response: $Response,
                 adminAction: $adminAction,
                 adminExecution: $adminExecution ?? null,
@@ -796,7 +796,7 @@ final class Dispatcher
             ) !== true) {
                 return;
             }
-            if (\Faoxima\Admin\Telegram\Routing\ProductAudiencesAndUserControls::handle(
+            if (\SenXify\Admin\Telegram\Routing\ProductAudiencesAndUserControls::handle(
                 adminAction: $adminAction,
                 adminExecution: $adminExecution ?? null,
                 adminRouteMatched: $adminRouteMatched,
@@ -826,7 +826,7 @@ final class Dispatcher
             ) !== true) {
                 return;
             }
-            if (\Faoxima\Admin\Telegram\Routing\BalanceAndCatalogManagement::handle(
+            if (\SenXify\Admin\Telegram\Routing\BalanceAndCatalogManagement::handle(
                 adminAction: $adminAction,
                 adminExecution: $adminExecution ?? null,
                 adminRouteMatched: $adminRouteMatched,
@@ -855,7 +855,7 @@ final class Dispatcher
             ) !== true) {
                 return;
             }
-            if (\Faoxima\Admin\Telegram\Routing\GiftCodesAndProviderSettings::handle(
+            if (\SenXify\Admin\Telegram\Routing\GiftCodesAndProviderSettings::handle(
                 CartManage: $CartManage ?? null,
                 MethodUsername: $MethodUsername ?? null,
                 MethodUsernameRemna: $MethodUsernameRemna ?? null,
@@ -883,7 +883,7 @@ final class Dispatcher
             ) !== true) {
                 return;
             }
-            if (\Faoxima\Admin\Telegram\Routing\PaymentCards::handle(
+            if (\SenXify\Admin\Telegram\Routing\PaymentCards::handle(
                 CartManage: $CartManage ?? null,
                 adminAction: $adminAction,
                 adminExecution: $adminExecution ?? null,
@@ -901,7 +901,7 @@ final class Dispatcher
             ) !== true) {
                 return;
             }
-            if (\Faoxima\Admin\Telegram\Routing\CardEditingAndPanelOptions::handle(
+            if (\SenXify\Admin\Telegram\Routing\CardEditingAndPanelOptions::handle(
                 NowPaymentsManage: $NowPaymentsManage ?? null,
                 adminAction: $adminAction,
                 adminExecution: $adminExecution ?? null,
@@ -925,7 +925,7 @@ final class Dispatcher
             ) !== true) {
                 return;
             }
-            if (\Faoxima\Admin\Telegram\Routing\ProviderAdministrationCompletion::handle(
+            if (\SenXify\Admin\Telegram\Routing\ProviderAdministrationCompletion::handle(
                 activeUsers: $activeUsers ?? null,
                 active_users: $active_users ?? null,
                 adminAction: $adminAction,
@@ -955,7 +955,7 @@ final class Dispatcher
             ) !== true) {
                 return;
             }
-            if (\Faoxima\Admin\Telegram\Conversation\PanelState::handle(
+            if (\SenXify\Admin\Telegram\Conversation\PanelState::handle(
                 adminExecution: $adminExecution ?? null,
                 rawProcessing: $rawProcessing,
                 rxK: $rxK ?? null,
@@ -964,7 +964,7 @@ final class Dispatcher
             ) !== true) {
                 return;
             }
-            if (\Faoxima\Admin\Telegram\Routing\PanelIdentityAndProviderOptions::handle(
+            if (\SenXify\Admin\Telegram\Routing\PanelIdentityAndProviderOptions::handle(
                 adminAction: $adminAction,
                 adminExecution: $adminExecution ?? null,
                 adminRouteMatched: $adminRouteMatched,
@@ -985,7 +985,7 @@ final class Dispatcher
             ) !== true) {
                 return;
             }
-            if (\Faoxima\Admin\Telegram\Routing\BulkRenewalAndProviderCapacity::handle(
+            if (\SenXify\Admin\Telegram\Routing\BulkRenewalAndProviderCapacity::handle(
                 adminAction: $adminAction,
                 adminExecution: $adminExecution ?? null,
                 adminRouteMatched: $adminRouteMatched,
@@ -1001,7 +1001,7 @@ final class Dispatcher
             ) !== true) {
                 return;
             }
-            if (\Faoxima\Admin\Telegram\Routing\InboundAndProviderAccess::handle(
+            if (\SenXify\Admin\Telegram\Routing\InboundAndProviderAccess::handle(
                 adminAction: $adminAction,
                 adminExecution: $adminExecution ?? null,
                 adminRouteMatched: $adminRouteMatched,
@@ -1017,7 +1017,7 @@ final class Dispatcher
             ) !== true) {
                 return;
             }
-            if (\Faoxima\Admin\Telegram\Routing\GuardProviderManagement::handle(
+            if (\SenXify\Admin\Telegram\Routing\GuardProviderManagement::handle(
                 adminAction: $adminAction,
                 adminExecution: $adminExecution ?? null,
                 adminRouteMatched: $adminRouteMatched,
@@ -1038,7 +1038,7 @@ final class Dispatcher
             ) !== true) {
                 return;
             }
-            if (\Faoxima\Admin\Telegram\Routing\ProviderApiModeAndUserSearch::handle(
+            if (\SenXify\Admin\Telegram\Routing\ProviderApiModeAndUserSearch::handle(
                 adminAction: $adminAction,
                 adminExecution: $adminExecution ?? null,
                 adminPanelsMenu: $adminPanelsMenu ?? null,
@@ -1065,7 +1065,7 @@ final class Dispatcher
             ) !== true) {
                 return;
             }
-            if (\Faoxima\Admin\Telegram\Routing\UserDirectoryAndCredits::handle(
+            if (\SenXify\Admin\Telegram\Routing\UserDirectoryAndCredits::handle(
                 adminAction: $adminAction,
                 adminExecution: $adminExecution ?? null,
                 adminRouteMatched: $adminRouteMatched,
@@ -1095,7 +1095,7 @@ final class Dispatcher
             ) !== true) {
                 return;
             }
-            if (\Faoxima\Admin\Telegram\Routing\BalanceDebitsAndUserStatus::handle(
+            if (\SenXify\Admin\Telegram\Routing\BalanceDebitsAndUserStatus::handle(
                 Response: $Response,
                 adminAction: $adminAction,
                 adminExecution: $adminExecution ?? null,
@@ -1122,7 +1122,7 @@ final class Dispatcher
             ) !== true) {
                 return;
             }
-            if (\Faoxima\Admin\Telegram\Routing\AccountFlagsAndDiscountStart::handle(
+            if (\SenXify\Admin\Telegram\Routing\AccountFlagsAndDiscountStart::handle(
                 ManagePanel: $ManagePanel ?? null,
                 Response: $Response,
                 _toggle_notice: $_toggle_notice ?? null,
@@ -1149,7 +1149,7 @@ final class Dispatcher
             ) !== true) {
                 return;
             }
-            if (\Faoxima\Admin\Telegram\Routing\DiscountsAndReferralConfiguration::handle(
+            if (\SenXify\Admin\Telegram\Routing\DiscountsAndReferralConfiguration::handle(
                 CartManage: $CartManage ?? null,
                 SellDiscount: $SellDiscount ?? null,
                 adminAction: $adminAction,
@@ -1191,7 +1191,7 @@ final class Dispatcher
             ) !== true) {
                 return;
             }
-            if (\Faoxima\Admin\Telegram\Routing\AffiliatePayoutAndReports::handle(
+            if (\SenXify\Admin\Telegram\Routing\AffiliatePayoutAndReports::handle(
                 adminAction: $adminAction,
                 adminExecution: $adminExecution ?? null,
                 adminRouteMatched: $adminRouteMatched,
@@ -1211,7 +1211,7 @@ final class Dispatcher
             ) !== true) {
                 return;
             }
-            if (\Faoxima\Admin\Telegram\Routing\WalletAndFinanceSettings::handle(
+            if (\SenXify\Admin\Telegram\Routing\WalletAndFinanceSettings::handle(
                 ManagePanel: $ManagePanel ?? null,
                 Percent: $Percent,
                 adminAction: $adminAction,
@@ -1246,7 +1246,7 @@ final class Dispatcher
             ) !== true) {
                 return;
             }
-            if (\Faoxima\Admin\Telegram\Routing\ShopFeaturesAndPaymentLimits::handle(
+            if (\SenXify\Admin\Telegram\Routing\ShopFeaturesAndPaymentLimits::handle(
                 adminAction: $adminAction,
                 adminExecution: $adminExecution ?? null,
                 adminRouteMatched: $adminRouteMatched,
@@ -1263,7 +1263,7 @@ final class Dispatcher
             ) !== true) {
                 return;
             }
-            if (\Faoxima\Admin\Telegram\Routing\ExportsAndOperationalSettings::handle(
+            if (\SenXify\Admin\Telegram\Routing\ExportsAndOperationalSettings::handle(
                 adminAction: $adminAction,
                 adminExecution: $adminExecution ?? null,
                 adminRouteMatched: $adminRouteMatched,
@@ -1290,7 +1290,7 @@ final class Dispatcher
             ) !== true) {
                 return;
             }
-            if (\Faoxima\Admin\Telegram\Routing\AgentRequestsAndServiceAdministration::handle(
+            if (\SenXify\Admin\Telegram\Routing\AgentRequestsAndServiceAdministration::handle(
                 ManagePanel: $ManagePanel ?? null,
                 adminAction: $adminAction,
                 adminExecution: $adminExecution ?? null,
@@ -1316,7 +1316,7 @@ final class Dispatcher
             ) !== true) {
                 return;
             }
-            if (\Faoxima\Admin\Telegram\Routing\ServiceRefunds::handle(
+            if (\SenXify\Admin\Telegram\Routing\ServiceRefunds::handle(
                 ManagePanel: $ManagePanel ?? null,
                 adminAction: $adminAction,
                 adminExecution: $adminExecution ?? null,
@@ -1338,7 +1338,7 @@ final class Dispatcher
             ) !== true) {
                 return;
             }
-            if (\Faoxima\Admin\Telegram\Routing\RefundCompletionAndTimeouts::handle(
+            if (\SenXify\Admin\Telegram\Routing\RefundCompletionAndTimeouts::handle(
                 ManagePanel: $ManagePanel ?? null,
                 adminAction: $adminAction,
                 adminExecution: $adminExecution ?? null,
@@ -1362,15 +1362,15 @@ final class Dispatcher
             ) !== true) {
                 return;
             }
-            if (\Faoxima\Admin\Telegram\Conversation\CustomDuration::handle($text, $datain, $user, $from_id, $adminrulecheck, $callback_query_id, $update, $pdo)) {
+            if (\SenXify\Admin\Telegram\Conversation\CustomDuration::handle($text, $datain, $user, $from_id, $adminrulecheck, $callback_query_id, $update, $pdo)) {
                 return;
             }
-            if (\Faoxima\Admin\Telegram\Support\OptimizerFunctions::handle(
+            if (\SenXify\Admin\Telegram\Support\OptimizerFunctions::handle(
                 adminExecution: $adminExecution ?? null
             ) !== true) {
                 return;
             }
-            if (\Faoxima\Admin\Telegram\Routing\WorkerSettingsAndCatalogControls::handle(
+            if (\SenXify\Admin\Telegram\Routing\WorkerSettingsAndCatalogControls::handle(
                 CartManage: $CartManage ?? null,
                 adminAction: $adminAction,
                 adminExecution: $adminExecution ?? null,
@@ -1399,7 +1399,7 @@ final class Dispatcher
             ) !== true) {
                 return;
             }
-            if (\Faoxima\Admin\Telegram\Routing\RenewalOptionsAndWebManagers::handle(
+            if (\SenXify\Admin\Telegram\Routing\RenewalOptionsAndWebManagers::handle(
                 Methodextend: $Methodextend ?? null,
                 adminAction: $adminAction,
                 adminExecution: $adminExecution ?? null,
@@ -1420,7 +1420,7 @@ final class Dispatcher
             ) !== true) {
                 return;
             }
-            if (\Faoxima\Admin\Telegram\Routing\WebAccessAndReceiptReview::handle(
+            if (\SenXify\Admin\Telegram\Routing\WebAccessAndReceiptReview::handle(
                 CartManage: $CartManage ?? null,
                 ManagePanel: $ManagePanel ?? null,
                 adminAction: $adminAction,
@@ -1456,7 +1456,7 @@ final class Dispatcher
             ) !== true) {
                 return;
             }
-            if (\Faoxima\Admin\Telegram\Routing\ReceiptDecisionAndUserManagement::handle(
+            if (\SenXify\Admin\Telegram\Routing\ReceiptDecisionAndUserManagement::handle(
                 adminAction: $adminAction,
                 adminExecution: $adminExecution ?? null,
                 adminRouteMatched: $adminRouteMatched,
@@ -1475,7 +1475,7 @@ final class Dispatcher
             ) !== true) {
                 return;
             }
-            if (\Faoxima\Admin\Telegram\Routing\AgentStatusAndPaymentSettings::handle(
+            if (\SenXify\Admin\Telegram\Routing\AgentStatusAndPaymentSettings::handle(
                 abangateway: $abangateway ?? null,
                 adminAction: $adminAction,
                 adminExecution: $adminExecution ?? null,
@@ -1504,7 +1504,7 @@ final class Dispatcher
             ) !== true) {
                 return;
             }
-            if (\Faoxima\Admin\Telegram\Routing\RialitAndGatewayCredentials::handle(
+            if (\SenXify\Admin\Telegram\Routing\RialitAndGatewayCredentials::handle(
                 adminAction: $adminAction,
                 adminExecution: $adminExecution ?? null,
                 adminRouteMatched: $adminRouteMatched,
@@ -1533,7 +1533,7 @@ final class Dispatcher
             ) !== true) {
                 return;
             }
-            if (\Faoxima\Admin\Telegram\Routing\TetraminatorSettings::handle(
+            if (\SenXify\Admin\Telegram\Routing\TetraminatorSettings::handle(
                 adminAction: $adminAction,
                 adminExecution: $adminExecution ?? null,
                 adminRouteMatched: $adminRouteMatched,
@@ -1554,7 +1554,7 @@ final class Dispatcher
             ) !== true) {
                 return;
             }
-            if (\Faoxima\Admin\Telegram\Routing\ProviderFeaturesAndOwnerAccess::handle(
+            if (\SenXify\Admin\Telegram\Routing\ProviderFeaturesAndOwnerAccess::handle(
                 CartManage: $CartManage ?? null,
                 NowPaymentsManage: $NowPaymentsManage ?? null,
                 Response: $Response,
@@ -1593,7 +1593,7 @@ final class Dispatcher
             ) !== true) {
                 return;
             }
-            if (\Faoxima\Admin\Telegram\Routing\OptimizerAndCronReports::handle(
+            if (\SenXify\Admin\Telegram\Routing\OptimizerAndCronReports::handle(
                 ManagePanel: $ManagePanel ?? null,
                 adminAction: $adminAction,
                 adminExecution: $adminExecution ?? null,
@@ -1614,7 +1614,7 @@ final class Dispatcher
             ) !== true) {
                 return;
             }
-            if (\Faoxima\Admin\Telegram\Routing\CronAndServiceLimits::handle(
+            if (\SenXify\Admin\Telegram\Routing\CronAndServiceLimits::handle(
                 ManagePanel: $ManagePanel ?? null,
                 adminAction: $adminAction,
                 adminExecution: $adminExecution ?? null,
@@ -1656,7 +1656,7 @@ final class Dispatcher
             ) !== true) {
                 return;
             }
-            if (\Faoxima\Admin\Telegram\Routing\CoefficientsAndWalletDefaults::handle(
+            if (\SenXify\Admin\Telegram\Routing\CoefficientsAndWalletDefaults::handle(
                 adminAction: $adminAction,
                 adminExecution: $adminExecution ?? null,
                 adminRouteMatched: $adminRouteMatched,
@@ -1676,7 +1676,7 @@ final class Dispatcher
             ) !== true) {
                 return;
             }
-            if (\Faoxima\Admin\Telegram\Routing\CashbackSettings::handle(
+            if (\SenXify\Admin\Telegram\Routing\CashbackSettings::handle(
                 CartManage: $CartManage ?? null,
                 NowPaymentsManage: $NowPaymentsManage ?? null,
                 abangateway: $abangateway ?? null,
@@ -1702,7 +1702,7 @@ final class Dispatcher
             ) !== true) {
                 return;
             }
-            if (\Faoxima\Admin\Telegram\Routing\NetworkAndServiceSettings::handle(
+            if (\SenXify\Admin\Telegram\Routing\NetworkAndServiceSettings::handle(
                 adminAction: $adminAction,
                 adminExecution: $adminExecution ?? null,
                 adminRouteMatched: $adminRouteMatched,
@@ -1725,7 +1725,7 @@ final class Dispatcher
             ) !== true) {
                 return;
             }
-            if (\Faoxima\Admin\Telegram\Routing\AdditionalTimeAndGatewayBounds::handle(
+            if (\SenXify\Admin\Telegram\Routing\AdditionalTimeAndGatewayBounds::handle(
                 adminAction: $adminAction,
                 adminExecution: $adminExecution ?? null,
                 adminRouteMatched: $adminRouteMatched,
@@ -1754,7 +1754,7 @@ final class Dispatcher
             ) !== true) {
                 return;
             }
-            if (\Faoxima\Admin\Telegram\Routing\CardAndCryptoSettings::handle(
+            if (\SenXify\Admin\Telegram\Routing\CardAndCryptoSettings::handle(
                 CartManage: $CartManage ?? null,
                 NowPaymentsManage: $NowPaymentsManage ?? null,
                 Startelegram: $Startelegram ?? null,
@@ -1796,7 +1796,7 @@ final class Dispatcher
             ) !== true) {
                 return;
             }
-            if (\Faoxima\Admin\Telegram\Routing\CryptoWalletConfiguration::handle(
+            if (\SenXify\Admin\Telegram\Routing\CryptoWalletConfiguration::handle(
                 adminAction: $adminAction,
                 adminExecution: $adminExecution ?? null,
                 adminRouteMatched: $adminRouteMatched,
@@ -1820,7 +1820,7 @@ final class Dispatcher
             ) !== true) {
                 return;
             }
-            if (\Faoxima\Admin\Telegram\Routing\ExtraServicesAndHelpSettings::handle(
+            if (\SenXify\Admin\Telegram\Routing\ExtraServicesAndHelpSettings::handle(
                 adminAction: $adminAction,
                 adminExecution: $adminExecution ?? null,
                 adminRouteMatched: $adminRouteMatched,
@@ -1841,7 +1841,7 @@ final class Dispatcher
             ) !== true) {
                 return;
             }
-            if (\Faoxima\Admin\Telegram\Routing\SupportAndGatewayGuides::handle(
+            if (\SenXify\Admin\Telegram\Routing\SupportAndGatewayGuides::handle(
                 CartManage: $CartManage ?? null,
                 adminAction: $adminAction,
                 adminExecution: $adminExecution ?? null,
@@ -1864,7 +1864,7 @@ final class Dispatcher
             ) !== true) {
                 return;
             }
-            if (\Faoxima\Admin\Telegram\Routing\GatewayGuidesAndPricing::handle(
+            if (\SenXify\Admin\Telegram\Routing\GatewayGuidesAndPricing::handle(
                 CartManage: $CartManage ?? null,
                 abangateway: $abangateway ?? null,
                 adminAction: $adminAction,
@@ -1888,7 +1888,7 @@ final class Dispatcher
             ) !== true) {
                 return;
             }
-            if (\Faoxima\Admin\Telegram\Routing\AgentSettingsAndServerMaintenance::handle(
+            if (\SenXify\Admin\Telegram\Routing\AgentSettingsAndServerMaintenance::handle(
                 APIKEY: $APIKEY ?? null,
                 adminAction: $adminAction,
                 adminExecution: $adminExecution ?? null,
@@ -1919,7 +1919,7 @@ final class Dispatcher
             ) !== true) {
                 return;
             }
-            if (\Faoxima\Admin\Telegram\Routing\RenewalAndPanelVisibility::handle(
+            if (\SenXify\Admin\Telegram\Routing\RenewalAndPanelVisibility::handle(
                 adminAction: $adminAction,
                 adminExecution: $adminExecution ?? null,
                 adminRouteMatched: $adminRouteMatched,
@@ -1947,7 +1947,7 @@ final class Dispatcher
             ) !== true) {
                 return;
             }
-            if (\Faoxima\Admin\Telegram\Routing\ReceiptMaintenance::handle(
+            if (\SenXify\Admin\Telegram\Routing\ReceiptMaintenance::handle(
                 adminAction: $adminAction,
                 adminExecution: $adminExecution ?? null,
                 adminRouteMatched: $adminRouteMatched,
@@ -1973,7 +1973,7 @@ final class Dispatcher
             ) !== true) {
                 return;
             }
-            if (\Faoxima\Admin\Telegram\Routing\RenewalAdminAndDeletion::handle(
+            if (\SenXify\Admin\Telegram\Routing\RenewalAdminAndDeletion::handle(
                 ManagePanel: $ManagePanel ?? null,
                 adminAction: $adminAction,
                 adminExecution: $adminExecution ?? null,
@@ -1993,7 +1993,7 @@ final class Dispatcher
             ) !== true) {
                 return;
             }
-            if (\Faoxima\Admin\Telegram\Routing\InlineInvoiceAndResellerTools::handle(
+            if (\SenXify\Admin\Telegram\Routing\InlineInvoiceAndResellerTools::handle(
                 adminAction: $adminAction,
                 adminExecution: $adminExecution ?? null,
                 adminRouteMatched: $adminRouteMatched,
@@ -2025,7 +2025,7 @@ final class Dispatcher
             ) !== true) {
                 return;
             }
-            if (\Faoxima\Admin\Telegram\Routing\WarningsInfoCardsAndProviderFeatures::handle(
+            if (\SenXify\Admin\Telegram\Routing\WarningsInfoCardsAndProviderFeatures::handle(
                 adminAction: $adminAction,
                 adminExecution: $adminExecution ?? null,
                 adminRouteMatched: $adminRouteMatched,
@@ -2052,7 +2052,7 @@ final class Dispatcher
             ) !== true) {
                 return;
             }
-            if (\Faoxima\Admin\Telegram\Routing\PremiumEmojiPacks::handle(
+            if (\SenXify\Admin\Telegram\Routing\PremiumEmojiPacks::handle(
                 adminAction: $adminAction,
                 adminExecution: $adminExecution ?? null,
                 adminRouteMatched: $adminRouteMatched,
@@ -2069,7 +2069,7 @@ final class Dispatcher
             ) !== true) {
                 return;
             }
-            if (\Faoxima\Admin\Telegram\Routing\PremiumEmojiEditingAndStars::handle(
+            if (\SenXify\Admin\Telegram\Routing\PremiumEmojiEditingAndStars::handle(
                 Startelegram: $Startelegram ?? null,
                 adminAction: $adminAction,
                 adminExecution: $adminExecution ?? null,
@@ -2094,7 +2094,7 @@ final class Dispatcher
             ) !== true) {
                 return;
             }
-            if (\Faoxima\Admin\Telegram\Routing\LocationLimitsAndBulkGifts::handle(
+            if (\SenXify\Admin\Telegram\Routing\LocationLimitsAndBulkGifts::handle(
                 adminAction: $adminAction,
                 adminExecution: $adminExecution ?? null,
                 adminRouteMatched: $adminRouteMatched,
@@ -2121,7 +2121,7 @@ final class Dispatcher
             ) !== true) {
                 return;
             }
-            if (\Faoxima\Admin\Telegram\Routing\BulkGiftExecutionAndExports::handle(
+            if (\SenXify\Admin\Telegram\Routing\BulkGiftExecutionAndExports::handle(
                 CartManage: $CartManage ?? null,
                 ManagePanel: $ManagePanel ?? null,
                 adminAction: $adminAction,
@@ -2158,7 +2158,7 @@ final class Dispatcher
             ) !== true) {
                 return;
             }
-            if (\Faoxima\Admin\Telegram\Routing\CategoriesAndServiceMaintenance::handle(
+            if (\SenXify\Admin\Telegram\Routing\CategoriesAndServiceMaintenance::handle(
                 adminAction: $adminAction,
                 adminExecution: $adminExecution ?? null,
                 adminRouteMatched: $adminRouteMatched,
@@ -2187,7 +2187,7 @@ final class Dispatcher
             ) !== true) {
                 return;
             }
-            if (\Faoxima\Admin\Telegram\Routing\NowPaymentsAndCardAutoApproval::handle(
+            if (\SenXify\Admin\Telegram\Routing\NowPaymentsAndCardAutoApproval::handle(
                 CartManage: $CartManage ?? null,
                 Exception_auto_cart_keyboard: $Exception_auto_cart_keyboard ?? null,
                 Response: $Response,
@@ -2214,7 +2214,7 @@ final class Dispatcher
             ) !== true) {
                 return;
             }
-            if (\Faoxima\Admin\Telegram\Routing\FxPricing::handle(
+            if (\SenXify\Admin\Telegram\Routing\FxPricing::handle(
                 adminAction: $adminAction,
                 adminExecution: $adminExecution ?? null,
                 adminRouteMatched: $adminRouteMatched,
@@ -2231,7 +2231,7 @@ final class Dispatcher
                 return;
             }
         } catch (Throwable $adminError) {
-            \Faoxima\Core\Logging\RuntimeLog::throwable('admin', $adminError);
+            \SenXify\Core\Logging\RuntimeLog::throwable('admin', $adminError);
             throw $adminError;
         } finally {
             unset($adminStage, $adminModuleRoot, $adminRouteMatched, $adminAction, $adminExecution, $GLOBALS['adminStage'], $GLOBALS['adminModuleRoot'], $GLOBALS['adminRouteMatched'], $GLOBALS['adminAction'], $GLOBALS['adminExecution']);

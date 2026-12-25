@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Cashback;
+namespace SenXify\Cashback;
 
 use PDO;
 use Throwable;
@@ -60,7 +60,7 @@ final class Credits
                 }
                 return 'duplicate';
             }
-            \Faoxima\Wallet\Ledger\Ledger::creditWithLedger($runtimePdo, $userId, $amount, 'cashback', $description, $orderId, 'cashback', $cashbackKey);
+            \SenXify\Wallet\Ledger\Ledger::creditWithLedger($runtimePdo, $userId, $amount, 'cashback', $description, $orderId, 'cashback', $cashbackKey);
             if ($ownTx) {
                 $pdo->commit();
             } else {

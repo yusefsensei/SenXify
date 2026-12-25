@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Telegram\Handlers;
+namespace SenXify\Telegram\Handlers;
 
 use InvalidArgumentException;
 use PDO;
@@ -53,35 +53,35 @@ final class ConfirmRenewal
             $partsdic = explode("_", $user['Processing_value_four']);
             $userdata = json_decode($user['Processing_value'], true);
             $id_invoice = $userdata['id_invoice'];
-            $nameloc = \Faoxima\Core\Database\Db::select("invoice", "*", "id_invoice", $id_invoice, "select");
+            $nameloc = \SenXify\Core\Database\Db::select("invoice", "*", "id_invoice", $id_invoice, "select");
             if (!is_array($nameloc) || (string) ($nameloc['id_user'] ?? '') !== (string) $from_id) {
                 sendmessage($from_id, $datatextbot['dyn_errors_renewal_failed_restart'] ?? "❌ تمدید با خطا مواجه گردید مراحل تمدید را مجددا انجام دهید.", null, 'HTML');
                 return;
             }
             $walletRef = substr(hash('sha256', 'telegram_renewal:' . $from_id . ':' . $id_invoice . ':' . $message_id), 0, 32);
-            if (\Faoxima\Services\Fulfillment\WalletExtensions::blockingOperation(
+            if (\SenXify\Services\Fulfillment\WalletExtensions::blockingOperation(
                 $pdo, (string) $from_id, $nameloc['username'], 'wallet_renewal', (string) $id_invoice, $walletRef
             ) !== null) {
-                sendmessage($from_id, \Faoxima\Telegram\Support\MessageTemplates::get('service_renewal_already_registered'), null, 'HTML');
+                sendmessage($from_id, \SenXify\Telegram\Support\MessageTemplates::get('service_renewal_already_registered'), null, 'HTML');
                 return;
             }
-            $marzban_list_get = \Faoxima\Core\Database\Db::select("marzban_panel", "*", "name_panel", $nameloc['Service_location'], "select");
+            $marzban_list_get = \SenXify\Core\Database\Db::select("marzban_panel", "*", "name_panel", $nameloc['Service_location'], "select");
             if ($marzban_list_get['status_extend'] == "off_extend") {
                 sendmessage($from_id, $datatextbot['dyn_errors_extend_unavailable_panel'] ?? "❌ امکان تمدید در این پنل وجود ندارد", null, 'html');
                 return;
             }
             $eextraprice = json_decode($marzban_list_get['pricecustomvolume'], true);
-            $custompricevalue = \Faoxima\Orders\Pricing\ExchangePricing::fxAdjustBaseToman($eextraprice[$user['agent']], $marzban_list_get, 'custom_volume');
+            $custompricevalue = \SenXify\Orders\Pricing\ExchangePricing::fxAdjustBaseToman($eextraprice[$user['agent']], $marzban_list_get, 'custom_volume');
             $eextraprice = json_decode($marzban_list_get['pricecustomtime'], true);
-            $customtimevalueprice = \Faoxima\Orders\Pricing\ExchangePricing::fxAdjustBaseToman($eextraprice[$user['agent']], $marzban_list_get, 'custom_time');
+            $customtimevalueprice = \SenXify\Orders\Pricing\ExchangePricing::fxAdjustBaseToman($eextraprice[$user['agent']], $marzban_list_get, 'custom_time');
             $randomString = bin2hex(random_bytes(2));
-            if ($nameloc['name_product'] == "🛍 حجم دلخواه" || $nameloc['name_product'] == "⚙️ سرویس دلخواه" || \Faoxima\Services\Renewal\Plans::renewalIsCustomCode($userdata['code_product'] ?? '')) {
+            if ($nameloc['name_product'] == "🛍 حجم دلخواه" || $nameloc['name_product'] == "⚙️ سرویس دلخواه" || \SenXify\Services\Renewal\Plans::renewalIsCustomCode($userdata['code_product'] ?? '')) {
                 $prodcut['code_product'] = "custom_volume";
                 $prodcut['name_product'] = $nameloc['name_product'];
                 try {
-                    $prodcut['price_product'] = \Faoxima\Orders\Pricing\CustomDuration::fx_custom_price($marzban_list_get, $user['agent'], $userdata['data_limit'], $userdata['time']);
+                    $prodcut['price_product'] = \SenXify\Orders\Pricing\CustomDuration::fx_custom_price($marzban_list_get, $user['agent'], $userdata['data_limit'], $userdata['time']);
                 } catch (InvalidArgumentException $e) {
-                    sendmessage($from_id, $e->getMessage(), json_encode(['inline_keyboard' => [[['text' => \Faoxima\Telegram\Support\MessageTemplates::plain('common_btn_back'), 'callback_data' => 'backuser']]]]), 'HTML');
+                    sendmessage($from_id, $e->getMessage(), json_encode(['inline_keyboard' => [[['text' => \SenXify\Telegram\Support\MessageTemplates::plain('common_btn_back'), 'callback_data' => 'backuser']]]]), 'HTML');
                     return;
                 }
                 $prodcut['Service_time'] = $userdata['time'];
@@ -101,41 +101,41 @@ final class ConfirmRenewal
                 sendmessage($from_id, $datatextbot['dyn_errors_renewal_failed_restart'] ?? "❌ تمدید با خطا مواجه گردید مراحل تمدید را مجددا انجام دهید.", null, 'HTML');
                 return;
             }
-            $fxRenewCustom = ($nameloc['name_product'] == "🛍 حجم دلخواه" || $nameloc['name_product'] == "⚙️ سرویس دلخواه" || \Faoxima\Services\Renewal\Plans::renewalIsCustomCode($userdata['code_product'] ?? ''));
+            $fxRenewCustom = ($nameloc['name_product'] == "🛍 حجم دلخواه" || $nameloc['name_product'] == "⚙️ سرویس دلخواه" || \SenXify\Services\Renewal\Plans::renewalIsCustomCode($userdata['code_product'] ?? ''));
             $fxRenewKinds = $fxRenewCustom ? ['custom_volume', 'custom_time'] : 'product';
             if (!$fxRenewCustom) {
-                $prodcut = \Faoxima\Orders\Pricing\ExchangePricing::fxApplyToProduct($prodcut, $marzban_list_get);
+                $prodcut = \SenXify\Orders\Pricing\ExchangePricing::fxApplyToProduct($prodcut, $marzban_list_get);
             }
-            $prodcut['price_product'] = \Faoxima\Orders\Pricing\ExchangePricing::fxFinalizeAmount($prodcut['price_product'], $marzban_list_get, $fxRenewKinds);
+            $prodcut['price_product'] = \SenXify\Orders\Pricing\ExchangePricing::fxFinalizeAmount($prodcut['price_product'], $marzban_list_get, $fxRenewKinds);
             $pricelastextend = $prodcut['price_product'];
             $fxRenewRef = (string) $nameloc['id_invoice'] . '|' . (string) ($userdata['code_product'] ?? '');
             $fxRenewDiscounted = false;
             if ($datain == "confirmserdiscount") {
-                $SellDiscountlimit = \Faoxima\Core\Database\Db::select("DiscountSell", "*", "codeDiscount", $partsdic[1], "select");
+                $SellDiscountlimit = \SenXify\Core\Database\Db::select("DiscountSell", "*", "codeDiscount", $partsdic[1], "select");
                 if ($SellDiscountlimit != false) {
                     $pricelastextend = $partsdic[2];
                     $fxRenewDiscounted = true;
-                    $fxRenewDiscountKey = \Faoxima\Orders\Pricing\ExchangePricing::fxQuoteContextKey('renew_discount', $fxRenewRef);
-                    if (!\Faoxima\Orders\Pricing\ExchangePricing::fxQuoteCheck($from_id, $fxRenewDiscountKey, $pricelastextend, $marzban_list_get, $fxRenewKinds)) {
-                        $fxRecheck = \Faoxima\Orders\Discounts\DiscountRules::validateSell($pdo, (string) $partsdic[1], 'extend', (string) ($userdata['code_product'] ?? ''), (string) ($marzban_list_get['code_panel'] ?? ''), (string) ($prodcut['category'] ?? ''), $user);
+                    $fxRenewDiscountKey = \SenXify\Orders\Pricing\ExchangePricing::fxQuoteContextKey('renew_discount', $fxRenewRef);
+                    if (!\SenXify\Orders\Pricing\ExchangePricing::fxQuoteCheck($from_id, $fxRenewDiscountKey, $pricelastextend, $marzban_list_get, $fxRenewKinds)) {
+                        $fxRecheck = \SenXify\Orders\Discounts\DiscountRules::validateSell($pdo, (string) $partsdic[1], 'extend', (string) ($userdata['code_product'] ?? ''), (string) ($marzban_list_get['code_panel'] ?? ''), (string) ($prodcut['category'] ?? ''), $user);
                         if (empty($fxRecheck['ok'])) {
                             sendmessage($from_id, (string) ($fxRecheck['reason'] ?? $textbotlang['Admin']['Discount']['invalidcodedis']), null, 'HTML');
                             return;
                         }
-                        $fxNewDiscounted = \Faoxima\Orders\Pricing\ExchangePricing::fxFinalizeAmount(\Faoxima\Orders\Pricing\ExchangePricing::fxApplyDiscountRule($prodcut['price_product'], (string) $fxRecheck['value_type'], (float) $fxRecheck['value']), $marzban_list_get, $fxRenewKinds);
-                        \Faoxima\Core\Database\Db::update("user", "Processing_value_four", "dis_" . $partsdic[1] . "_" . $fxNewDiscounted, "id", $from_id);
-                        \Faoxima\Orders\Pricing\ExchangePricing::fxQuoteStore($from_id, $fxRenewDiscountKey, $fxNewDiscounted, $marzban_list_get, $fxRenewKinds);
-                        sendmessage($from_id, \Faoxima\Orders\Pricing\ExchangePricing::fxPriceChangedText($fxNewDiscounted) . ($fxRenewCustom ? \Faoxima\Orders\Pricing\CustomDuration::fx_custom_price_text($marzban_list_get, $user['agent'], $userdata['data_limit'], $userdata['time'], $fxNewDiscounted) : ''), json_encode(['inline_keyboard' => [[['text' => $textbotlang['users']['extend']['confirm'], 'callback_data' => "confirmserdiscount"]]]]), 'HTML');
+                        $fxNewDiscounted = \SenXify\Orders\Pricing\ExchangePricing::fxFinalizeAmount(\SenXify\Orders\Pricing\ExchangePricing::fxApplyDiscountRule($prodcut['price_product'], (string) $fxRecheck['value_type'], (float) $fxRecheck['value']), $marzban_list_get, $fxRenewKinds);
+                        \SenXify\Core\Database\Db::update("user", "Processing_value_four", "dis_" . $partsdic[1] . "_" . $fxNewDiscounted, "id", $from_id);
+                        \SenXify\Orders\Pricing\ExchangePricing::fxQuoteStore($from_id, $fxRenewDiscountKey, $fxNewDiscounted, $marzban_list_get, $fxRenewKinds);
+                        sendmessage($from_id, \SenXify\Orders\Pricing\ExchangePricing::fxPriceChangedText($fxNewDiscounted) . ($fxRenewCustom ? \SenXify\Orders\Pricing\CustomDuration::fx_custom_price_text($marzban_list_get, $user['agent'], $userdata['data_limit'], $userdata['time'], $fxNewDiscounted) : ''), json_encode(['inline_keyboard' => [[['text' => $textbotlang['users']['extend']['confirm'], 'callback_data' => "confirmserdiscount"]]]]), 'HTML');
                         return;
                     }
                 }
             }
             if (!$fxRenewDiscounted) {
-                $fxRenewCheckAmount = \Faoxima\Orders\Pricing\ExchangePricing::fxFinalizeAmount(\Faoxima\Orders\Pricing\ExchangePricing::fxApplyUserDiscount($pricelastextend, $user['pricediscount']), $marzban_list_get, $fxRenewKinds);
-                $fxRenewQuoteKey = \Faoxima\Orders\Pricing\ExchangePricing::fxQuoteContextKey('renew', $fxRenewRef);
-                if (!\Faoxima\Orders\Pricing\ExchangePricing::fxQuoteCheck($from_id, $fxRenewQuoteKey, $fxRenewCheckAmount, $marzban_list_get, $fxRenewKinds)) {
-                    \Faoxima\Orders\Pricing\ExchangePricing::fxQuoteStore($from_id, $fxRenewQuoteKey, $fxRenewCheckAmount, $marzban_list_get, $fxRenewKinds);
-                    sendmessage($from_id, \Faoxima\Orders\Pricing\ExchangePricing::fxPriceChangedText($fxRenewCheckAmount) . ($fxRenewCustom ? \Faoxima\Orders\Pricing\CustomDuration::fx_custom_price_text($marzban_list_get, $user['agent'], $userdata['data_limit'], $userdata['time'], $fxRenewCheckAmount) : ''), json_encode(['inline_keyboard' => [
+                $fxRenewCheckAmount = \SenXify\Orders\Pricing\ExchangePricing::fxFinalizeAmount(\SenXify\Orders\Pricing\ExchangePricing::fxApplyUserDiscount($pricelastextend, $user['pricediscount']), $marzban_list_get, $fxRenewKinds);
+                $fxRenewQuoteKey = \SenXify\Orders\Pricing\ExchangePricing::fxQuoteContextKey('renew', $fxRenewRef);
+                if (!\SenXify\Orders\Pricing\ExchangePricing::fxQuoteCheck($from_id, $fxRenewQuoteKey, $fxRenewCheckAmount, $marzban_list_get, $fxRenewKinds)) {
+                    \SenXify\Orders\Pricing\ExchangePricing::fxQuoteStore($from_id, $fxRenewQuoteKey, $fxRenewCheckAmount, $marzban_list_get, $fxRenewKinds);
+                    sendmessage($from_id, \SenXify\Orders\Pricing\ExchangePricing::fxPriceChangedText($fxRenewCheckAmount) . ($fxRenewCustom ? \SenXify\Orders\Pricing\CustomDuration::fx_custom_price_text($marzban_list_get, $user['agent'], $userdata['data_limit'], $userdata['time'], $fxRenewCheckAmount) : ''), json_encode(['inline_keyboard' => [
                         [['text' => $textbotlang['users']['extend']['confirm'], 'callback_data' => "confirmserivce"]],
                         [['text' => $textbotlang['users']['backbtn'], 'callback_data' => "backuser"]],
                     ]]), 'HTML');
@@ -147,31 +147,31 @@ final class ConfirmRenewal
                 $pricelastextend = $pricelastextend - $result;
                 sendmessage($from_id, sprintf($textbotlang['users']['Discount']['discountapplied'], $user['pricediscount']), null, 'HTML');
             }
-            $pricelastextend = \Faoxima\Orders\Pricing\ExchangePricing::fxFinalizeAmount($pricelastextend, $marzban_list_get, $fxRenewKinds);
-            $fxRenewBasePrice = $fxRenewCustom ? \Faoxima\Orders\Pricing\ExchangePricing::fxCustomBasePrice($marzban_list_get, $user['agent'], $userdata['data_limit'] ?? 0, $userdata['time'] ?? 0) : ($prodcut['fx_base_price'] ?? $prodcut['price_product']);
-            $fxRenewSnapshot = \Faoxima\Orders\Pricing\ExchangePricing::fxPricingSnapshot($marzban_list_get, $fxRenewKinds, $fxRenewBasePrice, $pricelastextend, (float) $prodcut['price_product'] - (float) $pricelastextend, ['product' => (string) ($prodcut['code_product'] ?? '')]);
+            $pricelastextend = \SenXify\Orders\Pricing\ExchangePricing::fxFinalizeAmount($pricelastextend, $marzban_list_get, $fxRenewKinds);
+            $fxRenewBasePrice = $fxRenewCustom ? \SenXify\Orders\Pricing\ExchangePricing::fxCustomBasePrice($marzban_list_get, $user['agent'], $userdata['data_limit'] ?? 0, $userdata['time'] ?? 0) : ($prodcut['fx_base_price'] ?? $prodcut['price_product']);
+            $fxRenewSnapshot = \SenXify\Orders\Pricing\ExchangePricing::fxPricingSnapshot($marzban_list_get, $fxRenewKinds, $fxRenewBasePrice, $pricelastextend, (float) $prodcut['price_product'] - (float) $pricelastextend, ['product' => (string) ($prodcut['code_product'] ?? '')]);
             if ($fxRenewCustom) {
-                $fxRenewSnapshot = \Faoxima\Orders\Pricing\CustomDuration::fx_custom_snapshot($marzban_list_get, $user['agent'], $userdata['data_limit'], $userdata['time'], $pricelastextend, $fxRenewSnapshot);
+                $fxRenewSnapshot = \SenXify\Orders\Pricing\CustomDuration::fx_custom_snapshot($marzban_list_get, $user['agent'], $userdata['data_limit'], $userdata['time'], $pricelastextend, $fxRenewSnapshot);
             }
             $DataUserOut = $ManagePanel->DataUser($nameloc['Service_location'], $nameloc['username']);
-            $rxConfirmSnapshot = \Faoxima\Services\Fulfillment\ProviderState::snapshotFromDatauser($DataUserOut, (string) ($marzban_list_get['type'] ?? ''));
-            $rxReservationSelection = \Faoxima\Services\Renewal\Reservations::rxReservationUiEnabled($marzban_list_get) ? \Faoxima\Services\Renewal\ReservationCriteria::reservationPanelSelection($marzban_list_get) : null;
-            $rxConfirmPreview = \Faoxima\Services\Renewal\ProviderRenewal::renewalPreviewForService($pdo, $ManagePanel, $marzban_list_get, (string) $nameloc['username'], $prodcut['Volume_constraint'], $prodcut['Service_time'], ['reservation' => $rxReservationSelection, 'snapshot' => $rxConfirmSnapshot, 'id_invoice' => (string) $nameloc['id_invoice'], 'stage' => 'telegram_confirm']);
+            $rxConfirmSnapshot = \SenXify\Services\Fulfillment\ProviderState::snapshotFromDatauser($DataUserOut, (string) ($marzban_list_get['type'] ?? ''));
+            $rxReservationSelection = \SenXify\Services\Renewal\Reservations::rxReservationUiEnabled($marzban_list_get) ? \SenXify\Services\Renewal\ReservationCriteria::reservationPanelSelection($marzban_list_get) : null;
+            $rxConfirmPreview = \SenXify\Services\Renewal\ProviderRenewal::renewalPreviewForService($pdo, $ManagePanel, $marzban_list_get, (string) $nameloc['username'], $prodcut['Volume_constraint'], $prodcut['Service_time'], ['reservation' => $rxReservationSelection, 'snapshot' => $rxConfirmSnapshot, 'id_invoice' => (string) $nameloc['id_invoice'], 'stage' => 'telegram_confirm']);
             if (!empty($rxConfirmPreview['blocked'])) {
                 sendmessage($from_id, (string) $rxConfirmPreview['text'], null, 'HTML');
                 return;
             }
             if (is_array($rxReservationSelection)) {
-                $rxSelectionCheck = \Faoxima\Services\Renewal\ReservationCriteria::reservationNormalizeSelection($rxReservationSelection, !empty($rxConfirmSnapshot['ok']) && !empty($rxConfirmSnapshot['exists']) ? $rxConfirmSnapshot : null, time());
+                $rxSelectionCheck = \SenXify\Services\Renewal\ReservationCriteria::reservationNormalizeSelection($rxReservationSelection, !empty($rxConfirmSnapshot['ok']) && !empty($rxConfirmSnapshot['exists']) ? $rxConfirmSnapshot : null, time());
                 if (empty($rxSelectionCheck['ok'])) {
-                    \Faoxima\Services\Renewal\RenewalLog::rx_renewal_log('telegram_confirm_selection', (string) $rxSelectionCheck['reason'], ['panel' => $marzban_list_get, 'username' => (string) $nameloc['username'], 'invoice_id' => (string) $nameloc['id_invoice'], 'invoice_status' => $nameloc['Status'] ?? null, 'method' => (string) ($marzban_list_get['Methodextend'] ?? ''), 'volume_gb' => $prodcut['Volume_constraint'], 'days' => $prodcut['Service_time'], 'snapshot' => $rxConfirmSnapshot, 'detail' => $rxSelectionCheck['detail'] ?? null, 'mutation' => 'none']);
-                    sendmessage($from_id, \Faoxima\Services\Renewal\RenewalText::rxRenewalReasonText((string) $rxSelectionCheck['reason'], $rxSelectionCheck), null, 'HTML');
+                    \SenXify\Services\Renewal\RenewalLog::rx_renewal_log('telegram_confirm_selection', (string) $rxSelectionCheck['reason'], ['panel' => $marzban_list_get, 'username' => (string) $nameloc['username'], 'invoice_id' => (string) $nameloc['id_invoice'], 'invoice_status' => $nameloc['Status'] ?? null, 'method' => (string) ($marzban_list_get['Methodextend'] ?? ''), 'volume_gb' => $prodcut['Volume_constraint'], 'days' => $prodcut['Service_time'], 'snapshot' => $rxConfirmSnapshot, 'detail' => $rxSelectionCheck['detail'] ?? null, 'mutation' => 'none']);
+                    sendmessage($from_id, \SenXify\Services\Renewal\RenewalText::rxRenewalReasonText((string) $rxSelectionCheck['reason'], $rxSelectionCheck), null, 'HTML');
                     return;
                 }
             }
-            if (\Faoxima\Orders\Checkout\Checkout::availableForUser($user) < $pricelastextend && $user['agent'] != "n2" && intval($pricelastextend) != 0) {
-                $minRow = \Faoxima\Core\Database\Db::select("PaySetting", "*", "NamePay", "minbalance", "select");
-                $maxRow = \Faoxima\Core\Database\Db::select("PaySetting", "*", "NamePay", "maxbalance", "select");
+            if (\SenXify\Orders\Checkout\Checkout::availableForUser($user) < $pricelastextend && $user['agent'] != "n2" && intval($pricelastextend) != 0) {
+                $minRow = \SenXify\Core\Database\Db::select("PaySetting", "*", "NamePay", "minbalance", "select");
+                $maxRow = \SenXify\Core\Database\Db::select("PaySetting", "*", "NamePay", "maxbalance", "select");
                 $minMap = is_array($minRow) ? json_decode((string)($minRow['ValuePay'] ?? ''), true) : null;
                 $maxMap = is_array($maxRow) ? json_decode((string)($maxRow['ValuePay'] ?? ''), true) : null;
                 $minVal = is_array($minMap) ? (int)($minMap[$user['agent']] ?? $minMap['f'] ?? 1000) : (is_numeric($minRow['ValuePay'] ?? null) ? (int)$minRow['ValuePay'] : 1000);
@@ -189,25 +189,25 @@ final class ConfirmRenewal
                     ]
                 ]);
                 Editmessagetext($from_id, $message_id, sprintf($textbotlang['users']['Balance']['insufficientbalance'], $minbalance, $maxbalance), $bakinfos, 'HTML');
-                \Faoxima\Telegram\Navigation\Steps::step('getprice', $from_id);
+                \SenXify\Telegram\Navigation\Steps::step('getprice', $from_id);
                 return;
             }
             $rxExtendDiscountRow = false;
             if ($datain == "confirmserdiscount") {
-                $rxExtendDiscountRow = \Faoxima\Core\Database\Db::select("DiscountSell", "*", "codeDiscount", $partsdic[1], "select");
+                $rxExtendDiscountRow = \SenXify\Core\Database\Db::select("DiscountSell", "*", "codeDiscount", $partsdic[1], "select");
                 if ($rxExtendDiscountRow != false) {
-                    \Faoxima\Core\Database\Db::update('invoice', 'discount_code', $partsdic[1], 'id_invoice', $nameloc['id_invoice']);
-                    \Faoxima\Core\Database\Db::update('invoice', 'discount_amount', (string)((float)($prodcut['price_product'] ?? 0) - (float)$pricelastextend), 'id_invoice', $nameloc['id_invoice']);
-                    \Faoxima\Core\Database\Db::update('invoice', 'price_before_discount', (string)($prodcut['price_product'] ?? 0), 'id_invoice', $nameloc['id_invoice']);
+                    \SenXify\Core\Database\Db::update('invoice', 'discount_code', $partsdic[1], 'id_invoice', $nameloc['id_invoice']);
+                    \SenXify\Core\Database\Db::update('invoice', 'discount_amount', (string)((float)($prodcut['price_product'] ?? 0) - (float)$pricelastextend), 'id_invoice', $nameloc['id_invoice']);
+                    \SenXify\Core\Database\Db::update('invoice', 'price_before_discount', (string)($prodcut['price_product'] ?? 0), 'id_invoice', $nameloc['id_invoice']);
                 }
             }
             if ($user['agent'] == "f") {
-                $valurcashbackextend = \Faoxima\Core\Database\Db::select("shopSetting", "*", "Namevalue", "chashbackextend", "select")['value'];
+                $valurcashbackextend = \SenXify\Core\Database\Db::select("shopSetting", "*", "Namevalue", "chashbackextend", "select")['value'];
             } else {
-                $valurcashbackextend = json_decode(\Faoxima\Core\Database\Db::select("shopSetting", "*", "Namevalue", "chashbackextend_agent", "select")['value'], true)[$user['agent']];
+                $valurcashbackextend = json_decode(\SenXify\Core\Database\Db::select("shopSetting", "*", "Namevalue", "chashbackextend_agent", "select")['value'], true)[$user['agent']];
             }
-            $renewCashbackEligible = !is_callable([\Faoxima\Cashback\Eligibility::class, 'shopCashbackEligible'])
-                || \Faoxima\Cashback\Eligibility::shopCashbackEligible($pdo, "chashbackextend", $user['register'] ?? null, "getextenduser");
+            $renewCashbackEligible = !is_callable([\SenXify\Cashback\Eligibility::class, 'shopCashbackEligible'])
+                || \SenXify\Cashback\Eligibility::shopCashbackEligible($pdo, "chashbackextend", $user['register'] ?? null, "getextenduser");
             $rxCashbackDiscount = 0;
             if ($renewCashbackEligible && intval($valurcashbackextend) != 0 and intval($pricelastextend) != 0) {
                 $rxCashbackDiscount = ($prodcut['price_product'] * $valurcashbackextend) / 100;
@@ -223,18 +223,18 @@ final class ConfirmRenewal
                 }
             }
             $discountCode = $fxRenewDiscounted ? (string) $partsdic[1] : '';
-            $funding = \Faoxima\Services\Renewal\WalletRenewal::reserve(
+            $funding = \SenXify\Services\Renewal\WalletRenewal::reserve(
                 $pdo, ['id' => $from_id] + $user, $nameloc, $walletRef, (float) $pricelastextend, $discountCode, 'تمدید سرویس'
             );
             if (empty($funding['ok'])) {
                 $textRenewalError = !empty($funding['blocking_operation'])
-                    ? \Faoxima\Telegram\Support\MessageTemplates::get('service_renewal_already_registered')
+                    ? \SenXify\Telegram\Support\MessageTemplates::get('service_renewal_already_registered')
                     : ($datatextbot['dyn_errors_concurrency_insufficient_stock'] ?? '❌ موجودی کافی نیست.');
                 sendmessage($from_id, $textRenewalError, null, 'HTML');
                 return;
             }
-            if (!\Faoxima\Services\Renewal\WalletRenewal::claim($pdo, $funding)) {
-                sendmessage($from_id, \Faoxima\Telegram\Support\MessageTemplates::get('service_renewal_registration_pending'), null, 'HTML');
+            if (!\SenXify\Services\Renewal\WalletRenewal::claim($pdo, $funding)) {
+                sendmessage($from_id, \SenXify\Telegram\Support\MessageTemplates::get('service_renewal_registration_pending'), null, 'HTML');
                 return;
             }
             $rxExtendOptions = [
@@ -246,24 +246,24 @@ final class ConfirmRenewal
                 'reservation' => is_array($rxReservationSelection) ? array_merge($rxReservationSelection, ['payment_ref' => $walletRef]) : null,
             ];
             try {
-                $extend = \Faoxima\Services\Renewal\ProviderRenewal::apply(
+                $extend = \SenXify\Services\Renewal\ProviderRenewal::apply(
                     $ManagePanel, $marzban_list_get, $prodcut, (string) $nameloc['username'], null, $rxExtendOptions
                 );
             } catch (Throwable $error) {
                 error_log('Wallet renewal provider result uncertain for ' . $rxExtendOptions['ref'] . ': ' . $error->getMessage());
                 $extend = ['status' => false, 'code' => 'provider_exception'];
             }
-            $outcome = \Faoxima\Services\Renewal\ProviderRenewal::walletRenewalOutcome($extend);
-            $resultSaved = \Faoxima\Services\Renewal\WalletRenewal::result($pdo, $funding, $outcome, empty($extend['queued']));
+            $outcome = \SenXify\Services\Renewal\ProviderRenewal::walletRenewalOutcome($extend);
+            $resultSaved = \SenXify\Services\Renewal\WalletRenewal::result($pdo, $funding, $outcome, empty($extend['queued']));
             if (!$resultSaved) {
-                sendmessage($from_id, \Faoxima\Telegram\Support\MessageTemplates::get('service_renewal_registration_pending'), null, 'HTML');
+                sendmessage($from_id, \SenXify\Telegram\Support\MessageTemplates::get('service_renewal_registration_pending'), null, 'HTML');
                 return;
             }
             $rxExtendPending = $outcome === 'pending';
             if ($outcome === 'refundable' || $outcome === 'uncertain') {
                 if ($resultSaved && $outcome === 'refundable') {
                     try {
-                        \Faoxima\Services\Renewal\WalletRenewal::refund($pdo, $funding, (string) $from_id, 'بازگشت وجه تمدید سرویس');
+                        \SenXify\Services\Renewal\WalletRenewal::refund($pdo, $funding, (string) $from_id, 'بازگشت وجه تمدید سرویس');
                     } catch (Throwable $error) {
                         $extend = ['status' => false, 'code' => 'refund_requires_review'];
                     }
@@ -271,7 +271,7 @@ final class ConfirmRenewal
                 $extend = is_array($extend) ? $extend : ['status' => false, 'code' => 'provider_result_uncertain'];
                 $rxStockEmpty = ($extend['code'] ?? '') === 'manual_stock_empty';
                 $rxQueuedExists = ($extend['code'] ?? '') === 'queued_renewal_exists';
-                $extend['msg'] = \Faoxima\Services\Panels\PanelMessages::rx_panel_error_text($extend['msg'] ?? null, $extend['detail'] ?? null);
+                $extend['msg'] = \SenXify\Services\Panels\PanelMessages::rx_panel_error_text($extend['msg'] ?? null, $extend['detail'] ?? null);
                 $textreports = "خطای تمدید سرویس
 <blockquote>نام پنل : {$marzban_list_get['name_panel']}</blockquote>
 <blockquote>نام کاربری سرویس : {$nameloc['username']}</blockquote>
@@ -282,7 +282,7 @@ final class ConfirmRenewal
                 } elseif ($rxQueuedExists) {
                     sendmessage($from_id, $datatextbot['dyn_errors_queued_renewal_exists'] ?? "❌ یک رزرو اشتراک برای این سرویس در انتظار فعال‌سازی است. مبلغی از حساب شما کسر نشد.", null, 'HTML');
                 } else {
-                    sendmessage($from_id, \Faoxima\Services\Renewal\RenewalText::rxRenewalFailureText($extend, $datatextbot['dyn_errors_renewal_support_error'] ?? "❌خطایی در تمدید سرویس رخ داده با پشتیبانی در ارتباط باشید"), null, 'HTML');
+                    sendmessage($from_id, \SenXify\Services\Renewal\RenewalText::rxRenewalFailureText($extend, $datatextbot['dyn_errors_renewal_support_error'] ?? "❌خطایی در تمدید سرویس رخ داده با پشتیبانی در ارتباط باشید"), null, 'HTML');
                 }
                 if (strlen($setting['Channel_Report'] ?? '') > 0) {
                     telegram('sendmessage', [
@@ -305,12 +305,12 @@ final class ConfirmRenewal
                 "Service_time" => $prodcut['Service_time'],
                 "oldvolume" => $DataUserOut['data_limit'],
                 "oldtime" => $DataUserOut['expire'],
-                'code_product' => \Faoxima\Services\Renewal\Plans::renewalNormalizeProductCode($prodcut['code_product']),
+                'code_product' => \SenXify\Services\Renewal\Plans::renewalNormalizeProductCode($prodcut['code_product']),
                 'id_order' => $randomString,
                 'reservation' => $rxReservationSelection
             ));
-            $value = \Faoxima\Orders\Pricing\ExchangePricing::fxValueWithSnapshot($value, $fxRenewSnapshot);
-            $value = \Faoxima\Telegram\Support\ServiceProductIdentity::linkRenewal($value, (string) $nameloc['id_invoice'], $prodcut);
+            $value = \SenXify\Orders\Pricing\ExchangePricing::fxValueWithSnapshot($value, $fxRenewSnapshot);
+            $value = \SenXify\Telegram\Support\ServiceProductIdentity::linkRenewal($value, (string) $nameloc['id_invoice'], $prodcut);
             $type = "extend_user";
             $status = "paid";
             $extend_json = json_encode($extend);
@@ -319,13 +319,13 @@ final class ConfirmRenewal
             $stmt->close();
             if (!$rxExtendPending && empty($extend['queued'])) {
                 if ($nameloc['name_product'] == "سرویس تست") {
-                    \Faoxima\Core\Database\Db::update("invoice", "name_product", $prodcut['name_product'], "id_invoice", $nameloc['id_invoice']);
-                    \Faoxima\Core\Database\Db::update("invoice", "price_product", $prodcut['price_product'], "id_invoice", $nameloc['id_invoice']);
-                } elseif (\Faoxima\Services\Renewal\Plans::renewalNormalizeProductCode($prodcut['code_product'] ?? '') !== 'custom_volume' && \Faoxima\Services\Renewal\ProviderRenewal::renewalIsAppliedVerified($extend)) {
-                    \Faoxima\Services\Renewal\ProviderRenewal::renewalSyncInvoiceName($nameloc['id_invoice'], $prodcut['name_product'] ?? '');
+                    \SenXify\Core\Database\Db::update("invoice", "name_product", $prodcut['name_product'], "id_invoice", $nameloc['id_invoice']);
+                    \SenXify\Core\Database\Db::update("invoice", "price_product", $prodcut['price_product'], "id_invoice", $nameloc['id_invoice']);
+                } elseif (\SenXify\Services\Renewal\Plans::renewalNormalizeProductCode($prodcut['code_product'] ?? '') !== 'custom_volume' && \SenXify\Services\Renewal\ProviderRenewal::renewalIsAppliedVerified($extend)) {
+                    \SenXify\Services\Renewal\ProviderRenewal::renewalSyncInvoiceName($nameloc['id_invoice'], $prodcut['name_product'] ?? '');
                 }
             }
-            \Faoxima\Orders\Discounts\DiscountRules::logSale($pdo, [
+            \SenXify\Orders\Discounts\DiscountRules::logSale($pdo, [
                 'id_user' => $from_id,
                 'id_invoice' => $id_invoice,
                 'Service_location' => $nameloc['Service_location'],
@@ -338,7 +338,7 @@ final class ConfirmRenewal
                 $rxPointsEarnedTpl = $datatextbot['dyn_rewards_points_earned'] ?? "📌شما %s امتیاز جدید کسب کردید.";
                 sendmessage($from_id, sprintf($rxPointsEarnedTpl, 2), null, 'html');
                 $scorenew = $user['score'] + 2;
-                \Faoxima\Core\Database\Db::update("user", "score", $scorenew, "id", $from_id);
+                \SenXify\Core\Database\Db::update("user", "score", $scorenew, "id", $from_id);
             }
             $keyboardextendfnished = json_encode([
                 'inline_keyboard' => [
@@ -351,18 +351,18 @@ final class ConfirmRenewal
                 ]
             ]);
             $priceproductformat = number_format($pricelastextend);
-            $balanceformatsell = number_format(\Faoxima\Core\Database\Db::select("user", "Balance", "id", $from_id, "select")['Balance'], 0);
+            $balanceformatsell = number_format(\SenXify\Core\Database\Db::select("user", "Balance", "id", $from_id, "select")['Balance'], 0);
             $balanceformatsellbefore = number_format($user['Balance'], 0);
-            $rxFmtProdcutPriceExtend = \Faoxima\Core\Support\Formatting::rxFormatToman($prodcut['price_product']);
+            $rxFmtProdcutPriceExtend = \SenXify\Core\Support\Formatting::rxFormatToman($prodcut['price_product']);
             if (!empty($extend['queued'])) {
-                $rxQueuedSuccessTpl = (string) ($extend['reservation']['confirmation'] ?? \Faoxima\Services\Renewal\RenewalText::rxRenewalText('reservation_confirmed'));
-                $textextend = \Faoxima\Telegram\Support\MessageTemplates::get('service_renewal_queued_summary', ['service' => $nameloc['username'], 'product' => $prodcut['name_product'], 'price' => $priceproductformat], ['confirmation' => $rxQueuedSuccessTpl]);
+                $rxQueuedSuccessTpl = (string) ($extend['reservation']['confirmation'] ?? \SenXify\Services\Renewal\RenewalText::rxRenewalText('reservation_confirmed'));
+                $textextend = \SenXify\Telegram\Support\MessageTemplates::get('service_renewal_queued_summary', ['service' => $nameloc['username'], 'product' => $prodcut['name_product'], 'price' => $priceproductformat], ['confirmation' => $rxQueuedSuccessTpl]);
             } else {
-                $textextend = \Faoxima\Telegram\Support\MessageTemplates::get('service_renewal_success', ['service' => $nameloc['username'], 'product' => $prodcut['name_product'], 'price' => $priceproductformat]);
-                $textextend = \Faoxima\Services\Renewal\RenewalText::rxRenewalDecorateSuccess($textextend, $extend, (string) $nameloc['username'], (string) ($marzban_list_get['name_panel'] ?? ''));
+                $textextend = \SenXify\Telegram\Support\MessageTemplates::get('service_renewal_success', ['service' => $nameloc['username'], 'product' => $prodcut['name_product'], 'price' => $priceproductformat]);
+                $textextend = \SenXify\Services\Renewal\RenewalText::rxRenewalDecorateSuccess($textextend, $extend, (string) $nameloc['username'], (string) ($marzban_list_get['name_panel'] ?? ''));
             }
             if ($fxRenewCustom) {
-                $textextend .= \Faoxima\Orders\Pricing\CustomDuration::fx_custom_price_text($marzban_list_get, $user['agent'], $userdata['data_limit'], $userdata['time'], $pricelastextend);
+                $textextend .= \SenXify\Orders\Pricing\CustomDuration::fx_custom_price_text($marzban_list_get, $user['agent'], $userdata['data_limit'], $userdata['time'], $pricelastextend);
             }
             sendmessage($from_id, $textextend, $keyboardextendfnished, 'HTML');
             $timejalali = jdate('Y/m/d H:i:s');
@@ -396,8 +396,8 @@ final class ConfirmRenewal
                     'reply_markup' => $Response
                 ]);
             }
-            if (method_exists(\Faoxima\Telegram\Support\Texts::class, 'faoxima_public_purchase_log_event')) {
-                \Faoxima\Telegram\Support\Texts::faoxima_public_purchase_log_event('renewal', [
+            if (method_exists(\SenXify\Telegram\Support\Texts::class, 'senxify_public_purchase_log_event')) {
+                \SenXify\Telegram\Support\Texts::senxify_public_purchase_log_event('renewal', [
                     'user_id'    => $from_id,
                     'amount'     => $prodcut['name_product'],
                     'price'      => $priceproductformat,

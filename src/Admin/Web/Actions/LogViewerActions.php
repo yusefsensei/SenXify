@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Web\Actions;
+namespace SenXify\Admin\Web\Actions;
 
 /**
  * Handler stage. Inherited by value: $action, $ev, $name.
@@ -16,7 +16,7 @@ final class LogViewerActions
     ) {
         switch ($action) {
             case 'list':
-                $files = \Faoxima\Admin\Web\Support\Logviewer::lv_discover();
+                $files = \SenXify\Admin\Web\Support\Logviewer::lv_discover();
                 $counts = ['logs' => 0, 'php' => 0, 'support' => 0, 'binary' => 0];
                 foreach ($files as $e) {
                     if ($e['kind'] === 'support') {
@@ -28,86 +28,86 @@ final class LogViewerActions
                         }
                     }
                 }
-                \Faoxima\Admin\Web\Support\LogviewerApiPage::lv_json([
+                \SenXify\Admin\Web\Support\LogviewerApiPage::lv_json([
                     'ok' => true,
                     'files' => $files,
                     'counts' => $counts,
-                    'logs_dir' => is_dir(\Faoxima\Admin\Web\Support\Logviewer::lv_root() . '/logs'),
+                    'logs_dir' => is_dir(\SenXify\Admin\Web\Support\Logviewer::lv_root() . '/logs'),
                     'server_time' => date('Y-m-d H:i:s'),
                 ]);
                 break;
 
             case 'stats':
-                \Faoxima\Admin\Web\Support\LogviewerApiPage::lv_json(['ok' => true] + \Faoxima\Admin\Web\Support\Logviewer::lv_stats());
+                \SenXify\Admin\Web\Support\LogviewerApiPage::lv_json(['ok' => true] + \SenXify\Admin\Web\Support\Logviewer::lv_stats());
                 break;
 
             case 'read':
-                $filt = \Faoxima\Admin\Web\Support\Logviewer::lv_parse_filters($_GET);
-                $limit = \Faoxima\Admin\Web\Actions\LogViewerQueriesHelpers::lv_param_limit();
-                $id = \Faoxima\Admin\Web\Actions\LogViewerQueriesHelpers::lv_param_id();
+                $filt = \SenXify\Admin\Web\Support\Logviewer::lv_parse_filters($_GET);
+                $limit = \SenXify\Admin\Web\Actions\LogViewerQueriesHelpers::lv_param_limit();
+                $id = \SenXify\Admin\Web\Actions\LogViewerQueriesHelpers::lv_param_id();
                 if ($id === '*') {
-                    $res = \Faoxima\Admin\Web\Support\Logviewer::lv_read_merge(\Faoxima\Admin\Web\Actions\LogViewerQueriesHelpers::lv_param_cursors(), $limit, $filt, \Faoxima\Admin\Web\Actions\LogViewerQueriesHelpers::lv_param_source());
-                    \Faoxima\Admin\Web\Support\LogviewerApiPage::lv_json(['ok' => true, 'mode' => 'merge'] + $res);
+                    $res = \SenXify\Admin\Web\Support\Logviewer::lv_read_merge(\SenXify\Admin\Web\Actions\LogViewerQueriesHelpers::lv_param_cursors(), $limit, $filt, \SenXify\Admin\Web\Actions\LogViewerQueriesHelpers::lv_param_source());
+                    \SenXify\Admin\Web\Support\LogviewerApiPage::lv_json(['ok' => true, 'mode' => 'merge'] + $res);
                 }
-                $v = \Faoxima\Admin\Web\Support\Logviewer::lv_validate($id);
+                $v = \SenXify\Admin\Web\Support\Logviewer::lv_validate($id);
                 if (!$v['ok']) {
-                    \Faoxima\Admin\Web\Support\LogviewerApiPage::lv_fail($v['code'] === 'missing' ? 'missing' : 'invalid', $v['code'] === 'missing' ? 404 : 400);
+                    \SenXify\Admin\Web\Support\LogviewerApiPage::lv_fail($v['code'] === 'missing' ? 'missing' : 'invalid', $v['code'] === 'missing' ? 404 : 400);
                 }
                 if ($v['cls']['kind'] !== 'log') {
-                    \Faoxima\Admin\Web\Support\LogviewerApiPage::lv_fail('unsupported', 400);
+                    \SenXify\Admin\Web\Support\LogviewerApiPage::lv_fail('unsupported', 400);
                 }
                 if (!is_readable($v['abs'])) {
-                    \Faoxima\Admin\Web\Support\LogviewerApiPage::lv_fail('permission', 403);
+                    \SenXify\Admin\Web\Support\LogviewerApiPage::lv_fail('permission', 403);
                 }
-                if (\Faoxima\Admin\Web\Support\Logviewer::lv_is_binary($v['abs'])) {
-                    \Faoxima\Admin\Web\Support\LogviewerApiPage::lv_fail('binary', 415);
+                if (\SenXify\Admin\Web\Support\Logviewer::lv_is_binary($v['abs'])) {
+                    \SenXify\Admin\Web\Support\LogviewerApiPage::lv_fail('binary', 415);
                 }
                 $before = isset($_GET['before']) && $_GET['before'] !== '' ? max(0, (int)$_GET['before']) : null;
-                $res = \Faoxima\Admin\Web\Support\Logviewer::lv_read_page($v, $before, $limit, $filt, LV_PAGE_BUDGET);
+                $res = \SenXify\Admin\Web\Support\Logviewer::lv_read_page($v, $before, $limit, $filt, LV_PAGE_BUDGET);
                 if (isset($res['error'])) {
-                    \Faoxima\Admin\Web\Support\LogviewerApiPage::lv_fail($res['error'], 403);
+                    \SenXify\Admin\Web\Support\LogviewerApiPage::lv_fail($res['error'], 403);
                 }
                 clearstatcache(true, $v['abs']);
-                \Faoxima\Admin\Web\Support\LogviewerApiPage::lv_json(['ok' => true, 'mode' => 'file', 'mtime' => (int)@filemtime($v['abs'])] + $res);
+                \SenXify\Admin\Web\Support\LogviewerApiPage::lv_json(['ok' => true, 'mode' => 'file', 'mtime' => (int)@filemtime($v['abs'])] + $res);
                 break;
 
             case 'delete_preview':
                 $scope = $_GET['scope'] ?? '';
                 if (!in_array($scope, ['logs', 'php', 'all'], true)) {
-                    \Faoxima\Admin\Web\Support\LogviewerApiPage::lv_fail('invalid', 400);
+                    \SenXify\Admin\Web\Support\LogviewerApiPage::lv_fail('invalid', 400);
                 }
-                $cand = \Faoxima\Admin\Web\Support\Logviewer::lv_delete_candidates($scope);
+                $cand = \SenXify\Admin\Web\Support\Logviewer::lv_delete_candidates($scope);
                 $bytes = 0;
                 foreach ($cand as $e) {
                     $bytes += $e['size'];
                 }
-                \Faoxima\Admin\Web\Support\LogviewerApiPage::lv_json(['ok' => true, 'scope' => $scope, 'count' => count($cand), 'bytes' => $bytes, 'snapshot' => \Faoxima\Admin\Web\Support\Logviewer::lv_snapshot_token($scope, $cand, \Faoxima\Admin\Web\Actions\LogViewerQueriesHelpers::lv_snapshot_secret())]);
+                \SenXify\Admin\Web\Support\LogviewerApiPage::lv_json(['ok' => true, 'scope' => $scope, 'count' => count($cand), 'bytes' => $bytes, 'snapshot' => \SenXify\Admin\Web\Support\Logviewer::lv_snapshot_token($scope, $cand, \SenXify\Admin\Web\Actions\LogViewerQueriesHelpers::lv_snapshot_secret())]);
                 break;
 
             case 'download':
-                $filt = \Faoxima\Admin\Web\Support\Logviewer::lv_parse_filters($_GET);
+                $filt = \SenXify\Admin\Web\Support\Logviewer::lv_parse_filters($_GET);
                 $mode = ($_GET['mode'] ?? 'raw') === 'json' ? 'json' : 'raw';
-                $id = \Faoxima\Admin\Web\Actions\LogViewerQueriesHelpers::lv_param_id();
+                $id = \SenXify\Admin\Web\Actions\LogViewerQueriesHelpers::lv_param_id();
                 if ($mode === 'json') {
                     $events = [];
                     if ($id === '*') {
-                        $res = \Faoxima\Admin\Web\Support\Logviewer::lv_read_merge([], 1000, $filt, \Faoxima\Admin\Web\Actions\LogViewerQueriesHelpers::lv_param_source());
+                        $res = \SenXify\Admin\Web\Support\Logviewer::lv_read_merge([], 1000, $filt, \SenXify\Admin\Web\Actions\LogViewerQueriesHelpers::lv_param_source());
                         $events = $res['events'];
                         $name = 'logs-export';
                     } else {
-                        $v = \Faoxima\Admin\Web\Support\Logviewer::lv_validate($id);
+                        $v = \SenXify\Admin\Web\Support\Logviewer::lv_validate($id);
                         if (!$v['ok'] || $v['cls']['kind'] !== 'log') {
-                            \Faoxima\Admin\Web\Support\LogviewerApiPage::lv_fail('invalid', 400);
+                            \SenXify\Admin\Web\Support\LogviewerApiPage::lv_fail('invalid', 400);
                         }
                         if (!is_readable($v['abs'])) {
-                            \Faoxima\Admin\Web\Support\LogviewerApiPage::lv_fail('permission', 403);
+                            \SenXify\Admin\Web\Support\LogviewerApiPage::lv_fail('permission', 403);
                         }
-                        if (\Faoxima\Admin\Web\Support\Logviewer::lv_is_binary($v['abs'])) {
-                            \Faoxima\Admin\Web\Support\LogviewerApiPage::lv_fail('binary', 415);
+                        if (\SenXify\Admin\Web\Support\Logviewer::lv_is_binary($v['abs'])) {
+                            \SenXify\Admin\Web\Support\LogviewerApiPage::lv_fail('binary', 415);
                         }
-                        $res = \Faoxima\Admin\Web\Support\Logviewer::lv_read_page($v, null, 1000, $filt, 16777216);
+                        $res = \SenXify\Admin\Web\Support\Logviewer::lv_read_page($v, null, 1000, $filt, 16777216);
                         if (isset($res['error'])) {
-                            \Faoxima\Admin\Web\Support\LogviewerApiPage::lv_fail($res['error'], 403);
+                            \SenXify\Admin\Web\Support\LogviewerApiPage::lv_fail($res['error'], 403);
                         }
                         $events = $res['events'];
                         $name = basename($id);
@@ -124,19 +124,19 @@ final class LogViewerActions
                     echo json_encode(['exported_at' => date('c'), 'count' => count($events), 'events' => $events], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT | JSON_INVALID_UTF8_SUBSTITUTE | JSON_PARTIAL_OUTPUT_ON_ERROR);
                     exit;
                 }
-                $v = \Faoxima\Admin\Web\Support\Logviewer::lv_validate($id);
+                $v = \SenXify\Admin\Web\Support\Logviewer::lv_validate($id);
                 if (!$v['ok'] || $v['cls']['kind'] !== 'log') {
-                    \Faoxima\Admin\Web\Support\LogviewerApiPage::lv_fail('invalid', 400);
+                    \SenXify\Admin\Web\Support\LogviewerApiPage::lv_fail('invalid', 400);
                 }
                 if (!is_readable($v['abs'])) {
-                    \Faoxima\Admin\Web\Support\LogviewerApiPage::lv_fail('permission', 403);
+                    \SenXify\Admin\Web\Support\LogviewerApiPage::lv_fail('permission', 403);
                 }
-                if (\Faoxima\Admin\Web\Support\Logviewer::lv_is_binary($v['abs'])) {
-                    \Faoxima\Admin\Web\Support\LogviewerApiPage::lv_fail('binary', 415);
+                if (\SenXify\Admin\Web\Support\Logviewer::lv_is_binary($v['abs'])) {
+                    \SenXify\Admin\Web\Support\LogviewerApiPage::lv_fail('binary', 415);
                 }
                 $fh = @fopen($v['abs'], 'rb');
                 if (!$fh) {
-                    \Faoxima\Admin\Web\Support\LogviewerApiPage::lv_fail('permission', 403);
+                    \SenXify\Admin\Web\Support\LogviewerApiPage::lv_fail('permission', 403);
                 }
                 $size = (int)@filesize($v['abs']);
                 $start = max(0, $size - LV_EXPORT_BYTES);
@@ -172,46 +172,46 @@ final class LogViewerActions
                         continue;
                     }
                     $carry = substr($buf, $cut + 1);
-                    echo \Faoxima\Admin\Web\Support\Logviewer::lv_redact_string(\Faoxima\Admin\Web\Support\Logviewer::lv_utf8(substr($buf, 0, $cut + 1)));
+                    echo \SenXify\Admin\Web\Support\Logviewer::lv_redact_string(\SenXify\Admin\Web\Support\Logviewer::lv_utf8(substr($buf, 0, $cut + 1)));
                 }
                 if ($carry !== '' && !$first) {
-                    echo \Faoxima\Admin\Web\Support\Logviewer::lv_redact_string(\Faoxima\Admin\Web\Support\Logviewer::lv_utf8($carry));
+                    echo \SenXify\Admin\Web\Support\Logviewer::lv_redact_string(\SenXify\Admin\Web\Support\Logviewer::lv_utf8($carry));
                 }
                 fclose($fh);
                 exit;
 
             case 'delete_file':
-                $id = \Faoxima\Admin\Web\Actions\LogViewerQueriesHelpers::lv_param_id();
-                $r = \Faoxima\Admin\Web\Support\Logviewer::lv_delete_one($id);
+                $id = \SenXify\Admin\Web\Actions\LogViewerQueriesHelpers::lv_param_id();
+                $r = \SenXify\Admin\Web\Support\Logviewer::lv_delete_one($id);
                 $status = $r['status'];
                 $http = 200;
                 if ($status === 'unsafe' || $status === 'protected') {
                     $http = 403;
                 }
-                \Faoxima\Admin\Web\Support\LogviewerApiPage::lv_json(['ok' => $status === 'deleted' || $status === 'missing', 'result' => $r], $http);
+                \SenXify\Admin\Web\Support\LogviewerApiPage::lv_json(['ok' => $status === 'deleted' || $status === 'missing', 'result' => $r], $http);
                 break;
 
             case 'delete_bulk':
                 $scope = $_POST['scope'] ?? '';
                 if (!in_array($scope, ['logs', 'php', 'all'], true) || ($_POST['confirm'] ?? '') !== '1') {
-                    \Faoxima\Admin\Web\Support\LogviewerApiPage::lv_fail('invalid', 400);
+                    \SenXify\Admin\Web\Support\LogviewerApiPage::lv_fail('invalid', 400);
                 }
-                $cand = \Faoxima\Admin\Web\Support\Logviewer::lv_delete_candidates($scope);
-                $secret = \Faoxima\Admin\Web\Actions\LogViewerQueriesHelpers::lv_snapshot_secret();
+                $cand = \SenXify\Admin\Web\Support\Logviewer::lv_delete_candidates($scope);
+                $secret = \SenXify\Admin\Web\Actions\LogViewerQueriesHelpers::lv_snapshot_secret();
                 $given = isset($_POST['snapshot']) && is_string($_POST['snapshot']) ? $_POST['snapshot'] : '';
-                $current = \Faoxima\Admin\Web\Support\Logviewer::lv_snapshot_token($scope, $cand, $secret);
+                $current = \SenXify\Admin\Web\Support\Logviewer::lv_snapshot_token($scope, $cand, $secret);
                 if ($given === '' || !hash_equals($current, $given)) {
                     $bytes = 0;
                     foreach ($cand as $e) {
                         $bytes += $e['size'];
                     }
-                    \Faoxima\Admin\Web\Support\LogviewerApiPage::lv_json(['ok' => false, 'code' => 'changed', 'count' => count($cand), 'bytes' => $bytes, 'snapshot' => $current], 409);
+                    \SenXify\Admin\Web\Support\LogviewerApiPage::lv_json(['ok' => false, 'code' => 'changed', 'count' => count($cand), 'bytes' => $bytes, 'snapshot' => $current], 409);
                 }
                 $summary = ['deleted' => 0, 'missing' => 0, 'permission' => 0, 'failed' => 0, 'protected' => 0, 'unsafe' => 0];
                 $failures = [];
                 $deletedIds = [];
                 foreach ($cand as $e) {
-                    $r = \Faoxima\Admin\Web\Support\Logviewer::lv_delete_one($e['id']);
+                    $r = \SenXify\Admin\Web\Support\Logviewer::lv_delete_one($e['id']);
                     $summary[$r['status']] = ($summary[$r['status']] ?? 0) + 1;
                     if ($r['status'] === 'deleted' && count($deletedIds) < 500) {
                         $deletedIds[] = $e['id'];
@@ -221,11 +221,11 @@ final class LogViewerActions
                     }
                 }
                 $bad = $summary['permission'] + $summary['failed'] + $summary['protected'] + $summary['unsafe'];
-                \Faoxima\Admin\Web\Support\LogviewerApiPage::lv_json(['ok' => $bad === 0, 'scope' => $scope, 'total' => count($cand), 'summary' => $summary, 'failures' => $failures, 'deleted_ids' => $deletedIds]);
+                \SenXify\Admin\Web\Support\LogviewerApiPage::lv_json(['ok' => $bad === 0, 'scope' => $scope, 'total' => count($cand), 'summary' => $summary, 'failures' => $failures, 'deleted_ids' => $deletedIds]);
                 break;
 
             default:
-                \Faoxima\Admin\Web\Support\LogviewerApiPage::lv_fail('invalid', 400);
+                \SenXify\Admin\Web\Support\LogviewerApiPage::lv_fail('invalid', 400);
         }
 
         return 1;

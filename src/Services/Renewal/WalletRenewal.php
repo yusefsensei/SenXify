@@ -1,9 +1,9 @@
 <?php
 
-namespace Faoxima\Services\Renewal;
+namespace SenXify\Services\Renewal;
 
-use Faoxima\Services\Fulfillment\WalletExtensions;
-use Faoxima\Payments\Fulfillment\Store;
+use SenXify\Services\Fulfillment\WalletExtensions;
+use SenXify\Payments\Fulfillment\Store;
 use PDO;
 
 final class WalletRenewal

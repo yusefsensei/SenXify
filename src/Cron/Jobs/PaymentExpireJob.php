@@ -1,9 +1,9 @@
 <?php
 
-namespace Faoxima\Cron\Jobs;
+namespace SenXify\Cron\Jobs;
 
-use Faoxima\Cron\Runtime\CronRuntime;
-use Faoxima\Cron\Services\PaymentExpirer;
+use SenXify\Cron\Runtime\CronRuntime;
+use SenXify\Cron\Services\PaymentExpirer;
 use ManagePanel;
 
 final class PaymentExpireJob
@@ -32,7 +32,7 @@ final class PaymentExpireJob
             require $root . '/vendor/autoload.php';
         }
         $ManagePanel = new ManagePanel();
-        $setting = \Faoxima\Core\Database\Db::select("setting", "*");
+        $setting = \SenXify\Core\Database\Db::select("setting", "*");
 
         $expirer = new PaymentExpirer($pdo);
         $datatextbot = $expirer->buttonTexts();

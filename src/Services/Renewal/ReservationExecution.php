@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Services\Renewal;
+namespace SenXify\Services\Renewal;
 
 use PDO;
 use Throwable;
@@ -19,7 +19,7 @@ final class ReservationExecution
             $stmt->execute([$token, $now + RX_RN_LOCK_SECONDS, $now, $id, $fromStatus, $now]);
             return $stmt->rowCount() === 1;
         } catch (Throwable $e) {
-            \Faoxima\Payments\Fulfillment\PaymentPolicy::log('RESERVATION_CLAIM_FAILED', $e->getMessage(), ['reservation_id' => $id]);
+            \SenXify\Payments\Fulfillment\PaymentPolicy::log('RESERVATION_CLAIM_FAILED', $e->getMessage(), ['reservation_id' => $id]);
             return false;
         }
     }
@@ -52,9 +52,9 @@ final class ReservationExecution
                 continue;
             }
             if (in_array($name, ['before_state', 'target_state', 'result_state'], true)) {
-                $value = \Faoxima\Payments\Fulfillment\Claims::json($value);
+                $value = \SenXify\Payments\Fulfillment\Claims::json($value);
             } elseif (in_array($name, ['last_error', 'output'], true) && $value !== null) {
-                $value = \Faoxima\Services\Renewal\ReservationStore::trimError($value);
+                $value = \SenXify\Services\Renewal\ReservationStore::trimError($value);
             }
             $sets[] = $name . ' = ?';
             $params[] = $value;
@@ -70,7 +70,7 @@ final class ReservationExecution
             $stmt->execute($params);
             return $stmt->rowCount() === 1;
         } catch (Throwable $e) {
-            \Faoxima\Payments\Fulfillment\PaymentPolicy::log('RESERVATION_TRANSITION_FAILED', $e->getMessage(), ['reservation_id' => $id, 'to' => $status]);
+            \SenXify\Payments\Fulfillment\PaymentPolicy::log('RESERVATION_TRANSITION_FAILED', $e->getMessage(), ['reservation_id' => $id, 'to' => $status]);
             return false;
         }
     }
@@ -87,7 +87,7 @@ final class ReservationExecution
             $stmt->execute([$now, $now, $now]);
             return $stmt->rowCount();
         } catch (Throwable $e) {
-            \Faoxima\Payments\Fulfillment\PaymentPolicy::log('RESERVATION_RECOVER_FAILED', $e->getMessage());
+            \SenXify\Payments\Fulfillment\PaymentPolicy::log('RESERVATION_RECOVER_FAILED', $e->getMessage());
             return 0;
         }
     }
@@ -101,7 +101,7 @@ final class ReservationExecution
             $stmt->execute([$now]);
             return $stmt->fetchAll(PDO::FETCH_ASSOC);
         } catch (Throwable $e) {
-            \Faoxima\Payments\Fulfillment\PaymentPolicy::log('RESERVATION_FETCH_FAILED', $e->getMessage());
+            \SenXify\Payments\Fulfillment\PaymentPolicy::log('RESERVATION_FETCH_FAILED', $e->getMessage());
             return [];
         }
     }
@@ -111,9 +111,9 @@ final class ReservationExecution
         $pdo = $runtimePdo;
         try {
             $stmt = $pdo->prepare("UPDATE queued_renewal SET next_attempt_at = ?, last_error = COALESCE(?, last_error), updated_at = ? WHERE id = ? AND status = ?");
-            $stmt->execute([$nextAt, $error !== null ? \Faoxima\Services\Renewal\ReservationStore::trimError($error) : null, time(), $id, $fromStatus]);
+            $stmt->execute([$nextAt, $error !== null ? \SenXify\Services\Renewal\ReservationStore::trimError($error) : null, time(), $id, $fromStatus]);
         } catch (Throwable $e) {
-            \Faoxima\Payments\Fulfillment\PaymentPolicy::log('RESERVATION_DEFER_FAILED', $e->getMessage(), ['reservation_id' => $id]);
+            \SenXify\Payments\Fulfillment\PaymentPolicy::log('RESERVATION_DEFER_FAILED', $e->getMessage(), ['reservation_id' => $id]);
         }
     }
 
@@ -127,14 +127,14 @@ final class ReservationExecution
         $status = $permanent ? 'failed' : (string) ($extra['status'] ?? 'retry');
         $fields = array_merge([
             'last_error' => $reason,
-            'next_attempt_at' => $permanent ? null : $now + (int) ($extra['delay'] ?? \Faoxima\Services\Renewal\ReservationOrders::reservationBackoff($attempts)),
+            'next_attempt_at' => $permanent ? null : $now + (int) ($extra['delay'] ?? \SenXify\Services\Renewal\ReservationOrders::reservationBackoff($attempts)),
         ], array_intersect_key($extra, array_flip(['before_state', 'target_state', 'stage'])));
         self::reservationTransition($runtimePdo, (int) $row['id'], $token, $status, $fields);
         if ($permanent && ($extra['status'] ?? '') === 'reconciling') {
-            \Faoxima\Payments\Fulfillment\Settlement::alertAdmin('reservation:' . (int) $row['id'],
+            \SenXify\Payments\Fulfillment\Settlement::alertAdmin('reservation:' . (int) $row['id'],
                 'نتیجه تمدید رزروشده نامشخص است و نیاز به بررسی دستی دارد.', ['username' => (string) $row['username']]);
         }
-        \Faoxima\Services\Renewal\RenewalLog::rx_renewal_log('reservation_' . ($permanent ? 'failed' : 'retry'), $reason, [
+        \SenXify\Services\Renewal\RenewalLog::rx_renewal_log('reservation_' . ($permanent ? 'failed' : 'retry'), $reason, [
             'panel_name' => (string) $row['name_panel'],
             'username' => (string) $row['username'],
             'invoice_id' => (string) ($row['id_invoice'] ?? ''),
@@ -142,7 +142,7 @@ final class ReservationExecution
             'policy' => (string) ($row['policy'] ?? ''),
             'volume_gb' => $row['new_limit_gb'] ?? null,
             'days' => $row['time_day'] ?? null,
-            'before' => \Faoxima\Payments\Fulfillment\Claims::decode($row['before_state'] ?? null),
+            'before' => \SenXify\Payments\Fulfillment\Claims::decode($row['before_state'] ?? null),
             'ref' => 'reservation:' . (int) $row['id'],
             'operation_id' => $token,
             'mutation' => ($extra['status'] ?? '') === 'reconciling' ? 'uncertain' : 'not_determined',
@@ -158,32 +158,32 @@ final class ReservationExecution
         if (!in_array($from, ['pending', 'retry', 'reconciling'], true)) {
             return ['outcome' => 'skipped', 'reason' => 'not_due_state_' . $from, 'row' => $row];
         }
-        $panel = \Faoxima\Core\Database\Db::runtimeReady() ? \Faoxima\Core\Database\Db::select('marzban_panel', '*', 'name_panel', (string) $row['name_panel'], 'select') : null;
+        $panel = \SenXify\Core\Database\Db::runtimeReady() ? \SenXify\Core\Database\Db::select('marzban_panel', '*', 'name_panel', (string) $row['name_panel'], 'select') : null;
         if (!is_array($panel)) {
-            $panel = \Faoxima\Core\Database\Db::select('marzban_panel', '*', 'code_panel', (string) $row['code_panel'], 'select');
+            $panel = \SenXify\Core\Database\Db::select('marzban_panel', '*', 'code_panel', (string) $row['code_panel'], 'select');
         }
         $panelType = is_array($panel) ? (string) ($panel['type'] ?? '') : '';
         if ($from === 'pending' && is_array($panel)) {
-            $snapshot = \Faoxima\Services\Fulfillment\ProviderState::panelSnapshot($managePanel, (string) $panel['name_panel'], (string) $row['username'], $panelType);
+            $snapshot = \SenXify\Services\Fulfillment\ProviderState::panelSnapshot($managePanel, (string) $panel['name_panel'], (string) $row['username'], $panelType);
             if (empty($snapshot['ok'])) {
                 self::reservationDefer($runtimePdo, $id, $from, $now + 300, 'panel_read_failed: ' . (string) ($snapshot['error'] ?? ''));
                 return ['outcome' => 'waiting', 'reason' => 'panel_read_failed', 'row' => $row];
             }
-            if (!empty($snapshot['exists']) && !\Faoxima\Services\Renewal\ReservationCriteria::reservationTriggered($row, $snapshot, $now)) {
+            if (!empty($snapshot['exists']) && !\SenXify\Services\Renewal\ReservationCriteria::reservationTriggered($row, $snapshot, $now)) {
                 self::reservationDefer($runtimePdo, $id, $from, $now + 240);
                 return ['outcome' => 'waiting', 'reason' => 'not_triggered', 'row' => $row];
             }
         }
-        $token = \Faoxima\Payments\Fulfillment\Claims::newToken();
+        $token = \SenXify\Payments\Fulfillment\Claims::newToken();
         if (!self::reservationClaim($runtimePdo, $id, $from, $token, $now)) {
             return ['outcome' => 'skipped', 'reason' => 'claim_lost', 'row' => $row];
         }
         $row['processing_token'] = $token;
         $serviceKey = (string) ($row['service_key'] ?? '');
         if ($serviceKey === '') {
-            $serviceKey = \Faoxima\Services\Renewal\ReservationStore::serviceKey($row['id_invoice'] ?? '', $row['code_panel'] ?? '', $row['username'] ?? '');
+            $serviceKey = \SenXify\Services\Renewal\ReservationStore::serviceKey($row['id_invoice'] ?? '', $row['code_panel'] ?? '', $row['username'] ?? '');
         }
-        $rxReservationLock = \Faoxima\Services\Renewal\ReservationStore::lockAcquireResult($runtimePdo, $serviceKey, $token);
+        $rxReservationLock = \SenXify\Services\Renewal\ReservationStore::lockAcquireResult($runtimePdo, $serviceKey, $token);
         if (empty($rxReservationLock['ok'])) {
             $rxReservationLockReason = !empty($rxReservationLock['contended']) ? 'service_busy' : 'lock_unavailable';
             self::reservationTransition($runtimePdo, $id, $token, $from, ['next_attempt_at' => $now + 60, 'last_error' => $rxReservationLockReason]);
@@ -192,10 +192,10 @@ final class ReservationExecution
         try {
             return self::reservationExecute($runtimePdo, $managePanel, $row, $panel, $from, $token, $serviceKey, $now);
         } catch (Throwable $e) {
-            \Faoxima\Payments\Fulfillment\PaymentPolicy::log('RESERVATION_EXCEPTION', $e->getMessage(), ['reservation_id' => $id, 'file' => $e->getFile(), 'line' => $e->getLine()]);
+            \SenXify\Payments\Fulfillment\PaymentPolicy::log('RESERVATION_EXCEPTION', $e->getMessage(), ['reservation_id' => $id, 'file' => $e->getFile(), 'line' => $e->getLine()]);
             return self::reservationFail($runtimePdo, $row, $token, 'exception: ' . $e->getMessage(), false, $now, ['status' => 'reconciling']);
         } finally {
-            \Faoxima\Services\Renewal\ReservationStore::lockRelease($runtimePdo, $serviceKey, $token);
+            \SenXify\Services\Renewal\ReservationStore::lockRelease($runtimePdo, $serviceKey, $token);
         }
     }
 
@@ -228,7 +228,7 @@ final class ReservationExecution
             ]);
             return ['outcome' => 'applied', 'reason' => 'ok', 'row' => $row, 'before' => $res['rx_renewal']['before'] ?? null, 'after' => $after];
         }
-        if (\Faoxima\Services\Renewal\ProviderRenewal::renewalIsPending($res)) {
+        if (\SenXify\Services\Renewal\ProviderRenewal::renewalIsPending($res)) {
             return self::reservationFail($runtimePdo, $row, $token, 'result_unverified: ' . (string) ($res['msg'] ?? ''), false, $now, ['status' => 'reconciling']);
         }
         $code = is_array($res) ? (string) ($res['code'] ?? '') : '';
@@ -250,42 +250,42 @@ final class ReservationExecution
         }
         $panelType = (string) ($panel['type'] ?? '');
         $username = (string) $row['username'];
-        $fulfillment = \Faoxima\Payments\Fulfillment\Claims::decode($row['fulfillment'] ?? null) ?? [];
+        $fulfillment = \SenXify\Payments\Fulfillment\Claims::decode($row['fulfillment'] ?? null) ?? [];
         if ($panelType === 'Manualsale') {
             return self::reservationExecuteManual($runtimePdo, $managePanel, $row, $panel, $username, $from, $token, $serviceKey, $now);
         }
-        $snapshot = \Faoxima\Services\Fulfillment\ProviderState::panelSnapshot($managePanel, (string) $panel['name_panel'], $username, $panelType);
+        $snapshot = \SenXify\Services\Fulfillment\ProviderState::panelSnapshot($managePanel, (string) $panel['name_panel'], $username, $panelType);
         if (empty($snapshot['ok'])) {
             return self::reservationFail($runtimePdo, $row, $token, 'panel_read_failed: ' . (string) ($snapshot['error'] ?? ''), false, $now, ['status' => $from === 'reconciling' ? 'reconciling' : 'retry']);
         }
         if (empty($snapshot['exists'])) {
             return self::reservationFail($runtimePdo, $row, $token, 'service_missing_on_panel', true, $now);
         }
-        $storedTarget = \Faoxima\Payments\Fulfillment\Claims::decode($row['target_state'] ?? null);
+        $storedTarget = \SenXify\Payments\Fulfillment\Claims::decode($row['target_state'] ?? null);
         $plan = null;
-        $operation = \Faoxima\Services\Renewal\ReservationStore::opFindByRef($runtimePdo, 'reservation', 'reservation:' . $id, $serviceKey);
+        $operation = \SenXify\Services\Renewal\ReservationStore::opFindByRef($runtimePdo, 'reservation', 'reservation:' . $id, $serviceKey);
         if ($operation !== null) {
-            $storedTarget = \Faoxima\Payments\Fulfillment\Claims::decode($operation['target_state'] ?? null);
+            $storedTarget = \SenXify\Payments\Fulfillment\Claims::decode($operation['target_state'] ?? null);
             if (!is_array($storedTarget) || empty($storedTarget['rx_renewal_plan'])) {
                 return self::reservationFail($runtimePdo, $row, $token, 'renewal_operation_target_missing', true, $now);
             }
         }
         if (($from === 'reconciling' || $operation !== null) && is_array($storedTarget) && !empty($storedTarget['rx_renewal_plan'])) {
-            $class = \Faoxima\Services\Renewal\Plans::renewalClassify($snapshot, $storedTarget);
-            if (\Faoxima\Services\Renewal\ReservationStore::resetStillPending($operation, $snapshot)) {
+            $class = \SenXify\Services\Renewal\Plans::renewalClassify($snapshot, $storedTarget);
+            if (\SenXify\Services\Renewal\ReservationStore::resetStillPending($operation, $snapshot)) {
                 return self::reservationFail($runtimePdo, $row, $token, 'reset_confirmation_pending', false, $now, ['status' => 'reconciling']);
             }
             if ($class === 'target') {
-                $after = \Faoxima\Services\Fulfillment\ProviderState::limits($snapshot);
+                $after = \SenXify\Services\Fulfillment\ProviderState::limits($snapshot);
                 self::reservationTransition($runtimePdo, $id, $token, 'applied', ['stage' => 'done', 'applied_at' => date('Y/m/d H:i:s', $now), 'result_state' => $after, 'output' => 'reconciled', 'active_key_clear' => true]);
                 if ($operation !== null) {
-                    \Faoxima\Services\Renewal\ReservationStore::opUpdate($runtimePdo, (string) $operation['op_id'],
+                    \SenXify\Services\Renewal\ReservationStore::opUpdate($runtimePdo, (string) $operation['op_id'],
                         ['state' => 'verified', 'stage' => 'reconciled', 'result_state' => $after, 'last_error' => null]);
                 }
                 if (method_exists($managePanel, 'rxRenewalLocalSuccess')) {
                     $managePanel->rxRenewalLocalSuccess($panel, $username, (string) ($row['id_invoice'] ?? ''));
                 }
-                return ['outcome' => 'applied', 'reason' => 'reconciled', 'row' => $row, 'before' => \Faoxima\Payments\Fulfillment\Claims::decode($row['before_state'] ?? null), 'after' => $after];
+                return ['outcome' => 'applied', 'reason' => 'reconciled', 'row' => $row, 'before' => \SenXify\Payments\Fulfillment\Claims::decode($row['before_state'] ?? null), 'after' => $after];
             }
             if ($class === 'ambiguous') {
                 return self::reservationFail($runtimePdo, $row, $token, 'panel_state_ambiguous_after_interrupted_activation', true, $now);
@@ -293,12 +293,12 @@ final class ReservationExecution
             $plan = $storedTarget;
         }
         if ($plan === null) {
-            if (!\Faoxima\Services\Renewal\ReservationCriteria::reservationTriggered($row, $snapshot, $now)) {
+            if (!\SenXify\Services\Renewal\ReservationCriteria::reservationTriggered($row, $snapshot, $now)) {
                 self::reservationTransition($runtimePdo, $id, $token, 'pending', ['next_attempt_at' => $now + 240, 'stage' => null, 'attempt_reset' => true]);
                 return ['outcome' => 'waiting', 'reason' => 'not_triggered', 'row' => $row];
             }
             $policy = (string) ($row['policy'] ?? 'reset_all');
-            $plan = \Faoxima\Services\Renewal\ProviderRenewal::renewalPlanForSnapshot($runtimePdo, $snapshot, $panel, $username, $policy, !empty($row['reset_usage']), $row['new_limit_gb'], $row['time_day'], 'reservation', $now);
+            $plan = \SenXify\Services\Renewal\ProviderRenewal::renewalPlanForSnapshot($runtimePdo, $snapshot, $panel, $username, $policy, !empty($row['reset_usage']), $row['new_limit_gb'], $row['time_day'], 'reservation', $now);
             if (empty($plan['ok'])) {
                 $reason = (string) ($plan['reason'] ?? 'plan_refused');
                 if ($reason === 'admin_blocked') {
@@ -309,7 +309,7 @@ final class ReservationExecution
                 }
                 return self::reservationFail($runtimePdo, $row, $token, 'plan_refused: ' . $reason, true, $now);
             }
-            if (!self::reservationTransition($runtimePdo, $id, $token, 'processing', ['stage' => 'applying', 'before_state' => \Faoxima\Services\Fulfillment\ProviderState::limits($snapshot), 'target_state' => $plan, 'lease' => $now + RX_RN_LOCK_SECONDS])) {
+            if (!self::reservationTransition($runtimePdo, $id, $token, 'processing', ['stage' => 'applying', 'before_state' => \SenXify\Services\Fulfillment\ProviderState::limits($snapshot), 'target_state' => $plan, 'lease' => $now + RX_RN_LOCK_SECONDS])) {
                 return ['outcome' => 'skipped', 'reason' => 'ownership_lost', 'row' => $row];
             }
         }
@@ -335,7 +335,7 @@ final class ReservationExecution
             $stmt = $pdo->prepare("UPDATE queued_renewal SET notified_state = ? WHERE id = ?");
             $stmt->execute([substr($notifiedState, 0, 80), $id]);
         } catch (Throwable $e) {
-            \Faoxima\Payments\Fulfillment\PaymentPolicy::log('RESERVATION_NOTIFY_MARK_FAILED', $e->getMessage(), ['reservation_id' => $id]);
+            \SenXify\Payments\Fulfillment\PaymentPolicy::log('RESERVATION_NOTIFY_MARK_FAILED', $e->getMessage(), ['reservation_id' => $id]);
         }
     }
 }

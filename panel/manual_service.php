@@ -4,8 +4,8 @@ require_once __DIR__ . '/../src/bootstrap.php';
 $adminWebPage = 'manual_service.php';
 
 // legacy runtime bootstrap (global scope): session settings, config.php, ad_boot.php and library loads
-if (!defined('FAOXIMA_SKIP_BOTAPI_ROUTER')) {
-    define('FAOXIMA_SKIP_BOTAPI_ROUTER', true);
+if (!defined('SENXIFY_SKIP_BOTAPI_ROUTER')) {
+    define('SENXIFY_SKIP_BOTAPI_ROUTER', true);
 }
 if (session_status() === PHP_SESSION_NONE) {
     ini_set('session.cookie_samesite', 'Lax');
@@ -18,7 +18,7 @@ if (!@include_once __DIR__ . '/lib/ad_boot.php') { http_response_code(503); head
 require_once __DIR__ . '/lib/remaining.php';
 require_once __DIR__ . '/lib/bulk_delete.php';
 
-if (\Faoxima\Admin\Web\Pages\ManualServiceRequest::handle(
+if (\SenXify\Admin\Web\Pages\ManualServiceRequest::handle(
         flash: $flash,
         invoiceTableMissing: $invoiceTableMissing,
         maxStorageBytes: $maxStorageBytes,
@@ -38,13 +38,13 @@ if (\Faoxima\Admin\Web\Pages\ManualServiceRequest::handle(
     unset($adminWebPage);
     return;
 }
-if (\Faoxima\Admin\Web\Pages\ManualInventoryConfigurationStore::handle(
+if (\SenXify\Admin\Web\Pages\ManualInventoryConfigurationStore::handle(
         adminWebPage: $adminWebPage ?? null
     ) !== true) {
     unset($adminWebPage);
     return;
 }
-if (\Faoxima\Admin\Web\Pages\ManualInventoryActions::handle(
+if (\SenXify\Admin\Web\Pages\ManualInventoryActions::handle(
         action: $action,
         adminWebPage: $adminWebPage ?? null,
         allowedStatuses: $allowedStatuses,
@@ -66,7 +66,7 @@ if (\Faoxima\Admin\Web\Pages\ManualInventoryActions::handle(
     unset($adminWebPage);
     return;
 }
-if (\Faoxima\Admin\Web\Pages\ManualInventoryResults::handle(
+if (\SenXify\Admin\Web\Pages\ManualInventoryResults::handle(
         adminWebPage: $adminWebPage ?? null,
         allowedStatuses: $allowedStatuses ?? null,
         c: $c,
@@ -305,7 +305,7 @@ unset($adminWebPage);
                 <div class="page-head">
                     <div>
                         <div class="page-head__title">
-                            <?php echo \Faoxima\Admin\Web\Support\Icons::icon('cart-check', 'svg-icon svg-lg'); ?>
+                            <?php echo \SenXify\Admin\Web\Support\Icons::icon('cart-check', 'svg-icon svg-lg'); ?>
                             فروش دستی
                         </div>
                         <div class="page-head__sub">مدیریت کانفیگ‌های فروش دستی — هر رکورد یک پنل و محصول دارد</div>
@@ -313,12 +313,12 @@ unset($adminWebPage);
                     <?php if (!$tableMissing): ?>
                         <div class="ms-head-actions">
                             <button type="button" class="btn btn-outline" onclick="openModal('modal-ms-storage-settings')">
-                                <?php echo \Faoxima\Admin\Web\Support\Icons::icon('gear', 'svg-icon svg-sm'); ?>
+                                <?php echo \SenXify\Admin\Web\Support\Icons::icon('gear', 'svg-icon svg-sm'); ?>
                                 <span>سقف ذخیره‌سازی: <?php echo $maxStorageGb; ?> GB</span>
                             </button>
                             <?php if (!empty($panels)): ?>
                                 <button type="button" class="btn btn-primary" onclick="openModal('modal-ms-add')">
-                                    <?php echo \Faoxima\Admin\Web\Support\Icons::icon('plus', 'svg-icon svg-sm'); ?>
+                                    <?php echo \SenXify\Admin\Web\Support\Icons::icon('plus', 'svg-icon svg-sm'); ?>
                                     <span>افزودن کانفیگ</span>
                                 </button>
                             <?php endif; ?>
@@ -328,18 +328,18 @@ unset($adminWebPage);
 
                 <?php if ($tableMissing): ?>
                     <div class="alert alert-warning">
-                        <?php echo \Faoxima\Admin\Web\Support\Icons::icon('circle-exclamation', 'svg-icon'); ?>
+                        <?php echo \SenXify\Admin\Web\Support\Icons::icon('circle-exclamation', 'svg-icon'); ?>
                         <span>جدول <code>manualsell</code> هنوز ساخته نشده است. یکبار <code>table.php</code> را در مرورگر باز کنید تا جدول‌ها ساخته شوند.</span>
                     </div>
                 <?php endif; ?>
 
-                <?php if ($flash['ok']): ?><div class="alert alert-success"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('circle-check', 'svg-icon'); ?><span><?php echo htmlspecialchars($flash['ok'], ENT_QUOTES); ?></span></div><?php endif; ?>
-                <?php if ($flash['err']): ?><div class="alert alert-danger"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('circle-exclamation', 'svg-icon'); ?><span><?php echo htmlspecialchars($flash['err'], ENT_QUOTES); ?></span></div><?php endif; ?>
+                <?php if ($flash['ok']): ?><div class="alert alert-success"><?php echo \SenXify\Admin\Web\Support\Icons::icon('circle-check', 'svg-icon'); ?><span><?php echo htmlspecialchars($flash['ok'], ENT_QUOTES); ?></span></div><?php endif; ?>
+                <?php if ($flash['err']): ?><div class="alert alert-danger"><?php echo \SenXify\Admin\Web\Support\Icons::icon('circle-exclamation', 'svg-icon'); ?><span><?php echo htmlspecialchars($flash['err'], ENT_QUOTES); ?></span></div><?php endif; ?>
                 <?php if (!empty($msBulkClear)): ?><script>try { sessionStorage.removeItem('fx_bulk_sel:' + location.pathname + ':default'); } catch (e) {}</script><?php endif; ?>
 
                 <?php if (!$tableMissing && empty($panels)): ?>
                     <div class="alert alert-warning">
-                        <?php echo \Faoxima\Admin\Web\Support\Icons::icon('circle-exclamation', 'svg-icon'); ?>
+                        <?php echo \SenXify\Admin\Web\Support\Icons::icon('circle-exclamation', 'svg-icon'); ?>
                         <span>هیچ پنل «فروش دستی» ثبت نشده است. ابتدا از ربات مدیریت یک پنل از نوع فروش دستی بسازید.</span>
                     </div>
                 <?php endif; ?>
@@ -351,10 +351,10 @@ unset($adminWebPage);
                     ?>
                     <div class="stat-row">
                         <div class="stat-chip">کل: <strong><?php echo $counts['total']; ?></strong></div>
-                        <div class="stat-chip stat-chip--success"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('circle-check', 'svg-icon svg-sm'); ?> موجود: <strong><?php echo $counts['active']; ?></strong></div>
-                        <div class="stat-chip stat-chip--accent"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('cart-check', 'svg-icon svg-sm'); ?> فروخته شده: <strong><?php echo $counts['selled']; ?></strong></div>
+                        <div class="stat-chip stat-chip--success"><?php echo \SenXify\Admin\Web\Support\Icons::icon('circle-check', 'svg-icon svg-sm'); ?> موجود: <strong><?php echo $counts['active']; ?></strong></div>
+                        <div class="stat-chip stat-chip--accent"><?php echo \SenXify\Admin\Web\Support\Icons::icon('cart-check', 'svg-icon svg-sm'); ?> فروخته شده: <strong><?php echo $counts['selled']; ?></strong></div>
                         <div class="stat-chip stat-chip--storage" style="cursor: pointer;" onclick="openModal('modal-ms-storage-settings')" title="تنظیم سقف ذخیره‌سازی فایل‌ها">
-                            <?php echo \Faoxima\Admin\Web\Support\Icons::icon('hard-drive', 'svg-icon svg-sm'); ?> ذخیره‌سازی: <strong><?php echo $usedGbVal; ?> / <?php echo $maxStorageGb; ?> GB (<?php echo $percentUsedVal; ?>%)</strong>
+                            <?php echo \SenXify\Admin\Web\Support\Icons::icon('hard-drive', 'svg-icon svg-sm'); ?> ذخیره‌سازی: <strong><?php echo $usedGbVal; ?> / <?php echo $maxStorageGb; ?> GB (<?php echo $percentUsedVal; ?>%)</strong>
                         </div>
                     </div>
 
@@ -367,21 +367,21 @@ unset($adminWebPage);
                                 <input type="hidden" name="dmode" value="<?php echo htmlspecialchars($daysMode, ENT_QUOTES); ?>">
                             <?php endif; ?>
                             <input type="search" name="q" class="form-control" style="flex:1 1 240px; min-width:0;" placeholder="جستجو در نام کانفیگ، محصول یا کاربر…" value="<?php echo htmlspecialchars($msQ, ENT_QUOTES); ?>">
-                            <button type="submit" class="btn btn-sm btn-primary"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('search', 'svg-icon svg-sm'); ?> جستجو</button>
-                            <?php if ($msQ !== ''): ?><a href="manual_service.php?<?php echo htmlspecialchars(\Faoxima\Admin\Web\Pages\ManualServiceRequestHelpers::faoxima_ms_qs(['q' => null, 'p' => null]), ENT_QUOTES); ?>" class="btn btn-sm btn-outline">حذف فیلتر</a><?php endif; ?>
+                            <button type="submit" class="btn btn-sm btn-primary"><?php echo \SenXify\Admin\Web\Support\Icons::icon('search', 'svg-icon svg-sm'); ?> جستجو</button>
+                            <?php if ($msQ !== ''): ?><a href="manual_service.php?<?php echo htmlspecialchars(\SenXify\Admin\Web\Pages\ManualServiceRequestHelpers::senxify_ms_qs(['q' => null, 'p' => null]), ENT_QUOTES); ?>" class="btn btn-sm btn-outline">حذف فیلتر</a><?php endif; ?>
                         </form>
                         <div class="cfg-filterbar__row">
-                            <span class="cfg-filterbar__label"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('filter', 'svg-icon svg-sm'); ?> وضعیت:</span>
+                            <span class="cfg-filterbar__label"><?php echo \SenXify\Admin\Web\Support\Icons::icon('filter', 'svg-icon svg-sm'); ?> وضعیت:</span>
                             <div class="cfg-seg" role="group" aria-label="فیلتر وضعیت">
                                 <?php
                                 $statusFilters = [
                                     'all'      => 'همه',
-                                    'active'   => \Faoxima\Admin\Web\Support\Icons::icon('circle-check', 'svg-icon svg-sm') . ' موجود',
-                                    'selled'   => \Faoxima\Admin\Web\Support\Icons::icon('cart-check', 'svg-icon svg-sm') . ' فروخته شده',
+                                    'active'   => \SenXify\Admin\Web\Support\Icons::icon('circle-check', 'svg-icon svg-sm') . ' موجود',
+                                    'selled'   => \SenXify\Admin\Web\Support\Icons::icon('cart-check', 'svg-icon svg-sm') . ' فروخته شده',
                                 ];
                                 foreach ($statusFilters as $fk => $fl):
                                     $isActive = ($statusFilter === $fk);
-                                    $qp = \Faoxima\Admin\Web\Pages\ManualServiceRequestHelpers::faoxima_ms_qs(['cstatus' => $fk, 'p' => null]);
+                                    $qp = \SenXify\Admin\Web\Pages\ManualServiceRequestHelpers::senxify_ms_qs(['cstatus' => $fk, 'p' => null]);
                                 ?>
                                     <a href="manual_service.php?<?php echo htmlspecialchars($qp, ENT_QUOTES); ?>"
                                         class="btn btn-sm <?php echo $isActive ? 'btn-primary' : 'btn-outline'; ?>"
@@ -390,8 +390,8 @@ unset($adminWebPage);
                             </div>
                             <?php if (!empty($panels)): ?>
                                 <div class="cfg-actions">
-                                    <span class="cfg-filterbar__label"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('server', 'svg-icon svg-sm'); ?> پنل:</span>
-                                    <select class="form-control" style="min-width:190px;" aria-label="فیلتر بر اساس پنل" onchange="location.href='manual_service.php?<?php echo htmlspecialchars(\Faoxima\Admin\Web\Pages\ManualServiceRequestHelpers::faoxima_ms_qs(['panel' => null, 'p' => null]), ENT_QUOTES); ?>&panel='+encodeURIComponent(this.value);">
+                                    <span class="cfg-filterbar__label"><?php echo \SenXify\Admin\Web\Support\Icons::icon('server', 'svg-icon svg-sm'); ?> پنل:</span>
+                                    <select class="form-control" style="min-width:190px;" aria-label="فیلتر بر اساس پنل" onchange="location.href='manual_service.php?<?php echo htmlspecialchars(\SenXify\Admin\Web\Pages\ManualServiceRequestHelpers::senxify_ms_qs(['panel' => null, 'p' => null]), ENT_QUOTES); ?>&panel='+encodeURIComponent(this.value);">
                                         <option value="">همه پنل‌ها</option>
                                         <?php foreach ($panels as $p): ?>
                                             <option value="<?php echo htmlspecialchars($p['code_panel'], ENT_QUOTES); ?>" <?php echo $panelFilter === (string)$p['code_panel'] ? 'selected' : ''; ?>>
@@ -409,7 +409,7 @@ unset($adminWebPage);
                             <form method="GET" action="manual_service.php" class="cfg-daysfilter">
                                 <input type="hidden" name="cstatus" value="<?php echo htmlspecialchars($statusFilter, ENT_QUOTES); ?>">
                                 <?php if ($panelFilter !== ''): ?><input type="hidden" name="panel" value="<?php echo htmlspecialchars($panelFilter, ENT_QUOTES); ?>"><?php endif; ?>
-                                <span class="cfg-filterbar__label"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('hourglass', 'svg-icon svg-sm'); ?> روز مانده:</span>
+                                <span class="cfg-filterbar__label"><?php echo \SenXify\Admin\Web\Support\Icons::icon('hourglass', 'svg-icon svg-sm'); ?> روز مانده:</span>
                                 <select name="dmode" class="form-control" aria-label="نوع مقایسه روز مانده">
                                     <option value="lte" <?php echo $daysMode === 'lte' ? 'selected' : ''; ?>>کمتر از</option>
                                     <option value="eq" <?php echo $daysMode === 'eq'  ? 'selected' : ''; ?>>برابر</option>
@@ -418,11 +418,11 @@ unset($adminWebPage);
                                 <input type="number" name="days" min="0" step="1" class="form-control" placeholder="روز"
                                     value="<?php echo $daysFilter !== null ? (int)$daysFilter : ''; ?>" aria-label="تعداد روز مانده">
                                 <button type="submit" class="btn btn-sm <?php echo $daysFilter !== null ? 'btn-primary' : 'btn-outline'; ?>">
-                                    <?php echo \Faoxima\Admin\Web\Support\Icons::icon('filter', 'svg-icon svg-sm'); ?> اعمال
+                                    <?php echo \SenXify\Admin\Web\Support\Icons::icon('filter', 'svg-icon svg-sm'); ?> اعمال
                                 </button>
                                 <?php if ($daysFilter !== null): ?>
-                                    <a class="btn btn-sm btn-outline" href="manual_service.php?<?php echo htmlspecialchars(\Faoxima\Admin\Web\Pages\ManualServiceRequestHelpers::faoxima_ms_qs(['days' => null, 'dmode' => null, 'p' => null]), ENT_QUOTES); ?>" title="حذف فیلتر روز">
-                                        <?php echo \Faoxima\Admin\Web\Support\Icons::icon('xmark', 'svg-icon svg-sm'); ?> پاک کردن
+                                    <a class="btn btn-sm btn-outline" href="manual_service.php?<?php echo htmlspecialchars(\SenXify\Admin\Web\Pages\ManualServiceRequestHelpers::senxify_ms_qs(['days' => null, 'dmode' => null, 'p' => null]), ENT_QUOTES); ?>" title="حذف فیلتر روز">
+                                        <?php echo \SenXify\Admin\Web\Support\Icons::icon('xmark', 'svg-icon svg-sm'); ?> پاک کردن
                                     </a>
                                 <?php endif; ?>
                             </form>
@@ -431,28 +431,28 @@ unset($adminWebPage);
 
                     <?php if ($daysFilter !== null && $invoiceTableMissing): ?>
                         <div class="alert alert-warning">
-                            <?php echo \Faoxima\Admin\Web\Support\Icons::icon('circle-exclamation', 'svg-icon'); ?>
+                            <?php echo \SenXify\Admin\Web\Support\Icons::icon('circle-exclamation', 'svg-icon'); ?>
                             <span>جدول <code>invoice</code> در دسترس نیست، بنابراین فیلتر «روز مانده» اعمال نشد و همه‌ی موارد نمایش داده می‌شوند.</span>
                         </div>
                     <?php endif; ?>
                     <?php if ($scanTruncated): ?>
                         <div class="alert alert-warning">
-                            <?php echo \Faoxima\Admin\Web\Support\Icons::icon('circle-exclamation', 'svg-icon'); ?>
-                            <span>برای فیلتر «روز مانده» فقط <?php echo (int)FAOXIMA_REMAINING_SCAN_CAP; ?> مورد آخر بررسی شد. موارد قدیمی‌تر در این نتیجه نیستند — برای بررسی کامل ابتدا با فیلتر وضعیت یا پنل محدوده را کوچک‌تر کنید.</span>
+                            <?php echo \SenXify\Admin\Web\Support\Icons::icon('circle-exclamation', 'svg-icon'); ?>
+                            <span>برای فیلتر «روز مانده» فقط <?php echo (int)SENXIFY_REMAINING_SCAN_CAP; ?> مورد آخر بررسی شد. موارد قدیمی‌تر در این نتیجه نیستند — برای بررسی کامل ابتدا با فیلتر وضعیت یا پنل محدوده را کوچک‌تر کنید.</span>
                         </div>
                     <?php endif; ?>
 
                     <?php if (empty($configs)): ?>
                         <div class="card empty-state">
-                            <?php echo \Faoxima\Admin\Web\Support\Icons::icon('cart-check', 'svg-icon svg-2xl'); ?>
+                            <?php echo \SenXify\Admin\Web\Support\Icons::icon('cart-check', 'svg-icon svg-2xl'); ?>
                             <div class="empty-state__text">کانفیگی برای نمایش وجود ندارد.</div>
                         </div>
                     <?php else: ?>
                         <?php
                         ?>
                         <form method="POST" action="manual_service.php" id="ms-bulk-form" style="display:none;"
-                            onsubmit="return faoximaMsBulkConfirm();">
-                            <?php echo \Faoxima\Admin\Web\Support\Csrf::fx_csrf_field(); ?>
+                            onsubmit="return senxifyMsBulkConfirm();">
+                            <?php echo \SenXify\Admin\Web\Support\Csrf::fx_csrf_field(); ?>
                             <input type="hidden" name="_action" value="ms_bulk_delete">
                         </form>
 
@@ -464,7 +464,7 @@ unset($adminWebPage);
                             <span class="bulk-bar__count" id="ms-bulk-count">موردی انتخاب نشده</span>
                             <div class="bulk-bar__actions">
                                 <button type="submit" form="ms-bulk-form" class="btn btn-sm btn-outline btn-outline-danger bulk-bar__btn js-bulk-delete-btn" id="ms-bulk-btn" style="display:none;">
-                                    <?php echo \Faoxima\Admin\Web\Support\Icons::icon('trash', 'svg-icon svg-sm'); ?> حذف انتخاب‌شده‌ها
+                                    <?php echo \SenXify\Admin\Web\Support\Icons::icon('trash', 'svg-icon svg-sm'); ?> حذف انتخاب‌شده‌ها
                                 </button>
                             </div>
                         </div>
@@ -490,7 +490,7 @@ unset($adminWebPage);
                                 $isGroup = ($grp['type'] === 'group' && count($rows) > 1);
                                 $head = $rows[0];
                                 $st  = (string)$head['status'];
-                                [$stLabel, $stClass] = \Faoxima\Admin\Web\Pages\ManualServiceRequestHelpers::faoxima_ms_status_label($st);
+                                [$stLabel, $stClass] = \SenXify\Admin\Web\Pages\ManualServiceRequestHelpers::senxify_ms_status_label($st);
                                 $pName = $panelNameOf[(string)$head['codepanel']] ?? (string)$head['codepanel'];
                                 $prName = $productNameOf[(string)$head['codeproduct']] ?? (string)$head['codeproduct'];
                                 $rem = $remainingOf[(int)$head['id']] ?? null;
@@ -512,27 +512,27 @@ unset($adminWebPage);
                                             <?php echo htmlspecialchars((string)$cfg['namerecord'], ENT_QUOTES); ?>
                                             <span class="badge <?php echo $stClass; ?>"><?php echo $stLabel; ?></span>
                                             <?php if ($st === 'selled'): ?>
-                                                <?php echo \Faoxima\Admin\Web\Support\Remaining::faoxima_remaining_badge($rem); ?>
+                                                <?php echo \SenXify\Admin\Web\Support\Remaining::senxify_remaining_badge($rem); ?>
                                             <?php endif; ?>
                                             <?php if ($fext !== ''): ?><span class="ms-ext">.<?php echo htmlspecialchars($fext, ENT_QUOTES); ?></span><?php endif; ?>
                                         </div>
                                         <div class="ms-row__actions">
                                             <form method="POST" action="manual_service.php" onsubmit="return confirm('این کانفیگ برای همیشه از دیتابیس حذف شود؟ این عمل بازگشت‌پذیر نیست.');">
-                                                <?php echo \Faoxima\Admin\Web\Support\Csrf::fx_csrf_field(); ?>
+                                                <?php echo \SenXify\Admin\Web\Support\Csrf::fx_csrf_field(); ?>
                                                 <input type="hidden" name="_action" value="ms_delete_config_hard">
                                                 <input type="hidden" name="config_id" value="<?php echo $cid; ?>">
                                                 <input type="hidden" name="allow_selled" value="1">
-                                                <button type="submit" class="btn btn-sm btn-outline btn-outline-danger"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('trash', 'svg-icon svg-sm'); ?> حذف</button>
+                                                <button type="submit" class="btn btn-sm btn-outline btn-outline-danger"><?php echo \SenXify\Admin\Web\Support\Icons::icon('trash', 'svg-icon svg-sm'); ?> حذف</button>
                                             </form>
                                         </div>
                                     </div>
                                     <div class="ms-row__meta">
-                                        <span><?php echo \Faoxima\Admin\Web\Support\Icons::icon('server', 'svg-icon svg-sm'); ?> پنل: <b><?php echo htmlspecialchars($pName, ENT_QUOTES); ?></b></span>
-                                        <span><?php echo \Faoxima\Admin\Web\Support\Icons::icon('package', 'svg-icon svg-sm'); ?> محصول: <b><?php echo htmlspecialchars($prName, ENT_QUOTES); ?></b></span>
+                                        <span><?php echo \SenXify\Admin\Web\Support\Icons::icon('server', 'svg-icon svg-sm'); ?> پنل: <b><?php echo htmlspecialchars($pName, ENT_QUOTES); ?></b></span>
+                                        <span><?php echo \SenXify\Admin\Web\Support\Icons::icon('package', 'svg-icon svg-sm'); ?> محصول: <b><?php echo htmlspecialchars($prName, ENT_QUOTES); ?></b></span>
                                         <?php if ($prodDays > 0 && ($st !== 'selled' || $rem === null)): ?>
-                                            <span><?php echo \Faoxima\Admin\Web\Support\Icons::icon('hourglass', 'svg-icon svg-sm'); ?> مدت محصول: <b><?php echo $prodDays; ?> روز</b></span>
+                                            <span><?php echo \SenXify\Admin\Web\Support\Icons::icon('hourglass', 'svg-icon svg-sm'); ?> مدت محصول: <b><?php echo $prodDays; ?> روز</b></span>
                                         <?php endif; ?>
-                                        <?php if (trim((string)($cfg['username'] ?? '')) !== ''): ?><span><?php echo \Faoxima\Admin\Web\Support\Icons::icon('user', 'svg-icon svg-sm'); ?> <?php echo htmlspecialchars((string)$cfg['username'], ENT_QUOTES); ?></span><?php endif; ?>
+                                        <?php if (trim((string)($cfg['username'] ?? '')) !== ''): ?><span><?php echo \SenXify\Admin\Web\Support\Icons::icon('user', 'svg-icon svg-sm'); ?> <?php echo htmlspecialchars((string)$cfg['username'], ENT_QUOTES); ?></span><?php endif; ?>
                                     </div>
                                 </div>
                             <?php else:
@@ -556,29 +556,29 @@ unset($adminWebPage);
                                                     style="display:none;">
                                             <?php endforeach; ?>
                                             <?php echo htmlspecialchars($groupName, ENT_QUOTES); ?>
-                                            <span class="badge badge-active"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('package', 'svg-icon svg-sm'); ?> چندموردی (<?php echo count($rows); ?>)</span>
+                                            <span class="badge badge-active"><?php echo \SenXify\Admin\Web\Support\Icons::icon('package', 'svg-icon svg-sm'); ?> چندموردی (<?php echo count($rows); ?>)</span>
                                             <span class="badge <?php echo $stClass; ?>"><?php echo $stLabel; ?></span>
                                             <?php if ($st === 'selled'): ?>
-                                                <?php echo \Faoxima\Admin\Web\Support\Remaining::faoxima_remaining_badge($rem); ?>
+                                                <?php echo \SenXify\Admin\Web\Support\Remaining::senxify_remaining_badge($rem); ?>
                                             <?php endif; ?>
                                         </div>
                                         <div class="ms-row__actions">
                                             <form method="POST" action="manual_service.php" onsubmit="return confirm('کل این بستهٔ چندموردی (<?php echo count($rows); ?> مورد) برای همیشه از دیتابیس حذف شود؟ این عمل بازگشت‌پذیر نیست.');">
-                                                <?php echo \Faoxima\Admin\Web\Support\Csrf::fx_csrf_field(); ?>
+                                                <?php echo \SenXify\Admin\Web\Support\Csrf::fx_csrf_field(); ?>
                                                 <input type="hidden" name="_action" value="ms_delete_group_hard">
                                                 <input type="hidden" name="group_id" value="<?php echo htmlspecialchars($grp['group_id'], ENT_QUOTES); ?>">
                                                 <input type="hidden" name="allow_selled" value="1">
-                                                <button type="submit" class="btn btn-sm btn-outline btn-outline-danger"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('trash', 'svg-icon svg-sm'); ?> حذف بسته</button>
+                                                <button type="submit" class="btn btn-sm btn-outline btn-outline-danger"><?php echo \SenXify\Admin\Web\Support\Icons::icon('trash', 'svg-icon svg-sm'); ?> حذف بسته</button>
                                             </form>
                                         </div>
                                     </div>
                                     <div class="ms-row__meta">
-                                        <span><?php echo \Faoxima\Admin\Web\Support\Icons::icon('server', 'svg-icon svg-sm'); ?> پنل: <b><?php echo htmlspecialchars($pName, ENT_QUOTES); ?></b></span>
-                                        <span><?php echo \Faoxima\Admin\Web\Support\Icons::icon('package', 'svg-icon svg-sm'); ?> محصول: <b><?php echo htmlspecialchars($prName, ENT_QUOTES); ?></b></span>
+                                        <span><?php echo \SenXify\Admin\Web\Support\Icons::icon('server', 'svg-icon svg-sm'); ?> پنل: <b><?php echo htmlspecialchars($pName, ENT_QUOTES); ?></b></span>
+                                        <span><?php echo \SenXify\Admin\Web\Support\Icons::icon('package', 'svg-icon svg-sm'); ?> محصول: <b><?php echo htmlspecialchars($prName, ENT_QUOTES); ?></b></span>
                                         <?php if ($prodDays > 0 && ($st !== 'selled' || $rem === null)): ?>
-                                            <span><?php echo \Faoxima\Admin\Web\Support\Icons::icon('hourglass', 'svg-icon svg-sm'); ?> مدت محصول: <b><?php echo $prodDays; ?> روز</b></span>
+                                            <span><?php echo \SenXify\Admin\Web\Support\Icons::icon('hourglass', 'svg-icon svg-sm'); ?> مدت محصول: <b><?php echo $prodDays; ?> روز</b></span>
                                         <?php endif; ?>
-                                        <?php if (trim((string)($head['username'] ?? '')) !== ''): ?><span><?php echo \Faoxima\Admin\Web\Support\Icons::icon('user', 'svg-icon svg-sm'); ?> <?php echo htmlspecialchars((string)$head['username'], ENT_QUOTES); ?></span><?php endif; ?>
+                                        <?php if (trim((string)($head['username'] ?? '')) !== ''): ?><span><?php echo \SenXify\Admin\Web\Support\Icons::icon('user', 'svg-icon svg-sm'); ?> <?php echo htmlspecialchars((string)$head['username'], ENT_QUOTES); ?></span><?php endif; ?>
                                     </div>
                                     <div class="ms-group-items">
                                         <?php foreach ($rows as $r):
@@ -596,13 +596,13 @@ unset($adminWebPage);
 
                         <?php if ($pages > 1 && count($configs) > 500): ?>
                             <div class="cfg-pagination">
-                                <?php $baseQp = htmlspecialchars(\Faoxima\Admin\Web\Pages\ManualServiceRequestHelpers::faoxima_ms_qs(['p' => null]), ENT_QUOTES); ?>
+                                <?php $baseQp = htmlspecialchars(\SenXify\Admin\Web\Pages\ManualServiceRequestHelpers::senxify_ms_qs(['p' => null]), ENT_QUOTES); ?>
                                 <?php if ($page > 1): ?>
-                                    <a class="btn btn-sm btn-outline" href="manual_service.php?<?php echo $baseQp; ?>&p=<?php echo $page - 1; ?>"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('chevron-right', 'svg-icon svg-sm'); ?></a>
+                                    <a class="btn btn-sm btn-outline" href="manual_service.php?<?php echo $baseQp; ?>&p=<?php echo $page - 1; ?>"><?php echo \SenXify\Admin\Web\Support\Icons::icon('chevron-right', 'svg-icon svg-sm'); ?></a>
                                 <?php endif; ?>
                                 <span class="cfg-pagination__info">صفحه <?php echo $page; ?> از <?php echo $pages; ?> — <?php echo (int)$total; ?> مورد</span>
                                 <?php if ($page < $pages): ?>
-                                    <a class="btn btn-sm btn-outline" href="manual_service.php?<?php echo $baseQp; ?>&p=<?php echo $page + 1; ?>"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('chevron-left', 'svg-icon svg-sm'); ?></a>
+                                    <a class="btn btn-sm btn-outline" href="manual_service.php?<?php echo $baseQp; ?>&p=<?php echo $page + 1; ?>"><?php echo \SenXify\Admin\Web\Support\Icons::icon('chevron-left', 'svg-icon svg-sm'); ?></a>
                                 <?php endif; ?>
                             </div>
                         <?php endif; ?>
@@ -612,13 +612,13 @@ unset($adminWebPage);
                         <div class="modal-box" style="max-width: 540px;">
                             <div class="modal-head">
                                 <span class="modal-head__title">
-                                    <?php echo \Faoxima\Admin\Web\Support\Icons::icon('gear', 'svg-icon svg-sm'); ?>
+                                    <?php echo \SenXify\Admin\Web\Support\Icons::icon('gear', 'svg-icon svg-sm'); ?>
                                     حداکثر حجم ذخیره‌سازی فایل‌ها (گیگابایت)
                                 </span>
                                 <button type="button" class="modal-close" onclick="closeModal('modal-ms-storage-settings')">&times;</button>
                             </div>
                             <form method="POST" action="manual_service.php" autocomplete="off">
-                                <?php echo \Faoxima\Admin\Web\Support\Csrf::fx_csrf_field(); ?>
+                                <?php echo \SenXify\Admin\Web\Support\Csrf::fx_csrf_field(); ?>
                                 <input type="hidden" name="_action" value="update_storage_limit">
                                 <div class="modal-body" style="padding: 1.25rem;">
                                     <div class="ms-storage-summary">
@@ -651,7 +651,7 @@ unset($adminWebPage);
                                 <div class="modal-foot">
                                     <button type="button" class="btn btn-outline" onclick="closeModal('modal-ms-storage-settings')">انصراف</button>
                                     <button type="submit" class="btn btn-primary">
-                                        <?php echo \Faoxima\Admin\Web\Support\Icons::icon('circle-check', 'svg-icon svg-sm'); ?>
+                                        <?php echo \SenXify\Admin\Web\Support\Icons::icon('circle-check', 'svg-icon svg-sm'); ?>
                                         <span>ذخیره و اعمال تنظیمات</span>
                                     </button>
                                 </div>
@@ -667,7 +667,7 @@ unset($adminWebPage);
                                     <button type="button" class="modal-close" onclick="closeModal('modal-ms-add')">&times;</button>
                                 </div>
                                 <form method="POST" action="manual_service.php" enctype="multipart/form-data" id="ms-add-form">
-                                    <?php echo \Faoxima\Admin\Web\Support\Csrf::fx_csrf_field(); ?>
+                                    <?php echo \SenXify\Admin\Web\Support\Csrf::fx_csrf_field(); ?>
                                     <input type="hidden" name="_action" value="ms_add_config">
                                     <input type="hidden" name="items_json" id="ms-bulk-items-json">
 
@@ -702,14 +702,14 @@ unset($adminWebPage);
                                             <label class="mode-pill" data-source="file">
                                                 <input type="radio" name="config_source" value="file" required>
                                                 <div class="mode-pill__text">
-                                                    <div class="mode-pill__title"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('package', 'svg-icon svg-sm'); ?> به صورت فایل</div>
+                                                    <div class="mode-pill__title"><?php echo \SenXify\Admin\Web\Support\Icons::icon('package', 'svg-icon svg-sm'); ?> به صورت فایل</div>
                                                     <small class="mode-pill__hint">آپلود فایل‌های کانفیگ</small>
                                                 </div>
                                             </label>
                                             <label class="mode-pill" data-source="text">
                                                 <input type="radio" name="config_source" value="text" checked>
                                                 <div class="mode-pill__text">
-                                                    <div class="mode-pill__title"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('text', 'svg-icon svg-sm'); ?> به صورت تایپ / متن</div>
+                                                    <div class="mode-pill__title"><?php echo \SenXify\Admin\Web\Support\Icons::icon('text', 'svg-icon svg-sm'); ?> به صورت تایپ / متن</div>
                                                     <small class="mode-pill__hint">وارد کردن متنی کانفیگ یا لینک اشتراک</small>
                                                 </div>
                                             </label>
@@ -724,21 +724,21 @@ unset($adminWebPage);
                                                 <label class="mode-pill" data-mode="single">
                                                     <input type="radio" name="entry_mode" value="single" checked>
                                                     <div class="mode-pill__text">
-                                                        <div class="mode-pill__title"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('plus', 'svg-icon svg-sm'); ?> تکی</div>
+                                                        <div class="mode-pill__title"><?php echo \SenXify\Admin\Web\Support\Icons::icon('plus', 'svg-icon svg-sm'); ?> تکی</div>
                                                         <small class="mode-pill__hint">یک فایل، یا یک کانفیگ/لینک</small>
                                                     </div>
                                                 </label>
                                                 <label class="mode-pill" data-mode="multi">
                                                     <input type="radio" name="entry_mode" value="multi">
                                                     <div class="mode-pill__text">
-                                                        <div class="mode-pill__title"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('package', 'svg-icon svg-sm'); ?> چندموردی</div>
+                                                        <div class="mode-pill__title"><?php echo \SenXify\Admin\Web\Support\Icons::icon('package', 'svg-icon svg-sm'); ?> چندموردی</div>
                                                         <small class="mode-pill__hint">چند فایل/کانفیگ به‌عنوان یک تحویل واحد</small>
                                                     </div>
                                                 </label>
                                                 <label class="mode-pill" data-mode="bulk">
                                                     <input type="radio" name="entry_mode" value="bulk">
                                                     <div class="mode-pill__text">
-                                                        <div class="mode-pill__title"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('package', 'svg-icon svg-sm'); ?> دسته‌ای</div>
+                                                        <div class="mode-pill__title"><?php echo \SenXify\Admin\Web\Support\Icons::icon('package', 'svg-icon svg-sm'); ?> دسته‌ای</div>
                                                         <small class="mode-pill__hint">چند فایل یا چند کانفیگ/لینک با هم</small>
                                                     </div>
                                                 </label>
@@ -750,7 +750,7 @@ unset($adminWebPage);
                                                     <label class="form-label">فایل کانفیگ</label>
                                                     <label class="ms-dropzone" id="ms-dropzone-single">
                                                         <input type="file" name="single_file" id="ms-single-file">
-                                                        <span class="ms-dropzone__icon"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('arrow-up', 'svg-icon svg-lg'); ?></span>
+                                                        <span class="ms-dropzone__icon"><?php echo \SenXify\Admin\Web\Support\Icons::icon('arrow-up', 'svg-icon svg-lg'); ?></span>
                                                         <span class="ms-dropzone__text" id="ms-single-file-name">فایل را اینجا رها کنید یا برای انتخاب کلیک کنید</span>
                                                         <button type="button" class="ms-dropzone__clear" id="ms-single-file-clear" title="حذف فایل" style="display:none;">&times;</button>
                                                     </label>
@@ -759,7 +759,7 @@ unset($adminWebPage);
                                                     <label class="mode-pill mode-pill--wide">
                                                         <input type="checkbox" name="file_has_sub_link" id="ms-single-file-sub-toggle" value="1">
                                                         <div class="mode-pill__text">
-                                                            <div class="mode-pill__title"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('link', 'svg-icon svg-sm'); ?> لینک اشتراک</div>
+                                                            <div class="mode-pill__title"><?php echo \SenXify\Admin\Web\Support\Icons::icon('link', 'svg-icon svg-sm'); ?> لینک اشتراک</div>
                                                             <small class="mode-pill__hint">اگر این کانفیگ لینک اشتراک مجزا دارد، فعال کنید.</small>
                                                         </div>
                                                     </label>
@@ -790,7 +790,7 @@ unset($adminWebPage);
                                                 <label class="mode-pill mode-pill--wide">
                                                     <input type="checkbox" name="send_as_file" id="ms-send-as-file-toggle" value="1">
                                                     <div class="mode-pill__text">
-                                                        <div class="mode-pill__title"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('fileText', 'svg-icon svg-sm'); ?> ارسال محتوای متنی به صورت فایل</div>
+                                                        <div class="mode-pill__title"><?php echo \SenXify\Admin\Web\Support\Icons::icon('fileText', 'svg-icon svg-sm'); ?> ارسال محتوای متنی به صورت فایل</div>
                                                         <small class="mode-pill__hint">اگر فعال باشد، کانفیگِ متنی به کاربر به شکل فایل تحویل داده می‌شود.</small>
                                                     </div>
                                                 </label>
@@ -811,7 +811,7 @@ unset($adminWebPage);
                                                     <label class="mode-pill mode-pill--wide">
                                                         <input type="checkbox" name="has_sub_link" id="ms-single-sub-toggle" value="1">
                                                         <div class="mode-pill__text">
-                                                            <div class="mode-pill__title"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('link', 'svg-icon svg-sm'); ?> لینک اشتراک</div>
+                                                            <div class="mode-pill__title"><?php echo \SenXify\Admin\Web\Support\Icons::icon('link', 'svg-icon svg-sm'); ?> لینک اشتراک</div>
                                                             <small class="mode-pill__hint">اگر این کانفیگ لینک اشتراک مجزا دارد، فعال کنید.</small>
                                                         </div>
                                                     </label>
@@ -836,7 +836,7 @@ unset($adminWebPage);
                                                         <label class="mode-pill mode-pill--wide">
                                                             <input type="checkbox" id="ms-bulk-sub-toggle" value="1">
                                                             <div class="mode-pill__text">
-                                                                <div class="mode-pill__title"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('link', 'svg-icon svg-sm'); ?> لینک اشتراک</div>
+                                                                <div class="mode-pill__title"><?php echo \SenXify\Admin\Web\Support\Icons::icon('link', 'svg-icon svg-sm'); ?> لینک اشتراک</div>
                                                                 <small class="mode-pill__hint">برای این کانفیگ لینک اشتراک ثبت شود.</small>
                                                             </div>
                                                         </label>
@@ -857,7 +857,7 @@ unset($adminWebPage);
 
                                     <div class="modal-foot">
                                         <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('modal-ms-add')">انصراف</button>
-                                        <button type="submit" class="btn btn-primary btn-sm"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('plus', 'svg-icon svg-sm'); ?> ثبت</button>
+                                        <button type="submit" class="btn btn-primary btn-sm"><?php echo \SenXify\Admin\Web\Support\Icons::icon('plus', 'svg-icon svg-sm'); ?> ثبت</button>
                                     </div>
                                 </form>
                             </div>
@@ -1024,7 +1024,7 @@ unset($adminWebPage);
                     '<label class="form-label">فایل کانفیگ</label>' +
                     '<label class="ms-dropzone">' +
                     '<input type="file" name="bulk_files[' + idx + ']" class="file-step-input">' +
-                    '<span class="ms-dropzone__icon"><?php echo \Faoxima\Admin\Web\Support\Icons::icon("arrow-up", "svg-icon svg-lg"); ?></span>' +
+                    '<span class="ms-dropzone__icon"><?php echo \SenXify\Admin\Web\Support\Icons::icon("arrow-up", "svg-icon svg-lg"); ?></span>' +
                     '<span class="ms-dropzone__text file-step-label">فایل را اینجا رها کنید یا برای انتخاب کلیک کنید</span>' +
                     '<button type="button" class="ms-dropzone__clear file-step-clear" style="display:none;">&times;</button>' +
                     '</label>' +
@@ -1033,7 +1033,7 @@ unset($adminWebPage);
                     '<label class="mode-pill mode-pill--wide">' +
                     '<input type="checkbox" name="bulk_file_has_subs[' + idx + ']" value="1" class="file-step-sub-toggle">' +
                     '<div class="mode-pill__text">' +
-                    '<div class="mode-pill__title"><?php echo \Faoxima\Admin\Web\Support\Icons::icon("link", "svg-icon svg-sm"); ?> لینک اشتراک</div>' +
+                    '<div class="mode-pill__title"><?php echo \SenXify\Admin\Web\Support\Icons::icon("link", "svg-icon svg-sm"); ?> لینک اشتراک</div>' +
                     '<small class="mode-pill__hint">برای این فایل لینک اشتراک ثبت شود.</small>' +
                     '</div>' +
                     '</label>' +
@@ -1420,7 +1420,7 @@ unset($adminWebPage);
             }
         })();
 
-        (function faoximaMsBulkInit() {
+        (function senxifyMsBulkInit() {
             'use strict';
             var bar = document.getElementById('ms-bulk-bar');
             var allCb = document.getElementById('ms-bulk-all');
@@ -1518,13 +1518,13 @@ unset($adminWebPage);
                 }
             });
 
-            document.addEventListener('faoxima:pagechange', function() {
+            document.addEventListener('senxify:pagechange', function() {
                 update();
             });
 
             update();
 
-            window.faoximaMsBulkConfirm = function() {
+            window.senxifyMsBulkConfirm = function() {
                 var count = fxMsHandle.count();
                 if (count === 0) {
                     alert('موردی انتخاب نشده است.');
@@ -1538,11 +1538,11 @@ unset($adminWebPage);
     <script src="js/datatable.js?v=flat12" defer></script>
     <script>
         document.addEventListener("DOMContentLoaded", function() {
-            if (window.FaoximaListDT) {
-                FaoximaListDT.init('.ms-list', {
+            if (window.SenXifyListDT) {
+                SenXifyListDT.init('.ms-list', {
                     itemSelector: '.ms-row',
                     onPageChange: function() {
-                        if (window.faoximaUpdateMsBulk) window.faoximaUpdateMsBulk(true);
+                        if (window.senxifyUpdateMsBulk) window.senxifyUpdateMsBulk(true);
                     }
                 });
             }

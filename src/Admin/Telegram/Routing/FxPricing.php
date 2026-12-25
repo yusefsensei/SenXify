@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Telegram\Routing;
+namespace SenXify\Admin\Telegram\Routing;
 
 /**
  * Handler stage. Inherited by value: $adminExecution, $adminrulecheck, $backadmin, $callback_query_id, $datain, $from_id, $text, $textbotlang, $update, $user.
@@ -23,18 +23,18 @@ final class FxPricing
         $update,
         $user
     ) {
-        if (!isset($adminExecution) || !$adminExecution instanceof \Faoxima\Admin\Security\TelegramAccess) {
+        if (!isset($adminExecution) || !$adminExecution instanceof \SenXify\Admin\Security\TelegramAccess) {
             return;
         }
 
         $adminRouteMatched = false;
         $adminAction = null;
 
-        if (is_callable([\Faoxima\Orders\Pricing\ExchangePricing::class, 'fxAdminButtonLabel']) && $text == \Faoxima\Orders\Pricing\ExchangePricing::fxAdminButtonLabel() && $adminrulecheck['rule'] == "administrator") {
+        if (is_callable([\SenXify\Orders\Pricing\ExchangePricing::class, 'fxAdminButtonLabel']) && $text == \SenXify\Orders\Pricing\ExchangePricing::fxAdminButtonLabel() && $adminrulecheck['rule'] == "administrator") {
             $adminAction = 1;
-        } elseif (is_string($datain) && strpos($datain, 'fxp_') === 0 && is_callable([\Faoxima\Orders\Pricing\ExchangePricing::class, 'fxAdminMenuRender']) && $adminrulecheck['rule'] == "administrator") {
+        } elseif (is_string($datain) && strpos($datain, 'fxp_') === 0 && is_callable([\SenXify\Orders\Pricing\ExchangePricing::class, 'fxAdminMenuRender']) && $adminrulecheck['rule'] == "administrator") {
             $adminAction = 2;
-        } elseif ($user['step'] == 'fxp_input' && empty($datain) && isset($update['message']) && is_callable([\Faoxima\Orders\Pricing\ExchangePricing::class, 'fxAdminMenuRender']) && $adminrulecheck['rule'] == "administrator") {
+        } elseif ($user['step'] == 'fxp_input' && empty($datain) && isset($update['message']) && is_callable([\SenXify\Orders\Pricing\ExchangePricing::class, 'fxAdminMenuRender']) && $adminrulecheck['rule'] == "administrator") {
             $adminAction = 3;
         }
 
@@ -43,7 +43,7 @@ final class FxPricing
         }
         $adminRouteMatched = true;
 
-        return \Faoxima\Admin\Telegram\Handlers\FxPricing::handle(
+        return \SenXify\Admin\Telegram\Handlers\FxPricing::handle(
             adminAction: $adminAction ?? null,
             adminExecution: $adminExecution ?? null,
             backadmin: $backadmin ?? null,

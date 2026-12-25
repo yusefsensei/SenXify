@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Telegram\Navigation;
+namespace SenXify\Telegram\Navigation;
 
 final class NavParents
 {
@@ -415,6 +415,8 @@ final class NavParents
                 'cronjob_set_value'         => 'cronjobs',
                 'text_channel'              => 'settings',
                 'edit_miniapp_suggest_text' => 'settings',
+                'miniapp_channel_set_name'  => 'channelhub',
+                'miniapp_channel_set_link'  => 'channelhub',
                 'accountwallet'             => 'settings',
 
                 'getnameforedite'           => 'help',
@@ -615,7 +617,7 @@ final class NavParents
             && $GLOBALS['user']['nav_state'] !== '') {
             return $GLOBALS['user']['nav_state'];
         }
-        $row = \Faoxima\Core\Database\Db::runtimeReady() ? \Faoxima\Core\Database\Db::select('user', 'nav_state', 'id', $from_id, 'select', ['cache' => false]) : null;
+        $row = \SenXify\Core\Database\Db::runtimeReady() ? \SenXify\Core\Database\Db::select('user', 'nav_state', 'id', $from_id, 'select', ['cache' => false]) : null;
         if (is_array($row) && isset($row['nav_state']) && is_string($row['nav_state']) && $row['nav_state'] !== '') {
             return $row['nav_state'];
         }
@@ -636,8 +638,8 @@ final class NavParents
             return true;
         }
         try {
-            if (\Faoxima\Core\Database\Db::runtimeReady()) {
-                \Faoxima\Core\Database\Db::update('user', 'nav_state', $state, 'id', $from_id);
+            if (\SenXify\Core\Database\Db::runtimeReady()) {
+                \SenXify\Core\Database\Db::update('user', 'nav_state', $state, 'id', $from_id);
             }
         } catch (\Throwable $e) {
             if (function_exists('rx_log_event')) {
@@ -734,8 +736,8 @@ final class NavParents
 
         $state = (string) $state;
 
-        if ($state !== 'addchannelid' && \Faoxima\Admin\Telegram\ChannelNavigation::rxAdminNavRequiresChannelReport()) {
-            \Faoxima\Admin\Telegram\ChannelNavigation::rxAdminPanelEntryForceChannelReportSetup($from_id, $GLOBALS['setting'], $textbotlang, $backadmin);
+        if ($state !== 'addchannelid' && \SenXify\Admin\Telegram\ChannelNavigation::rxAdminNavRequiresChannelReport()) {
+            \SenXify\Admin\Telegram\ChannelNavigation::rxAdminPanelEntryForceChannelReportSetup($from_id, $GLOBALS['setting'], $textbotlang, $backadmin);
             if (isset($user) && is_array($user)) { $user['step'] = 'addchannelid'; }
             return true;
         }
@@ -746,8 +748,8 @@ final class NavParents
 
         $send = function ($kb, $text) use ($from_id, $fallback) {
             $kb = ($kb !== null && $kb !== '') ? $kb : $fallback;
-            if (method_exists(\Faoxima\Telegram\Support\Replies::class, 'nm_adminInstantReply')) {
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $text, $kb, 'HTML');
+            if (method_exists(\SenXify\Telegram\Support\Replies::class, 'nm_adminInstantReply')) {
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $text, $kb, 'HTML');
             }
         };
 
@@ -757,7 +759,7 @@ final class NavParents
             'gw_trnado'     => [isset($trnado) ? $trnado : null, 'home'],
             'gw_tonpay'     => [isset($tonpay) ? $tonpay : null, 'home'],
             'gw_rialit'     => [isset($rialit) ? $rialit : null, 'home'],
-            'gw_tetraminator' => [\Faoxima\Admin\Telegram\Handlers\TetraminatorSettings::menuKeyboard(), 'home'],
+            'gw_tetraminator' => [\SenXify\Admin\Telegram\Handlers\TetraminatorSettings::menuKeyboard(), 'home'],
             'gw_cubepay'    => [isset($cubepay) ? $cubepay : null, 'home'],
             'gw_blupal'     => [isset($blupal) ? $blupal : null, 'home'],
             'gw_atlaspay'   => [isset($atlaspay) ? $atlaspay : null, 'home'],
@@ -772,7 +774,7 @@ final class NavParents
             if ($gateways[$state][0] === null) {
                 return self::rxRenderMenuState('finance', $from_id);
             }
-            \Faoxima\Telegram\Navigation\Steps::step($gateways[$state][1], $from_id);
+            \SenXify\Telegram\Navigation\Steps::step($gateways[$state][1], $from_id);
             $send($gateways[$state][0], $sel);
             self::rxNavSetState($from_id, $state);
             return true;
@@ -780,20 +782,20 @@ final class NavParents
 
         switch ($state) {
             case 'home':
-                \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+                \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
                 $send($fallback, $msg);
                 self::rxNavSetState($from_id, 'home');
                 return true;
 
             case 'usershub':
-                \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+                \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
                 $send(isset($adminUsersMenu) ? $adminUsersMenu : $fallback, $sel);
                 return true;
 
             case 'finance':
-                \Faoxima\Telegram\Navigation\Steps::step('admin_nav_finance', $from_id);
-                if (method_exists(\Faoxima\Admin\Keyboard\AdminBuildersHelpers::class, 'sendAdminFinanceMenu')) {
-                    \Faoxima\Admin\Keyboard\AdminBuildersHelpers::sendAdminFinanceMenu($from_id, $msg);
+                \SenXify\Telegram\Navigation\Steps::step('admin_nav_finance', $from_id);
+                if (method_exists(\SenXify\Admin\Keyboard\AdminBuildersHelpers::class, 'sendAdminFinanceMenu')) {
+                    \SenXify\Admin\Keyboard\AdminBuildersHelpers::sendAdminFinanceMenu($from_id, $msg);
                 } else {
                     $send($fallback, $msg);
                 }
@@ -801,74 +803,74 @@ final class NavParents
                 return true;
 
             case 'shop':
-                \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+                \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
                 $send(isset($shopkeyboard) ? $shopkeyboard : $fallback, $msg);
                 return true;
 
             case 'products':
-                \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+                \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
                 $send(isset($keyboard_shop_manage) ? $keyboard_shop_manage : $fallback, $sel);
                 return true;
 
             case 'product_editor':
-                \Faoxima\Telegram\Navigation\Steps::step('product_editor', $from_id);
+                \SenXify\Telegram\Navigation\Steps::step('product_editor', $from_id);
                 $send(isset($change_product) ? $change_product : (isset($keyboard_shop_manage) ? $keyboard_shop_manage : $fallback), $msg);
                 return true;
 
             case 'categories':
-                \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+                \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
                 $send(isset($keyboard_Category_manage) ? $keyboard_Category_manage : $fallback, $sel);
                 return true;
 
             case 'panels':
-                \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
-                if (\Faoxima\Core\Database\Db::runtimeReady()) {
-                    \Faoxima\Core\Database\Db::update('user', 'Processing_value', '0', 'id', $from_id);
+                \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
+                if (\SenXify\Core\Database\Db::runtimeReady()) {
+                    \SenXify\Core\Database\Db::update('user', 'Processing_value', '0', 'id', $from_id);
                 }
                 $send(isset($adminPanelsMenu) ? $adminPanelsMenu : $fallback, $sel);
                 return true;
 
             case 'PanelMenu':
                 $name = '';
-                if (is_callable([\Faoxima\Orders\Catalog\Products::class, 'nmResolvePanelNameForUser'])) {
-                    $name = \Faoxima\Orders\Catalog\Products::nmResolvePanelNameForUser(is_array($user) ? $user : null);
+                if (is_callable([\SenXify\Orders\Catalog\Products::class, 'nmResolvePanelNameForUser'])) {
+                    $name = \SenXify\Orders\Catalog\Products::nmResolvePanelNameForUser(is_array($user) ? $user : null);
                 } elseif (is_array($user) && isset($user['Processing_value'])) {
                     $name = (string) $user['Processing_value'];
                 }
-                if ($name !== '' && $name !== '0' && method_exists(\Faoxima\Services\Panels\PanelSetup::class, 'outtypepanel')) {
-                    if (\Faoxima\Core\Database\Db::runtimeReady()) {
-                        \Faoxima\Core\Database\Db::update('user', 'Processing_value', $name, 'id', $from_id);
+                if ($name !== '' && $name !== '0' && method_exists(\SenXify\Services\Panels\PanelSetup::class, 'outtypepanel')) {
+                    if (\SenXify\Core\Database\Db::runtimeReady()) {
+                        \SenXify\Core\Database\Db::update('user', 'Processing_value', $name, 'id', $from_id);
                     }
-                    $panel = \Faoxima\Core\Database\Db::select('marzban_panel', '*', 'name_panel', $name, 'select');
+                    $panel = \SenXify\Core\Database\Db::select('marzban_panel', '*', 'name_panel', $name, 'select');
                     if (is_array($panel) && !empty($panel)) {
-                        \Faoxima\Services\Panels\PanelSetup::outtypepanel($panel['type'], $msg);
+                        \SenXify\Services\Panels\PanelSetup::outtypepanel($panel['type'], $msg);
                         return true;
                     }
                 }
                 return self::rxRenderMenuState('panels', $from_id);
 
             case 'settings':
-                \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+                \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
                 $send(isset($setting_panel) ? $setting_panel : $fallback, $msg);
                 return true;
 
             case 'cronjobs':
-                if (method_exists(\Faoxima\Core\Cron\Schedules::class, 'buildCronJobsKeyboard')) {
-                    $send(\Faoxima\Core\Cron\Schedules::buildCronJobsKeyboard(), $msg);
-                    \Faoxima\Telegram\Navigation\Steps::step('admin_nav_cron_jobs', $from_id);
+                if (method_exists(\SenXify\Core\Cron\Schedules::class, 'buildCronJobsKeyboard')) {
+                    $send(\SenXify\Core\Cron\Schedules::buildCronJobsKeyboard(), $msg);
+                    \SenXify\Telegram\Navigation\Steps::step('admin_nav_cron_jobs', $from_id);
                     self::rxNavSetState($from_id, 'cronjobs');
                     return true;
                 }
                 return self::rxRenderMenuState('featcat_crons', $from_id);
 
             case 'help':
-                \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+                \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
                 $send(isset($keyboardhelpadmin) ? $keyboardhelpadmin : $fallback, $msg);
                 return true;
 
             case 'help_edit':
                 $send(isset($helpedit) ? $helpedit : (isset($keyboardhelpadmin) ? $keyboardhelpadmin : $fallback), $sel);
-                \Faoxima\Telegram\Navigation\Steps::step('help_edit', $from_id);
+                \SenXify\Telegram\Navigation\Steps::step('help_edit', $from_id);
                 return true;
 
             case 'channel_manage':
@@ -876,38 +878,38 @@ final class NavParents
                 if (isset($user['Processing_value']) && is_numeric($user['Processing_value'])) {
                     $chanId = (int)$user['Processing_value'];
                 } else {
-                    $uRow = \Faoxima\Core\Database\Db::runtimeReady() ? \Faoxima\Core\Database\Db::select('user', 'Processing_value', 'id', $from_id, 'select', ['cache' => false]) : null;
+                    $uRow = \SenXify\Core\Database\Db::runtimeReady() ? \SenXify\Core\Database\Db::select('user', 'Processing_value', 'id', $from_id, 'select', ['cache' => false]) : null;
                     if ($uRow && isset($uRow['Processing_value']) && is_numeric($uRow['Processing_value'])) {
                         $chanId = (int)$uRow['Processing_value'];
                     }
                 }
-                if ($chanId > 0 && method_exists(\Faoxima\Admin\Telegram\ChannelNavigation::class, 'rx_render_channel_manage')) {
-                    return \Faoxima\Admin\Telegram\ChannelNavigation::rx_render_channel_manage($chanId, $from_id);
+                if ($chanId > 0 && method_exists(\SenXify\Admin\Telegram\ChannelNavigation::class, 'rx_render_channel_manage')) {
+                    return \SenXify\Admin\Telegram\ChannelNavigation::rx_render_channel_manage($chanId, $from_id);
                 }
                 return self::rxRenderMenuState('channel', $from_id);
 
             case 'channel':
-                \Faoxima\Telegram\Navigation\Steps::step('channel', $from_id);
-                $ckb = method_exists(\Faoxima\Admin\Keyboard\ChannelAndFeatureMenusHelpers::class, 'rx_get_channel_keyboard') ? \Faoxima\Admin\Keyboard\ChannelAndFeatureMenusHelpers::rx_get_channel_keyboard() : (isset($channelkeyboard) ? $channelkeyboard : $fallback);
+                \SenXify\Telegram\Navigation\Steps::step('channel', $from_id);
+                $ckb = method_exists(\SenXify\Admin\Keyboard\ChannelAndFeatureMenusHelpers::class, 'rx_get_channel_keyboard') ? \SenXify\Admin\Keyboard\ChannelAndFeatureMenusHelpers::rx_get_channel_keyboard() : (isset($channelkeyboard) ? $channelkeyboard : $fallback);
                 $send($ckb, isset($textbotlang['Admin']['channel']['description']) ? $textbotlang['Admin']['channel']['description'] : $msg);
                 self::rxNavSetState($from_id, 'channel');
                 return true;
 
             case 'channelhub':
-                \Faoxima\Telegram\Navigation\Steps::step('channelhub', $from_id);
+                \SenXify\Telegram\Navigation\Steps::step('channelhub', $from_id);
                 $send(isset($adminChannelMenu) ? $adminChannelMenu : $fallback, $sel);
                 self::rxNavSetState($from_id, 'channelhub');
                 return true;
 
             case 'support':
-                \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+                \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
                 $send(isset($supportcenter) ? $supportcenter : $fallback, $sel);
                 return true;
 
             case 'premium_emoji':
-                \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
-                if (method_exists(\Faoxima\Admin\Telegram\PremiumEmoji::class, 'rxRenderPremiumEmojiPanel')) {
-                    \Faoxima\Admin\Telegram\PremiumEmoji::rxRenderPremiumEmojiPanel($from_id, 1);
+                \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
+                if (method_exists(\SenXify\Admin\Telegram\PremiumEmoji::class, 'rxRenderPremiumEmojiPanel')) {
+                    \SenXify\Admin\Telegram\PremiumEmoji::rxRenderPremiumEmojiPanel($from_id, 1);
                     self::rxNavSetState($from_id, 'premium_emoji');
                     return true;
                 }
@@ -921,10 +923,10 @@ final class NavParents
             case 'featcat_lottery':
             case 'featcat_antispam':
             case 'featcat_redis':
-                \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
-                if (method_exists(\Faoxima\Admin\Telegram\FeatureViews::class, 'rxRenderFeatureStatus')) {
+                \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
+                if (method_exists(\SenXify\Admin\Telegram\FeatureViews::class, 'rxRenderFeatureStatus')) {
                     $rxFeatView = substr($state, strlen('featcat_'));
-                    if (\Faoxima\Admin\Telegram\FeatureViews::rxRenderFeatureStatus($rxFeatView, $from_id)) {
+                    if (\SenXify\Admin\Telegram\FeatureViews::rxRenderFeatureStatus($rxFeatView, $from_id)) {
                         self::rxNavSetState($from_id, $state);
                         return true;
                     }
@@ -934,19 +936,19 @@ final class NavParents
                 return true;
 
             case 'featnav_affiliates':
-                \Faoxima\Telegram\Navigation\Steps::step('featnav_affiliates', $from_id);
+                \SenXify\Telegram\Navigation\Steps::step('featnav_affiliates', $from_id);
                 $send(isset($affiliates) ? $affiliates : $fallback, $sel);
                 self::rxNavSetState($from_id, 'featnav_affiliates');
                 return true;
 
             case 'affiliates_antifraud_menu':
-                \Faoxima\Telegram\Navigation\Steps::step('affiliates_antifraud_menu', $from_id);
+                \SenXify\Telegram\Navigation\Steps::step('affiliates_antifraud_menu', $from_id);
                 $send(isset($affiliatesAntiFraud) ? $affiliatesAntiFraud : $fallback, $sel);
                 self::rxNavSetState($from_id, 'affiliates_antifraud_menu');
                 return true;
 
             case 'featnav_changeloc':
-                \Faoxima\Telegram\Navigation\Steps::step('featnav_changeloc', $from_id);
+                \SenXify\Telegram\Navigation\Steps::step('featnav_changeloc', $from_id);
                 $send(isset($keyboardchangelimit) ? $keyboardchangelimit : $fallback, $sel);
                 self::rxNavSetState($from_id, 'featnav_changeloc');
                 return true;
@@ -973,8 +975,8 @@ final class NavParents
         $raw = null;
         if (isset($GLOBALS['user']) && is_array($GLOBALS['user']) && isset($GLOBALS['user']['Processing_value'])) {
             $raw = $GLOBALS['user']['Processing_value'];
-        } elseif (\Faoxima\Core\Database\Db::runtimeReady()) {
-            $row = \Faoxima\Core\Database\Db::select('user', 'Processing_value', 'id', $from_id, 'select', ['cache' => false]);
+        } elseif (\SenXify\Core\Database\Db::runtimeReady()) {
+            $row = \SenXify\Core\Database\Db::select('user', 'Processing_value', 'id', $from_id, 'select', ['cache' => false]);
             $raw = is_array($row) ? ($row['Processing_value'] ?? null) : null;
         }
         if (!is_string($raw) || $raw === '') {
@@ -993,7 +995,7 @@ final class NavParents
             $target = null;
 
             if ($currentStep === null) {
-                $row = \Faoxima\Core\Database\Db::runtimeReady() ? \Faoxima\Core\Database\Db::select('user', 'step', 'id', $from_id, 'select', ['cache' => false]) : null;
+                $row = \SenXify\Core\Database\Db::runtimeReady() ? \SenXify\Core\Database\Db::select('user', 'step', 'id', $from_id, 'select', ['cache' => false]) : null;
                 $currentStep = (is_array($row) && isset($row['step'])) ? (string) $row['step'] : '';
             }
             $currentStep = (string) $currentStep;

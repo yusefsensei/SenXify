@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Faoxima\Api\Handlers;
+namespace SenXify\Api\Handlers;
 
 use PDO;
 use Throwable;
 
-final class NotificationHandler extends \Faoxima\Api\Handlers\BaseHandler
+final class NotificationHandler extends \SenXify\Api\Handlers\BaseHandler
 {
 
     public $mode = 'info';
@@ -31,7 +31,7 @@ final class NotificationHandler extends \Faoxima\Api\Handlers\BaseHandler
     private static function checkSchema(): array
     {
         try {
-            $pdo = \Faoxima\Api\Runtime\Db::pdo();
+            $pdo = \SenXify\Api\Runtime\Db::pdo();
             $stmt = $pdo->prepare(
                 'SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS
                  WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = :t'
@@ -55,7 +55,7 @@ final class NotificationHandler extends \Faoxima\Api\Handlers\BaseHandler
         if (empty($missing)) {
             return;
         }
-        $pdo = \Faoxima\Api\Runtime\Db::pdo();
+        $pdo = \SenXify\Api\Runtime\Db::pdo();
         foreach ($missing as $col) {
             try {
                 if ($col === 'created_at') {
@@ -97,13 +97,13 @@ final class NotificationHandler extends \Faoxima\Api\Handlers\BaseHandler
                 return;
         }
 
-        \Faoxima\Api\Runtime\Response::badRequest('Notification mode invalid');
+        \SenXify\Api\Runtime\Response::badRequest('Notification mode invalid');
     }
 
 
     private static function fetchActive(): ?array
     {
-        $pdo = \Faoxima\Api\Runtime\Db::pdo();
+        $pdo = \SenXify\Api\Runtime\Db::pdo();
         $stmt = $pdo->prepare('SELECT * FROM notification WHERE expires_at > :now ORDER BY id DESC LIMIT 1');
         $stmt->execute([':now' => time()]);
         $row = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -117,13 +117,13 @@ final class NotificationHandler extends \Faoxima\Api\Handlers\BaseHandler
 
         $row = self::fetchActive();
         if ($row === null) {
-            \Faoxima\Api\Runtime\Response::ok(['notification' => null]);
+            \SenXify\Api\Runtime\Response::ok(['notification' => null]);
         }
 
         $lastSeen = (int)($this->user['last_seen_notification_id'] ?? 0);
         $seen = $lastSeen >= (int)$row['id'];
 
-        \Faoxima\Api\Runtime\Response::ok([
+        \SenXify\Api\Runtime\Response::ok([
             'notification' => [
                 'id'         => (int)$row['id'],
                 'message'    => (string)$row['message'],
@@ -142,14 +142,14 @@ final class NotificationHandler extends \Faoxima\Api\Handlers\BaseHandler
         $this->requireMethod('GET');
 
         try {
-            $pdo = \Faoxima\Api\Runtime\Db::pdo();
+            $pdo = \SenXify\Api\Runtime\Db::pdo();
             $stmt = $pdo->prepare('SELECT * FROM notification ORDER BY id DESC LIMIT :lim');
             $stmt->bindValue(':lim', self::RECENT_LIMIT, PDO::PARAM_INT);
             $stmt->execute();
             $rows = $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
         } catch (Throwable $e) {
-            \Faoxima\Api\Runtime\Logger::exception($e, 'notification recent query failed');
-            \Faoxima\Api\Runtime\Response::fail(500, 'cannot load notifications');
+            \SenXify\Api\Runtime\Logger::exception($e, 'notification recent query failed');
+            \SenXify\Api\Runtime\Response::fail(500, 'cannot load notifications');
             return;
         }
 
@@ -169,7 +169,7 @@ final class NotificationHandler extends \Faoxima\Api\Handlers\BaseHandler
             ];
         }, $rows);
 
-        \Faoxima\Api\Runtime\Response::ok(['notifications' => $notifications]);
+        \SenXify\Api\Runtime\Response::ok(['notifications' => $notifications]);
     }
 
 
@@ -178,15 +178,15 @@ final class NotificationHandler extends \Faoxima\Api\Handlers\BaseHandler
         $this->requireMethod('POST');
 
         if (!$this->userIsAdmin()) {
-            \Faoxima\Api\Runtime\Response::fail(403, 'admin only');
+            \SenXify\Api\Runtime\Response::fail(403, 'admin only');
         }
 
-        $message = trim(\Faoxima\Api\Runtime\Input::string($this->data, 'message'));
-        $duration = \Faoxima\Api\Runtime\Input::int($this->data, 'duration', 0);
-        $customMinutes = \Faoxima\Api\Runtime\Input::int($this->data, 'duration_minutes', 0);
+        $message = trim(\SenXify\Api\Runtime\Input::string($this->data, 'message'));
+        $duration = \SenXify\Api\Runtime\Input::int($this->data, 'duration', 0);
+        $customMinutes = \SenXify\Api\Runtime\Input::int($this->data, 'duration_minutes', 0);
 
         if ($message === '') {
-            \Faoxima\Api\Runtime\Response::badRequest('message is required');
+            \SenXify\Api\Runtime\Response::badRequest('message is required');
         }
         if (mb_strlen($message) > 500) {
             $message = mb_substr($message, 0, 500);
@@ -194,7 +194,7 @@ final class NotificationHandler extends \Faoxima\Api\Handlers\BaseHandler
 
         if ($customMinutes > 0) {
             if ($customMinutes > self::MAX_CUSTOM_MINUTES) {
-                \Faoxima\Api\Runtime\Response::badRequest('duration_minutes is too large');
+                \SenXify\Api\Runtime\Response::badRequest('duration_minutes is too large');
             }
             $durationSeconds = $customMinutes * 60;
             // duration_hours is a TINYINT UNSIGNED display column; expires_at (computed from
@@ -202,7 +202,7 @@ final class NotificationHandler extends \Faoxima\Api\Handlers\BaseHandler
             $durationHoursColumn = min(255, (int)max(1, (int)round($customMinutes / 60)));
         } else {
             if (!in_array($duration, self::ALLOWED_DURATIONS, true)) {
-                \Faoxima\Api\Runtime\Response::badRequest('duration must be 24, 48, or a positive duration_minutes');
+                \SenXify\Api\Runtime\Response::badRequest('duration must be 24, 48, or a positive duration_minutes');
             }
             $durationSeconds = $duration * 3600;
             $durationHoursColumn = $duration;
@@ -212,7 +212,7 @@ final class NotificationHandler extends \Faoxima\Api\Handlers\BaseHandler
         $expiresAt = $now + $durationSeconds;
 
         try {
-            $pdo = \Faoxima\Api\Runtime\Db::pdo();
+            $pdo = \SenXify\Api\Runtime\Db::pdo();
 
             $stmt = $pdo->prepare(
                 'INSERT INTO notification (message, duration_hours, created_at, expires_at) VALUES (:m, :d, :c, :e)'
@@ -226,16 +226,16 @@ final class NotificationHandler extends \Faoxima\Api\Handlers\BaseHandler
             );
             $pruneStmt->execute();
 
-            if (method_exists(\Faoxima\Core\Database\SelectCache::class, 'clearSelectCache')) {
-                \Faoxima\Core\Database\SelectCache::clearSelectCache('notification');
+            if (method_exists(\SenXify\Core\Database\SelectCache::class, 'clearSelectCache')) {
+                \SenXify\Core\Database\SelectCache::clearSelectCache('notification');
             }
         } catch (Throwable $e) {
-            \Faoxima\Api\Runtime\Logger::exception($e, 'notification save failed');
-            \Faoxima\Api\Runtime\Response::fail(500, 'cannot save notification');
+            \SenXify\Api\Runtime\Logger::exception($e, 'notification save failed');
+            \SenXify\Api\Runtime\Response::fail(500, 'cannot save notification');
             return;
         }
 
-        \Faoxima\Api\Runtime\Response::ok([
+        \SenXify\Api\Runtime\Response::ok([
             'notification' => [
                 'id'         => $newId,
                 'message'    => $message,
@@ -255,34 +255,34 @@ final class NotificationHandler extends \Faoxima\Api\Handlers\BaseHandler
         $this->requireMethod('POST');
 
         if (!$this->userIsAdmin()) {
-            \Faoxima\Api\Runtime\Response::fail(403, 'admin only');
+            \SenXify\Api\Runtime\Response::fail(403, 'admin only');
         }
 
-        $id = \Faoxima\Api\Runtime\Input::int($this->data, 'id', 0);
+        $id = \SenXify\Api\Runtime\Input::int($this->data, 'id', 0);
         if ($id <= 0) {
-            \Faoxima\Api\Runtime\Response::badRequest('id is required');
+            \SenXify\Api\Runtime\Response::badRequest('id is required');
         }
 
         try {
-            $pdo = \Faoxima\Api\Runtime\Db::pdo();
+            $pdo = \SenXify\Api\Runtime\Db::pdo();
             $stmt = $pdo->prepare('DELETE FROM notification WHERE id = :id');
             $stmt->execute([':id' => $id]);
             $deleted = $stmt->rowCount() > 0;
 
-            if (method_exists(\Faoxima\Core\Database\SelectCache::class, 'clearSelectCache')) {
-                \Faoxima\Core\Database\SelectCache::clearSelectCache('notification');
+            if (method_exists(\SenXify\Core\Database\SelectCache::class, 'clearSelectCache')) {
+                \SenXify\Core\Database\SelectCache::clearSelectCache('notification');
             }
         } catch (Throwable $e) {
-            \Faoxima\Api\Runtime\Logger::exception($e, 'notification delete failed');
-            \Faoxima\Api\Runtime\Response::fail(500, 'cannot delete notification');
+            \SenXify\Api\Runtime\Logger::exception($e, 'notification delete failed');
+            \SenXify\Api\Runtime\Response::fail(500, 'cannot delete notification');
             return;
         }
 
         if (!$deleted) {
-            \Faoxima\Api\Runtime\Response::fail(404, 'notification not found');
+            \SenXify\Api\Runtime\Response::fail(404, 'notification not found');
         }
 
-        \Faoxima\Api\Runtime\Response::ok(['status' => true]);
+        \SenXify\Api\Runtime\Response::ok(['status' => true]);
     }
 
 
@@ -290,18 +290,18 @@ final class NotificationHandler extends \Faoxima\Api\Handlers\BaseHandler
     {
         $this->requireMethod('POST');
 
-        $id = \Faoxima\Api\Runtime\Input::int($this->data, 'id', 0);
+        $id = \SenXify\Api\Runtime\Input::int($this->data, 'id', 0);
         if ($id <= 0) {
-            \Faoxima\Api\Runtime\Response::badRequest('id is required');
+            \SenXify\Api\Runtime\Response::badRequest('id is required');
         }
 
         // Only ever moves forward: viewing an older notification out of the recent-history
         // list must not un-mark newer ones the user already saw as unseen again.
         $lastSeen = (int)($this->user['last_seen_notification_id'] ?? 0);
         if ($id > $lastSeen) {
-            \Faoxima\Core\Database\Db::update('user', 'last_seen_notification_id', $id, 'id', $this->user['id'] ?? '');
+            \SenXify\Core\Database\Db::update('user', 'last_seen_notification_id', $id, 'id', $this->user['id'] ?? '');
         }
 
-        \Faoxima\Api\Runtime\Response::ok(['status' => true]);
+        \SenXify\Api\Runtime\Response::ok(['status' => true]);
     }
 }

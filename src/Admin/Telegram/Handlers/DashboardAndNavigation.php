@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Telegram\Handlers;
+namespace SenXify\Admin\Telegram\Handlers;
 
 /**
  * Handler stage. Inherited by value: $CartManage, $NowPaymentsManage, $Startelegram, $abangateway, $adminAction, $adminChannelMenu, $adminExecution, $adminPanelsMenu, $adminUsersMenu, $admin_ids, $adminrulecheck, $atlaspay, $backadmin, $blupal, $change_product, $cubepay, $datain, $domainhostsEscaped, $from_id, $iranpaykeyboard, $keyboard_Category_manage, $keyboard_shop_manage, $keyboard_stat, $keyboardadmin, $keyboardhelpadmin, $keyboardzarinpal, $message_id, $miniAppInstructionText, $nowpayment_setting_keyboard, $resolvedName, $rialit, $rx_back_origin, $rx_pem_entry_step, $setting, $setting_panel, $shopkeyboard, $text_panel_admin_login_template, $textbot, $textbotlang, $tonpay, $trnado, $tronnowpayments, $variza, $version.
@@ -58,32 +58,32 @@ final class DashboardAndNavigation
         $variza,
         $version
     ) {
-        if (!isset($adminExecution) || !$adminExecution instanceof \Faoxima\Admin\Security\TelegramAccess) {
+        if (!isset($adminExecution) || !$adminExecution instanceof \SenXify\Admin\Security\TelegramAccess) {
             return;
         }
 
         switch ($adminAction) {
         case 1:
-            if (\Faoxima\Services\Panels\PanelSetup::rxAddPanelIsStep($rx_pem_entry_step ?? ($user['step'] ?? ''))) \Faoxima\Services\Panels\PanelSetup::rxAddPanelResetDraft($from_id);
+            if (\SenXify\Services\Panels\PanelSetup::rxAddPanelIsStep($rx_pem_entry_step ?? ($user['step'] ?? ''))) \SenXify\Services\Panels\PanelSetup::rxAddPanelResetDraft($from_id);
             if ($datain == "admin")
                 deletemessage($from_id, $message_id);
-            if (\Faoxima\Admin\Telegram\ChannelNavigation::rxAdminPanelEntryRequiresChannelReport($setting, $adminrulecheck)) {
-                \Faoxima\Admin\Telegram\ChannelNavigation::rxAdminPanelEntryForceChannelReportSetup($from_id, $setting, $textbotlang, $backadmin);
+            if (\SenXify\Admin\Telegram\ChannelNavigation::rxAdminPanelEntryRequiresChannelReport($setting, $adminrulecheck)) {
+                \SenXify\Admin\Telegram\ChannelNavigation::rxAdminPanelEntryForceChannelReportSetup($from_id, $setting, $textbotlang, $backadmin);
                 if (isset($user) && is_array($user)) { $user['step'] = 'addchannelid'; }
                 return;
             }
-            \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+            \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
             if (isset($user) && is_array($user)) { $user['step'] = 'home'; }
             if (function_exists('removeReplyKeyboardOnStartIfNeeded')) {
                 removeReplyKeyboardOnStartIfNeeded($from_id, true);
             }
             $version_mini_app = file_get_contents('app/version');
-            $rxCronAutoStatus = method_exists(\Faoxima\Core\Cron\Crontab::class, 'activecronStatus') ? \Faoxima\Core\Cron\Crontab::activecronStatus() : ['status' => 'error', 'user' => null];
-            if (method_exists(\Faoxima\Admin\Telegram\Bootstrap\RuntimeHelpers::class, 'rxBuildMiniAppInstructionText')) {
-                $miniAppInstructionText = \Faoxima\Admin\Telegram\Bootstrap\RuntimeHelpers::rxBuildMiniAppInstructionText($domainhostsEscaped, $rxCronAutoStatus);
+            $rxCronAutoStatus = method_exists(\SenXify\Core\Cron\Crontab::class, 'activecronStatus') ? \SenXify\Core\Cron\Crontab::activecronStatus() : ['status' => 'error', 'user' => null];
+            if (method_exists(\SenXify\Admin\Telegram\Bootstrap\RuntimeHelpers::class, 'rxBuildMiniAppInstructionText')) {
+                $miniAppInstructionText = \SenXify\Admin\Telegram\Bootstrap\RuntimeHelpers::rxBuildMiniAppInstructionText($domainhostsEscaped, $rxCronAutoStatus);
             }
             $text_admin = sprintf($text_panel_admin_login_template, $version, $version_mini_app);
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $text_admin, $keyboardadmin, 'HTML');
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $text_admin, $keyboardadmin, 'HTML');
             $miniAppInstructionHidden = isset($user['hide_mini_app_instruction']) ? (string) $user['hide_mini_app_instruction'] : '0';
             if ($miniAppInstructionHidden !== '1') {
                 $miniAppInstructionKeyboard = json_encode([
@@ -93,96 +93,96 @@ final class DashboardAndNavigation
                         ],
                     ],
                 ]);
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $miniAppInstructionText, $miniAppInstructionKeyboard, 'HTML');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $miniAppInstructionText, $miniAppInstructionKeyboard, 'HTML');
             }
             return;
             break;
         case 2:
-            if (\Faoxima\Services\Panels\PanelSetup::rxAddPanelIsStep($rx_pem_entry_step ?? ($user['step'] ?? ''))) \Faoxima\Services\Panels\PanelSetup::rxAddPanelResetDraft($from_id);
-            if (\Faoxima\Admin\Telegram\ChannelNavigation::rxAdminPanelEntryRequiresChannelReport($setting, $adminrulecheck)) {
-                \Faoxima\Admin\Telegram\ChannelNavigation::rxAdminPanelEntryForceChannelReportSetup($from_id, $setting, $textbotlang, $backadmin);
+            if (\SenXify\Services\Panels\PanelSetup::rxAddPanelIsStep($rx_pem_entry_step ?? ($user['step'] ?? ''))) \SenXify\Services\Panels\PanelSetup::rxAddPanelResetDraft($from_id);
+            if (\SenXify\Admin\Telegram\ChannelNavigation::rxAdminPanelEntryRequiresChannelReport($setting, $adminrulecheck)) {
+                \SenXify\Admin\Telegram\ChannelNavigation::rxAdminPanelEntryForceChannelReportSetup($from_id, $setting, $textbotlang, $backadmin);
                 if (isset($user) && is_array($user)) { $user['step'] = 'addchannelid'; }
                 return;
             }
-            if (is_callable([\Faoxima\Orders\Catalog\Products::class, 'nmResolvePanelNameForUser'])) {
+            if (is_callable([\SenXify\Orders\Catalog\Products::class, 'nmResolvePanelNameForUser'])) {
                 $rawProcessing = (string)($user['Processing_value'] ?? '');
                 if ($rawProcessing !== '' && ($rawProcessing[0] === '{' || $rawProcessing[0] === '[')) {
-                    $resolvedName = \Faoxima\Orders\Catalog\Products::nmResolvePanelNameForUser($user);
+                    $resolvedName = \SenXify\Orders\Catalog\Products::nmResolvePanelNameForUser($user);
                     if ($resolvedName !== '') {
-                        \Faoxima\Core\Database\Db::update("user", "Processing_value", $resolvedName, "id", $from_id);
+                        \SenXify\Core\Database\Db::update("user", "Processing_value", $resolvedName, "id", $from_id);
                     }
                 }
                 unset($rawProcessing, $resolvedName);
             }
             $version_mini_app = file_get_contents('app/version');
             $text_admin = sprintf($text_panel_admin_login_template, $version, $version_mini_app);
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $text_admin, $keyboardadmin, 'HTML');
-            \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $text_admin, $keyboardadmin, 'HTML');
+            \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
             return;
             break;
         case 3:
             if (!in_array($from_id, $admin_ids))
                 return;
             if (($user['hide_mini_app_instruction'] ?? '0') !== '1') {
-                \Faoxima\Core\Database\Db::update("user", "hide_mini_app_instruction", "1", "id", $from_id);
+                \SenXify\Core\Database\Db::update("user", "hide_mini_app_instruction", "1", "id", $from_id);
                 $user['hide_mini_app_instruction'] = '1';
             }
             $confirmationKeyboard = json_encode(['inline_keyboard' => []]);
-            if (method_exists(\Faoxima\Admin\Telegram\Bootstrap\RuntimeHelpers::class, 'rxBuildMiniAppInstructionText')) {
-                $rxHideCronStatus = method_exists(\Faoxima\Core\Cron\Crontab::class, 'activecronStatus') ? \Faoxima\Core\Cron\Crontab::activecronStatus() : ['status' => 'error', 'user' => null];
-                $miniAppInstructionText = \Faoxima\Admin\Telegram\Bootstrap\RuntimeHelpers::rxBuildMiniAppInstructionText($domainhostsEscaped, $rxHideCronStatus);
+            if (method_exists(\SenXify\Admin\Telegram\Bootstrap\RuntimeHelpers::class, 'rxBuildMiniAppInstructionText')) {
+                $rxHideCronStatus = method_exists(\SenXify\Core\Cron\Crontab::class, 'activecronStatus') ? \SenXify\Core\Cron\Crontab::activecronStatus() : ['status' => 'error', 'user' => null];
+                $miniAppInstructionText = \SenXify\Admin\Telegram\Bootstrap\RuntimeHelpers::rxBuildMiniAppInstructionText($domainhostsEscaped, $rxHideCronStatus);
             }
             $confirmationText = $miniAppInstructionText . "\n\n✅ این پیام دیگر برای شما نمایش داده نخواهد شد.";
             Editmessagetext($from_id, $message_id, $confirmationText, $confirmationKeyboard, 'HTML');
             return;
             break;
         case 4:
-            \Faoxima\Telegram\Navigation\Steps::step('PanelMenu', $from_id);
-            $panelNameBack = is_callable([\Faoxima\Orders\Catalog\Products::class, 'nmResolvePanelNameForUser']) ? \Faoxima\Orders\Catalog\Products::nmResolvePanelNameForUser($user) : (string)($user['Processing_value'] ?? '');
+            \SenXify\Telegram\Navigation\Steps::step('PanelMenu', $from_id);
+            $panelNameBack = is_callable([\SenXify\Orders\Catalog\Products::class, 'nmResolvePanelNameForUser']) ? \SenXify\Orders\Catalog\Products::nmResolvePanelNameForUser($user) : (string)($user['Processing_value'] ?? '');
             if ($panelNameBack !== '' && $panelNameBack !== '0') {
-                $typepanel = \Faoxima\Core\Database\Db::select("marzban_panel", "*", "name_panel", $panelNameBack, "select");
+                $typepanel = \SenXify\Core\Database\Db::select("marzban_panel", "*", "name_panel", $panelNameBack, "select");
                 if (is_array($typepanel) && !empty($typepanel)) {
-                    \Faoxima\Services\Panels\PanelSetup::outtypepanel($typepanel['type'], $textbotlang['Admin']['Back-menu']);
+                    \SenXify\Services\Panels\PanelSetup::outtypepanel($typepanel['type'], $textbotlang['Admin']['Back-menu']);
                     return;
                 }
             }
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['users']['selectoption'], $adminPanelsMenu, 'HTML');
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['users']['selectoption'], $adminPanelsMenu, 'HTML');
             return;
             break;
         case 5:
             $currentStep = isset($user['step']) ? (string) $user['step'] : '';
-            if (\Faoxima\Services\Panels\PanelSetup::rxAddPanelIsStep($currentStep)) {
+            if (\SenXify\Services\Panels\PanelSetup::rxAddPanelIsStep($currentStep)) {
                 $draft = json_decode((string) ($user['Processing_value'] ?? ''), true);
                 $panelTypeBack = is_array($draft) ? (string) ($draft['type'] ?? '') : '';
                 if ($currentStep !== 'add_name_panel') {
-                    $previousPanelStep = method_exists(\Faoxima\Telegram\Navigation\Steps::class, 'stepBack') ? \Faoxima\Telegram\Navigation\Steps::stepBack($from_id) : null;
-                    if ($previousPanelStep !== null && \Faoxima\Services\Panels\PanelSetup::rxAddPanelIsStep($previousPanelStep)) {
-                        \Faoxima\Telegram\Navigation\Steps::step($previousPanelStep, $from_id);
+                    $previousPanelStep = method_exists(\SenXify\Telegram\Navigation\Steps::class, 'stepBack') ? \SenXify\Telegram\Navigation\Steps::stepBack($from_id) : null;
+                    if ($previousPanelStep !== null && \SenXify\Services\Panels\PanelSetup::rxAddPanelIsStep($previousPanelStep)) {
+                        \SenXify\Telegram\Navigation\Steps::step($previousPanelStep, $from_id);
                         $user['step'] = $previousPanelStep;
-                        if (method_exists(\Faoxima\Telegram\Navigation\Steps::class, 'rxRenderWizardStep') && \Faoxima\Telegram\Navigation\Steps::rxRenderWizardStep($previousPanelStep, $from_id)) return;
+                        if (method_exists(\SenXify\Telegram\Navigation\Steps::class, 'rxRenderWizardStep') && \SenXify\Telegram\Navigation\Steps::rxRenderWizardStep($previousPanelStep, $from_id)) return;
                     }
                 }
-                \Faoxima\Services\Panels\PanelSetup::rxAddPanelShowCategory($from_id, $panelTypeBack);
+                \SenXify\Services\Panels\PanelSetup::rxAddPanelShowCategory($from_id, $panelTypeBack);
                 return;
             }
 
-            if (method_exists(\Faoxima\Telegram\Navigation\Steps::class, 'rxWizardStepFlow') && \Faoxima\Telegram\Navigation\Steps::rxWizardStepFlow($currentStep) !== null) {
-                $rx_prev_step = method_exists(\Faoxima\Telegram\Navigation\Steps::class, 'stepBack') ? \Faoxima\Telegram\Navigation\Steps::stepBack($from_id) : null;
-                if ($rx_prev_step !== null && method_exists(\Faoxima\Telegram\Navigation\Steps::class, 'rxRenderWizardStep') && \Faoxima\Telegram\Navigation\Steps::rxRenderWizardStep($rx_prev_step, $from_id)) {
+            if (method_exists(\SenXify\Telegram\Navigation\Steps::class, 'rxWizardStepFlow') && \SenXify\Telegram\Navigation\Steps::rxWizardStepFlow($currentStep) !== null) {
+                $rx_prev_step = method_exists(\SenXify\Telegram\Navigation\Steps::class, 'stepBack') ? \SenXify\Telegram\Navigation\Steps::stepBack($from_id) : null;
+                if ($rx_prev_step !== null && method_exists(\SenXify\Telegram\Navigation\Steps::class, 'rxRenderWizardStep') && \SenXify\Telegram\Navigation\Steps::rxRenderWizardStep($rx_prev_step, $from_id)) {
                     return;
                 }
-                if ($rx_prev_step === null && method_exists(\Faoxima\Telegram\Navigation\Steps::class, 'rxWizardExitFirstStep') && \Faoxima\Telegram\Navigation\Steps::rxWizardExitFirstStep($currentStep, $from_id)) {
+                if ($rx_prev_step === null && method_exists(\SenXify\Telegram\Navigation\Steps::class, 'rxWizardExitFirstStep') && \SenXify\Telegram\Navigation\Steps::rxWizardExitFirstStep($currentStep, $from_id)) {
                     return;
                 }
             }
 
             if (($currentStep === 'get_time_start' || $currentStep === 'get_time_end') && isset($keyboard_stat)) {
-                \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📊 منوی آمار ربات", $keyboard_stat, 'HTML');
+                \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📊 منوی آمار ربات", $keyboard_stat, 'HTML');
                 return;
             }
             if ($currentStep === 'gettextday' || $currentStep === 'gettextSystemMessage') {
-                \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+                \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
                 $rx_broadcastMenu = json_encode(['inline_keyboard' => [
                     [['text' => "ارسال همگانی", 'callback_data' => 'typeservice-sendmessage']],
                     [['text' => "فوروارد همگانی", 'callback_data' => 'typeservice-forwardmessage']],
@@ -190,15 +190,15 @@ final class DashboardAndNavigation
                     [['text' => "لغو پیام های پین شده", 'callback_data' => 'typeservice-unpinmessage']],
                     [['text' => "بازگشت به منوی اصلی", 'callback_data' => 'backlistuser']],
                 ]], JSON_UNESCAPED_UNICODE);
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['users']['selectoption'], $rx_broadcastMenu, 'HTML');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['users']['selectoption'], $rx_broadcastMenu, 'HTML');
                 return;
             }
 
-            if (method_exists(\Faoxima\Telegram\Navigation\NavParents::class, 'rxNavBack') && \Faoxima\Telegram\Navigation\NavParents::rxNavBack($from_id, isset($rx_back_origin) ? $rx_back_origin : null, $currentStep)) {
+            if (method_exists(\SenXify\Telegram\Navigation\NavParents::class, 'rxNavBack') && \SenXify\Telegram\Navigation\NavParents::rxNavBack($from_id, isset($rx_back_origin) ? $rx_back_origin : null, $currentStep)) {
                 return;
             }
 
-            \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+            \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
 
             $adminPanelFlowSteps = [
                 'GetLocationEdit', 'PanelMenu',
@@ -217,21 +217,21 @@ final class DashboardAndNavigation
                 'switchtype_xui_api_mode', 'switchtype_xui_token', 'switchtype_confirm',
             ];
             if (in_array($currentStep, $adminPanelFlowSteps, true)) {
-                \Faoxima\Core\Database\Db::update("user", "Processing_value", "0", "id", $from_id);
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['users']['selectoption'], $adminPanelsMenu, 'HTML');
+                \SenXify\Core\Database\Db::update("user", "Processing_value", "0", "id", $from_id);
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['users']['selectoption'], $adminPanelsMenu, 'HTML');
                 return;
             }
 
             if ($currentStep === 'remna_panel_back') {
-                $panelNameBack = is_callable([\Faoxima\Orders\Catalog\Products::class, 'nmResolvePanelNameForUser']) ? \Faoxima\Orders\Catalog\Products::nmResolvePanelNameForUser($user) : (string)($user['Processing_value'] ?? '');
+                $panelNameBack = is_callable([\SenXify\Orders\Catalog\Products::class, 'nmResolvePanelNameForUser']) ? \SenXify\Orders\Catalog\Products::nmResolvePanelNameForUser($user) : (string)($user['Processing_value'] ?? '');
                 if ($panelNameBack !== '' && $panelNameBack !== '0') {
-                    $typepanelBack = \Faoxima\Core\Database\Db::select("marzban_panel", "*", "name_panel", $panelNameBack, "select");
-                    if (is_array($typepanelBack) && !empty($typepanelBack) && method_exists(\Faoxima\Services\Panels\PanelSetup::class, 'outtypepanel')) {
-                        \Faoxima\Services\Panels\PanelSetup::outtypepanel($typepanelBack['type'], $textbotlang['Admin']['Back-menu']);
+                    $typepanelBack = \SenXify\Core\Database\Db::select("marzban_panel", "*", "name_panel", $panelNameBack, "select");
+                    if (is_array($typepanelBack) && !empty($typepanelBack) && method_exists(\SenXify\Services\Panels\PanelSetup::class, 'outtypepanel')) {
+                        \SenXify\Services\Panels\PanelSetup::outtypepanel($typepanelBack['type'], $textbotlang['Admin']['Back-menu']);
                         return;
                     }
                 }
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['users']['selectoption'], $adminPanelsMenu, 'HTML');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['users']['selectoption'], $adminPanelsMenu, 'HTML');
                 return;
             }
 
@@ -241,7 +241,7 @@ final class DashboardAndNavigation
                 'remove-product',
             ];
             if (in_array($currentStep, $adminProductFlowSteps, true) && isset($keyboard_shop_manage)) {
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['users']['selectoption'], $keyboard_shop_manage, 'HTML');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['users']['selectoption'], $keyboard_shop_manage, 'HTML');
                 return;
             }
 
@@ -249,7 +249,7 @@ final class DashboardAndNavigation
                 'getremarkcategory', 'removecategory', 'editcategory_name', 'get_name_new_category',
             ];
             if (in_array($currentStep, $adminCategoryFlowSteps, true) && isset($keyboard_Category_manage)) {
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['users']['selectoption'], $keyboard_Category_manage, 'HTML');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['users']['selectoption'], $keyboard_Category_manage, 'HTML');
                 return;
             }
 
@@ -258,17 +258,17 @@ final class DashboardAndNavigation
                 'getpriceftime', 'getpricnntime', 'getpricnn2time',
             ];
             if (in_array($currentStep, $adminQuickPriceFlowSteps, true) && isset($adminPanelsMenu)) {
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['users']['selectoption'], $adminPanelsMenu, 'HTML');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['users']['selectoption'], $adminPanelsMenu, 'HTML');
                 return;
             }
 
             if (strpos($currentStep, 'get_remna_') === 0 || in_array($currentStep, ["updatetime", "val_usertest", "tset_limit", "getlimitnew", "panellimit_getnew", "GetusernameNew", "GeturlNew", "protocolset", "updatemethodusername", "GetNameNew", "getprotocol", "getprotocolremove", "GetpaawordNew", "updateextendmethod", "setpricechangelocation"])) {
-                $panelNameBack = is_callable([\Faoxima\Orders\Catalog\Products::class, 'nmResolvePanelNameForUser']) ? \Faoxima\Orders\Catalog\Products::nmResolvePanelNameForUser($user) : (string)$user['Processing_value'];
+                $panelNameBack = is_callable([\SenXify\Orders\Catalog\Products::class, 'nmResolvePanelNameForUser']) ? \SenXify\Orders\Catalog\Products::nmResolvePanelNameForUser($user) : (string)$user['Processing_value'];
                 if ($panelNameBack !== '') {
-                    \Faoxima\Core\Database\Db::update("user", "Processing_value", $panelNameBack, "id", $from_id);
+                    \SenXify\Core\Database\Db::update("user", "Processing_value", $panelNameBack, "id", $from_id);
                 }
-                $typepanel = \Faoxima\Core\Database\Db::select("marzban_panel", "*", "name_panel", $panelNameBack !== '' ? $panelNameBack : $user['Processing_value'], "select");
-                \Faoxima\Services\Panels\PanelSetup::outtypepanel(is_array($typepanel) ? $typepanel['type'] : '', $textbotlang['Admin']['Back-menu']);
+                $typepanel = \SenXify\Core\Database\Db::select("marzban_panel", "*", "name_panel", $panelNameBack !== '' ? $panelNameBack : $user['Processing_value'], "select");
+                \SenXify\Services\Panels\PanelSetup::outtypepanel(is_array($typepanel) ? $typepanel['type'] : '', $textbotlang['Admin']['Back-menu']);
             } else {
                 $financialStepKeyboardMap = [
                     'helpiranpay2'        => $trnado,
@@ -390,27 +390,27 @@ final class DashboardAndNavigation
                 ];
 
                 if (in_array($currentStep, ['admin_nav_cart_settings'], true)) {
-                    if (method_exists(\Faoxima\Admin\Keyboard\AdminBuildersHelpers::class, 'sendAdminFinanceMenu')) {
-                        \Faoxima\Admin\Keyboard\AdminBuildersHelpers::sendAdminFinanceMenu($from_id, $textbotlang['Admin']['Back-menu'] ?? 'بازگشت به منوی مالی');
+                    if (method_exists(\SenXify\Admin\Keyboard\AdminBuildersHelpers::class, 'sendAdminFinanceMenu')) {
+                        \SenXify\Admin\Keyboard\AdminBuildersHelpers::sendAdminFinanceMenu($from_id, $textbotlang['Admin']['Back-menu'] ?? 'بازگشت به منوی مالی');
                     } else {
-                        \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['Back-menu'], $keyboardadmin, 'HTML');
+                        \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['Back-menu'], $keyboardadmin, 'HTML');
                     }
                     return;
                 }
 
                 if (in_array($currentStep, ['admin_nav_cron_settings', 'admin_nav_cron_jobs'], true)) {
-                    \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['Back-menu'], $setting_panel, 'HTML');
-                    \Faoxima\Telegram\Navigation\Steps::step('admin_nav_cron_settings', $from_id);
+                    \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['Back-menu'], $setting_panel, 'HTML');
+                    \SenXify\Telegram\Navigation\Steps::step('admin_nav_cron_settings', $from_id);
                     return;
                 }
 
                 if ($currentStep === 'cronjob_set_value') {
-                    if (method_exists(\Faoxima\Core\Cron\Schedules::class, 'buildCronJobsKeyboard')) {
-                        \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['Back-menu'], \Faoxima\Core\Cron\Schedules::buildCronJobsKeyboard(), 'HTML');
-                        \Faoxima\Telegram\Navigation\Steps::step('admin_nav_cron_jobs', $from_id);
+                    if (method_exists(\SenXify\Core\Cron\Schedules::class, 'buildCronJobsKeyboard')) {
+                        \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['Back-menu'], \SenXify\Core\Cron\Schedules::buildCronJobsKeyboard(), 'HTML');
+                        \SenXify\Telegram\Navigation\Steps::step('admin_nav_cron_jobs', $from_id);
                     } else {
-                        \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['Back-menu'], $setting_panel, 'HTML');
-                        \Faoxima\Telegram\Navigation\Steps::step('admin_nav_cron_settings', $from_id);
+                        \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['Back-menu'], $setting_panel, 'HTML');
+                        \SenXify\Telegram\Navigation\Steps::step('admin_nav_cron_settings', $from_id);
                     }
                     return;
                 }
@@ -425,24 +425,24 @@ final class DashboardAndNavigation
                     }
                     $walletOrigin = $processingData['walletaddress_origin'] ?? 'general';
                     if ($walletOrigin === 'trnado') {
-                        \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['Back-menu'], $trnado, 'HTML');
-                    } elseif (method_exists(\Faoxima\Admin\Keyboard\AdminBuildersHelpers::class, 'sendAdminFinanceMenu')) {
-                        \Faoxima\Admin\Keyboard\AdminBuildersHelpers::sendAdminFinanceMenu($from_id, $textbotlang['Admin']['Back-menu'] ?? 'بازگشت به منوی مالی');
+                        \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['Back-menu'], $trnado, 'HTML');
+                    } elseif (method_exists(\SenXify\Admin\Keyboard\AdminBuildersHelpers::class, 'sendAdminFinanceMenu')) {
+                        \SenXify\Admin\Keyboard\AdminBuildersHelpers::sendAdminFinanceMenu($from_id, $textbotlang['Admin']['Back-menu'] ?? 'بازگشت به منوی مالی');
                     } else {
-                        \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['Back-menu'], $keyboardadmin, 'HTML');
+                        \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['Back-menu'], $keyboardadmin, 'HTML');
                     }
                     return;
                 }
 
                 if (isset($financialStepKeyboardMap[$currentStep])) {
                     $targetKeyboard = $financialStepKeyboardMap[$currentStep];
-                    \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['Back-menu'], $targetKeyboard, 'HTML');
+                    \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['Back-menu'], $targetKeyboard, 'HTML');
                     return;
                 }
 
                 if (isset($productStepKeyboardMap[$currentStep])) {
                     $targetKeyboard = $productStepKeyboardMap[$currentStep];
-                    \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['Back-menu'], $targetKeyboard, 'HTML');
+                    \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['Back-menu'], $targetKeyboard, 'HTML');
                     return;
                 }
 
@@ -452,11 +452,11 @@ final class DashboardAndNavigation
                     'apiiranpay', 'getnameconfigm',
                 ];
                 if (in_array($currentStep, $financeSteps, true)) {
-                    \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
-                    if (method_exists(\Faoxima\Admin\Keyboard\AdminBuildersHelpers::class, 'sendAdminFinanceMenu')) {
-                        \Faoxima\Admin\Keyboard\AdminBuildersHelpers::sendAdminFinanceMenu($from_id, $textbotlang['Admin']['Back-menu'] ?? 'بازگشت به منوی مالی');
+                    \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
+                    if (method_exists(\SenXify\Admin\Keyboard\AdminBuildersHelpers::class, 'sendAdminFinanceMenu')) {
+                        \SenXify\Admin\Keyboard\AdminBuildersHelpers::sendAdminFinanceMenu($from_id, $textbotlang['Admin']['Back-menu'] ?? 'بازگشت به منوی مالی');
                     } else {
-                        \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['Back-menu'], $keyboardadmin, 'HTML');
+                        \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['Back-menu'], $keyboardadmin, 'HTML');
                     }
                     return;
                 }
@@ -475,7 +475,7 @@ final class DashboardAndNavigation
                     'getmaxdigitaltron2'  => $tronnowpayments,
                 ];
                 if (isset($financeSpecificMap[$currentStep])) {
-                    \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['Back-menu'], $financeSpecificMap[$currentStep], 'HTML');
+                    \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['Back-menu'], $financeSpecificMap[$currentStep], 'HTML');
                     return;
                 }
 
@@ -490,7 +490,7 @@ final class DashboardAndNavigation
                     'get_number_limit',
                 ];
                 if (in_array($currentStep, $discountSteps, true)) {
-                    \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['Back-menu'], $shopkeyboard, 'HTML');
+                    \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['Back-menu'], $shopkeyboard, 'HTML');
                     return;
                 }
 
@@ -505,7 +505,7 @@ final class DashboardAndNavigation
                     'changetextinfo', 'changetextstart', 'changetextusertest',
                 ];
                 if (in_array($currentStep, $textEditSteps, true)) {
-                    \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['Back-menu'], $textbot, 'HTML');
+                    \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['Back-menu'], $textbot, 'HTML');
                     return;
                 }
 
@@ -515,13 +515,13 @@ final class DashboardAndNavigation
                     'getservceid',
                 ];
                 if (in_array($currentStep, $helpSteps, true)) {
-                    \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['Back-menu'], $keyboardhelpadmin, 'HTML');
+                    \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['Back-menu'], $keyboardhelpadmin, 'HTML');
                     return;
                 }
 
                 if ($currentStep === 'limit_usertest_allusers') {
                     $usersHubKb = isset($adminUsersMenu) ? $adminUsersMenu : $keyboardadmin;
-                    \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['Back-menu'], $usersHubKb, 'HTML');
+                    \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['Back-menu'], $usersHubKb, 'HTML');
                     return;
                 }
 
@@ -530,7 +530,7 @@ final class DashboardAndNavigation
                     'idsupportset', 'get_codesell',
                 ];
                 if (in_array($currentStep, $settingsSteps, true)) {
-                    \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['Back-menu'], $setting_panel, 'HTML');
+                    \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['Back-menu'], $setting_panel, 'HTML');
                     return;
                 }
 
@@ -548,7 +548,7 @@ final class DashboardAndNavigation
                     'GetmaineExtra', 'Getmaintime', 'GetmaxeExtra', 'Getmaxtime',
                 ];
                 if (in_array($currentStep, $userSteps, true)) {
-                    \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['Back-menu'], $keyboardadmin, 'HTML');
+                    \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['Back-menu'], $keyboardadmin, 'HTML');
                     return;
                 }
 
@@ -572,81 +572,81 @@ final class DashboardAndNavigation
                 ];
 
                 if (in_array($currentStep, $shopSteps, true)) {
-                    \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['Back-menu'], $shopkeyboard, 'HTML');
+                    \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['Back-menu'], $shopkeyboard, 'HTML');
                     return;
                 } elseif (in_array($currentStep, ["ch_edit_remark", "ch_edit_linkjoin", "ch_edit_link"], true)) {
                     $chanId = (int)($user['Processing_value'] ?? 0);
-                    if ($chanId > 0 && method_exists(\Faoxima\Admin\Telegram\ChannelNavigation::class, 'rx_render_channel_manage')) {
-                        \Faoxima\Admin\Telegram\ChannelNavigation::rx_render_channel_manage($chanId, $from_id);
+                    if ($chanId > 0 && method_exists(\SenXify\Admin\Telegram\ChannelNavigation::class, 'rx_render_channel_manage')) {
+                        \SenXify\Admin\Telegram\ChannelNavigation::rx_render_channel_manage($chanId, $from_id);
                         return;
                     }
-                    $channelkeyboard = method_exists(\Faoxima\Admin\Keyboard\ChannelAndFeatureMenusHelpers::class, 'rx_get_channel_keyboard') ? \Faoxima\Admin\Keyboard\ChannelAndFeatureMenusHelpers::rx_get_channel_keyboard() : $channelkeyboard;
-                    \Faoxima\Telegram\Navigation\Steps::step('channel', $from_id);
-                    if (method_exists(\Faoxima\Telegram\Navigation\NavParents::class, 'rxNavSetState')) {
-                        \Faoxima\Telegram\Navigation\NavParents::rxNavSetState($from_id, 'channel');
+                    $channelkeyboard = method_exists(\SenXify\Admin\Keyboard\ChannelAndFeatureMenusHelpers::class, 'rx_get_channel_keyboard') ? \SenXify\Admin\Keyboard\ChannelAndFeatureMenusHelpers::rx_get_channel_keyboard() : $channelkeyboard;
+                    \SenXify\Telegram\Navigation\Steps::step('channel', $from_id);
+                    if (method_exists(\SenXify\Telegram\Navigation\NavParents::class, 'rxNavSetState')) {
+                        \SenXify\Telegram\Navigation\NavParents::rxNavSetState($from_id, 'channel');
                     }
-                    \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['Back-menu'], $channelkeyboard, 'HTML');
+                    \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['Back-menu'], $channelkeyboard, 'HTML');
                     return;
                 } elseif ($currentStep === "channel_manage") {
-                    $channelkeyboard = method_exists(\Faoxima\Admin\Keyboard\ChannelAndFeatureMenusHelpers::class, 'rx_get_channel_keyboard') ? \Faoxima\Admin\Keyboard\ChannelAndFeatureMenusHelpers::rx_get_channel_keyboard() : $channelkeyboard;
-                    \Faoxima\Telegram\Navigation\Steps::step('channel', $from_id);
-                    if (method_exists(\Faoxima\Telegram\Navigation\NavParents::class, 'rxNavSetState')) {
-                        \Faoxima\Telegram\Navigation\NavParents::rxNavSetState($from_id, 'channel');
+                    $channelkeyboard = method_exists(\SenXify\Admin\Keyboard\ChannelAndFeatureMenusHelpers::class, 'rx_get_channel_keyboard') ? \SenXify\Admin\Keyboard\ChannelAndFeatureMenusHelpers::rx_get_channel_keyboard() : $channelkeyboard;
+                    \SenXify\Telegram\Navigation\Steps::step('channel', $from_id);
+                    if (method_exists(\SenXify\Telegram\Navigation\NavParents::class, 'rxNavSetState')) {
+                        \SenXify\Telegram\Navigation\NavParents::rxNavSetState($from_id, 'channel');
                     }
-                    \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['Back-menu'], $channelkeyboard, 'HTML');
+                    \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['Back-menu'], $channelkeyboard, 'HTML');
                     return;
                 } elseif ($currentStep === "channel") {
-                    if (method_exists(\Faoxima\Telegram\Navigation\NavParents::class, 'rxRenderMenuState')) {
-                        \Faoxima\Telegram\Navigation\NavParents::rxRenderMenuState('channelhub', $from_id);
+                    if (method_exists(\SenXify\Telegram\Navigation\NavParents::class, 'rxRenderMenuState')) {
+                        \SenXify\Telegram\Navigation\NavParents::rxRenderMenuState('channelhub', $from_id);
                         return;
                     }
-                    \Faoxima\Telegram\Navigation\Steps::step('channelhub', $from_id);
+                    \SenXify\Telegram\Navigation\Steps::step('channelhub', $from_id);
                     if (isset($user) && is_array($user)) {
                         $user['step'] = 'channelhub';
                     }
-                    if (method_exists(\Faoxima\Telegram\Navigation\NavParents::class, 'rxNavSetState')) {
-                        \Faoxima\Telegram\Navigation\NavParents::rxNavSetState($from_id, 'channelhub');
+                    if (method_exists(\SenXify\Telegram\Navigation\NavParents::class, 'rxNavSetState')) {
+                        \SenXify\Telegram\Navigation\NavParents::rxNavSetState($from_id, 'channelhub');
                     }
-                    \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['Back-menu'], $adminChannelMenu ?? $keyboardadmin, 'HTML');
+                    \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['Back-menu'], $adminChannelMenu ?? $keyboardadmin, 'HTML');
                     return;
                 } elseif ($currentStep === "channelhub") {
-                    if (method_exists(\Faoxima\Telegram\Navigation\NavParents::class, 'rxRenderMenuState')) {
-                        \Faoxima\Telegram\Navigation\NavParents::rxRenderMenuState('home', $from_id);
+                    if (method_exists(\SenXify\Telegram\Navigation\NavParents::class, 'rxRenderMenuState')) {
+                        \SenXify\Telegram\Navigation\NavParents::rxRenderMenuState('home', $from_id);
                         return;
                     }
-                    \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+                    \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
                     if (isset($user) && is_array($user)) {
                         $user['step'] = 'home';
                     }
-                    if (method_exists(\Faoxima\Telegram\Navigation\NavParents::class, 'rxNavSetState')) {
-                        \Faoxima\Telegram\Navigation\NavParents::rxNavSetState($from_id, 'home');
+                    if (method_exists(\SenXify\Telegram\Navigation\NavParents::class, 'rxNavSetState')) {
+                        \SenXify\Telegram\Navigation\NavParents::rxNavSetState($from_id, 'home');
                     }
-                    \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['Back-Admin'], $keyboardadmin, 'HTML');
+                    \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['Back-Admin'], $keyboardadmin, 'HTML');
                     return;
                 } elseif ($currentStep === "addchannelid") {
-                    if (method_exists(\Faoxima\Telegram\Navigation\NavParents::class, 'rxRenderMenuState')) {
-                        \Faoxima\Telegram\Navigation\NavParents::rxRenderMenuState('channelhub', $from_id);
+                    if (method_exists(\SenXify\Telegram\Navigation\NavParents::class, 'rxRenderMenuState')) {
+                        \SenXify\Telegram\Navigation\NavParents::rxRenderMenuState('channelhub', $from_id);
                         return;
                     }
-                    \Faoxima\Telegram\Navigation\Steps::step('channelhub', $from_id);
+                    \SenXify\Telegram\Navigation\Steps::step('channelhub', $from_id);
                     if (isset($user) && is_array($user)) {
                         $user['step'] = 'channelhub';
                     }
-                    if (method_exists(\Faoxima\Telegram\Navigation\NavParents::class, 'rxNavSetState')) {
-                        \Faoxima\Telegram\Navigation\NavParents::rxNavSetState($from_id, 'channelhub');
+                    if (method_exists(\SenXify\Telegram\Navigation\NavParents::class, 'rxNavSetState')) {
+                        \SenXify\Telegram\Navigation\NavParents::rxNavSetState($from_id, 'channelhub');
                     }
-                    \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['Back-menu'], $adminChannelMenu ?? $keyboardadmin, 'HTML');
+                    \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['Back-menu'], $adminChannelMenu ?? $keyboardadmin, 'HTML');
                     return;
                 } elseif (in_array($currentStep, ["addchannel", "removechannel", "getremark", "getlinkjoin"], true)) {
-                    $channelkeyboard = method_exists(\Faoxima\Admin\Keyboard\ChannelAndFeatureMenusHelpers::class, 'rx_get_channel_keyboard') ? \Faoxima\Admin\Keyboard\ChannelAndFeatureMenusHelpers::rx_get_channel_keyboard() : $channelkeyboard;
-                    \Faoxima\Telegram\Navigation\Steps::step('channel', $from_id);
-                    if (method_exists(\Faoxima\Telegram\Navigation\NavParents::class, 'rxNavSetState')) {
-                        \Faoxima\Telegram\Navigation\NavParents::rxNavSetState($from_id, 'channel');
+                    $channelkeyboard = method_exists(\SenXify\Admin\Keyboard\ChannelAndFeatureMenusHelpers::class, 'rx_get_channel_keyboard') ? \SenXify\Admin\Keyboard\ChannelAndFeatureMenusHelpers::rx_get_channel_keyboard() : $channelkeyboard;
+                    \SenXify\Telegram\Navigation\Steps::step('channel', $from_id);
+                    if (method_exists(\SenXify\Telegram\Navigation\NavParents::class, 'rxNavSetState')) {
+                        \SenXify\Telegram\Navigation\NavParents::rxNavSetState($from_id, 'channel');
                     }
-                    \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['Back-menu'], $channelkeyboard, 'HTML');
+                    \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['Back-menu'], $channelkeyboard, 'HTML');
                     return;
                 } else {
-                    \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['Back-Admin'], $keyboardadmin, 'HTML');
+                    \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['Back-Admin'], $keyboardadmin, 'HTML');
                 }
             }
             return;

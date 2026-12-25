@@ -1,9 +1,9 @@
 <?php
 
-namespace Faoxima\Api\Management;
+namespace SenXify\Api\Management;
 
 use Exception;
-use Faoxima\Api\Runtime\EndpointSupport;
+use SenXify\Api\Runtime\EndpointSupport;
 use PDO;
 
 final class PanelManagement
@@ -89,7 +89,7 @@ final class PanelManagement
         }
 
         try {
-            $panel = \Faoxima\Core\Database\Db::select("marzban_panel", "*", "id", $data['id'], "select");
+            $panel = \SenXify\Core\Database\Db::select("marzban_panel", "*", "id", $data['id'], "select");
             if (!$panel) {
                 EndpointSupport::sendJsonResponse(false, "panel not found", [
                     'panel' => [],
@@ -114,11 +114,11 @@ final class PanelManagement
         if (!empty($missing_fields)) {
             EndpointSupport::sendJsonResponse(false, "Missing required fields: " . implode(', ', $missing_fields), []);
         }
-        $panel = \Faoxima\Core\Database\Db::select("panel", "*", "name_panel", $data['name'], "count");
+        $panel = \SenXify\Core\Database\Db::select("panel", "*", "name_panel", $data['name'], "count");
         if ($panel != 0) {
             EndpointSupport::sendJsonResponse(false, "panel name exits", [], 200);
         }
-        $panel = \Faoxima\Core\Database\Db::select("marzban_panel", "*", "code_panel", $data['location'], "select");
+        $panel = \SenXify\Core\Database\Db::select("marzban_panel", "*", "code_panel", $data['location'], "select");
         if (!$panel & $data['location'] != "/all")
             EndpointSupport::sendJsonResponse(false, "location not found", [], 200);
         try {
@@ -170,17 +170,17 @@ final class PanelManagement
         if (!empty($missing_fields)) {
             EndpointSupport::sendJsonResponse(false, "Missing required fields: " . implode(', ', $missing_fields), []);
         }
-        $panel = \Faoxima\Core\Database\Db::select("marzban_panel", "*", "id", $data['id'], "select");
+        $panel = \SenXify\Core\Database\Db::select("marzban_panel", "*", "id", $data['id'], "select");
         if (!$panel) {
             EndpointSupport::sendJsonResponse(false, "panel not found", [], 200);
         }
         if (isset($data['name']) && $panel['name_panel'] != $data['name']) {
 
 
-            $panel_check = \Faoxima\Core\Database\Db::select("marzban_panel", "*", "name_panel", $data['name'], "count");
+            $panel_check = \SenXify\Core\Database\Db::select("marzban_panel", "*", "name_panel", $data['name'], "count");
             if ($panel_check != 0)
                 EndpointSupport::sendJsonResponse(false, "panel name exits", [], 200);
-            \Faoxima\Core\Database\Db::update("invoice", "Service_location", $data['name'], "Service_location", $panel['name_panel']);
+            \SenXify\Core\Database\Db::update("invoice", "Service_location", $data['name'], "Service_location", $panel['name_panel']);
         }
 
         try {
@@ -231,7 +231,7 @@ final class PanelManagement
         if (!empty($missing_fields)) {
             EndpointSupport::sendJsonResponse(false, "Missing required fields: " . implode(', ', $missing_fields), []);
         }
-        $panel = \Faoxima\Core\Database\Db::select("panel", "*", "id", $data['id'], "select");
+        $panel = \SenXify\Core\Database\Db::select("panel", "*", "id", $data['id'], "select");
         if (!$panel) {
             EndpointSupport::sendJsonResponse(false, "panel not found", [], 200);
         }
@@ -256,13 +256,13 @@ final class PanelManagement
         if (!empty($missing_fields)) {
             EndpointSupport::sendJsonResponse(false, "Missing required fields: " . implode(', ', $missing_fields), []);
         }
-        $panel = \Faoxima\Core\Database\Db::select("panel", "*", "id", $data['id'], "select");
+        $panel = \SenXify\Core\Database\Db::select("panel", "*", "id", $data['id'], "select");
         if (!$panel) {
             EndpointSupport::sendJsonResponse(false, "panel not found", [], 200);
         }
-        $panel = \Faoxima\Core\Database\Db::select("marzban_panel", "*", 'name_panel', $panel['Location'], "select");
+        $panel = \SenXify\Core\Database\Db::select("marzban_panel", "*", 'name_panel', $panel['Location'], "select");
         if ($panel['type'] == "marzban") {
-            $DataUserOut = \Faoxima\Services\Panels\Drivers\Marzban::getuser($data['input'], $panel['name_panel']);
+            $DataUserOut = \SenXify\Services\Panels\Drivers\Marzban::getuser($data['input'], $panel['name_panel']);
             if (!empty($DataUserOut['error']))
                 EndpointSupport::sendJsonResponse(false, $DataUserOut['error'], [], 200);
             if (!empty($DataUserOut['status']) && $DataUserOut['status'] != 200)
@@ -290,7 +290,7 @@ final class PanelManagement
             $stmt->execute();
             $datainbound = json_encode($DataUserOut['inbounds']);
         } elseif ($panel['type'] == "x-ui_single") {
-            $user_data = \Faoxima\Services\Panels\Drivers\XuiSingle::get_clinets($data['input'], $panel['name_panel']);
+            $user_data = \SenXify\Services\Panels\Drivers\XuiSingle::get_clinets($data['input'], $panel['name_panel']);
             if (!empty($user_data['error']))
                 EndpointSupport::sendJsonResponse(false, $user_data['error'], [], 200);
             if (!empty($user_data['status']) && $user_data['status'] != 200)

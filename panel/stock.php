@@ -4,8 +4,8 @@ require_once __DIR__ . '/../src/bootstrap.php';
 $adminWebPage = 'stock.php';
 
 // legacy runtime bootstrap (global scope): session settings, config.php, ad_boot.php and library loads
-if (!defined('FAOXIMA_SKIP_BOTAPI_ROUTER')) {
-    define('FAOXIMA_SKIP_BOTAPI_ROUTER', true);
+if (!defined('SENXIFY_SKIP_BOTAPI_ROUTER')) {
+    define('SENXIFY_SKIP_BOTAPI_ROUTER', true);
 }
 ini_set('session.cookie_samesite', 'Lax');
 ini_set('session.cookie_httponly', '1');
@@ -15,7 +15,7 @@ if (!@include_once __DIR__ . '/lib/ad_boot.php') { http_response_code(503); head
 require_once __DIR__ . '/lib/remaining.php';
 require_once __DIR__ . '/lib/bulk_delete.php';
 
-if (\Faoxima\Admin\Web\Pages\StockRequest::handle(
+if (\SenXify\Admin\Web\Pages\StockRequest::handle(
         flash: $flash,
         invoiceTableMissing: $invoiceTableMissing,
         nationalPanels: $nationalPanels,
@@ -31,7 +31,7 @@ if (\Faoxima\Admin\Web\Pages\StockRequest::handle(
     unset($adminWebPage);
     return;
 }
-if (\Faoxima\Admin\Web\Pages\StockActions::handle(
+if (\SenXify\Admin\Web\Pages\StockActions::handle(
         action: $action,
         adminWebPage: $adminWebPage ?? null,
         bad: $bad ?? null,
@@ -63,7 +63,7 @@ if (\Faoxima\Admin\Web\Pages\StockActions::handle(
     unset($adminWebPage);
     return;
 }
-if (\Faoxima\Admin\Web\Pages\StockSearchResults::handle(
+if (\SenXify\Admin\Web\Pages\StockSearchResults::handle(
         adminWebPage: $adminWebPage ?? null,
         allowedStatuses: $allowedStatuses,
         cfgFilter: $cfgFilter,
@@ -458,8 +458,8 @@ unset($adminWebPage);
                     <div class="page-head">
                         <div>
                             <div class="page-head__title">
-                                <a href="stock.php" class="page-head__back"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('arrow-left', 'svg-icon svg-sm'); ?></a>
-                                <?php echo \Faoxima\Admin\Web\Support\Icons::icon('package', 'svg-icon svg-lg'); ?>
+                                <a href="stock.php" class="page-head__back"><?php echo \SenXify\Admin\Web\Support\Icons::icon('arrow-left', 'svg-icon svg-sm'); ?></a>
+                                <?php echo \SenXify\Admin\Web\Support\Icons::icon('package', 'svg-icon svg-lg'); ?>
                                 <?php echo htmlspecialchars($selectedShelf['name'], ENT_QUOTES, 'UTF-8'); ?>
                             </div>
                             <div class="page-head__sub">
@@ -471,21 +471,21 @@ unset($adminWebPage);
                         </div>
                         <div>
                             <button class="btn btn-primary" onclick="openModal('modal-add-configs')">
-                                <?php echo \Faoxima\Admin\Web\Support\Icons::icon('plus', 'svg-icon svg-sm'); ?>
+                                <?php echo \SenXify\Admin\Web\Support\Icons::icon('plus', 'svg-icon svg-sm'); ?>
                                 <span>افزودن کانفیگ</span>
                             </button>
                         </div>
                     </div>
 
-                    <?php if ($flash['ok']): ?><div class="alert alert-success"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('circle-check', 'svg-icon'); ?><span><?php echo htmlspecialchars($flash['ok'], ENT_QUOTES); ?></span></div><?php endif; ?>
-                    <?php if ($flash['err']): ?><div class="alert alert-danger"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('circle-exclamation', 'svg-icon'); ?><span><?php echo $flash['err']; ?></span></div><?php endif; ?>
+                    <?php if ($flash['ok']): ?><div class="alert alert-success"><?php echo \SenXify\Admin\Web\Support\Icons::icon('circle-check', 'svg-icon'); ?><span><?php echo htmlspecialchars($flash['ok'], ENT_QUOTES); ?></span></div><?php endif; ?>
+                    <?php if ($flash['err']): ?><div class="alert alert-danger"><?php echo \SenXify\Admin\Web\Support\Icons::icon('circle-exclamation', 'svg-icon'); ?><span><?php echo $flash['err']; ?></span></div><?php endif; ?>
 
                     <?php $counts = $shelfCounts[$viewShelfId] ?? ['total' => 0, 'active' => 0, 'reserved' => 0, 'delivered' => 0, 'disabled' => 0]; ?>
                     <div class="stat-row">
                         <div class="stat-chip">کل: <strong><?php echo $counts['total']; ?></strong></div>
-                        <div class="stat-chip stat-chip--success"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('circle-check', 'svg-icon svg-sm'); ?> موجود: <strong><?php echo $counts['active']; ?></strong></div>
-                        <div class="stat-chip stat-chip--accent"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('package', 'svg-icon svg-sm'); ?> تحویل شده: <strong><?php echo $counts['delivered']; ?></strong></div>
-                        <?php if ($counts['reserved'] > 0): ?><div class="stat-chip stat-chip--warning"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('lock', 'svg-icon svg-sm'); ?> رزرو: <strong><?php echo $counts['reserved']; ?></strong></div><?php endif; ?>
+                        <div class="stat-chip stat-chip--success"><?php echo \SenXify\Admin\Web\Support\Icons::icon('circle-check', 'svg-icon svg-sm'); ?> موجود: <strong><?php echo $counts['active']; ?></strong></div>
+                        <div class="stat-chip stat-chip--accent"><?php echo \SenXify\Admin\Web\Support\Icons::icon('package', 'svg-icon svg-sm'); ?> تحویل شده: <strong><?php echo $counts['delivered']; ?></strong></div>
+                        <?php if ($counts['reserved'] > 0): ?><div class="stat-chip stat-chip--warning"><?php echo \SenXify\Admin\Web\Support\Icons::icon('lock', 'svg-icon svg-sm'); ?> رزرو: <strong><?php echo $counts['reserved']; ?></strong></div><?php endif; ?>
                     </div>
 
                     <?php $cfgFilter = $cfgFilter ?? 'all';
@@ -511,10 +511,10 @@ unset($adminWebPage);
                     };
                     ?>
                     <?php if ($daysFilter !== null && $invoiceTableMissing): ?>
-                        <div class="alert alert-warning"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('circle-exclamation', 'svg-icon'); ?><span>جدول فاکتورها (invoice) در دسترس نیست، بنابراین فیلتر روزهای باقی‌مانده اعمال نشد.</span></div>
+                        <div class="alert alert-warning"><?php echo \SenXify\Admin\Web\Support\Icons::icon('circle-exclamation', 'svg-icon'); ?><span>جدول فاکتورها (invoice) در دسترس نیست، بنابراین فیلتر روزهای باقی‌مانده اعمال نشد.</span></div>
                     <?php endif; ?>
                     <?php if ($scanTruncated): ?>
-                        <div class="alert alert-warning"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('circle-exclamation', 'svg-icon'); ?><span>برای این فیلتر فقط <?php echo (int)FAOXIMA_REMAINING_SCAN_CAP; ?> کانفیگ آخر بررسی شد. ممکن است موارد قدیمی‌تری هم مطابق فیلتر باشند که در این لیست دیده نمی‌شوند.</span></div>
+                        <div class="alert alert-warning"><?php echo \SenXify\Admin\Web\Support\Icons::icon('circle-exclamation', 'svg-icon'); ?><span>برای این فیلتر فقط <?php echo (int)SENXIFY_REMAINING_SCAN_CAP; ?> کانفیگ آخر بررسی شد. ممکن است موارد قدیمی‌تری هم مطابق فیلتر باشند که در این لیست دیده نمی‌شوند.</span></div>
                     <?php endif; ?>
                     <?php
                     $daysHiddenBar = '';
@@ -534,19 +534,19 @@ unset($adminWebPage);
                                 <input type="hidden" name="dmode" value="<?php echo htmlspecialchars($daysMode, ENT_QUOTES); ?>">
                             <?php endif; ?>
                             <input type="search" name="q" class="form-control" style="flex:1 1 240px; min-width:0;" placeholder="جستجو در محتوا، کاربر یا لینک سابسکریپشن…" value="<?php echo htmlspecialchars($cfgQ, ENT_QUOTES); ?>">
-                            <button type="submit" class="btn btn-sm btn-primary"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('search', 'svg-icon svg-sm'); ?> جستجو</button>
+                            <button type="submit" class="btn btn-sm btn-primary"><?php echo \SenXify\Admin\Web\Support\Icons::icon('search', 'svg-icon svg-sm'); ?> جستجو</button>
                             <?php if ($cfgQ !== ''): ?><a href="stock.php?<?php echo $stockQs(['q' => null, 'cpage' => null]); ?>" class="btn btn-sm btn-outline">حذف فیلتر</a><?php endif; ?>
                         </form>
                         <?php // Row 1 — status segments
                         ?>
                         <div class="cfg-filterbar__row">
-                            <span class="cfg-filterbar__label"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('filter', 'svg-icon svg-sm'); ?> وضعیت:</span>
+                            <span class="cfg-filterbar__label"><?php echo \SenXify\Admin\Web\Support\Icons::icon('filter', 'svg-icon svg-sm'); ?> وضعیت:</span>
                             <div class="cfg-seg" role="group" aria-label="فیلتر وضعیت">
                                 <?php
                                 $cfgFilters = [
                                     'all'       => 'همه',
-                                    'active'    => \Faoxima\Admin\Web\Support\Icons::icon('circle-check', 'svg-icon svg-sm') . ' موجود',
-                                    'delivered' => \Faoxima\Admin\Web\Support\Icons::icon('package', 'svg-icon svg-sm') . ' تحویل شده',
+                                    'active'    => \SenXify\Admin\Web\Support\Icons::icon('circle-check', 'svg-icon svg-sm') . ' موجود',
+                                    'delivered' => \SenXify\Admin\Web\Support\Icons::icon('package', 'svg-icon svg-sm') . ' تحویل شده',
                                 ];
                                 foreach ($cfgFilters as $fk => $fl):
                                     $isActive = ($cfgFilter === $fk);
@@ -564,7 +564,7 @@ unset($adminWebPage);
                             <form method="GET" action="stock.php" class="cfg-daysfilter">
                                 <input type="hidden" name="shelf" value="<?php echo $viewShelfId; ?>">
                                 <input type="hidden" name="cstatus" value="<?php echo htmlspecialchars($cfgFilter, ENT_QUOTES); ?>">
-                                <span class="cfg-filterbar__label"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('hourglass', 'svg-icon svg-sm'); ?> روز مانده:</span>
+                                <span class="cfg-filterbar__label"><?php echo \SenXify\Admin\Web\Support\Icons::icon('hourglass', 'svg-icon svg-sm'); ?> روز مانده:</span>
                                 <select name="dmode" class="form-control" aria-label="نوع مقایسه روز مانده">
                                     <option value="lte" <?php echo $daysMode === 'lte' ? 'selected' : ''; ?>>کمتر از</option>
                                     <option value="eq" <?php echo $daysMode === 'eq'  ? 'selected' : ''; ?>>برابر</option>
@@ -573,12 +573,12 @@ unset($adminWebPage);
                                 <input type="number" name="days" min="0" step="1" class="form-control" placeholder="روز"
                                     value="<?php echo $daysFilter !== null ? (int)$daysFilter : ''; ?>" aria-label="تعداد روز مانده">
                                 <button type="submit" class="btn btn-sm <?php echo $daysFilter !== null ? 'btn-primary' : 'btn-outline'; ?>">
-                                    <?php echo \Faoxima\Admin\Web\Support\Icons::icon('filter', 'svg-icon svg-sm'); ?> اعمال
+                                    <?php echo \SenXify\Admin\Web\Support\Icons::icon('filter', 'svg-icon svg-sm'); ?> اعمال
                                 </button>
                                 <?php if ($daysFilter !== null): ?>
                                     <a class="btn btn-sm btn-outline" title="حذف فیلتر روز"
                                         href="stock.php?<?php echo $stockQs(['days' => null, 'dmode' => null, 'cpage' => null]); ?>">
-                                        <?php echo \Faoxima\Admin\Web\Support\Icons::icon('xmark', 'svg-icon svg-sm'); ?> پاک کردن
+                                        <?php echo \SenXify\Admin\Web\Support\Icons::icon('xmark', 'svg-icon svg-sm'); ?> پاک کردن
                                     </a>
                                 <?php endif; ?>
                             </form>
@@ -587,17 +587,17 @@ unset($adminWebPage);
                         <?php // Row 3 — bulk maintenance actions, isolated from the filters 
                         ?>
                         <div class="cfg-filterbar__row cfg-filterbar__row--split">
-                            <span class="cfg-filterbar__label"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('trash', 'svg-icon svg-sm'); ?> عملیات گروهی:</span>
+                            <span class="cfg-filterbar__label"><?php echo \SenXify\Admin\Web\Support\Icons::icon('trash', 'svg-icon svg-sm'); ?> عملیات گروهی:</span>
                             <div class="cfg-actions">
                                 <?php if ($counts['active'] > 0): ?>
                                     <form method="POST" action="stock.php"
                                         onsubmit="return confirm('همه <?php echo $counts['active']; ?> کانفیگ فعال این انبار برای همیشه از دیتابیس حذف شوند؟ این عمل بازگشت‌پذیر نیست.');">
-                                        <?php echo \Faoxima\Admin\Web\Support\Csrf::fx_csrf_field(); ?>
+                                        <?php echo \SenXify\Admin\Web\Support\Csrf::fx_csrf_field(); ?>
                                         <input type="hidden" name="_action" value="delete_active_configs">
                                         <input type="hidden" name="shelf_id" value="<?php echo $viewShelfId; ?>">
                                         <?php echo $daysHiddenBar; ?>
                                         <button type="submit" class="btn btn-sm btn-soft-danger">
-                                            <?php echo \Faoxima\Admin\Web\Support\Icons::icon('trash', 'svg-icon svg-sm'); ?>
+                                            <?php echo \SenXify\Admin\Web\Support\Icons::icon('trash', 'svg-icon svg-sm'); ?>
                                             حذف فعال‌ها
                                         </button>
                                     </form>
@@ -605,18 +605,18 @@ unset($adminWebPage);
                                 <?php if ($daysFilter !== null): ?>
                                     <span class="btn btn-sm btn-outline btn-outline-danger is-disabled"
                                         title="با فعال بودن فیلتر روز غیرفعال است — برای حذف موارد فیلترشده از انتخاب گروهی استفاده کنید.">
-                                        <?php echo \Faoxima\Admin\Web\Support\Icons::icon('trash', 'svg-icon svg-sm'); ?>
+                                        <?php echo \SenXify\Admin\Web\Support\Icons::icon('trash', 'svg-icon svg-sm'); ?>
                                         حذف دائمی این فیلتر از دیتابیس
                                     </span>
                                 <?php else: ?>
                                     <form method="POST" action="stock.php"
                                         onsubmit="return confirm('<?php echo $cfgFilter === 'all' ? 'همه کانفیگ‌های این انبار' : 'کانفیگ‌های فیلترشده'; ?> برای همیشه از دیتابیس حذف شوند؟ این عمل بازگشت‌پذیر نیست.');">
-                                        <?php echo \Faoxima\Admin\Web\Support\Csrf::fx_csrf_field(); ?>
+                                        <?php echo \SenXify\Admin\Web\Support\Csrf::fx_csrf_field(); ?>
                                         <input type="hidden" name="_action" value="delete_filtered_configs">
                                         <input type="hidden" name="shelf_id" value="<?php echo $viewShelfId; ?>">
                                         <input type="hidden" name="cstatus" value="<?php echo htmlspecialchars($cfgFilter, ENT_QUOTES); ?>">
                                         <button type="submit" class="btn btn-sm btn-outline btn-outline-danger">
-                                            <?php echo \Faoxima\Admin\Web\Support\Icons::icon('trash', 'svg-icon svg-sm'); ?>
+                                            <?php echo \SenXify\Admin\Web\Support\Icons::icon('trash', 'svg-icon svg-sm'); ?>
                                             حذف دائمی <?php echo $cfgFilter === 'all' ? 'کل' : 'این فیلتر'; ?> از دیتابیس
                                         </button>
                                     </form>
@@ -627,15 +627,15 @@ unset($adminWebPage);
 
                     <?php if (empty($shelfConfigs)): ?>
                         <div class="card empty-state">
-                            <?php echo \Faoxima\Admin\Web\Support\Icons::icon('package', 'svg-icon svg-2xl'); ?>
+                            <?php echo \SenXify\Admin\Web\Support\Icons::icon('package', 'svg-icon svg-2xl'); ?>
                             <div class="empty-state__text"><?php echo ($cfgTotal === 0 && $cfgFilter !== 'all') ? 'کانفیگی با این فیلتر یافت نشد.' : 'هنوز کانفیگی در این انبار ثبت نشده است.'; ?></div>
                             <button class="btn btn-primary empty-state__action" onclick="openModal('modal-add-configs')">افزودن اولین کانفیگ</button>
                         </div>
                     <?php else: ?>
                         <?php  ?>
                         <form method="POST" action="stock.php" id="stock-bulk-form" style="display:none;"
-                            onsubmit="return faoximaStockBulkConfirm();">
-                            <?php echo \Faoxima\Admin\Web\Support\Csrf::fx_csrf_field(); ?>
+                            onsubmit="return senxifyStockBulkConfirm();">
+                            <?php echo \SenXify\Admin\Web\Support\Csrf::fx_csrf_field(); ?>
                             <input type="hidden" name="_action" value="stock_bulk_delete">
                             <input type="hidden" name="shelf_id" value="<?php echo $viewShelfId; ?>">
                             <input type="hidden" name="cstatus" value="<?php echo htmlspecialchars($cfgFilter, ENT_QUOTES); ?>">
@@ -650,13 +650,13 @@ unset($adminWebPage);
                             <span class="bulk-bar__count" id="stock-bulk-count">موردی انتخاب نشده</span>
                             <div class="bulk-bar__actions">
                                 <button type="submit" form="stock-bulk-form" class="btn btn-sm btn-outline btn-outline-danger bulk-bar__btn js-bulk-delete-btn" id="stock-bulk-btn" style="display:none;">
-                                    <?php echo \Faoxima\Admin\Web\Support\Icons::icon('trash', 'svg-icon svg-sm'); ?> حذف انتخاب‌شده‌ها
+                                    <?php echo \SenXify\Admin\Web\Support\Icons::icon('trash', 'svg-icon svg-sm'); ?> حذف انتخاب‌شده‌ها
                                 </button>
                             </div>
                         </div>
                         <div class="stock-configs-list">
                             <?php foreach ($shelfConfigs as $cfg):
-                                [$stLabel, $stClass] = \Faoxima\Admin\Web\Pages\StockRequestHelpers::faoxima_stock_status_label((string)$cfg['status']);
+                                [$stLabel, $stClass] = \SenXify\Admin\Web\Pages\StockRequestHelpers::senxify_stock_status_label((string)$cfg['status']);
                                 $cfgStatus = (string)$cfg['status'];
                                 $cfgId = (int)$cfg['id'];
                                 $rem = $remainingOf[$cfgId] ?? null;
@@ -670,18 +670,18 @@ unset($adminWebPage);
                                                 aria-label="انتخاب این کانفیگ برای حذف گروهی">
                                             <span class="badge <?php echo $stClass; ?>"><?php echo $stLabel; ?></span>
                                             <?php if ($rem !== null): ?>
-                                                <?php echo \Faoxima\Admin\Web\Support\Remaining::faoxima_remaining_badge($rem); ?>
+                                                <?php echo \SenXify\Admin\Web\Support\Remaining::senxify_remaining_badge($rem); ?>
                                             <?php elseif ($shelfDays > 0): ?>
-                                                <span class="config-meta-tag"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('hourglass', 'svg-icon svg-sm'); ?> مدت: <?php echo (int)$shelfDays; ?> روز</span>
+                                                <span class="config-meta-tag"><?php echo \SenXify\Admin\Web\Support\Icons::icon('hourglass', 'svg-icon svg-sm'); ?> مدت: <?php echo (int)$shelfDays; ?> روز</span>
                                             <?php endif; ?>
                                             <?php if (!empty($cfg['sub_link'])): ?>
-                                                <span class="config-meta-tag config-meta-tag--accent"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('link', 'svg-icon svg-sm'); ?> سابسکریپشن دارد</span>
+                                                <span class="config-meta-tag config-meta-tag--accent"><?php echo \SenXify\Admin\Web\Support\Icons::icon('link', 'svg-icon svg-sm'); ?> سابسکریپشن دارد</span>
                                             <?php endif; ?>
                                             <?php if (!empty($cfg['assigned_user'])): ?>
-                                                <span class="config-meta-tag"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('user', 'svg-icon svg-sm'); ?> <?php echo htmlspecialchars((string)$cfg['assigned_user'], ENT_QUOTES); ?></span>
+                                                <span class="config-meta-tag"><?php echo \SenXify\Admin\Web\Support\Icons::icon('user', 'svg-icon svg-sm'); ?> <?php echo htmlspecialchars((string)$cfg['assigned_user'], ENT_QUOTES); ?></span>
                                             <?php endif; ?>
                                             <?php if ($cfgStatus === 'reserved' || $cfgStatus === 'delivered'): ?>
-                                                <span class="config-meta-tag"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('lock', 'svg-icon svg-sm'); ?> متصل به سرویس</span>
+                                                <span class="config-meta-tag"><?php echo \SenXify\Admin\Web\Support\Icons::icon('lock', 'svg-icon svg-sm'); ?> متصل به سرویس</span>
                                             <?php endif; ?>
                                         </div>
                                         <div class="config-row__actions">
@@ -693,7 +693,7 @@ unset($adminWebPage);
                                             }
                                             ?>
                                             <form method="POST" action="stock.php" onsubmit="return confirm('این کانفیگ برای همیشه از دیتابیس حذف شود؟ این عمل بازگشت‌پذیر نیست.');">
-                                                <?php echo \Faoxima\Admin\Web\Support\Csrf::fx_csrf_field(); ?>
+                                                <?php echo \SenXify\Admin\Web\Support\Csrf::fx_csrf_field(); ?>
                                                 <input type="hidden" name="_action" value="delete_config_hard">
                                                 <input type="hidden" name="config_id" value="<?php echo $cfgId; ?>">
                                                 <input type="hidden" name="shelf_id" value="<?php echo $viewShelfId; ?>">
@@ -701,7 +701,7 @@ unset($adminWebPage);
                                                 <input type="hidden" name="cpage" value="<?php echo (int)$cfgPage; ?>">
                                                 <?php echo $daysHidden; ?>
                                                 <button type="submit" class="btn btn-sm btn-outline btn-outline-danger" title="حذف دائمی از دیتابیس">
-                                                    <?php echo \Faoxima\Admin\Web\Support\Icons::icon('trash', 'svg-icon svg-sm'); ?> حذف دائمی
+                                                    <?php echo \SenXify\Admin\Web\Support\Icons::icon('trash', 'svg-icon svg-sm'); ?> حذف دائمی
                                                 </button>
                                             </form>
                                         </div>
@@ -742,7 +742,7 @@ unset($adminWebPage);
                                 <button type="button" class="modal-close" onclick="closeModal('modal-add-configs')">&times;</button>
                             </div>
                             <form method="POST" action="stock.php" id="add-configs-form">
-                                <?php echo \Faoxima\Admin\Web\Support\Csrf::fx_csrf_field(); ?>
+                                <?php echo \SenXify\Admin\Web\Support\Csrf::fx_csrf_field(); ?>
                                 <input type="hidden" name="_action" value="add_configs">
                                 <input type="hidden" name="shelf_id" value="<?php echo $viewShelfId; ?>">
 
@@ -753,14 +753,14 @@ unset($adminWebPage);
                                         <label class="mode-pill" data-mode="single">
                                             <input type="radio" name="entry_mode" value="single" checked>
                                             <div class="mode-pill__text">
-                                                <div class="mode-pill__title"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('plus', 'svg-icon svg-sm'); ?> تکی</div>
+                                                <div class="mode-pill__title"><?php echo \SenXify\Admin\Web\Support\Icons::icon('plus', 'svg-icon svg-sm'); ?> تکی</div>
                                                 <small class="mode-pill__hint">یک کانفیگ یا لینک</small>
                                             </div>
                                         </label>
                                         <label class="mode-pill" data-mode="bulk">
                                             <input type="radio" name="entry_mode" value="bulk">
                                             <div class="mode-pill__text">
-                                                <div class="mode-pill__title"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('package', 'svg-icon svg-sm'); ?> دسته‌ای</div>
+                                                <div class="mode-pill__title"><?php echo \SenXify\Admin\Web\Support\Icons::icon('package', 'svg-icon svg-sm'); ?> دسته‌ای</div>
                                                 <small class="mode-pill__hint">چند کانفیگ/لینک با هم</small>
                                             </div>
                                         </label>
@@ -768,7 +768,7 @@ unset($adminWebPage);
                                 </div>
 
                                 <div id="entry-mode-error" class="alert alert-danger entry-mode-error" style="display:none;">
-                                    <?php echo \Faoxima\Admin\Web\Support\Icons::icon('xmark', 'svg-icon svg-sm'); ?>
+                                    <?php echo \SenXify\Admin\Web\Support\Icons::icon('xmark', 'svg-icon svg-sm'); ?>
                                     <span></span>
                                 </div>
 
@@ -783,7 +783,7 @@ unset($adminWebPage);
                                         <label class="mode-pill mode-pill--wide">
                                             <input type="checkbox" name="has_sub_link" id="stock-single-sub-toggle" value="1">
                                             <div class="mode-pill__text">
-                                                <div class="mode-pill__title"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('link', 'svg-icon svg-sm'); ?> لینک اشتراک</div>
+                                                <div class="mode-pill__title"><?php echo \SenXify\Admin\Web\Support\Icons::icon('link', 'svg-icon svg-sm'); ?> لینک اشتراک</div>
                                                 <small class="mode-pill__hint">اگر این کانفیگ لینک اشتراک مجزا دارد، فعال کنید.</small>
                                             </div>
                                         </label>
@@ -809,7 +809,7 @@ unset($adminWebPage);
                                             <label class="mode-pill mode-pill--wide">
                                                 <input type="checkbox" id="stock-bulk-sub-toggle" value="1">
                                                 <div class="mode-pill__text">
-                                                    <div class="mode-pill__title"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('link', 'svg-icon svg-sm'); ?> لینک اشتراک</div>
+                                                    <div class="mode-pill__title"><?php echo \SenXify\Admin\Web\Support\Icons::icon('link', 'svg-icon svg-sm'); ?> لینک اشتراک</div>
                                                     <small class="mode-pill__hint">برای این کانفیگ لینک اشتراک ثبت شود.</small>
                                                 </div>
                                             </label>
@@ -828,7 +828,7 @@ unset($adminWebPage);
                                 <div class="modal-foot">
                                     <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('modal-add-configs')">انصراف</button>
                                     <button type="submit" class="btn btn-primary btn-sm">
-                                        <?php echo \Faoxima\Admin\Web\Support\Icons::icon('plus', 'svg-icon svg-sm'); ?>
+                                        <?php echo \SenXify\Admin\Web\Support\Icons::icon('plus', 'svg-icon svg-sm'); ?>
                                         ثبت
                                     </button>
                                 </div>
@@ -842,7 +842,7 @@ unset($adminWebPage);
                     <div class="page-head">
                         <div>
                             <div class="page-head__title">
-                                <?php echo \Faoxima\Admin\Web\Support\Icons::icon('package', 'svg-icon svg-lg'); ?>
+                                <?php echo \SenXify\Admin\Web\Support\Icons::icon('package', 'svg-icon svg-lg'); ?>
                                 انبار شبکه ملی
                             </div>
                             <div class="page-head__sub">مدیریت انبارهای کانفیگ — هر انبار یک ترکیب پنل و محصول دارد</div>
@@ -850,7 +850,7 @@ unset($adminWebPage);
                         <?php if (!$tableMissing): ?>
                             <div>
                                 <button class="btn btn-primary" onclick="openModal('modal-add-shelf')">
-                                    <?php echo \Faoxima\Admin\Web\Support\Icons::icon('plus', 'svg-icon svg-sm'); ?>
+                                    <?php echo \SenXify\Admin\Web\Support\Icons::icon('plus', 'svg-icon svg-sm'); ?>
                                     <span>افزودن انبار</span>
                                 </button>
                             </div>
@@ -859,17 +859,17 @@ unset($adminWebPage);
 
                     <?php if ($tableMissing): ?>
                         <div class="alert alert-warning">
-                            <?php echo \Faoxima\Admin\Web\Support\Icons::icon('circle-exclamation', 'svg-icon'); ?>
+                            <?php echo \SenXify\Admin\Web\Support\Icons::icon('circle-exclamation', 'svg-icon'); ?>
                             <span>جدول‌های انبار هنوز ساخته نشده‌اند. یکبار از این صفحه خارج شده و دوباره وارد شوید — جدول‌ها به‌صورت خودکار توسط <code>lib/schema.php</code> ساخته می‌شوند.</span>
                         </div>
                     <?php endif; ?>
 
-                    <?php if ($flash['ok']): ?><div class="alert alert-success"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('circle-check', 'svg-icon'); ?><span><?php echo htmlspecialchars($flash['ok'], ENT_QUOTES); ?></span></div><?php endif; ?>
-                    <?php if ($flash['err']): ?><div class="alert alert-danger"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('circle-exclamation', 'svg-icon'); ?><span><?php echo $flash['err']; ?></span></div><?php endif; ?>
+                    <?php if ($flash['ok']): ?><div class="alert alert-success"><?php echo \SenXify\Admin\Web\Support\Icons::icon('circle-check', 'svg-icon'); ?><span><?php echo htmlspecialchars($flash['ok'], ENT_QUOTES); ?></span></div><?php endif; ?>
+                    <?php if ($flash['err']): ?><div class="alert alert-danger"><?php echo \SenXify\Admin\Web\Support\Icons::icon('circle-exclamation', 'svg-icon'); ?><span><?php echo $flash['err']; ?></span></div><?php endif; ?>
 
                     <?php if (!$tableMissing && empty($shelves)): ?>
                         <div class="card empty-state">
-                            <?php echo \Faoxima\Admin\Web\Support\Icons::icon('package', 'svg-icon svg-2xl'); ?>
+                            <?php echo \SenXify\Admin\Web\Support\Icons::icon('package', 'svg-icon svg-2xl'); ?>
                             <div class="empty-state__text">هنوز انباری ثبت نشده است.</div>
                             <button class="btn btn-primary empty-state__action" onclick="openModal('modal-add-shelf')">افزودن اولین انبار</button>
                         </div>
@@ -883,7 +883,7 @@ unset($adminWebPage);
                             ?>
                                 <div class="shelf-card">
                                     <div class="shelf-card__head">
-                                        <div class="shelf-card__title"><span class="shelf-card__symbol"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('package', 'svg-icon'); ?></span><?php echo htmlspecialchars($sh['name'], ENT_QUOTES, 'UTF-8'); ?></div>
+                                        <div class="shelf-card__title"><span class="shelf-card__symbol"><?php echo \SenXify\Admin\Web\Support\Icons::icon('package', 'svg-icon'); ?></span><?php echo htmlspecialchars($sh['name'], ENT_QUOTES, 'UTF-8'); ?></div>
                                         <?php if ($isActive): ?><span class="badge badge-active">فعال</span>
                                         <?php else: ?><span class="badge badge-block">غیرفعال</span><?php endif; ?>
                                     </div>
@@ -894,22 +894,22 @@ unset($adminWebPage);
                                         <div><span class="shelf-card__key">قیمت:</span><span class="shelf-card__price"><?php echo number_format((int)$sh['price']); ?> <small class="currency-unit">تومان</small></span></div>
 
                                         <div class="stat-row shelf-card__stats">
-                                            <div class="stat-chip stat-chip--success"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('circle-check', 'svg-icon svg-sm'); ?> موجود <strong><?php echo $cnt['active']; ?></strong></div>
-                                            <?php if ($cnt['delivered'] > 0): ?><div class="stat-chip stat-chip--accent"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('package', 'svg-icon svg-sm'); ?> تحویل <strong><?php echo $cnt['delivered']; ?></strong></div><?php endif; ?>
-                                            <?php if ($cnt['reserved'] > 0): ?><div class="stat-chip stat-chip--warning"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('lock', 'svg-icon svg-sm'); ?> رزرو <strong><?php echo $cnt['reserved']; ?></strong></div><?php endif; ?>
+                                            <div class="stat-chip stat-chip--success"><?php echo \SenXify\Admin\Web\Support\Icons::icon('circle-check', 'svg-icon svg-sm'); ?> موجود <strong><?php echo $cnt['active']; ?></strong></div>
+                                            <?php if ($cnt['delivered'] > 0): ?><div class="stat-chip stat-chip--accent"><?php echo \SenXify\Admin\Web\Support\Icons::icon('package', 'svg-icon svg-sm'); ?> تحویل <strong><?php echo $cnt['delivered']; ?></strong></div><?php endif; ?>
+                                            <?php if ($cnt['reserved'] > 0): ?><div class="stat-chip stat-chip--warning"><?php echo \SenXify\Admin\Web\Support\Icons::icon('lock', 'svg-icon svg-sm'); ?> رزرو <strong><?php echo $cnt['reserved']; ?></strong></div><?php endif; ?>
                                         </div>
 
                                         <div class="shelf-card__foot">
                                             <a href="stock.php?shelf=<?php echo $sid; ?>" class="btn btn-sm btn-primary shelf-card__manage">
-                                                <?php echo \Faoxima\Admin\Web\Support\Icons::icon('package', 'svg-icon svg-sm'); ?>
+                                                <?php echo \SenXify\Admin\Web\Support\Icons::icon('package', 'svg-icon svg-sm'); ?>
                                                 مدیریت کانفیگ‌ها
                                             </a>
                                             <form method="POST" action="stock.php" onsubmit="return confirm('انبار «<?php echo htmlspecialchars($sh['name'], ENT_QUOTES); ?>» و <?php echo $cnt['total']; ?> کانفیگ آن حذف شوند؟');">
-                                                <?php echo \Faoxima\Admin\Web\Support\Csrf::fx_csrf_field(); ?>
+                                                <?php echo \SenXify\Admin\Web\Support\Csrf::fx_csrf_field(); ?>
                                                 <input type="hidden" name="_action" value="delete_shelf">
                                                 <input type="hidden" name="id" value="<?php echo $sid; ?>">
                                                 <button type="submit" class="btn btn-sm btn-soft-danger">
-                                                    <?php echo \Faoxima\Admin\Web\Support\Icons::icon('trash', 'svg-icon svg-sm'); ?>
+                                                    <?php echo \SenXify\Admin\Web\Support\Icons::icon('trash', 'svg-icon svg-sm'); ?>
                                                 </button>
                                             </form>
                                         </div>
@@ -927,7 +927,7 @@ unset($adminWebPage);
                                 <button type="button" class="modal-close" onclick="closeModal('modal-add-shelf')">&times;</button>
                             </div>
                             <form method="POST" action="stock.php">
-                                <?php echo \Faoxima\Admin\Web\Support\Csrf::fx_csrf_field(); ?>
+                                <?php echo \SenXify\Admin\Web\Support\Csrf::fx_csrf_field(); ?>
                                 <input type="hidden" name="_action" value="add_shelf">
 
                                 <div class="form-group">
@@ -936,7 +936,7 @@ unset($adminWebPage);
                                 </div>
                                 <?php if (empty($nationalPanels)): ?>
                                     <div class="alert alert-danger">
-                                        <?php echo \Faoxima\Admin\Web\Support\Icons::icon('circle-exclamation', 'svg-icon'); ?>
+                                        <?php echo \SenXify\Admin\Web\Support\Icons::icon('circle-exclamation', 'svg-icon'); ?>
                                         <span>هیچ پنلی با وضعیت شبکه ملی فعال یافت نشد. امکان افزودن انبار وجود ندارد.</span>
                                     </div>
                                 <?php else: ?>
@@ -957,15 +957,15 @@ unset($adminWebPage);
                                     <label class="form-label">محصول مرتبط</label>
                                     <select name="codeproduct" class="form-control" id="product-select" required>
                                         <?php foreach ($products as $p):
-                                            $v = \Faoxima\Admin\Web\Pages\StockRequestHelpers::faoxima_product_volume($p);
-                                            $d = \Faoxima\Admin\Web\Pages\StockRequestHelpers::faoxima_product_days($p);
-                                            $pr = \Faoxima\Admin\Web\Pages\StockRequestHelpers::faoxima_product_price($p);
+                                            $v = \SenXify\Admin\Web\Pages\StockRequestHelpers::senxify_product_volume($p);
+                                            $d = \SenXify\Admin\Web\Pages\StockRequestHelpers::senxify_product_days($p);
+                                            $pr = \SenXify\Admin\Web\Pages\StockRequestHelpers::senxify_product_price($p);
                                             $loc = (string)($p['Location'] ?? '');
                                         ?>
                                             <option value="<?php echo htmlspecialchars($p['code_product'] ?? '', ENT_QUOTES); ?>"
                                                 data-volume="<?php echo $v; ?>" data-days="<?php echo $d; ?>" data-price="<?php echo $pr; ?>"
                                                 data-location="<?php echo htmlspecialchars($loc, ENT_QUOTES); ?>">
-                                                <?php echo htmlspecialchars(\Faoxima\Admin\Web\Pages\StockRequestHelpers::faoxima_product_name($p), ENT_QUOTES); ?>
+                                                <?php echo htmlspecialchars(\SenXify\Admin\Web\Pages\StockRequestHelpers::senxify_product_name($p), ENT_QUOTES); ?>
                                                 (<?php echo ($v == 0) ? 'نامحدود' : $v . 'گیگ'; ?> — <?php echo $d; ?>روز)
                                             </option>
                                         <?php endforeach; ?>
@@ -991,7 +991,7 @@ unset($adminWebPage);
                                 <div class="modal-foot">
                                     <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('modal-add-shelf')">انصراف</button>
                                     <button type="submit" class="btn btn-primary btn-sm" <?php echo empty($nationalPanels) ? 'disabled' : ''; ?>>
-                                        <?php echo \Faoxima\Admin\Web\Support\Icons::icon('plus', 'svg-icon svg-sm'); ?>
+                                        <?php echo \SenXify\Admin\Web\Support\Icons::icon('plus', 'svg-icon svg-sm'); ?>
                                         افزودن انبار
                                     </button>
                                 </div>
@@ -1026,7 +1026,7 @@ unset($adminWebPage);
                 if (!opt) return;
                 document.getElementById('f-volume').value = opt.dataset.volume || 0;
                 document.getElementById('f-days').value = opt.dataset.days || 0;
-                document.getElementById('f-price').value = window.FaoximaMoneyInput ? window.FaoximaMoneyInput.format(opt.dataset.price || 0) : (opt.dataset.price || 0);
+                document.getElementById('f-price').value = window.SenXifyMoneyInput ? window.SenXifyMoneyInput.format(opt.dataset.price || 0) : (opt.dataset.price || 0);
             });
         }
 
@@ -1048,7 +1048,7 @@ unset($adminWebPage);
                 if (opt) {
                     document.getElementById('f-volume').value = opt.dataset.volume || 0;
                     document.getElementById('f-days').value = opt.dataset.days || 0;
-                    document.getElementById('f-price').value = window.FaoximaMoneyInput ? window.FaoximaMoneyInput.format(opt.dataset.price || 0) : (opt.dataset.price || 0);
+                    document.getElementById('f-price').value = window.SenXifyMoneyInput ? window.SenXifyMoneyInput.format(opt.dataset.price || 0) : (opt.dataset.price || 0);
                 }
             }
             panelSel.addEventListener('change', applyPanelFilter);
@@ -1252,7 +1252,7 @@ unset($adminWebPage);
             renderStep(0);
         }
 
-        (function faoximaStockBulkInit() {
+        (function senxifyStockBulkInit() {
             var bar = document.getElementById('stock-bulk-bar');
             if (!bar) return;
             var allCb = document.getElementById('stock-bulk-all');
@@ -1325,11 +1325,11 @@ unset($adminWebPage);
                 if (t && t.classList && t.classList.contains('row-check')) update();
             });
 
-            document.addEventListener('faoxima:pagechange', function() {
+            document.addEventListener('senxify:pagechange', function() {
                 update();
             });
 
-            window.faoximaStockBulkConfirm = function() {
+            window.senxifyStockBulkConfirm = function() {
                 var count = fxStockHandle.count();
                 if (count === 0) {
                     alert('ابتدا کانفیگ‌های مورد نظر را انتخاب کنید.');
@@ -1345,11 +1345,11 @@ unset($adminWebPage);
     <script src="js/datatable.js?v=flat12" defer></script>
     <script>
         document.addEventListener("DOMContentLoaded", function() {
-            if (window.FaoximaListDT) {
-                FaoximaListDT.init('.stock-configs-list', {
+            if (window.SenXifyListDT) {
+                SenXifyListDT.init('.stock-configs-list', {
                     itemSelector: '.config-row',
                     onPageChange: function() {
-                        if (window.faoximaUpdateStockBulk) window.faoximaUpdateStockBulk(true);
+                        if (window.senxifyUpdateStockBulk) window.senxifyUpdateStockBulk(true);
                     }
                 });
             }

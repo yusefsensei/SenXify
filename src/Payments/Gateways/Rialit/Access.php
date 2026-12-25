@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Payments\Gateways\Rialit;
+namespace SenXify\Payments\Gateways\Rialit;
 
 final class Access
 {
@@ -34,12 +34,12 @@ final class Access
 
     public static function trustedIps($runtimePdo): array
     {
-        return self::parseIpList(\Faoxima\Payments\Gateways\Rialit\Client::setting($runtimePdo, 'rialit_trusted_ips', '3.123.103.100'));
+        return self::parseIpList(\SenXify\Payments\Gateways\Rialit\Client::setting($runtimePdo, 'rialit_trusted_ips', '3.123.103.100'));
     }
 
     public static function trustedProxies($runtimePdo): array
     {
-        return self::parseIpList(\Faoxima\Payments\Gateways\Rialit\Client::setting($runtimePdo, 'rialit_trusted_proxies', ''));
+        return self::parseIpList(\SenXify\Payments\Gateways\Rialit\Client::setting($runtimePdo, 'rialit_trusted_proxies', ''));
     }
 
     public static function ipInCidr($ip, $cidr): bool

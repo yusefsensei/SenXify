@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Telegram\Routing;
+namespace SenXify\Admin\Telegram\Routing;
 
 /**
  * Handler stage. Inherited by value: $CartManage, $NowPaymentsManage, $Startelegram, $abangateway, $adminExecution, $adminnumber, $adminrulecheck, $atlaspay, $backadmin, $blupal, $callback_query_id, $cubepay, $datain, $domainhosts, $from_id, $iranpaykeyboard, $keyboardprotocol, $keyboardzarinpal, $message_id, $nowpayment_setting_keyboard, $optionMarzban, $pdo, $text, $textbotlang, $tonpay, $trnado, $tronnowpayments, $update, $user, $variza.
@@ -46,7 +46,7 @@ final class ProviderFeaturesAndOwnerAccess
         $user,
         $variza
     ) {
-        if (!isset($adminExecution) || !$adminExecution instanceof \Faoxima\Admin\Security\TelegramAccess) {
+        if (!isset($adminExecution) || !$adminExecution instanceof \SenXify\Admin\Security\TelegramAccess) {
             return;
         }
 
@@ -79,7 +79,7 @@ final class ProviderFeaturesAndOwnerAccess
             $adminAction = 11;
         } elseif ($datain == "affilnecurrencysetting") {
             $adminAction = 12;
-        } elseif (($rxGatewayLabelRoute = \Faoxima\Admin\Telegram\Support\SettingsFunctionsHelpers::rxAdminGatewayLabelRoute($text, $user['step'] ?? null)) !== null) {
+        } elseif (($rxGatewayLabelRoute = \SenXify\Admin\Telegram\Support\SettingsFunctionsHelpers::rxAdminGatewayLabelRoute($text, $user['step'] ?? null)) !== null) {
             $adminAction = 13;
         } elseif ($text == "⚙️  اینباند اکانت غیرفعال" && $adminrulecheck['rule'] == "administrator") {
             $adminAction = 14;
@@ -102,7 +102,7 @@ final class ProviderFeaturesAndOwnerAccess
         }
         $adminRouteMatched = true;
 
-        return \Faoxima\Admin\Telegram\Handlers\ProviderFeaturesAndOwnerAccess::handle(
+        return \SenXify\Admin\Telegram\Handlers\ProviderFeaturesAndOwnerAccess::handle(
             CartManage: $CartManage ?? null,
             NowPaymentsManage: $NowPaymentsManage ?? null,
             Response: $Response,

@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Payments\Receipts;
+namespace SenXify\Payments\Receipts;
 
 use PDO;
 use Throwable;
@@ -11,7 +11,7 @@ final class ReceiptRetention
     public static function unlinkDeposit($runtimePdo, string $orderId, string $note): void
     {
         try {
-            \Faoxima\Payments\Receipts\DepositMatching::tx($runtimePdo, function (PDO $pdo) use ($orderId, $note) {
+            \SenXify\Payments\Receipts\DepositMatching::tx($runtimePdo, function (PDO $pdo) use ($orderId, $note) {
                 $s = $pdo->prepare("SELECT * FROM card_sms_payment WHERE id_order = ? LIMIT 1 FOR UPDATE");
                 $s->execute([$orderId]);
                 $csp = $s->fetch(PDO::FETCH_ASSOC);
@@ -25,13 +25,13 @@ final class ReceiptRetention
                     ->execute([$now, (int) $csp['id']]);
             });
         } catch (Throwable $e) {
-            \Faoxima\Payments\Receipts\Settings::log('SBV_UNLINK_FAILED', $e->getMessage(), ['id_order' => $orderId]);
+            \SenXify\Payments\Receipts\Settings::log('SBV_UNLINK_FAILED', $e->getMessage(), ['id_order' => $orderId]);
         }
     }
 
     public static function identityLock($runtimePdo, string $eventId, ?string $fingerprint): array
     {
-        $pdo = \Faoxima\Payments\Receipts\Settings::pdo($runtimePdo);
+        $pdo = \SenXify\Payments\Receipts\Settings::pdo($runtimePdo);
         if ($pdo === null || $eventId === '') {
             throw new RuntimeException('identity_storage_unavailable');
         }
@@ -59,7 +59,7 @@ final class ReceiptRetention
 
     public static function identityUnlock($runtimePdo, array $names): void
     {
-        $pdo = \Faoxima\Payments\Receipts\Settings::pdo($runtimePdo);
+        $pdo = \SenXify\Payments\Receipts\Settings::pdo($runtimePdo);
         if ($pdo === null) {
             return;
         }
@@ -68,14 +68,14 @@ final class ReceiptRetention
                 $stmt = $pdo->prepare('SELECT RELEASE_LOCK(?)');
                 $stmt->execute([$name]);
             } catch (Throwable $e) {
-                \Faoxima\Payments\Receipts\Settings::log('SBV_IDENTITY_UNLOCK_FAILED', $e->getMessage());
+                \SenXify\Payments\Receipts\Settings::log('SBV_IDENTITY_UNLOCK_FAILED', $e->getMessage());
             }
         }
     }
 
     public static function deletedIdentityExists($runtimePdo, string $eventId, ?string $fingerprint): bool
     {
-        $pdo = \Faoxima\Payments\Receipts\Settings::pdo($runtimePdo);
+        $pdo = \SenXify\Payments\Receipts\Settings::pdo($runtimePdo);
         if ($pdo === null || $eventId === '') {
             throw new RuntimeException('identity_storage_unavailable');
         }
@@ -89,7 +89,7 @@ final class ReceiptRetention
             }
             return $stmt->fetchColumn() !== false;
         } catch (Throwable $e) {
-            \Faoxima\Payments\Receipts\Settings::log('SBV_DELETED_IDENTITY_READ_FAILED', $e->getMessage());
+            \SenXify\Payments\Receipts\Settings::log('SBV_DELETED_IDENTITY_READ_FAILED', $e->getMessage());
             throw $e;
         }
     }
@@ -101,12 +101,12 @@ final class ReceiptRetention
         }
         $identityLocks = [];
         try {
-            $identityDeposit = \Faoxima\Payments\Receipts\ReceiptOrders::deposit($runtimePdo, $depositId);
+            $identityDeposit = \SenXify\Payments\Receipts\ReceiptOrders::deposit($runtimePdo, $depositId);
             if ($identityDeposit === null) {
                 return ['ok' => false, 'reason' => 'deposit_not_found'];
             }
             $identityLocks = self::identityLock($runtimePdo, (string) $identityDeposit['event_id'], $identityDeposit['fingerprint'] !== null ? (string) $identityDeposit['fingerprint'] : null);
-            $out = \Faoxima\Payments\Receipts\DepositMatching::tx($runtimePdo, function (PDO $pdo) use ($depositId, $actor) {
+            $out = \SenXify\Payments\Receipts\DepositMatching::tx($runtimePdo, function (PDO $pdo) use ($depositId, $actor) {
                 $now = time();
                 $d = $pdo->prepare("SELECT * FROM card_sms_deposit WHERE id = ? LIMIT 1 FOR UPDATE");
                 $d->execute([$depositId]);
@@ -160,7 +160,7 @@ final class ReceiptRetention
             if (strpos($message, 'sbv_delete:') === 0) {
                 return ['ok' => false, 'reason' => substr($message, 11)];
             }
-            \Faoxima\Payments\Receipts\Settings::log('SBV_DEPOSIT_DELETE_FAILED', $message, ['deposit_id' => $depositId]);
+            \SenXify\Payments\Receipts\Settings::log('SBV_DEPOSIT_DELETE_FAILED', $message, ['deposit_id' => $depositId]);
             return ['ok' => false, 'reason' => 'db_error'];
         } finally {
             self::identityUnlock($runtimePdo, $identityLocks);
@@ -174,11 +174,11 @@ final class ReceiptRetention
         if ($orderId === '') {
             return 'invalid_order';
         }
-        $csp = $csp ?? \Faoxima\Payments\Receipts\ReceiptOrders::get($runtimePdo, $orderId);
+        $csp = $csp ?? \SenXify\Payments\Receipts\ReceiptOrders::get($runtimePdo, $orderId);
         if (!is_array($csp)) {
             return 'not_found';
         }
-        $report = $report ?? \Faoxima\Payments\Receipts\ReceiptOrders::paymentReport($runtimePdo, $orderId);
+        $report = $report ?? \SenXify\Payments\Receipts\ReceiptOrders::paymentReport($runtimePdo, $orderId);
         if (!is_array($report)) {
             return 'not_found';
         }
@@ -199,14 +199,14 @@ final class ReceiptRetention
         if ($csp['deposit_id'] !== null) {
             return 'order_has_deposit';
         }
-        if (!\Faoxima\Payments\Receipts\ReceiptOrders::paymentIsExpired($csp, $report)) {
+        if (!\SenXify\Payments\Receipts\ReceiptOrders::paymentIsExpired($csp, $report)) {
             return 'not_expired';
         }
         if ($depositId !== null) {
             if ($depositId <= 0) {
                 return 'deposit_not_found';
             }
-            $candidateResult = \Faoxima\Payments\Receipts\ReviewQueries::reportCandidates($runtimePdo, $depositId, 1, 0, $orderId);
+            $candidateResult = \SenXify\Payments\Receipts\ReviewQueries::reportCandidates($runtimePdo, $depositId, 1, 0, $orderId);
             if (empty($candidateResult['ok'])) {
                 return 'candidate_check_failed';
             }
@@ -221,9 +221,9 @@ final class ReceiptRetention
                 return 'order_not_candidate';
             }
         }
-        if (is_callable([\Faoxima\Payments\Fulfillment\Store::class, 'fetch'])) {
+        if (is_callable([\SenXify\Payments\Fulfillment\Store::class, 'fetch'])) {
             try {
-                $record = \Faoxima\Payments\Fulfillment\Store::fetch($runtimePdo, $orderId);
+                $record = \SenXify\Payments\Fulfillment\Store::fetch($runtimePdo, $orderId);
                 if (is_array($record)) {
                     $recordState = (string) ($record['state'] ?? '');
                     if ($recordState === 'completed') {
@@ -250,7 +250,7 @@ final class ReceiptRetention
             return ['ok' => false, 'reason' => 'not_authorized'];
         }
         try {
-            $out = \Faoxima\Payments\Receipts\DepositMatching::tx($runtimePdo, function (PDO $pdo) use ($runtimePdo, $orderId, $actor, $depositId) {
+            $out = \SenXify\Payments\Receipts\DepositMatching::tx($runtimePdo, function (PDO $pdo) use ($runtimePdo, $orderId, $actor, $depositId) {
                 $now = time();
                 $fail = function (string $reason) {
                     throw new RuntimeException('sbv_expdel:' . $reason);
@@ -301,7 +301,7 @@ final class ReceiptRetention
                 if ($cspUpdate->rowCount() !== 1) {
                     $fail('race_lost');
                 }
-                \Faoxima\Payments\Receipts\ReceiptOrders::releaseAmount($pdo, $csp, false);
+                \SenXify\Payments\Receipts\ReceiptOrders::releaseAmount($pdo, $csp, false);
                 try {
                     $pdo->prepare("INSERT INTO card_sms_audit (id_order, deposit_id, actor, action, principal_toman, fee_toman, expected_rial, received_rial, credit_toman, outcome, reason, created_at) VALUES (?, ?, ?, 'admin_delete_expired', ?, ?, ?, ?, NULL, 'cancelled', ?, ?)")
                         ->execute([
@@ -325,21 +325,21 @@ final class ReceiptRetention
             if (strpos($message, 'sbv_expdel:') === 0) {
                 return ['ok' => false, 'reason' => substr($message, 11)];
             }
-            \Faoxima\Payments\Receipts\Settings::log('SBV_EXPIRED_PAYMENT_DELETE_FAILED', $message, ['id_order' => $orderId]);
+            \SenXify\Payments\Receipts\Settings::log('SBV_EXPIRED_PAYMENT_DELETE_FAILED', $message, ['id_order' => $orderId]);
             return ['ok' => false, 'reason' => 'db_error'];
         }
         if (empty($out['ok'])) {
             return $out;
         }
-        if (method_exists(\Faoxima\Core\Database\SelectCache::class, 'clearSelectCache')) {
-            \Faoxima\Core\Database\SelectCache::clearSelectCache('Payment_report');
+        if (method_exists(\SenXify\Core\Database\SelectCache::class, 'clearSelectCache')) {
+            \SenXify\Core\Database\SelectCache::clearSelectCache('Payment_report');
         }
-        if (method_exists(\Faoxima\Core\Cache\RedisCache::class, 'rx_redis_del')) {
-            \Faoxima\Core\Cache\RedisCache::rx_redis_del(\Faoxima\Core\Cache\RedisCache::rx_payment_status_cache_key($orderId, ($out['user_id'] ?? '')));
+        if (method_exists(\SenXify\Core\Cache\RedisCache::class, 'rx_redis_del')) {
+            \SenXify\Core\Cache\RedisCache::rx_redis_del(\SenXify\Core\Cache\RedisCache::rx_payment_status_cache_key($orderId, ($out['user_id'] ?? '')));
         }
-        if (method_exists(\Faoxima\Orders\Checkout\CheckoutRuntime::class, 'rx_ck_release_for_order')) {
+        if (method_exists(\SenXify\Orders\Checkout\CheckoutRuntime::class, 'rx_ck_release_for_order')) {
             try {
-                \Faoxima\Orders\Checkout\Settlement::releaseForOrder($runtimePdo, $orderId, 'cancelled', 'exp_deleted');
+                \SenXify\Orders\Checkout\Settlement::releaseForOrder($runtimePdo, $orderId, 'cancelled', 'exp_deleted');
             } catch (Throwable $e) {
             }
         }

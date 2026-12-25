@@ -6,13 +6,13 @@ declare(strict_types=1);
  * Local design preview. Serves the real app with browser-side fixtures for
  * non-Store screens; Store data comes from the real API when config has DB.
  * Never available outside loopback; production (Apache/FPM) denies unless
- * FAOXIMA_DEV_PREVIEW=1 is explicitly set on the server.
+ * SENXIFY_DEV_PREVIEW=1 is explicitly set on the server.
  */
 
 $remote = (string)($_SERVER['REMOTE_ADDR'] ?? '');
 $loopback = in_array($remote, ['127.0.0.1', '::1'], true);
 $builtin = PHP_SAPI === 'cli-server';
-$envAllowed = getenv('FAOXIMA_DEV_PREVIEW') === '1';
+$envAllowed = getenv('SENXIFY_DEV_PREVIEW') === '1';
 
 if (!$loopback || (!$builtin && !$envAllowed)) {
     http_response_code(404);
@@ -27,8 +27,8 @@ if (!is_file($previewFile)) {
 
 header('X-Robots-Tag: noindex, nofollow');
 
-if (!defined('FAOXIMA_LAZY_MYSQLI')) {
-    define('FAOXIMA_LAZY_MYSQLI', true);
+if (!defined('SENXIFY_LAZY_MYSQLI')) {
+    define('SENXIFY_LAZY_MYSQLI', true);
 }
 
 ob_start();

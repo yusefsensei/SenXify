@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Web\Pages;
+namespace SenXify\Admin\Web\Pages;
 
 use PDO;
 
@@ -32,34 +32,34 @@ final class UserRequest
         &$userGiftCodes,
         &$value
     ) {
-        \Faoxima\Admin\Web\Support\Csrf::fx_admin_require_access($pdo);
-        \Faoxima\Admin\Web\Support\Csrf::fx_csrf_guard();
+        \SenXify\Admin\Web\Support\Csrf::fx_admin_require_access($pdo);
+        \SenXify\Admin\Web\Support\Csrf::fx_csrf_guard();
 
         $query = $pdo->prepare("SELECT * FROM user WHERE id=:id");
         $query->bindParam("id", $_GET["id"], PDO::PARAM_STR);
         $query->execute();
         $user = $query->fetch(PDO::FETCH_ASSOC);
 
-        $setting        = \Faoxima\Core\Database\Db::select("setting", "*", null, null);
-        $otherservice   = \Faoxima\Core\Database\Db::select("topicid", "idreport", "report", "otherservice", "select")['idreport'];
-        $paymentreports = \Faoxima\Core\Database\Db::select("topicid", "idreport", "report", "paymentreport", "select")['idreport'];
+        $setting        = \SenXify\Core\Database\Db::select("setting", "*", null, null);
+        $otherservice   = \SenXify\Core\Database\Db::select("topicid", "idreport", "report", "otherservice", "select")['idreport'];
+        $paymentreports = \SenXify\Core\Database\Db::select("topicid", "idreport", "report", "paymentreport", "select")['idreport'];
 
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['_action'])) {
             $targetUid = (string)($_GET['id'] ?? '');
             $act = (string)$_POST['_action'];
             if (in_array($act, ['user_status', 'user_balance_add', 'user_balance_lower', 'user_agent'], true)) {
-                \Faoxima\Admin\Web\Support\Csrf::fx_admin_require_access($pdo, ['administrator'], $adminnumber ?? null);
+                \SenXify\Admin\Web\Support\Csrf::fx_admin_require_access($pdo, ['administrator'], $adminnumber ?? null);
             }
             if ($act === 'user_status' && $targetUid !== '') {
                 $status = (string)($_POST['status'] ?? '');
                 if (in_array($status, ['block', 'active'], true)) {
-                    \Faoxima\Admin\Users\UserStatus::change($targetUid, $status, [\Faoxima\Core\Database\Db::class, 'update']);
+                    \SenXify\Admin\Users\UserStatus::change($targetUid, $status, [\SenXify\Core\Database\Db::class, 'update']);
                     if ($status === 'block') {
                         $textblok = "کاربر با آیدی عددی {$_GET['id']} در ربات مسدود گردید \n\n<blockquote>ادمین مسدود کننده : پنل تحت وب</blockquote>\n<blockquote>نام کاربری : {$_SESSION['user']}</blockquote>";
-                        \Faoxima\Admin\Users\UserStatus::report((string) ($setting['Channel_Report'] ?? ''), $textblok);
+                        \SenXify\Admin\Users\UserStatus::report((string) ($setting['Channel_Report'] ?? ''), $textblok);
                     } else {
-                        sendmessage($_GET['id'], \Faoxima\Telegram\Support\Texts::faoxima_textbot_get('dyn_panel_user_unblocked_notice', "✳️ حساب کاربری شما از مسدودی خارج شد ✳️\nاکنون میتوانید از ربات استفاده کنید "), null, 'HTML');
+                        sendmessage($_GET['id'], \SenXify\Telegram\Support\Texts::senxify_textbot_get('dyn_panel_user_unblocked_notice', "✳️ حساب کاربری شما از مسدودی خارج شد ✳️\nاکنون میتوانید از ربات استفاده کنید "), null, 'HTML');
                     }
                 }
                 header("Location: user.php?id=" . urlencode($targetUid));
@@ -68,11 +68,11 @@ final class UserRequest
             if ($act === 'user_balance_add' && $targetUid !== '') {
                 $amount = (int)($_POST['priceadd'] ?? 0);
                 $priceadd = number_format($amount, 0);
-                if ($amount > 0 && \Faoxima\Wallet\Balance\Balances::credit($pdo, $targetUid, $amount)) {
-                    if (is_callable([\Faoxima\Wallet\Ledger\Ledger::class, 'record'])) {
-                        \Faoxima\Wallet\Ledger\Ledger::record($pdo, $targetUid, 'credit', $amount, 'admin_credit', 'افزایش موجودی از پنل تحت وب');
+                if ($amount > 0 && \SenXify\Wallet\Balance\Balances::credit($pdo, $targetUid, $amount)) {
+                    if (is_callable([\SenXify\Wallet\Ledger\Ledger::class, 'record'])) {
+                        \SenXify\Wallet\Ledger\Ledger::record($pdo, $targetUid, 'credit', $amount, 'admin_credit', 'افزایش موجودی از پنل تحت وب');
                     }
-                    $textadd  = \Faoxima\Telegram\Support\Texts::faoxima_render_text(\Faoxima\Telegram\Support\Texts::faoxima_textbot_get('dyn_panel_user_balance_added_tpl', '💎 کاربر عزیز مبلغ {amount} T به موجودی کیف پول تان اضافه گردید.'), ['amount' => $priceadd]);
+                    $textadd  = \SenXify\Telegram\Support\Texts::senxify_render_text(\SenXify\Telegram\Support\Texts::senxify_textbot_get('dyn_panel_user_balance_added_tpl', '💎 کاربر عزیز مبلغ {amount} T به موجودی کیف پول تان اضافه گردید.'), ['amount' => $priceadd]);
                     sendmessage($targetUid, $textadd, null, 'HTML');
                     if (strlen($setting['Channel_Report']) > 0) {
                         $textaddbalance = "📌 یک ادمین موجودی کاربر را از پنل تحت وب افزایش داده است :\n\n<blockquote>🪪 ادمین : {$_SESSION['user']}</blockquote>\n<blockquote>👤 کاربر : {$targetUid}</blockquote>\n<blockquote>مبلغ : $priceadd</blockquote>";
@@ -92,10 +92,10 @@ final class UserRequest
             if ($act === 'user_balance_lower' && $targetUid !== '') {
                 $amount = (int)($_POST['pricelow'] ?? 0);
                 $pricelow = number_format($amount, 0);
-                $__adminDebitOk = $amount > 0 ? \Faoxima\Wallet\Balance\Balances::charge($pdo, $targetUid, $amount, 0) : ['ok' => false];
+                $__adminDebitOk = $amount > 0 ? \SenXify\Wallet\Balance\Balances::charge($pdo, $targetUid, $amount, 0) : ['ok' => false];
                 $__adminDebitOk = !empty($__adminDebitOk['ok']);
-                if ($__adminDebitOk && is_callable([\Faoxima\Wallet\Ledger\Ledger::class, 'record'])) {
-                    \Faoxima\Wallet\Ledger\Ledger::record($pdo, $targetUid, 'debit', $amount, 'admin_debit', 'کاهش موجودی از پنل تحت وب');
+                if ($__adminDebitOk && is_callable([\SenXify\Wallet\Ledger\Ledger::class, 'record'])) {
+                    \SenXify\Wallet\Ledger\Ledger::record($pdo, $targetUid, 'debit', $amount, 'admin_debit', 'کاهش موجودی از پنل تحت وب');
                 }
                 if ($__adminDebitOk && strlen($setting['Channel_Report']) > 0) {
                     $textlowbalance = "📌 یک ادمین موجودی کاربر را از پنل تحت وب کسر کرده است :\n\n<blockquote>🪪 ادمین : {$_SESSION['user']}</blockquote>\n<blockquote>👤 کاربر : {$targetUid}</blockquote>\n<blockquote>مبلغ کسر شده : $pricelow</blockquote>";
@@ -112,7 +112,7 @@ final class UserRequest
             if ($act === 'user_agent' && $targetUid !== '') {
                 $agent = (string)($_POST['agent'] ?? '');
                 if (in_array($agent, ['f', 'n', 'n2'], true)) {
-                    \Faoxima\Core\Database\Db::update("user", "agent", $agent, "id", $targetUid);
+                    \SenXify\Core\Database\Db::update("user", "agent", $agent, "id", $targetUid);
                 }
                 header("Location: user.php?id=" . urlencode($targetUid));
                 exit;
@@ -120,7 +120,7 @@ final class UserRequest
             if ($act === 'user_message' && $targetUid !== '') {
                 $message = trim((string)($_POST['textmessage'] ?? ''));
                 if ($message !== '') {
-                    $messagetext = \Faoxima\Telegram\Support\Texts::faoxima_render_text(\Faoxima\Telegram\Support\Texts::faoxima_textbot_get('dyn_panel_user_admin_message_tpl', "📥 یک پیام از مدیریت برای شما ارسال شد.\n\nمتن پیام : {message}"), ['message' => $message]);
+                    $messagetext = \SenXify\Telegram\Support\Texts::senxify_render_text(\SenXify\Telegram\Support\Texts::senxify_textbot_get('dyn_panel_user_admin_message_tpl', "📥 یک پیام از مدیریت برای شما ارسال شد.\n\nمتن پیام : {message}"), ['message' => $message]);
                     sendmessage($targetUid, $messagetext, null, 'HTML');
                     if (strlen($setting['Channel_Report']) > 0) {
                         $textmsg = "📌 پیام مدیریت ارسال شد\n\n<blockquote>🪪 ادمین : {$_SESSION['user']}</blockquote>\n<blockquote>👤 گیرنده : {$targetUid}</blockquote>\n<blockquote>متن : {$message}</blockquote>";
@@ -249,7 +249,7 @@ final class UserRequest
                 $pd = (int)($_POST['pricediscount'] ?? 0);
                 if ($pd < 0)   $pd = 0;
                 if ($pd > 100) $pd = 100;
-                \Faoxima\Core\Database\Db::update("user", "pricediscount", $pd, "id", $targetUid);
+                \SenXify\Core\Database\Db::update("user", "pricediscount", $pd, "id", $targetUid);
                 header("Location: user.php?id=" . urlencode($targetUid));
                 exit;
             }
@@ -273,7 +273,7 @@ final class UserRequest
         $status_class   = ($user['User_Status'] == 'block') ? 'badge-danger' : 'badge-success';
         $number_display = ($user['number'] == "none") ? 'ثبت نشده' : htmlspecialchars($user['number'], ENT_QUOTES, 'UTF-8');
 
-        $_csrf = \Faoxima\Admin\Web\Support\Csrf::fx_csrf_token();
+        $_csrf = \SenXify\Admin\Web\Support\Csrf::fx_csrf_token();
 
         $agent_types = [
             'f'  => 'کاربر عادی',

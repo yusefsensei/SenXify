@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Orders\Catalog;
+namespace SenXify\Orders\Catalog;
 
 use PDO;
 use Throwable;
@@ -27,7 +27,7 @@ final class Categories
         $out = [];
         if (!($pdo instanceof PDO)) return $out;
         $norm = static function ($v) {
-            return method_exists(\Faoxima\Telegram\Support\AdminInput::class, 'nmNormalizeText') ? \Faoxima\Telegram\Support\AdminInput::nmNormalizeText($v) : trim((string)$v);
+            return method_exists(\SenXify\Telegram\Support\AdminInput::class, 'nmNormalizeText') ? \SenXify\Telegram\Support\AdminInput::nmNormalizeText($v) : trim((string)$v);
         };
         // 1) Collect the (normalised) category tokens that products for this panel use.
         try {

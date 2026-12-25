@@ -1,9 +1,9 @@
 <?php
 
-namespace Faoxima\Telegram\Handlers;
+namespace SenXify\Telegram\Handlers;
 
-use Faoxima\Orders\Pricing\ExchangePricing;
-use Faoxima\Telegram\Support\ServiceProductIdentity;
+use SenXify\Orders\Pricing\ExchangePricing;
+use SenXify\Telegram\Support\ServiceProductIdentity;
 use PDO;
 
 /**
@@ -50,7 +50,7 @@ final class ServiceList
             );
         case 'lookup_prompt':
             sendmessage($from_id, $textbotlang['users']['stateus']['SendUsername'], $backuser, 'html');
-            \Faoxima\Telegram\Navigation\Steps::step('getusernameinfo', $from_id);
+            \SenXify\Telegram\Navigation\Steps::step('getusernameinfo', $from_id);
             break;
         case 'lookup_name':
             if (!isset($update['message']) && empty($text)) { return; }
@@ -62,7 +62,7 @@ final class ServiceList
                     sendmessage($from_id, $datatextbot['dyn_errors_invalid_subscription_link'] ?? "❌ لینک اشتراک نامعتبر است", $backuser, 'HTML');
                     return;
                 }
-                $date = \Faoxima\Services\Delivery\ServiceDelivery::outputlunksub($text);
+                $date = \SenXify\Services\Delivery\ServiceDelivery::outputlunksub($text);
                 if (!isset($date)) {
                     sendmessage($from_id, $datatextbot['dyn_errors_invalid_subscription_link'] ?? "❌ لینک اشتراک نامعتبر است", $backuser, 'HTML');
                     return;
@@ -81,22 +81,22 @@ final class ServiceList
                 }
                 $usernameconfig = $text;
             }
-            \Faoxima\Core\Database\Db::update("user", "Processing_value", $usernameconfig, "id", $from_id);
+            \SenXify\Core\Database\Db::update("user", "Processing_value", $usernameconfig, "id", $from_id);
             sendmessage($from_id, $datatextbot['textselectlocation'], $list_marzban_panel_user, 'html');
-            \Faoxima\Telegram\Navigation\Steps::step('getdata', $from_id);
+            \SenXify\Telegram\Navigation\Steps::step('getdata', $from_id);
             break;
         case 'lookup_panel':
-            $marzban_list_get = \Faoxima\Core\Database\Db::select("marzban_panel", "*", "code_panel", $dataget[1]);
-            \Faoxima\Core\Database\Db::update("user", "Processing_value_four", $marzban_list_get['code_panel'], "id", $from_id);
+            $marzban_list_get = \SenXify\Core\Database\Db::select("marzban_panel", "*", "code_panel", $dataget[1]);
+            \SenXify\Core\Database\Db::update("user", "Processing_value_four", $marzban_list_get['code_panel'], "id", $from_id);
             $DataUserOut = $ManagePanel->DataUser($marzban_list_get['name_panel'], $user['Processing_value']);
             if ($DataUserOut['status'] == "Unsuccessful") {
                 if ($DataUserOut['msg'] == "User not found") {
                     sendmessage($from_id, $textbotlang['users']['stateus']['notUsernameget'], $keyboard, 'html');
-                    \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+                    \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
                     return;
                 }
                 sendmessage($from_id, $textbotlang['users']['stateus']['error'], $keyboard, 'html');
-                \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+                \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
                 return;
             }
 
@@ -127,12 +127,12 @@ final class ServiceList
                 ? jdate('Y/m/d', $DataUserOut['expire'])
                 : (($DataUserOut['status'] ?? '') === 'on_hold' ? $textbotlang['users']['stateus']['PendingFirstConnection'] : $textbotlang['users']['stateus']['Unlimited']);
 
-            $LastTraffic = $DataUserOut['data_limit'] ? \Faoxima\Core\Support\Formatting::formatBytes($DataUserOut['data_limit']) : $textbotlang['users']['stateus']['Unlimited'];
+            $LastTraffic = $DataUserOut['data_limit'] ? \SenXify\Core\Support\Formatting::formatBytes($DataUserOut['data_limit']) : $textbotlang['users']['stateus']['Unlimited'];
 
             $output = $DataUserOut['data_limit'] - $DataUserOut['used_traffic'];
-            $RemainingVolume = $DataUserOut['data_limit'] ? \Faoxima\Core\Support\Formatting::formatBytes($output) : "نامحدود";
+            $RemainingVolume = $DataUserOut['data_limit'] ? \SenXify\Core\Support\Formatting::formatBytes($output) : "نامحدود";
 
-            $usedTrafficGb = $DataUserOut['used_traffic'] ? \Faoxima\Core\Support\Formatting::formatBytes($DataUserOut['used_traffic']) : $textbotlang['users']['stateus']['Notconsumed'];
+            $usedTrafficGb = $DataUserOut['used_traffic'] ? \SenXify\Core\Support\Formatting::formatBytes($DataUserOut['used_traffic']) : $textbotlang['users']['stateus']['Notconsumed'];
 
             $timeDiff = $DataUserOut['expire'] - time();
             $day = $DataUserOut['expire'] ? floor($timeDiff / 86400) . $textbotlang['users']['stateus']['day'] : $textbotlang['users']['stateus']['Unlimited'];
@@ -170,7 +170,7 @@ final class ServiceList
                     ]
                 ]
             ];
-            $marzbanstatusextra = \Faoxima\Services\Panels\PanelFeatures::panel_feature_enabled($marzban_list_get, 'extravolume') ? "onextra" : "offextra";
+            $marzbanstatusextra = \SenXify\Services\Panels\PanelFeatures::panel_feature_enabled($marzban_list_get, 'extravolume') ? "onextra" : "offextra";
             if ($marzbanstatusextra == "onextra") {
                 $keyboardinfo['inline_keyboard'][] = [
                     ['text' => $textbotlang['users']['extend']['title'], 'callback_data' => 'extends_' . $DataUserOut['username'] . "_" . $dataget[1]],
@@ -182,7 +182,7 @@ final class ServiceList
             $keyboardinfo = json_encode($keyboardinfo);
             Editmessagetext($from_id, $message_id, $textbotlang['users']['stateus']['info'], $keyboardinfo);
             sendmessage($from_id, $textbotlang['users']['selectoption'], $keyboard, 'html');
-            \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+            \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
             break;
         }
 
@@ -227,7 +227,7 @@ final class ServiceList
                 }
                 $name = trim((string) $storedName);
                 $product = $identity->productForInvoice($invoice);
-                if ($product === null && (in_array($name, $customNames, true) || \Faoxima\Services\Renewal\Plans::renewalIsCustomCode($name))) {
+                if ($product === null && (in_array($name, $customNames, true) || \SenXify\Services\Renewal\Plans::renewalIsCustomCode($name))) {
                     $hasCustom = true;
                     if ($productKey === 'custom') {
                         $serviceRows[] = $invoice;
@@ -266,8 +266,8 @@ final class ServiceList
             }
         }
 
-        $backToMain = \Faoxima\Telegram\Keyboard\LayoutFunctions::rx_kb_style(
-            ['text' => \Faoxima\Telegram\Support\MessageTemplates::plain('payment_btn_back_main'), 'callback_data' => 'backuser'],
+        $backToMain = \SenXify\Telegram\Keyboard\LayoutFunctions::rx_kb_style(
+            ['text' => \SenXify\Telegram\Support\MessageTemplates::plain('payment_btn_back_main'), 'callback_data' => 'backuser'],
             'backuser',
             is_array($navigationStyles) ? $navigationStyles : []
         );
@@ -286,7 +286,7 @@ final class ServiceList
                 return;
             }
             if ($isEntry) {
-                \Faoxima\Telegram\Media\SectionMedia::rx_section_media_enter('services', $fromId, $callback, $messageId, ['myservicesbtn'], ['myservicesbtn']);
+                \SenXify\Telegram\Media\SectionMedia::rx_section_media_enter('services', $fromId, $callback, $messageId, ['myservicesbtn'], ['myservicesbtn']);
             }
             $buttons = [];
             asort($panels, SORT_NATURAL | SORT_FLAG_CASE);
@@ -304,13 +304,13 @@ final class ServiceList
                 $message = "🛍 سرویس‌های من\n\nبرای مشاهده سرویس‌ها، پنل یا سرویس دلخواه را انتخاب کنید.\n\n🔎 برای پیدا کردن سریع سرویس خود می‌توانید از دکمه جستجو سریع استفاده کنید.";
             }
         } elseif ($products !== []) {
-            $buttons = \Faoxima\Telegram\Support\NavigationFunctionsHelpers::rxBotServiceProductButtons($products, "ms:$panelKey");
+            $buttons = \SenXify\Telegram\Support\NavigationFunctionsHelpers::rxBotServiceProductButtons($products, "ms:$panelKey");
             $buttons[] = [$back];
             $panelLabel = htmlspecialchars($panels[$panelKey], ENT_QUOTES, 'UTF-8');
             $message = "🛍 سرویس‌های من — $panelLabel\n\nبرای مشاهده نام‌های کاربری، محصول مورد نظر را انتخاب کنید.";
         } elseif ($serviceRows !== []) {
             $callbackPrefix = 'ms:' . ($productKey === 'custom' ? 'custom' : "$panelKey:$productKey");
-            $buttons = \Faoxima\Telegram\Support\NavigationFunctionsHelpers::rxBotServiceUsernameButtons(
+            $buttons = \SenXify\Telegram\Support\NavigationFunctionsHelpers::rxBotServiceUsernameButtons(
                 $serviceRows, $requestedPage, $callbackPrefix, $setting['statusnamecustom'] === 'onnamecustom', $language['users']['page']
             );
             $buttons[] = [$search];

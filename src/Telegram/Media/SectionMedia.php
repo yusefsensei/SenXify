@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Telegram\Media;
+namespace SenXify\Telegram\Media;
 
 use PDO;
 
@@ -25,12 +25,12 @@ final class SectionMedia
             }
         }
         if ($status == '1' && $fileId !== '' && !$startMediaActive) {
-            if (method_exists(\Faoxima\Telegram\Rich\Dispatcher::class, 'rx_richUi_sendBanner')) {
-                $richBannerResult = \Faoxima\Telegram\Rich\Dispatcher::rx_richUi_sendBanner($chat_id, $fileId, $text, $keyboard, $parse_mode, $section === 'start' ? 'main_menu' : null);
+            if (method_exists(\SenXify\Telegram\Rich\Dispatcher::class, 'rx_richUi_sendBanner')) {
+                $richBannerResult = \SenXify\Telegram\Rich\Dispatcher::rx_richUi_sendBanner($chat_id, $fileId, $text, $keyboard, $parse_mode, $section === 'start' ? 'main_menu' : null);
                 if (is_array($richBannerResult)) {
-                    $rxBannerState = is_callable([\Faoxima\Services\Fulfillment\DeliveryState::class, 'deliveryResultState']) ? \Faoxima\Services\Fulfillment\DeliveryState::deliveryResultState($richBannerResult) : (!empty($richBannerResult['ok']) ? 'confirmed' : 'unknown');
+                    $rxBannerState = is_callable([\SenXify\Services\Fulfillment\DeliveryState::class, 'deliveryResultState']) ? \SenXify\Services\Fulfillment\DeliveryState::deliveryResultState($richBannerResult) : (!empty($richBannerResult['ok']) ? 'confirmed' : 'unknown');
                     if ($rxBannerState === 'confirmed') {
-                        \Faoxima\Telegram\Presentation\Decor::rx_decor_record($chat_id, $richBannerResult, 'screen', $section);
+                        \SenXify\Telegram\Presentation\Decor::rx_decor_record($chat_id, $richBannerResult, 'screen', $section);
                         return $richBannerResult;
                     }
                     if ($rxBannerState === 'unknown') {
@@ -40,8 +40,8 @@ final class SectionMedia
             }
             $rxBannerNeedsRich = strtolower((string) $parse_mode) === 'html'
                 && preg_match('/^[A-Za-z0-9_\-]{20,}$/', $fileId) === 1
-                && method_exists(\Faoxima\Telegram\Rich\Markup::class, 'rx_richUi_requiresRich')
-                && \Faoxima\Telegram\Rich\Markup::rx_richUi_requiresRich((string) $text);
+                && method_exists(\SenXify\Telegram\Rich\Markup::class, 'rx_richUi_requiresRich')
+                && \SenXify\Telegram\Rich\Markup::rx_richUi_requiresRich((string) $text);
             if ($rxBannerNeedsRich) {
                 $rxRichPhotoResult = telegram('sendphoto', [
                     'chat_id' => $chat_id,
@@ -50,17 +50,17 @@ final class SectionMedia
                     'reply_markup' => $keyboard,
                     'parse_mode' => $parse_mode,
                 ]);
-                $rxRichPhotoState = is_callable([\Faoxima\Services\Fulfillment\DeliveryState::class, 'deliveryResultState']) ? \Faoxima\Services\Fulfillment\DeliveryState::deliveryResultState($rxRichPhotoResult) : (!empty($rxRichPhotoResult['ok']) ? 'confirmed' : 'failed');
+                $rxRichPhotoState = is_callable([\SenXify\Services\Fulfillment\DeliveryState::class, 'deliveryResultState']) ? \SenXify\Services\Fulfillment\DeliveryState::deliveryResultState($rxRichPhotoResult) : (!empty($rxRichPhotoResult['ok']) ? 'confirmed' : 'failed');
                 if ($rxRichPhotoState === 'confirmed' || $rxRichPhotoState === 'unknown') {
                     if ($rxRichPhotoState === 'confirmed') {
-                        \Faoxima\Telegram\Presentation\Decor::rx_decor_record($chat_id, $rxRichPhotoResult, 'screen', $section);
+                        \SenXify\Telegram\Presentation\Decor::rx_decor_record($chat_id, $rxRichPhotoResult, 'screen', $section);
                     }
                     return $rxRichPhotoResult;
                 }
             }
-            $rxBannerPhotoCaption = method_exists(\Faoxima\Services\Delivery\ServiceDelivery::class, 'rxPrepareSafeMediaCaption') ? \Faoxima\Services\Delivery\ServiceDelivery::rxPrepareSafeMediaCaption((string) $text) : (string) $text;
-            if ($rxBannerPhotoCaption === null && method_exists(\Faoxima\Telegram\Rich\Markup::class, 'rx_richUi_plainText')) {
-                $rxBannerPlain = trim((string) \Faoxima\Telegram\Rich\Markup::rx_richUi_plainText((string) $text, $parse_mode, true));
+            $rxBannerPhotoCaption = method_exists(\SenXify\Services\Delivery\ServiceDelivery::class, 'rxPrepareSafeMediaCaption') ? \SenXify\Services\Delivery\ServiceDelivery::rxPrepareSafeMediaCaption((string) $text) : (string) $text;
+            if ($rxBannerPhotoCaption === null && method_exists(\SenXify\Telegram\Rich\Markup::class, 'rx_richUi_plainText')) {
+                $rxBannerPlain = trim((string) \SenXify\Telegram\Rich\Markup::rx_richUi_plainText((string) $text, $parse_mode, true));
                 if ($rxBannerPlain !== '' && mb_strlen($rxBannerPlain, 'UTF-8') <= 1024) {
                     $rxBannerPhotoCaption = htmlspecialchars($rxBannerPlain, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
                     $rxBannerCaptionText = $rxBannerPhotoCaption;
@@ -85,7 +85,7 @@ final class SectionMedia
                     $rxPhotoStatus = $rxPhotoState === 'confirmed' ? 'completed' : $rxPhotoState;
                 }
                 if ($rxPhotoStatus === 'completed') {
-                    \Faoxima\Telegram\Presentation\Decor::rx_decor_record($chat_id, $photoResult, 'screen', $section);
+                    \SenXify\Telegram\Presentation\Decor::rx_decor_record($chat_id, $photoResult, 'screen', $section);
                     return $photoResult;
                 }
                 if ($rxPhotoStatus === 'unknown' || $rxPhotoStatus === 'partial') {
@@ -105,8 +105,8 @@ final class SectionMedia
     public static function rx_start_media_log($message)
     {
         $line = '[start_media] ' . $message;
-        if (method_exists(\Faoxima\Services\Panels\PanelHttp::class, 'faoxima_dedup_error_log')) {
-            \Faoxima\Services\Panels\PanelHttp::faoxima_dedup_error_log('start_media_' . md5($line), $line, 3600);
+        if (method_exists(\SenXify\Services\Panels\PanelHttp::class, 'senxify_dedup_error_log')) {
+            \SenXify\Services\Panels\PanelHttp::senxify_dedup_error_log('start_media_' . md5($line), $line, 3600);
             return;
         }
         @error_log($line);
@@ -338,8 +338,8 @@ final class SectionMedia
         if (isset($message['sticker']) && is_array($message['sticker'])) {
             $sticker = $message['sticker'];
             if (($sticker['type'] ?? '') === 'custom_emoji') {
-                $customEmojiId = method_exists(\Faoxima\Admin\Telegram\PremiumEmoji::class, 'rxPremiumEmojiExtractCustomId')
-                    ? \Faoxima\Admin\Telegram\PremiumEmoji::rxPremiumEmojiExtractCustomId(['sticker' => $sticker])
+                $customEmojiId = method_exists(\SenXify\Admin\Telegram\PremiumEmoji::class, 'rxPremiumEmojiExtractCustomId')
+                    ? \SenXify\Admin\Telegram\PremiumEmoji::rxPremiumEmojiExtractCustomId(['sticker' => $sticker])
                     : '';
                 $baseEmoji = trim((string)($sticker['emoji'] ?? ''));
                 if ($customEmojiId === '' || !self::rx_start_media_is_emoji_text($baseEmoji)) {
@@ -364,8 +364,8 @@ final class SectionMedia
         }
         $rawText = $message['text'];
         $entities = (isset($message['entities']) && is_array($message['entities'])) ? $message['entities'] : [];
-        $hasCustomEmoji = method_exists(\Faoxima\Admin\Telegram\PremiumEmoji::class, 'rxPremiumEmojiExtractCustomId')
-            ? \Faoxima\Admin\Telegram\PremiumEmoji::rxPremiumEmojiExtractCustomId(['entities' => $entities]) !== ''
+        $hasCustomEmoji = method_exists(\SenXify\Admin\Telegram\PremiumEmoji::class, 'rxPremiumEmojiExtractCustomId')
+            ? \SenXify\Admin\Telegram\PremiumEmoji::rxPremiumEmojiExtractCustomId(['entities' => $entities]) !== ''
             : false;
         if ($hasCustomEmoji) {
             return self::rx_start_media_build_config('custom_emoji', '', $rawText, $entities);
@@ -415,7 +415,7 @@ final class SectionMedia
             }
             $result = self::rx_start_media_dispatch($chat_id, $config);
             if (is_array($result) && !empty($result['ok'])) {
-                \Faoxima\Telegram\Presentation\Decor::rx_decor_record($chat_id, $result, 'separate', (string) $section);
+                \SenXify\Telegram\Presentation\Decor::rx_decor_record($chat_id, $result, 'separate', (string) $section);
                 return true;
             }
             $description = is_array($result) ? (string)($result['description'] ?? 'unknown error') : 'no response';
@@ -483,8 +483,8 @@ final class SectionMedia
         $fileId = self::rx_buy_banner_file_id();
         if ($fileId !== '') {
             $rxBuyNeedsRich = preg_match('/^[A-Za-z0-9_\-]{20,}$/', $fileId) === 1
-                && method_exists(\Faoxima\Telegram\Rich\Markup::class, 'rx_richUi_requiresRich')
-                && \Faoxima\Telegram\Rich\Markup::rx_richUi_requiresRich((string) $text);
+                && method_exists(\SenXify\Telegram\Rich\Markup::class, 'rx_richUi_requiresRich')
+                && \SenXify\Telegram\Rich\Markup::rx_richUi_requiresRich((string) $text);
             if ($rxBuyNeedsRich) {
                 $rxBuyRichResult = telegram('sendphoto', [
                     'chat_id' => $chat_id,
@@ -493,28 +493,28 @@ final class SectionMedia
                     'reply_markup' => $keyboard,
                     'parse_mode' => 'HTML',
                 ]);
-                $rxBuyRichState = is_callable([\Faoxima\Services\Fulfillment\DeliveryState::class, 'deliveryResultState']) ? \Faoxima\Services\Fulfillment\DeliveryState::deliveryResultState($rxBuyRichResult) : (!empty($rxBuyRichResult['ok']) ? 'confirmed' : 'failed');
-                if (method_exists(\Faoxima\Telegram\Rich\Diagnostics::class, 'rx_richDiag_log')) {
-                    \Faoxima\Telegram\Rich\Diagnostics::rx_richDiag_log('RICH_DELIVERY_COMPLETED', 'banner_delivery', $rxBuyRichState, [
+                $rxBuyRichState = is_callable([\SenXify\Services\Fulfillment\DeliveryState::class, 'deliveryResultState']) ? \SenXify\Services\Fulfillment\DeliveryState::deliveryResultState($rxBuyRichResult) : (!empty($rxBuyRichResult['ok']) ? 'confirmed' : 'failed');
+                if (method_exists(\SenXify\Telegram\Rich\Diagnostics::class, 'rx_richDiag_log')) {
+                    \SenXify\Telegram\Rich\Diagnostics::rx_richDiag_log('RICH_DELIVERY_COMPLETED', 'banner_delivery', $rxBuyRichState, [
                         'delivery_mode' => 'rich_photo_banner_native_keyboard',
                         'section' => 'buy',
-                        'result' => \Faoxima\Telegram\Rich\Diagnostics::rx_richDiag_result($rxBuyRichResult),
+                        'result' => \SenXify\Telegram\Rich\Diagnostics::rx_richDiag_result($rxBuyRichResult),
                     ], $rxBuyRichState === 'confirmed' ? 'info' : 'warning');
                 }
                 if ($rxBuyRichState === 'confirmed') {
                     if ($isCallback) {
                         deletemessage($chat_id, $message_id);
                     }
-                    \Faoxima\Telegram\Presentation\Decor::rx_decor_record($chat_id, $rxBuyRichResult, 'screen', 'buy');
+                    \SenXify\Telegram\Presentation\Decor::rx_decor_record($chat_id, $rxBuyRichResult, 'screen', 'buy');
                     return $rxBuyRichResult;
                 }
                 if ($rxBuyRichState === 'unknown') {
                     return $rxBuyRichResult;
                 }
             }
-            $rxBuyPhotoCaption = method_exists(\Faoxima\Services\Delivery\ServiceDelivery::class, 'rxPrepareSafeMediaCaption') ? \Faoxima\Services\Delivery\ServiceDelivery::rxPrepareSafeMediaCaption((string) $text) : (string) $text;
-            if ($rxBuyPhotoCaption === null && method_exists(\Faoxima\Telegram\Rich\Markup::class, 'rx_richUi_plainText')) {
-                $rxBuyPlain = trim((string) \Faoxima\Telegram\Rich\Markup::rx_richUi_plainText((string) $text, 'HTML', true));
+            $rxBuyPhotoCaption = method_exists(\SenXify\Services\Delivery\ServiceDelivery::class, 'rxPrepareSafeMediaCaption') ? \SenXify\Services\Delivery\ServiceDelivery::rxPrepareSafeMediaCaption((string) $text) : (string) $text;
+            if ($rxBuyPhotoCaption === null && method_exists(\SenXify\Telegram\Rich\Markup::class, 'rx_richUi_plainText')) {
+                $rxBuyPlain = trim((string) \SenXify\Telegram\Rich\Markup::rx_richUi_plainText((string) $text, 'HTML', true));
                 if ($rxBuyPlain !== '' && mb_strlen($rxBuyPlain, 'UTF-8') <= 1024) {
                     $rxBuyPhotoCaption = htmlspecialchars($rxBuyPlain, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
                     $rxBuyCaptionText = $rxBuyPhotoCaption;
@@ -533,7 +533,7 @@ final class SectionMedia
                     if ($isCallback) {
                         deletemessage($chat_id, $message_id);
                     }
-                    \Faoxima\Telegram\Presentation\Decor::rx_decor_record($chat_id, $photoResult, 'screen', 'buy');
+                    \SenXify\Telegram\Presentation\Decor::rx_decor_record($chat_id, $photoResult, 'screen', 'buy');
                     return $photoResult;
                 }
                 if (in_array($buyDelivery['delivery_status'], ['partial', 'unknown'], true)) {

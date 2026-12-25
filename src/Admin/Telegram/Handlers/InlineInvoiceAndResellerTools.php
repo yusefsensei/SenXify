@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Telegram\Handlers;
+namespace SenXify\Admin\Telegram\Handlers;
 
 use PDO;
 use PDOException;
@@ -39,7 +39,7 @@ final class InlineInvoiceAndResellerTools
         $user,
         &$userdate
     ) {
-        if (!isset($adminExecution) || !$adminExecution instanceof \Faoxima\Admin\Security\TelegramAccess) {
+        if (!isset($adminExecution) || !$adminExecution instanceof \SenXify\Admin\Security\TelegramAccess) {
             return;
         }
 
@@ -65,8 +65,8 @@ final class InlineInvoiceAndResellerTools
                 } else {
                     $OrderUser['Service_time'] = $OrderUser['Service_time'] . "روزه";
                 }
-                $OrderUser['Volume'] = \Faoxima\Core\Support\Formatting::formatInvoiceVolume($OrderUser);
-                $rxFmtOrderUserPrice = \Faoxima\Core\Support\Formatting::rxFormatToman($OrderUser['price_product']);
+                $OrderUser['Volume'] = \SenXify\Core\Support\Formatting::formatInvoiceVolume($OrderUser);
+                $rxFmtOrderUserPrice = \SenXify\Core\Support\Formatting::rxFormatToman($OrderUser['price_product']);
                 $results[] = [
                     "type" => "article",
                     "id" => uniqid(),
@@ -93,17 +93,17 @@ final class InlineInvoiceAndResellerTools
             break;
         case 2:
             $id_user = $datagetr[1];
-            \Faoxima\Core\Database\Db::update("user", "pagenumber", "1", "id", $from_id);
+            \SenXify\Core\Database\Db::update("user", "pagenumber", "1", "id", $from_id);
             $page = 1;
             $items_per_page = 10;
             $start_index = ($page - 1) * $items_per_page;
-            $result = \Faoxima\Admin\Keyboard\InvoicePagesHelpers::rxAdminInvoicePageResult($connect, $id_user, $start_index, $items_per_page);
-            $keyboard_json = \Faoxima\Admin\Keyboard\InvoicePagesHelpers::rxAdminInvoicePageKeyboard($result, $id_user, $textbotlang);
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['ManageUser']['mangebtnuserdec'], $keyboard_json, 'html');
+            $result = \SenXify\Admin\Keyboard\InvoicePagesHelpers::rxAdminInvoicePageResult($connect, $id_user, $start_index, $items_per_page);
+            $keyboard_json = \SenXify\Admin\Keyboard\InvoicePagesHelpers::rxAdminInvoicePageKeyboard($result, $id_user, $textbotlang);
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['ManageUser']['mangebtnuserdec'], $keyboard_json, 'html');
             break;
         case 3:
             $id_user = $datagetr[1];
-            $numpage = \Faoxima\Core\Database\Db::select("invoice", "*", "id_user", $id_user, "count");
+            $numpage = \SenXify\Core\Database\Db::select("invoice", "*", "id_user", $id_user, "count");
             $page = $user['pagenumber'];
             $items_per_page = 10;
             $sum = $user['pagenumber'] * $items_per_page;
@@ -113,14 +113,14 @@ final class InlineInvoiceAndResellerTools
                 $next_page = $page + 1;
             }
             $start_index = ($next_page - 1) * $items_per_page;
-            $result = \Faoxima\Admin\Keyboard\InvoicePagesHelpers::rxAdminInvoicePageResult($connect, $id_user, $start_index, $items_per_page);
-            $keyboard_json = \Faoxima\Admin\Keyboard\InvoicePagesHelpers::rxAdminInvoicePageKeyboard($result, $id_user, $textbotlang);
-            \Faoxima\Core\Database\Db::update("user", "pagenumber", $next_page, "id", $from_id);
+            $result = \SenXify\Admin\Keyboard\InvoicePagesHelpers::rxAdminInvoicePageResult($connect, $id_user, $start_index, $items_per_page);
+            $keyboard_json = \SenXify\Admin\Keyboard\InvoicePagesHelpers::rxAdminInvoicePageKeyboard($result, $id_user, $textbotlang);
+            \SenXify\Core\Database\Db::update("user", "pagenumber", $next_page, "id", $from_id);
             Editmessagetext($from_id, $message_id, $textbotlang['Admin']['ManageUser']['mangebtnuserdec'], $keyboard_json);
             break;
         case 4:
             $id_user = $datagetr[1];
-            $numpage = \Faoxima\Core\Database\Db::select("invoice", "*", "id_user", $id_user, "count");
+            $numpage = \SenXify\Core\Database\Db::select("invoice", "*", "id_user", $id_user, "count");
             $page = $user['pagenumber'];
             $items_per_page = 10;
             if ($user['pagenumber'] <= 1) {
@@ -129,9 +129,9 @@ final class InlineInvoiceAndResellerTools
                 $next_page = $page - 1;
             }
             $start_index = ($next_page - 1) * $items_per_page;
-            $result = \Faoxima\Admin\Keyboard\InvoicePagesHelpers::rxAdminInvoicePageResult($connect, $id_user, $start_index, $items_per_page);
-            $keyboard_json = \Faoxima\Admin\Keyboard\InvoicePagesHelpers::rxAdminInvoicePageKeyboard($result, $id_user, $textbotlang);
-            \Faoxima\Core\Database\Db::update("user", "pagenumber", $next_page, "id", $from_id);
+            $result = \SenXify\Admin\Keyboard\InvoicePagesHelpers::rxAdminInvoicePageResult($connect, $id_user, $start_index, $items_per_page);
+            $keyboard_json = \SenXify\Admin\Keyboard\InvoicePagesHelpers::rxAdminInvoicePageKeyboard($result, $id_user, $textbotlang);
+            \SenXify\Core\Database\Db::update("user", "pagenumber", $next_page, "id", $from_id);
             Editmessagetext($from_id, $message_id, $textbotlang['Admin']['ManageUser']['mangebtnuserdec'], $keyboard_json);
             break;
         case 5:
@@ -155,35 +155,35 @@ final class InlineInvoiceAndResellerTools
                     $cardUsers->execute();
                     $rows = $cardUsers->fetchAll(PDO::FETCH_ASSOC);
                 }
-                \Faoxima\Core\Database\Db::update("user", "pagenumber", $next_page, "id", $from_id);
+                \SenXify\Core\Database\Db::update("user", "pagenumber", $next_page, "id", $from_id);
             } catch (PDOException $e) {
                 error_log('[admin card payment user list] ' . $e->getMessage());
                 sendmessage($from_id, "❌ دریافت فهرست کاربران کارت‌به‌کارت ممکن نشد. لطفاً دوباره تلاش کنید.", $backadmin, 'HTML');
                 return;
             }
-            $keyboard_json = \Faoxima\Admin\Keyboard\AdminBuildersHelpers::buildUserListKeyboard($rows, $textbotlang, 'next_pageusercart', 'previous_pageusercart', true);
+            $keyboard_json = \SenXify\Admin\Keyboard\AdminBuildersHelpers::buildUserListKeyboard($rows, $textbotlang, 'next_pageusercart', 'previous_pageusercart', true);
             Editmessagetext($from_id, $message_id, $textbotlang['Admin']['ManageUser']['mangebtnuserdec'], $keyboard_json);
             break;
         case 8:
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "این بخش در حال توسعه می‌باشد!", $keyboardadmin, 'HTML');
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "این بخش در حال توسعه می‌باشد!", $keyboardadmin, 'HTML');
             return;
             break;
         case 9:
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "این بخش در حال توسعه می‌باشد!", $keyboardadmin, 'HTML');
-            \Faoxima\Telegram\Navigation\Steps::step("home", $from_id);
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "این بخش در حال توسعه می‌باشد!", $keyboardadmin, 'HTML');
+            \SenXify\Telegram\Navigation\Steps::step("home", $from_id);
             return;
             break;
         case 10:
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "این بخش در حال توسعه می‌باشد!", $keyboardadmin, 'HTML');
-            \Faoxima\Telegram\Navigation\Steps::step("home", $from_id);
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "این بخش در حال توسعه می‌باشد!", $keyboardadmin, 'HTML');
+            \SenXify\Telegram\Navigation\Steps::step("home", $from_id);
             return;
             break;
         case 11:
             $id_user = $datagetr[1];
-            $contentbto = \Faoxima\Core\Database\Db::select("botsaz", "*", "id_user", $id_user, "select");
+            $contentbto = \SenXify\Core\Database\Db::select("botsaz", "*", "id_user", $id_user, "select");
             $destination = getcwd();
             $dirsource = "$destination/vpnbot/$id_user{$contentbto['username']}";
-            if (is_dir($dirsource) && !\Faoxima\Core\Support\Filesystem::deleteDirectory($dirsource)) {
+            if (is_dir($dirsource) && !\SenXify\Core\Support\Filesystem::deleteDirectory($dirsource)) {
                 error_log('Failed to remove bot directory: ' . $dirsource);
             }
             if (!empty($contentbto['bot_token'])) {
@@ -192,43 +192,43 @@ final class InlineInvoiceAndResellerTools
             $stmt = $pdo->prepare("DELETE FROM botsaz WHERE id_user = :id_user");
             $stmt->bindParam(':id_user', $id_user, PDO::PARAM_STR);
             $stmt->execute();
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "❌ ربات فروش نماینده با موفقیت حذف گردید.", $keyboardadmin, 'HTML');
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "❌ ربات فروش نماینده با موفقیت حذف گردید.", $keyboardadmin, 'HTML');
             break;
         case 12:
             $id_user = $datagetr[1];
-            \Faoxima\Telegram\Conversation\ConversationData::savedata("clear", "id_user", $id_user);
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📌 کمترین قیمتی که میخواهید نماینده بابت هر گیگ حجم بپردازد را تعیین کنید", $backadmin, 'HTML');
-            \Faoxima\Telegram\Navigation\Steps::step("getpricevolumesrc", $from_id);
+            \SenXify\Telegram\Conversation\ConversationData::savedata("clear", "id_user", $id_user);
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📌 کمترین قیمتی که میخواهید نماینده بابت هر گیگ حجم بپردازد را تعیین کنید", $backadmin, 'HTML');
+            \SenXify\Telegram\Navigation\Steps::step("getpricevolumesrc", $from_id);
             break;
         case 13:
             if (!ctype_digit($text)) {
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['agent']['invalidvlue'], $backadmin, 'HTML');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['agent']['invalidvlue'], $backadmin, 'HTML');
                 return;
             }
-            \Faoxima\Telegram\Navigation\Steps::step("home", $from_id);
+            \SenXify\Telegram\Navigation\Steps::step("home", $from_id);
             $userdate = json_decode($user['Processing_value'], true);
-            $botinfo = json_decode(\Faoxima\Core\Database\Db::select("botsaz", "setting", "id_user", $userdate['id_user'], "select")['setting'], true);
+            $botinfo = json_decode(\SenXify\Core\Database\Db::select("botsaz", "setting", "id_user", $userdate['id_user'], "select")['setting'], true);
             $botinfo['minpricevolume'] = $text;
-            \Faoxima\Core\Database\Db::update("botsaz", "setting", json_encode($botinfo), "id_user", $userdate['id_user']);
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "✅ قیمت با موفقیت ذخیره گردید.", $keyboardadmin, 'HTML');
+            \SenXify\Core\Database\Db::update("botsaz", "setting", json_encode($botinfo), "id_user", $userdate['id_user']);
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "✅ قیمت با موفقیت ذخیره گردید.", $keyboardadmin, 'HTML');
             break;
         case 14:
             $id_user = $datagetr[1];
-            \Faoxima\Telegram\Conversation\ConversationData::savedata("clear", "id_user", $id_user);
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📌 کمترین قیمتی که میخواهید نماینده بابت هر روز زمان بپردازد را تعیین کنید", $backadmin, 'HTML');
-            \Faoxima\Telegram\Navigation\Steps::step("getpricetimesrc", $from_id);
+            \SenXify\Telegram\Conversation\ConversationData::savedata("clear", "id_user", $id_user);
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📌 کمترین قیمتی که میخواهید نماینده بابت هر روز زمان بپردازد را تعیین کنید", $backadmin, 'HTML');
+            \SenXify\Telegram\Navigation\Steps::step("getpricetimesrc", $from_id);
             break;
         case 15:
             if (!ctype_digit($text)) {
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['agent']['invalidvlue'], $backadmin, 'HTML');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['agent']['invalidvlue'], $backadmin, 'HTML');
                 return;
             }
-            \Faoxima\Telegram\Navigation\Steps::step("home", $from_id);
+            \SenXify\Telegram\Navigation\Steps::step("home", $from_id);
             $userdate = json_decode($user['Processing_value'], true);
-            $botinfo = json_decode(\Faoxima\Core\Database\Db::select("botsaz", "setting", "id_user", $userdate['id_user'], "select")['setting'], true);
+            $botinfo = json_decode(\SenXify\Core\Database\Db::select("botsaz", "setting", "id_user", $userdate['id_user'], "select")['setting'], true);
             $botinfo['minpricetime'] = $text;
-            \Faoxima\Core\Database\Db::update("botsaz", "setting", json_encode($botinfo), "id_user", $userdate['id_user']);
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "✅ قیمت با موفقیت ذخیره گردید.", $keyboardadmin, 'HTML');
+            \SenXify\Core\Database\Db::update("botsaz", "setting", json_encode($botinfo), "id_user", $userdate['id_user']);
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "✅ قیمت با موفقیت ذخیره گردید.", $keyboardadmin, 'HTML');
             break;
         }
 

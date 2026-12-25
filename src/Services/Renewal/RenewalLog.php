@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Services\Renewal;
+namespace SenXify\Services\Renewal;
 
 use Throwable;
 
@@ -217,8 +217,8 @@ final class RenewalLog
             if (isset($ctx['detail']) && $ctx['detail'] !== '') {
                 $fields['detail'] = $ctx['detail'];
             }
-            if (method_exists(\Faoxima\Services\Renewal\RenewalText::class, 'rxRenewalReasonText') && method_exists(\Faoxima\Services\Renewal\RenewalText::class, 'rxRenewalText') && !in_array($reasonKey, ['panel_unreachable', 'pending_verification', 'unverified_result'], true)) {
-                $fields['customer_message'] = \Faoxima\Services\Renewal\RenewalText::rxRenewalReasonText($reasonKey, $plan) === \Faoxima\Services\Renewal\RenewalText::rxRenewalText('reason_generic') ? 'generic' : 'specific';
+            if (method_exists(\SenXify\Services\Renewal\RenewalText::class, 'rxRenewalReasonText') && method_exists(\SenXify\Services\Renewal\RenewalText::class, 'rxRenewalText') && !in_array($reasonKey, ['panel_unreachable', 'pending_verification', 'unverified_result'], true)) {
+                $fields['customer_message'] = \SenXify\Services\Renewal\RenewalText::rxRenewalReasonText($reasonKey, $plan) === \SenXify\Services\Renewal\RenewalText::rxRenewalText('reason_generic') ? 'generic' : 'specific';
             }
             $parts = [];
             foreach ($fields as $name => $value) {

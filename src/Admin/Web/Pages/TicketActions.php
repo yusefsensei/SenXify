@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Web\Pages;
+namespace SenXify\Admin\Web\Pages;
 
 use PDO;
 
@@ -97,7 +97,7 @@ final class TicketActions
                 if (count($trackings) === 0) { echo json_encode(['ok' => false, 'error' => 'invalid']); exit; }
                 if (count($trackings) > 500) $trackings = array_slice($trackings, 0, 500);
 
-                \Faoxima\Admin\Web\Pages\TicketsRequestHelpers::tk_delete_trackings($pdo, $trackings);
+                \SenXify\Admin\Web\Pages\TicketsRequestHelpers::tk_delete_trackings($pdo, $trackings);
                 echo json_encode(['ok' => true, 'deleted' => count($trackings)]);
             } catch (\Throwable $e) {
                 echo json_encode(['ok' => false, 'error' => 'server']);
@@ -113,7 +113,7 @@ final class TicketActions
                 $rows = $pdo->prepare("SELECT id, result, seen_by_user FROM support_message WHERE Tracking = ?");
                 $rows->execute([$T]);
                 $thread = $rows->fetchAll(PDO::FETCH_ASSOC);
-                $reactionsByMsg = \Faoxima\Admin\Web\Pages\TicketsRequestHelpers::tk_thread_reactions($pdo, $thread, 'admin:' . (string)($_SESSION['user'] ?? ''));
+                $reactionsByMsg = \SenXify\Admin\Web\Pages\TicketsRequestHelpers::tk_thread_reactions($pdo, $thread, 'admin:' . (string)($_SESSION['user'] ?? ''));
                 $out = [];
                 foreach ($thread as $r) {
                     $mid = (int)$r['id'];

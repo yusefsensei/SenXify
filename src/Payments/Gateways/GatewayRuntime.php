@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Payments\Gateways;
+namespace SenXify\Payments\Gateways;
 
 use Throwable;
 
@@ -9,19 +9,19 @@ final class GatewayRuntime
     public static function nowPayments($payment, $price_amount, $order_id, $order_description)
     {
         global $domainhosts;
-        return \Faoxima\Payments\Gateways\Nowpayments\Client::create($domainhosts, $payment, $price_amount, $order_id, $order_description);
+        return \SenXify\Payments\Gateways\Nowpayments\Client::create($domainhosts, $payment, $price_amount, $order_id, $order_description);
     }
 
     public static function tonpayCreateInvoice($order_id, $amount, $buyer_chat_id = null)
     {
         global $domainhosts;
-        return \Faoxima\Payments\Gateways\Tonpay\Client::createInvoice($domainhosts, $order_id, $amount, $buyer_chat_id);
+        return \SenXify\Payments\Gateways\Tonpay\Client::createInvoice($domainhosts, $order_id, $amount, $buyer_chat_id);
     }
 
     public static function blupalCreateInvoice($order_id, $amountToman)
     {
         global $domainhosts;
-        return \Faoxima\Payments\Gateways\Blupal\Client::createInvoice($domainhosts, $order_id, $amountToman);
+        return \SenXify\Payments\Gateways\Blupal\Client::createInvoice($domainhosts, $order_id, $amountToman);
     }
 
     /**
@@ -39,7 +39,7 @@ final class GatewayRuntime
     public static function cubepayCreatePayment($order_id, $amount_toman, $customer_user_id = null, $description = '', $inlineInBot = false)
     {
         global $domainhosts;
-        return \Faoxima\Payments\Gateways\Cubepay\Client::createPayment($domainhosts, $order_id, $amount_toman, $customer_user_id, $description, $inlineInBot);
+        return \SenXify\Payments\Gateways\Cubepay\Client::createPayment($domainhosts, $order_id, $amount_toman, $customer_user_id, $description, $inlineInBot);
     }
 
     public static function cubepayBotInvoice($orderId, $baseToman, array $payment, $paymentLabel)
@@ -202,7 +202,7 @@ final class GatewayRuntime
     public static function varizaCreatePayment($order_id, $amount_toman)
     {
         global $domainhosts;
-        return \Faoxima\Payments\Gateways\Variza\Client::createPayment($domainhosts, $order_id, $amount_toman);
+        return \SenXify\Payments\Gateways\Variza\Client::createPayment($domainhosts, $order_id, $amount_toman);
     }
 
     /**
@@ -211,7 +211,7 @@ final class GatewayRuntime
  */
     public static function abangatewayIsReady()
     {
-        return \Faoxima\Payments\Gateways\Abangateway\Client::isReady();
+        return \SenXify\Payments\Gateways\Abangateway\Client::isReady();
     }
 
     /**
@@ -224,7 +224,7 @@ final class GatewayRuntime
     public static function abangatewayCreatePayment($order_id, $amount_toman, $user_id = null)
     {
         global $domainhosts;
-        return \Faoxima\Payments\Gateways\Abangateway\Client::createPayment($domainhosts, $order_id, $amount_toman, $user_id);
+        return \SenXify\Payments\Gateways\Abangateway\Client::createPayment($domainhosts, $order_id, $amount_toman, $user_id);
     }
 
     public static function abangatewayCardInvoice(array $pay, $order_id)
@@ -285,9 +285,9 @@ final class GatewayRuntime
             . "بعد از واریز نیازی به ارسال رسید نیست. نتیجه پرداخت از طریق ربات اطلاع‌رسانی خواهد شد.\n\n"
             . "💡 در صورت تمایل می‌توانید از دکمه پرداخت برای ورود به صفحه پرداخت استفاده کنید.";
 
-        $template = \Faoxima\Telegram\Support\Texts::faoxima_textbot_get('dyn_abangateway_card_invoice', $defaultTemplate);
+        $template = \SenXify\Telegram\Support\Texts::senxify_textbot_get('dyn_abangateway_card_invoice', $defaultTemplate);
 
-        $text = \Faoxima\Telegram\Support\Texts::faoxima_render_text($template, [
+        $text = \SenXify\Telegram\Support\Texts::senxify_render_text($template, [
             'order' => '<code>' . $order . '</code>',
             'card' => '<code>' . $number . '</code>',
             'holder' => $holderEsc,
@@ -302,7 +302,7 @@ final class GatewayRuntime
             'inline_keyboard' => [
                 [
                     [
-                        'text' => \Faoxima\Telegram\Support\Texts::faoxima_textbot_get('dyn_abangateway_copy_card', '📋 کپی شماره کارت'),
+                        'text' => \SenXify\Telegram\Support\Texts::senxify_textbot_get('dyn_abangateway_copy_card', '📋 کپی شماره کارت'),
                         'copy_text' => [
                             'text' => $number
                         ]
@@ -310,13 +310,13 @@ final class GatewayRuntime
                 ],
                 [
                     [
-                        'text' => \Faoxima\Telegram\Support\Texts::faoxima_textbot_get('dyn_abangateway_copy_rial', '📋 کپی مبلغ به ریال'),
+                        'text' => \SenXify\Telegram\Support\Texts::senxify_textbot_get('dyn_abangateway_copy_rial', '📋 کپی مبلغ به ریال'),
                         'copy_text' => [
                             'text' => (string) $rial
                         ]
                     ],
                     [
-                        'text' => \Faoxima\Telegram\Support\Texts::faoxima_textbot_get('dyn_abangateway_copy_toman', '📋 کپی مبلغ به تومان'),
+                        'text' => \SenXify\Telegram\Support\Texts::senxify_textbot_get('dyn_abangateway_copy_toman', '📋 کپی مبلغ به تومان'),
                         'copy_text' => [
                             'text' => (string) $toman
                         ]
@@ -342,15 +342,15 @@ final class GatewayRuntime
         global $setting, $textbotlang, $datatextbot;
 
         try {
-            if (!is_array($setting) && \Faoxima\Core\Database\Db::runtimeReady()) {
-                $rxSetting = \Faoxima\Core\Database\Db::select("setting", "*");
+            if (!is_array($setting) && \SenXify\Core\Database\Db::runtimeReady()) {
+                $rxSetting = \SenXify\Core\Database\Db::select("setting", "*");
                 if (is_array($rxSetting)) {
                     $setting = $rxSetting;
                 }
             }
 
-            if ((!is_array($textbotlang) || $textbotlang === []) && method_exists(\Faoxima\Telegram\Conversation\ConversationData::class, 'languagechange')) {
-                $rxLang = \Faoxima\Telegram\Conversation\ConversationData::languagechange(REFACTORED_LEGACY_ROOT . '/text.json');
+            if ((!is_array($textbotlang) || $textbotlang === []) && method_exists(\SenXify\Telegram\Conversation\ConversationData::class, 'languagechange')) {
+                $rxLang = \SenXify\Telegram\Conversation\ConversationData::languagechange(REFACTORED_LEGACY_ROOT . '/text.json');
                 if (is_array($rxLang) && $rxLang !== []) {
                     $textbotlang = $rxLang;
                 }
@@ -363,7 +363,7 @@ final class GatewayRuntime
             if ($rxMissingKeys !== []) {
                 $rxTextRows = isset($GLOBALS['_rx_textbot_rows']) && is_array($GLOBALS['_rx_textbot_rows'])
                     ? $GLOBALS['_rx_textbot_rows']
-                    : (\Faoxima\Core\Database\Db::runtimeReady() ? \Faoxima\Core\Database\Db::select("textbot", "*", null, null, "fetchAll") : []);
+                    : (\SenXify\Core\Database\Db::runtimeReady() ? \SenXify\Core\Database\Db::select("textbot", "*", null, null, "fetchAll") : []);
                 foreach ($rxMissingKeys as $rxKey) {
                     $datatextbot[$rxKey] = '';
                 }
@@ -391,22 +391,22 @@ final class GatewayRuntime
     {
         global $pdo, $ManagePanel, $setting, $textbotlang, $keyboardextendfnished, $keyboard, $Confirm_pay, $from_id, $message_id, $datatextbot, $update;
         self::rxEnsurePaymentRuntime();
-        $telegram = new \Faoxima\Telegram\Support\PaymentPresentation(
+        $telegram = new \SenXify\Telegram\Support\PaymentPresentation(
             $textbotlang, $keyboardextendfnished, $keyboard, $Confirm_pay, $from_id, $message_id, $datatextbot, $update
         );
-        return \Faoxima\Services\Fulfillment\PaymentDelivery::deliver($pdo, $ManagePanel, $telegram, $order_id, $image, $rxToken, $setting);
+        return \SenXify\Services\Fulfillment\PaymentDelivery::deliver($pdo, $ManagePanel, $telegram, $order_id, $image, $rxToken, $setting);
     }
 
     public static function plisio($order_id, $price)
     {
         global $domainhosts;
-        return \Faoxima\Payments\Gateways\Plisio\Client::create($domainhosts, $order_id, $price);
+        return \SenXify\Payments\Gateways\Plisio\Client::create($domainhosts, $order_id, $price);
     }
 
     public static function CreatePaymentNv($invoice_id, $amount)
     {
         global $domainhosts;
-        $PaySetting = \Faoxima\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "marchentpaynotverify", "select")['ValuePay'];
+        $PaySetting = \SenXify\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "marchentpaynotverify", "select")['ValuePay'];
         $data = [
             'api_key' => $PaySetting,
             'amount' => $amount,
@@ -436,6 +436,6 @@ final class GatewayRuntime
     public static function createPayZarinpal($price, $order_id)
     {
         global $domainhosts;
-        return \Faoxima\Payments\Gateways\Zarinpal\Client::createPayZarinpal($domainhosts, $price, $order_id);
+        return \SenXify\Payments\Gateways\Zarinpal\Client::createPayZarinpal($domainhosts, $price, $order_id);
     }
 }

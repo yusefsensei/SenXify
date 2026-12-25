@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Payments\Gateways\Rialit;
+namespace SenXify\Payments\Gateways\Rialit;
 
 use Exception;
 use Redis;
@@ -20,15 +20,15 @@ final class RateLimit
 
     public static function rateLimitRedisEval($script, array $keys, array $args)
     {
-        if (!method_exists(\Faoxima\Core\Cache\RedisCache::class, 'getRedisConnection')) {
+        if (!method_exists(\SenXify\Core\Cache\RedisCache::class, 'getRedisConnection')) {
             return null;
         }
-        $client = \Faoxima\Core\Cache\RedisCache::getRedisConnection();
+        $client = \SenXify\Core\Cache\RedisCache::getRedisConnection();
         if ($client === null) {
             return null;
         }
-        if (method_exists(\Faoxima\Core\Cache\RedisCache::class, 'rx_redis_key')) {
-            $keys = array_map([\Faoxima\Core\Cache\RedisCache::class, 'rx_redis_key'], array_values($keys));
+        if (method_exists(\SenXify\Core\Cache\RedisCache::class, 'rx_redis_key')) {
+            $keys = array_map([\SenXify\Core\Cache\RedisCache::class, 'rx_redis_key'], array_values($keys));
         }
         try {
             if ($client instanceof \Redis) {
@@ -37,8 +37,8 @@ final class RateLimit
                 $result = $client->eval($script, count($keys), ...array_merge($keys, $args));
             }
         } catch (\Throwable $e) {
-            if (method_exists(\Faoxima\Core\Cache\RedisCache::class, 'rx_redis_mark_unavailable')) {
-                \Faoxima\Core\Cache\RedisCache::rx_redis_mark_unavailable('exception');
+            if (method_exists(\SenXify\Core\Cache\RedisCache::class, 'rx_redis_mark_unavailable')) {
+                \SenXify\Core\Cache\RedisCache::rx_redis_mark_unavailable('exception');
             }
             return null;
         }
@@ -90,7 +90,7 @@ final class RateLimit
         [$limit, $windowMs] = self::rateLimitLimits((string) $bucket);
         $bucket = (string) $bucket;
         $nowMs = (int) floor(microtime(true) * 1000);
-        $cacheKey = 'faoxima:rialit:ratelimit:' . $bucket;
+        $cacheKey = 'senxify:rialit:ratelimit:' . $bucket;
         $script = "local now = tonumber(ARGV[1]) "
             . "local blocked = tonumber(redis.call('get', KEYS[2]) or '0') or 0 "
             . "if blocked > now then return 0 end "
@@ -144,7 +144,7 @@ final class RateLimit
         $bucket = (string) $bucket;
         $seconds = max(1, min(3600, (int) $seconds));
         $untilMs = (int) floor(microtime(true) * 1000) + ($seconds * 1000);
-        $cacheKey = 'faoxima:rialit:ratelimit:' . $bucket;
+        $cacheKey = 'senxify:rialit:ratelimit:' . $bucket;
         $script = "local cur = tonumber(redis.call('get', KEYS[1]) or '0') or 0 "
             . "if tonumber(ARGV[1]) > cur then redis.call('set', KEYS[1], ARGV[1], 'PX', tonumber(ARGV[2])) end "
             . "return 1";

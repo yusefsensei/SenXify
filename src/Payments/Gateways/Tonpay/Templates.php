@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Payments\Gateways\Tonpay;
+namespace SenXify\Payments\Gateways\Tonpay;
 
 use Throwable;
 
@@ -215,7 +215,7 @@ final class Templates
         if (!isset($definitions[$key])) {
             return '';
         }
-        $stored = method_exists(\Faoxima\Telegram\Support\Texts::class, 'faoxima_textbot_get') ? (string) \Faoxima\Telegram\Support\Texts::faoxima_textbot_get($key, '') : '';
+        $stored = method_exists(\SenXify\Telegram\Support\Texts::class, 'senxify_textbot_get') ? (string) \SenXify\Telegram\Support\Texts::senxify_textbot_get($key, '') : '';
         if ($stored !== '' && self::tonpayTemplateValidate($key, $stored) === '') {
             return $stored;
         }
@@ -282,7 +282,7 @@ final class Templates
         $configured = [];
         $useDefaults = true;
         try {
-            $row = \Faoxima\Core\Database\Db::runtimeReady() ? \Faoxima\Core\Database\Db::select('setting', 'keyboard_styles_all', null, null, 'select') : null;
+            $row = \SenXify\Core\Database\Db::runtimeReady() ? \SenXify\Core\Database\Db::select('setting', 'keyboard_styles_all', null, null, 'select') : null;
             $all = is_array($row) && !empty($row['keyboard_styles_all']) ? json_decode((string) $row['keyboard_styles_all'], true) : null;
             if (is_array($all)) {
                 if (array_key_exists('_use_defaults', $all)) {
@@ -339,7 +339,7 @@ final class Templates
 
     public static function tonpayGatewayDisplayName()
     {
-        $stored = method_exists(\Faoxima\Telegram\Support\Texts::class, 'faoxima_textbot_get') ? (string) \Faoxima\Telegram\Support\Texts::faoxima_textbot_get('tonpay', '') : '';
+        $stored = method_exists(\SenXify\Telegram\Support\Texts::class, 'senxify_textbot_get') ? (string) \SenXify\Telegram\Support\Texts::senxify_textbot_get('tonpay', '') : '';
         $name = preg_replace('/^[\s\x{200B}-\x{200F}\x{202A}-\x{202E}\x{FEFF}]+|[\s\x{200B}-\x{200F}\x{202A}-\x{202E}\x{FEFF}]+$/u', '', $stored);
         if (!is_string($name) || $name === '' || $name === '💠 تون‌پی') {
             return self::tonpayDefaultGatewayTitle();

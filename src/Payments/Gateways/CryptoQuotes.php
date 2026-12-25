@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Payments\Gateways;
+namespace SenXify\Payments\Gateways;
 
 final class CryptoQuotes
 {
@@ -85,12 +85,12 @@ final class CryptoQuotes
         $hash = trim($hash);
         if ($hash === '') return ['ok' => false, 'reason' => 'bad-hash-format'];
 
-        $apiKey = \Faoxima\Payments\Crypto\ManualCrypto::crypto_pay_setting('cryptocheck_tonapi_key', '');
+        $apiKey = \SenXify\Payments\Crypto\ManualCrypto::crypto_pay_setting('cryptocheck_tonapi_key', '');
         $headers = ['Accept: application/json'];
         if ($apiKey !== '') $headers[] = 'Authorization: Bearer ' . $apiKey;
 
 
-        $event = \Faoxima\Payments\Crypto\ManualCrypto::crypto_http_get_json('https://tonapi.io/v2/events/' . urlencode($hash), $headers);
+        $event = \SenXify\Payments\Crypto\ManualCrypto::crypto_http_get_json('https://tonapi.io/v2/events/' . urlencode($hash), $headers);
         $eventActions = is_array($event) ? ($event['actions'] ?? []) : [];
         if (!is_array($eventActions)) $eventActions = [];
         $tonTxTsSec = is_array($event) ? (int) ($event['timestamp'] ?? $event['utime'] ?? 0) : 0;
@@ -117,7 +117,7 @@ final class CryptoQuotes
                 $valueNano = (float) ($tt['amount'] ?? 0);
                 $amountTon = $valueNano / 1000000000.0;
                 $observedAtMatch = $amountTon;
-                if (\Faoxima\Payments\Crypto\ManualCrypto::crypto_amount_within_tolerance($expectedAmount, $amountTon, $iranianMode)) {
+                if (\SenXify\Payments\Crypto\ManualCrypto::crypto_amount_within_tolerance($expectedAmount, $amountTon, $iranianMode)) {
                     if ($expectedMemo !== '') {
                         $observedComment = self::cryptoExtractTonComment($tt);
                         if (!self::cryptoMemoMatches($expectedMemo, $observedComment)) {
@@ -133,7 +133,7 @@ final class CryptoQuotes
             }
 
 
-            $tx = \Faoxima\Payments\Crypto\ManualCrypto::crypto_http_get_json('https://tonapi.io/v2/blockchain/transactions/' . urlencode($hash), $headers);
+            $tx = \SenXify\Payments\Crypto\ManualCrypto::crypto_http_get_json('https://tonapi.io/v2/blockchain/transactions/' . urlencode($hash), $headers);
             if (!is_array($tx)) {
                 if (empty($eventActions)) {
                     return ['ok' => false, 'reason' => 'tx-not-found'];
@@ -168,7 +168,7 @@ final class CryptoQuotes
                 $valueNano = (float) ($msg['value'] ?? 0);
                 $amountTon = $valueNano / 1000000000.0;
                 $observedAtMatch = $amountTon;
-                if (\Faoxima\Payments\Crypto\ManualCrypto::crypto_amount_within_tolerance($expectedAmount, $amountTon, $iranianMode)) {
+                if (\SenXify\Payments\Crypto\ManualCrypto::crypto_amount_within_tolerance($expectedAmount, $amountTon, $iranianMode)) {
                     if ($expectedMemo !== '') {
                         $observedComment = self::cryptoExtractTonComment($msg);
                         if (!self::cryptoMemoMatches($expectedMemo, $observedComment)) {
@@ -206,7 +206,7 @@ final class CryptoQuotes
             $raw = (string) ($jt['amount'] ?? '0');
             $amount = (float) $raw / pow(10, $decimals);
             $observedAtMatch = $amount;
-            if (\Faoxima\Payments\Crypto\ManualCrypto::crypto_amount_within_tolerance($expectedAmount, $amount, $iranianMode)) {
+            if (\SenXify\Payments\Crypto\ManualCrypto::crypto_amount_within_tolerance($expectedAmount, $amount, $iranianMode)) {
                 if ($expectedMemo !== '') {
                     $observedComment = self::cryptoExtractTonComment($jt);
                     if ($observedComment === '' && isset($jt['payload'])) {
@@ -245,15 +245,15 @@ final class CryptoQuotes
 
         $expectedMemo = '';
         if (in_array($currency, ['TON', 'USDT_TON'], true)) {
-            $wallet = method_exists(\Faoxima\Payments\Crypto\ManualCrypto::class, 'crypto_active_wallet') ? \Faoxima\Payments\Crypto\ManualCrypto::crypto_active_wallet($currency) : null;
+            $wallet = method_exists(\SenXify\Payments\Crypto\ManualCrypto::class, 'crypto_active_wallet') ? \SenXify\Payments\Crypto\ManualCrypto::crypto_active_wallet($currency) : null;
             if (is_array($wallet)) {
                 $expectedMemo = trim((string) ($wallet['wallet_memo'] ?? ''));
             }
         }
 
         switch ($currency) {
-            case 'TRX':        $verify = \Faoxima\Payments\Crypto\ManualCrypto::crypto_check_tron_tx($hash, $expectedTo, $expectedAmount, null, false); break;
-            case 'USDT_TRC20': $verify = \Faoxima\Payments\Crypto\ManualCrypto::crypto_check_tron_tx($hash, $expectedTo, $expectedAmount, $usdtTrc20, false); break;
+            case 'TRX':        $verify = \SenXify\Payments\Crypto\ManualCrypto::crypto_check_tron_tx($hash, $expectedTo, $expectedAmount, null, false); break;
+            case 'USDT_TRC20': $verify = \SenXify\Payments\Crypto\ManualCrypto::crypto_check_tron_tx($hash, $expectedTo, $expectedAmount, $usdtTrc20, false); break;
             case 'TON':        $verify = self::cryptoCheckTonTx($hash, $expectedTo, $expectedAmount, null, false, $expectedMemo); break;
             case 'USDT_TON':   $verify = self::cryptoCheckTonTx($hash, $expectedTo, $expectedAmount, $usdtJettonMaster, false, $expectedMemo); break;
             default:           return ['ok' => false, 'reason' => 'unsupported-currency'];

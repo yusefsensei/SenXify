@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Telegram\Support;
+namespace SenXify\Telegram\Support;
 
 final class FeatureFunctionsHelpers
 {
@@ -41,19 +41,19 @@ final class FeatureFunctionsHelpers
 {
     foreach (self::rxTicketReportTargets($supportId, $mainAdmin) as $chatId) {
         sendmessage($chatId, $report, $keyboard, 'HTML');
-        \Faoxima\Telegram\Conversation\InitializeHelpers::tk_album_send($chatId, null, $media);
+        \SenXify\Telegram\Conversation\InitializeHelpers::tk_album_send($chatId, null, $media);
     }
     if ($channel !== '') {
         telegram('sendmessage', ['chat_id' => $channel, 'message_thread_id' => $topic, 'text' => $report, 'parse_mode' => 'HTML']);
-        \Faoxima\Telegram\Conversation\InitializeHelpers::tk_album_send($channel, $topic, $media);
+        \SenXify\Telegram\Conversation\InitializeHelpers::tk_album_send($channel, $topic, $media);
     }
 }
 
     public static function rxSendPurchaseDurationPrompt($fromId, $panel, $agent, $price, $min, $max, $backKeyboard): void
 {
-    $prompt = \Faoxima\Telegram\Support\MessageTemplates::get('service_custom_duration_prompt', ['price' => \Faoxima\Core\Support\Formatting::rxFormatToman($price), 'min' => $min, 'max' => $max]);
-    if (\Faoxima\Orders\Pricing\CustomDuration::fx_duration_config($panel, $agent)['enabled']) {
-        sendmessage($fromId, \Faoxima\Telegram\Support\MessageTemplates::get('service_select_duration'), \Faoxima\Orders\Pricing\CustomDuration::fx_duration_keyboard($panel, $agent), 'HTML');
+    $prompt = \SenXify\Telegram\Support\MessageTemplates::get('service_custom_duration_prompt', ['price' => \SenXify\Core\Support\Formatting::rxFormatToman($price), 'min' => $min, 'max' => $max]);
+    if (\SenXify\Orders\Pricing\CustomDuration::fx_duration_config($panel, $agent)['enabled']) {
+        sendmessage($fromId, \SenXify\Telegram\Support\MessageTemplates::get('service_select_duration'), \SenXify\Orders\Pricing\CustomDuration::fx_duration_keyboard($panel, $agent), 'HTML');
     } else {
         sendmessage($fromId, $prompt, $backKeyboard, 'html');
     }
@@ -93,21 +93,21 @@ final class FeatureFunctionsHelpers
     if (!$hasMessage && empty($text)) { return false; }
     $trRecipientId = trim((string)$text);
     if (!ctype_digit($trRecipientId)) {
-        sendmessage($from_id, \Faoxima\Telegram\Support\MessageTemplates::get('wallet_transfer_invalid_id'), null, 'HTML');
+        sendmessage($from_id, \SenXify\Telegram\Support\MessageTemplates::get('wallet_transfer_invalid_id'), null, 'HTML');
         return false;
     }
     if ($trRecipientId === (string)$from_id) {
-        sendmessage($from_id, \Faoxima\Telegram\Support\MessageTemplates::get('wallet_transfer_self'), null, 'HTML');
+        sendmessage($from_id, \SenXify\Telegram\Support\MessageTemplates::get('wallet_transfer_self'), null, 'HTML');
         return false;
     }
-    $trRecipientUser = \Faoxima\Core\Database\Db::select("user", "*", "id", $trRecipientId, "select");
+    $trRecipientUser = \SenXify\Core\Database\Db::select("user", "*", "id", $trRecipientId, "select");
     if (empty($trRecipientUser)) {
-        sendmessage($from_id, \Faoxima\Telegram\Support\MessageTemplates::get('wallet_transfer_recipient_not_found'), null, 'HTML');
+        sendmessage($from_id, \SenXify\Telegram\Support\MessageTemplates::get('wallet_transfer_recipient_not_found'), null, 'HTML');
         return false;
     }
-    \Faoxima\Core\Database\Db::update("user", "Processing_value_one", $trRecipientId, "id", $from_id);
-    sendmessage($from_id, \Faoxima\Telegram\Support\MessageTemplates::get('wallet_transfer_ask_amount', ['min' => number_format(RX_MIN_TRANSFER_AMOUNT)]), null, 'HTML');
-    \Faoxima\Telegram\Navigation\Steps::step('getTransferAmount', $from_id);
+    \SenXify\Core\Database\Db::update("user", "Processing_value_one", $trRecipientId, "id", $from_id);
+    sendmessage($from_id, \SenXify\Telegram\Support\MessageTemplates::get('wallet_transfer_ask_amount', ['min' => number_format(RX_MIN_TRANSFER_AMOUNT)]), null, 'HTML');
+    \SenXify\Telegram\Navigation\Steps::step('getTransferAmount', $from_id);
     return true;
 }
 
@@ -116,40 +116,40 @@ final class FeatureFunctionsHelpers
     if (!$hasMessage && empty($text)) { return false; }
     $trAmount = trim((string)$text);
     if (!ctype_digit($trAmount) || (int)$trAmount <= 0) {
-        sendmessage($from_id, \Faoxima\Telegram\Support\MessageTemplates::get('wallet_transfer_amount_invalid'), null, 'HTML');
+        sendmessage($from_id, \SenXify\Telegram\Support\MessageTemplates::get('wallet_transfer_amount_invalid'), null, 'HTML');
         return false;
     }
     $trAmount = (int)$trAmount;
     if ($trAmount < RX_MIN_TRANSFER_AMOUNT) {
-        sendmessage($from_id, \Faoxima\Telegram\Support\MessageTemplates::get('wallet_transfer_amount_below_min', ['min' => number_format(RX_MIN_TRANSFER_AMOUNT)]), null, 'HTML');
+        sendmessage($from_id, \SenXify\Telegram\Support\MessageTemplates::get('wallet_transfer_amount_below_min', ['min' => number_format(RX_MIN_TRANSFER_AMOUNT)]), null, 'HTML');
         return false;
     }
     if ((float)$user['Balance'] < $trAmount) {
-        sendmessage($from_id, \Faoxima\Telegram\Support\MessageTemplates::get('wallet_transfer_insufficient_balance'), null, 'HTML');
-        \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+        sendmessage($from_id, \SenXify\Telegram\Support\MessageTemplates::get('wallet_transfer_insufficient_balance'), null, 'HTML');
+        \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
         return false;
     }
     $trRecipientId = $user['Processing_value_one'];
-    $trRecipientUser = \Faoxima\Core\Database\Db::select("user", "*", "id", $trRecipientId, "select");
+    $trRecipientUser = \SenXify\Core\Database\Db::select("user", "*", "id", $trRecipientId, "select");
     if (empty($trRecipientUser)) {
-        sendmessage($from_id, \Faoxima\Telegram\Support\MessageTemplates::get('wallet_transfer_recipient_invalid_canceled'), null, 'HTML');
-        \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+        sendmessage($from_id, \SenXify\Telegram\Support\MessageTemplates::get('wallet_transfer_recipient_invalid_canceled'), null, 'HTML');
+        \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
         return false;
     }
-    \Faoxima\Core\Database\Db::update("user", "Processing_value", $trAmount, "id", $from_id);
+    \SenXify\Core\Database\Db::update("user", "Processing_value", $trAmount, "id", $from_id);
     $trOperationId = 'tr_' . bin2hex(random_bytes(16));
-    \Faoxima\Core\Database\Db::update("user", "Processing_value_tow", $trOperationId, "id", $from_id);
+    \SenXify\Core\Database\Db::update("user", "Processing_value_tow", $trOperationId, "id", $from_id);
     $trRecipientLabel = trim((string)($trRecipientUser['username'] ?? '')) !== ''
         ? '@' . $trRecipientUser['username']
         : $trRecipientId;
     $trConfirmKb = json_encode(['inline_keyboard' => [
         [
-            \Faoxima\Telegram\Keyboard\LayoutFunctions::rx_kb_style(['text' => \Faoxima\Telegram\Support\MessageTemplates::plain('common_btn_confirm_balance_transfer'), 'callback_data' => 'transferbal_confirm_' . $trOperationId], 'transferbal_confirm', $_rx_acc_s),
-            \Faoxima\Telegram\Keyboard\LayoutFunctions::rx_kb_style(['text' => \Faoxima\Telegram\Support\MessageTemplates::plain('common_btn_cancel'), 'callback_data' => 'transferbal_cancel'], 'transferbal_cancel', $_rx_acc_s),
+            \SenXify\Telegram\Keyboard\LayoutFunctions::rx_kb_style(['text' => \SenXify\Telegram\Support\MessageTemplates::plain('common_btn_confirm_balance_transfer'), 'callback_data' => 'transferbal_confirm_' . $trOperationId], 'transferbal_confirm', $_rx_acc_s),
+            \SenXify\Telegram\Keyboard\LayoutFunctions::rx_kb_style(['text' => \SenXify\Telegram\Support\MessageTemplates::plain('common_btn_cancel'), 'callback_data' => 'transferbal_cancel'], 'transferbal_cancel', $_rx_acc_s),
         ],
     ]], JSON_UNESCAPED_UNICODE);
-    sendmessage($from_id, \Faoxima\Telegram\Support\MessageTemplates::get('wallet_transfer_confirm', ['recipient' => $trRecipientLabel, 'amount' => number_format($trAmount)]), $trConfirmKb, 'HTML');
-    \Faoxima\Telegram\Navigation\Steps::step('getTransferConfirm', $from_id);
+    sendmessage($from_id, \SenXify\Telegram\Support\MessageTemplates::get('wallet_transfer_confirm', ['recipient' => $trRecipientLabel, 'amount' => number_format($trAmount)]), $trConfirmKb, 'HTML');
+    \SenXify\Telegram\Navigation\Steps::step('getTransferConfirm', $from_id);
     return true;
 }
 
@@ -168,42 +168,42 @@ final class FeatureFunctionsHelpers
     $trAmount = (int)$user['Processing_value'];
     $trRecipientId = $user['Processing_value_one'];
     if ($trAmount < RX_MIN_TRANSFER_AMOUNT || $trRecipientId === '' || $trRecipientId === null) {
-        Editmessagetext($from_id, $message_id, \Faoxima\Telegram\Support\MessageTemplates::get('wallet_transfer_operation_invalid'), null, 'HTML');
-        \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+        Editmessagetext($from_id, $message_id, \SenXify\Telegram\Support\MessageTemplates::get('wallet_transfer_operation_invalid'), null, 'HTML');
+        \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
         return false;
     }
-    $trRecipientUser = \Faoxima\Core\Database\Db::select("user", "*", "id", $trRecipientId, "select");
+    $trRecipientUser = \SenXify\Core\Database\Db::select("user", "*", "id", $trRecipientId, "select");
     if (empty($trRecipientUser)) {
-        Editmessagetext($from_id, $message_id, \Faoxima\Telegram\Support\MessageTemplates::get('wallet_transfer_recipient_invalid_canceled'), null, 'HTML');
-        \Faoxima\Core\Database\Db::update("user", "Processing_value", "0", "id", $from_id);
-        \Faoxima\Core\Database\Db::update("user", "Processing_value_one", "", "id", $from_id);
-        \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+        Editmessagetext($from_id, $message_id, \SenXify\Telegram\Support\MessageTemplates::get('wallet_transfer_recipient_invalid_canceled'), null, 'HTML');
+        \SenXify\Core\Database\Db::update("user", "Processing_value", "0", "id", $from_id);
+        \SenXify\Core\Database\Db::update("user", "Processing_value_one", "", "id", $from_id);
+        \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
         return false;
     }
-    $trCharge = \Faoxima\Wallet\Transfers\Transfers::transfer($pdo, (string)$from_id, (string)$trRecipientId, $trAmount, $trOperationId);
+    $trCharge = \SenXify\Wallet\Transfers\Transfers::transfer($pdo, (string)$from_id, (string)$trRecipientId, $trAmount, $trOperationId);
     if (empty($trCharge['ok'])) {
         $trError = ($trCharge['reason'] ?? '') === 'insufficient_balance'
-            ? \Faoxima\Telegram\Support\MessageTemplates::get('wallet_transfer_insufficient_balance')
-            : \Faoxima\Telegram\Support\MessageTemplates::get('wallet_transfer_incomplete_contact_support', ['operation_id' => $trOperationId]);
+            ? \SenXify\Telegram\Support\MessageTemplates::get('wallet_transfer_insufficient_balance')
+            : \SenXify\Telegram\Support\MessageTemplates::get('wallet_transfer_incomplete_contact_support', ['operation_id' => $trOperationId]);
         Editmessagetext($from_id, $message_id, $trError, null, 'HTML');
-        \Faoxima\Core\Database\Db::update("user", "Processing_value", "0", "id", $from_id);
-        \Faoxima\Core\Database\Db::update("user", "Processing_value_one", "", "id", $from_id);
-        \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+        \SenXify\Core\Database\Db::update("user", "Processing_value", "0", "id", $from_id);
+        \SenXify\Core\Database\Db::update("user", "Processing_value_one", "", "id", $from_id);
+        \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
         return false;
     }
     if (empty($trCharge['replayed'])) {
-        \Faoxima\Payments\Settlement\SettlementRuntime::rx_wallet_transfer_report($trCharge['sender'], $trCharge['recipient'], $trAmount, $trOperationId, (float)$trCharge['new_balance'], (float)$trCharge['recipient_balance']);
+        \SenXify\Payments\Settlement\SettlementRuntime::rx_wallet_transfer_report($trCharge['sender'], $trCharge['recipient'], $trAmount, $trOperationId, (float)$trCharge['new_balance'], (float)$trCharge['recipient_balance']);
     }
-    \Faoxima\Core\Database\Db::update("user", "Processing_value", "0", "id", $from_id);
-    \Faoxima\Core\Database\Db::update("user", "Processing_value_one", "", "id", $from_id);
-    \Faoxima\Core\Database\Db::update("user", "Processing_value_tow", "0", "id", $from_id);
-    Editmessagetext($from_id, $message_id, \Faoxima\Telegram\Support\MessageTemplates::get('wallet_transfer_success', ['amount' => number_format($trAmount), 'recipient' => $trRecipientId, 'operation_id' => $trOperationId]), null, 'HTML');
+    \SenXify\Core\Database\Db::update("user", "Processing_value", "0", "id", $from_id);
+    \SenXify\Core\Database\Db::update("user", "Processing_value_one", "", "id", $from_id);
+    \SenXify\Core\Database\Db::update("user", "Processing_value_tow", "0", "id", $from_id);
+    Editmessagetext($from_id, $message_id, \SenXify\Telegram\Support\MessageTemplates::get('wallet_transfer_success', ['amount' => number_format($trAmount), 'recipient' => $trRecipientId, 'operation_id' => $trOperationId]), null, 'HTML');
     $trSenderUsername = trim((string)($user['username'] ?? ''));
-    $trSenderLines = $trSenderUsername !== '' ? \Faoxima\Telegram\Support\MessageTemplates::get('wallet_transfer_sender_username_line', ['username' => $trSenderUsername]) : '';
-    $trSenderLines .= \Faoxima\Telegram\Support\MessageTemplates::get('wallet_transfer_sender_id_line', ['id' => $from_id]);
-    $trNotifyText = \Faoxima\Telegram\Support\MessageTemplates::get('wallet_transfer_received_notice', ['amount' => number_format($trAmount)], ['sender' => $trSenderLines]);
+    $trSenderLines = $trSenderUsername !== '' ? \SenXify\Telegram\Support\MessageTemplates::get('wallet_transfer_sender_username_line', ['username' => $trSenderUsername]) : '';
+    $trSenderLines .= \SenXify\Telegram\Support\MessageTemplates::get('wallet_transfer_sender_id_line', ['id' => $from_id]);
+    $trNotifyText = \SenXify\Telegram\Support\MessageTemplates::get('wallet_transfer_received_notice', ['amount' => number_format($trAmount)], ['sender' => $trSenderLines]);
     if (empty($trCharge['replayed'])) sendmessage($trRecipientId, $trNotifyText, null, 'HTML');
-    \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+    \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
     return true;
 }
 
@@ -212,7 +212,7 @@ final class FeatureFunctionsHelpers
     $text_start = "";
     $text_porsant = "";
     if ($affiliatescommission['Discount'] == "onDiscountaffiliates") {
-        $rxFmtAffiliateDiscount = \Faoxima\Core\Support\Formatting::rxFormatToman($affiliatescommission['price_Discount'] ?? 0);
+        $rxFmtAffiliateDiscount = \SenXify\Core\Support\Formatting::rxFormatToman($affiliatescommission['price_Discount'] ?? 0);
         $text_start = "<b>🎁 هدیه عضویت:</b>
 • 🎉 مجموع هدیه: {$rxFmtAffiliateDiscount} تومان
 • 🔻 ۵۰٪ برای شما (معرف)
@@ -242,7 +242,7 @@ $text_porsant
     if (trim($rxAffiliateInfoTpl) !== '') {
         try {
             $rxAffiliateInfoText = vsprintf($rxAffiliateInfoTpl, [
-                \Faoxima\Core\Support\Formatting::rxFormatToman($affiliatescommission['price_Discount'] ?? 0),
+                \SenXify\Core\Support\Formatting::rxFormatToman($affiliatescommission['price_Discount'] ?? 0),
                 $Percent_porsant,
                 $affiliateCount,
                 $orders_count,

@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Keyboard;
+namespace SenXify\Admin\Keyboard;
 
 /**
  * Handler stage. Inherited by value: $__rxDecoded, $textbotlang.
@@ -17,8 +17,8 @@ final class ProviderMenuRendering
         $textbotlang
     ) {
         $rxAdminPanelStylesAll = [];
-        if (\Faoxima\Core\Database\Db::runtimeReady()) {
-            $__rxRow = \Faoxima\Core\Database\Db::select('setting', 'keyboard_styles_all', null, null, 'select');
+        if (\SenXify\Core\Database\Db::runtimeReady()) {
+            $__rxRow = \SenXify\Core\Database\Db::select('setting', 'keyboard_styles_all', null, null, 'select');
             if (is_array($__rxRow) && !empty($__rxRow['keyboard_styles_all'])) {
                 $__rxDecoded = json_decode($__rxRow['keyboard_styles_all'], true);
                 if (is_array($__rxDecoded)) { $rxAdminPanelStylesAll = $__rxDecoded; }
@@ -45,15 +45,15 @@ final class ProviderMenuRendering
         $rxAdminPanelBtn = function (string $text, string $menuKey, string $default = 'default') use ($rxAdminPanelStylesAll) {
             $btn = [
                 'text' => $text,
-                'callback_data' => \Faoxima\Admin\Keyboard\ProviderMenuRenderingHelpers::rx_makeAdminPanelCallback($text),
+                'callback_data' => \SenXify\Admin\Keyboard\ProviderMenuRenderingHelpers::rx_makeAdminPanelCallback($text),
             ];
             return $btn;
         };
         $rxFxPricingRow = function (string $menuKey) use ($rxAdminPanelBtn) {
-            return [$rxAdminPanelBtn(\Faoxima\Orders\Pricing\ExchangePricing::fxAdminButtonLabel(), $menuKey)];
+            return [$rxAdminPanelBtn(\SenXify\Orders\Pricing\ExchangePricing::fxAdminButtonLabel(), $menuKey)];
         };
 
-        $optionMarzban = \Faoxima\Admin\Keyboard\ProviderMenuRenderingHelpers::rx_finalizeInlineAdminKb(json_encode([
+        $optionMarzban = \SenXify\Admin\Keyboard\ProviderMenuRenderingHelpers::rx_finalizeInlineAdminKb(json_encode([
             'keyboard' => [
                 [$rxAdminPanelBtn("⚙️ وضعیت قابلیت ها پنل", 'admin_panel_marzban')],
                 [$rxAdminPanelBtn("🔄 تغییر نوع پنل", 'admin_panel_marzban')],

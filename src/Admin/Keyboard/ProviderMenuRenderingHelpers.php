@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Keyboard;
+namespace SenXify\Admin\Keyboard;
 
 final class ProviderMenuRenderingHelpers
 {
@@ -104,7 +104,7 @@ final class ProviderMenuRenderingHelpers
         }
 
         $rxAdminKb = $rxMarkPlain;
-        if (!$rxAdminKb && method_exists(\Faoxima\Admin\Keyboard\ProviderMenuRenderingHelpers::class, 'rx_keyboardIsAdminInterface')) {
+        if (!$rxAdminKb && method_exists(\SenXify\Admin\Keyboard\ProviderMenuRenderingHelpers::class, 'rx_keyboardIsAdminInterface')) {
             $rxAdminKb = self::rx_keyboardIsAdminInterface($kb);
         }
         $rxGlassMode = isset($GLOBALS['setting']['inlinebtnmain']) && $GLOBALS['setting']['inlinebtnmain'] === 'oninline';

@@ -34,16 +34,16 @@ if (!preg_match('/^[A-Za-z0-9_\-]{1,256}$/', $rawAuthority)) {
 }
 $Authority = htmlspecialchars($rawAuthority, ENT_QUOTES, 'UTF-8');
 $StatusPayment = htmlspecialchars($rawStatus, ENT_QUOTES, 'UTF-8');
-$setting = \Faoxima\Core\Database\Db::select("setting", "*");
-$PaySetting = \Faoxima\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "merchant_zarinpal","select")['ValuePay'];
-$Payment_reports = \Faoxima\Core\Database\Db::select("Payment_report", "*", "dec_not_confirmed", $Authority,"select");
+$setting = \SenXify\Core\Database\Db::select("setting", "*");
+$PaySetting = \SenXify\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "merchant_zarinpal","select")['ValuePay'];
+$Payment_reports = \SenXify\Core\Database\Db::select("Payment_report", "*", "dec_not_confirmed", $Authority,"select");
 if (!is_array($Payment_reports) || ($Payment_reports['Payment_Method'] ?? '') !== 'zarinpal') {
     http_response_code(404);
     exit('Order not found');
 }
 $price = $Payment_reports['price'];
 $invoice_id = $Payment_reports['id_order'];
-    $datatextbotget = \Faoxima\Core\Database\Db::select("textbot", "*",null ,null ,"fetchAll");
+    $datatextbotget = \SenXify\Core\Database\Db::select("textbot", "*",null ,null ,"fetchAll");
     $datatxtbot = array();
 foreach ($datatextbotget as $row) {
     $datatxtbot[] = array(
@@ -67,7 +67,7 @@ foreach ($datatxtbot as $item) {
 $dec_payment_status = "";
 $payment_status = "";
 if($StatusPayment == "OK"){
-    $response = \Faoxima\Payments\Gateways\Zarinpal\Client::verify($PaySetting, $price, $Authority, $Payment_reports['id_user']);
+    $response = \SenXify\Payments\Gateways\Zarinpal\Client::verify($PaySetting, $price, $Authority, $Payment_reports['id_user']);
        $payment_status = [
 			"-9" => "خطا در ارسال داده",
 			"-10" => "ای پی یا مرچنت كد پذیرنده صحیح نیست.",
@@ -98,23 +98,23 @@ if($StatusPayment == "OK"){
     $dec_payment_status = "از انجام تراکنش متشکریم!";
 
 
-    $alreadyPaid = \Faoxima\Payments\Settlement\CallbackClaims::claimZarinpal($pdo, $invoice_id) < 1;
-    $Payment_report = \Faoxima\Core\Database\Db::select("Payment_report", "*", "id_order", $invoice_id,"select");
+    $alreadyPaid = \SenXify\Payments\Settlement\CallbackClaims::claimZarinpal($pdo, $invoice_id) < 1;
+    $Payment_report = \SenXify\Core\Database\Db::select("Payment_report", "*", "id_order", $invoice_id,"select");
     if(is_array($Payment_report)){
-    $textbotlang = \Faoxima\Telegram\Conversation\ConversationData::languagechange('../text.json');
-    $settled = \Faoxima\Payments\Settlement\CallbackClaims::settleDelivery(
-        $pdo, (string) $invoice_id, $Payment_report, [\Faoxima\Payments\Gateways\GatewayRuntime::class, 'DirectPayment'], '../images.jpg', 'chashbackzarinpal', 'هدیه بازگشت وجه زرین‌پال',
-        static fn ($key) => \Faoxima\Core\Database\Db::select('PaySetting', 'ValuePay', 'NamePay', $key, 'select')['ValuePay'] ?? null
+    $textbotlang = \SenXify\Telegram\Conversation\ConversationData::languagechange('../text.json');
+    $settled = \SenXify\Payments\Settlement\CallbackClaims::settleDelivery(
+        $pdo, (string) $invoice_id, $Payment_report, [\SenXify\Payments\Gateways\GatewayRuntime::class, 'DirectPayment'], '../images.jpg', 'chashbackzarinpal', 'هدیه بازگشت وجه زرین‌پال',
+        static fn ($key) => \SenXify\Core\Database\Db::select('PaySetting', 'ValuePay', 'NamePay', $key, 'select')['ValuePay'] ?? null
     );
     $Balance_id = $settled['customer'];
     $Balance_id ??= ['id' => $Payment_report['id_user'] ?? '', 'username' => '—', 'Balance' => 0];
     $result = $settled['cashback'];
     if ($result !== null) {
-        $text_report = "🎁 کاربر عزیز مبلغ " . \Faoxima\Core\Support\Formatting::rxFormatToman($result) . " تومان به عنوان هدیه واریز به حساب شما واریز گردید.";
+        $text_report = "🎁 کاربر عزیز مبلغ " . \SenXify\Core\Support\Formatting::rxFormatToman($result) . " تومان به عنوان هدیه واریز به حساب شما واریز گردید.";
         sendmessage($Balance_id['id'], $text_report, null, 'HTML');
     }
     if (!$alreadyPaid) {
-    $paymentreports = \Faoxima\Core\Database\Db::select("topicid","idreport","report","paymentreport","select")['idreport'];
+    $paymentreports = \SenXify\Core\Database\Db::select("topicid","idreport","report","paymentreport","select")['idreport'];
     $refcode = $response['data']['ref_id'];
     $cart_number = $response['data']['card_pan'];
     $price = number_format($price);

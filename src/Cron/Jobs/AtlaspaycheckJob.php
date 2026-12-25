@@ -1,11 +1,11 @@
 <?php
 
-namespace Faoxima\Cron\Jobs;
+namespace SenXify\Cron\Jobs;
 
-use Faoxima\Cron\Runtime\PaymentJob;
-use Faoxima\Cron\Services\AtlaspayPoller;
-use Faoxima\Payments\Gateways\Atlaspay\Client;
-use Faoxima\Payments\Gateways\Atlaspay\Recovery;
+use SenXify\Cron\Runtime\PaymentJob;
+use SenXify\Cron\Services\AtlaspayPoller;
+use SenXify\Payments\Gateways\Atlaspay\Client;
+use SenXify\Payments\Gateways\Atlaspay\Recovery;
 
 final class AtlaspaycheckJob
 {

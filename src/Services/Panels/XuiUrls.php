@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Services\Panels;
+namespace SenXify\Services\Panels;
 
 final class XuiUrls
 {

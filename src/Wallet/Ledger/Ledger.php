@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Wallet\Ledger;
+namespace SenXify\Wallet\Ledger;
 
 use Throwable;
 use RuntimeException;
@@ -13,7 +13,7 @@ final class Ledger
         if ($amount <= 0 || !in_array($direction, ['credit', 'debit'], true)) return false;
         try {
             $balanceAfter = null;
-            $bal = \Faoxima\Wallet\Balance\Balances::read($pdo, $userId);
+            $bal = \SenXify\Wallet\Balance\Balances::read($pdo, $userId);
             if ($bal !== false) {
                 $balanceAfter = (int) $bal;
             }
@@ -40,7 +40,7 @@ final class Ledger
 
     public static function creditAndRecord($runtimePdo, $userId, $amount, string $category, callable $description, ?string $orderId, string $refTable, string $refId): string
     {
-        if (!\Faoxima\Wallet\Balance\Balances::credit($runtimePdo, $userId, $amount)) {
+        if (!\SenXify\Wallet\Balance\Balances::credit($runtimePdo, $userId, $amount)) {
             return 'credit_failed';
         }
         if (!self::record($runtimePdo, $userId, 'credit', $amount, $category, $description(), $orderId, $refTable, $refId)) {

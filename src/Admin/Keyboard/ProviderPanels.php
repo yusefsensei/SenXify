@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Keyboard;
+namespace SenXify\Admin\Keyboard;
 
 /**
  * Handler stage. Inherited by value: $rxAdminPanelBtn, $rxFxPricingRow, $textbotlang.
@@ -21,7 +21,7 @@ final class ProviderPanels
         $rxFxPricingRow,
         $textbotlang
     ) {
-        $optionGuard = \Faoxima\Admin\Keyboard\ProviderMenuRenderingHelpers::rx_finalizeInlineAdminKb(json_encode([
+        $optionGuard = \SenXify\Admin\Keyboard\ProviderMenuRenderingHelpers::rx_finalizeInlineAdminKb(json_encode([
             'keyboard' => [
                 [$rxAdminPanelBtn("⚙️ وضعیت قابلیت ها پنل", 'admin_panel_guard')],
                 [$rxAdminPanelBtn("🔄 تغییر نوع پنل", 'admin_panel_guard')],
@@ -45,7 +45,7 @@ final class ProviderPanels
             ],
             'resize_keyboard' => true
         ]));
-        $optionRebecca = \Faoxima\Admin\Keyboard\ProviderMenuRenderingHelpers::rx_finalizeInlineAdminKb(json_encode([
+        $optionRebecca = \SenXify\Admin\Keyboard\ProviderMenuRenderingHelpers::rx_finalizeInlineAdminKb(json_encode([
             'keyboard' => [
                 [$rxAdminPanelBtn("⚙️ وضعیت قابلیت ها پنل", 'admin_panel_rebecca')],
                 [$rxAdminPanelBtn("🔄 تغییر نوع پنل", 'admin_panel_rebecca')],
@@ -68,7 +68,7 @@ final class ProviderPanels
             ],
             'resize_keyboard' => true
         ]));
-        $optionJovad = \Faoxima\Admin\Keyboard\ProviderMenuRenderingHelpers::rx_finalizeInlineAdminKb(json_encode([
+        $optionJovad = \SenXify\Admin\Keyboard\ProviderMenuRenderingHelpers::rx_finalizeInlineAdminKb(json_encode([
             'keyboard' => [
                 [$rxAdminPanelBtn("⚙️ وضعیت قابلیت ها پنل", 'admin_panel_jovadpanel')],
                 [$rxAdminPanelBtn("🔄 تغییر نوع پنل", 'admin_panel_jovadpanel')],
@@ -93,7 +93,7 @@ final class ProviderPanels
             ],
             'resize_keyboard' => true
         ]));
-        $optionPasarGuard = \Faoxima\Admin\Keyboard\ProviderMenuRenderingHelpers::rx_finalizeInlineAdminKb(json_encode([
+        $optionPasarGuard = \SenXify\Admin\Keyboard\ProviderMenuRenderingHelpers::rx_finalizeInlineAdminKb(json_encode([
             'keyboard' => [
                 [$rxAdminPanelBtn("⚙️ وضعیت قابلیت ها پنل", 'admin_panel_pasarguard')],
                 [$rxAdminPanelBtn("🔄 تغییر نوع پنل", 'admin_panel_pasarguard')],
@@ -117,7 +117,7 @@ final class ProviderPanels
             ],
             'resize_keyboard' => true
         ]));
-        $optionwg = \Faoxima\Admin\Keyboard\ProviderMenuRenderingHelpers::rx_finalizeInlineAdminKb(json_encode([
+        $optionwg = \SenXify\Admin\Keyboard\ProviderMenuRenderingHelpers::rx_finalizeInlineAdminKb(json_encode([
             'keyboard' => [
                 [$rxAdminPanelBtn("⚙️ وضعیت قابلیت ها پنل", 'admin_panel_wg')],
                 [$rxAdminPanelBtn("🔄 تغییر نوع پنل", 'admin_panel_wg')],
@@ -141,7 +141,7 @@ final class ProviderPanels
             ],
             'resize_keyboard' => true
         ]));
-        $optionManualsale = \Faoxima\Admin\Keyboard\ProviderMenuRenderingHelpers::rx_finalizeInlineAdminKb(json_encode([
+        $optionManualsale = \SenXify\Admin\Keyboard\ProviderMenuRenderingHelpers::rx_finalizeInlineAdminKb(json_encode([
             'keyboard' => [
                 [$rxAdminPanelBtn("⚙️ وضعیت قابلیت ها پنل", 'admin_panel_manualsale')],
                 [$rxAdminPanelBtn("🔄 تغییر نوع پنل", 'admin_panel_manualsale')],
@@ -154,7 +154,7 @@ final class ProviderPanels
             ],
             'resize_keyboard' => true
         ]));
-        $optionX_ui_single = \Faoxima\Admin\Keyboard\ProviderMenuRenderingHelpers::rx_finalizeInlineAdminKb(json_encode([
+        $optionX_ui_single = \SenXify\Admin\Keyboard\ProviderMenuRenderingHelpers::rx_finalizeInlineAdminKb(json_encode([
             'keyboard' => [
                 [$rxAdminPanelBtn("⚙️ وضعیت قابلیت ها پنل", 'admin_panel_x_ui_single')],
                 [$rxAdminPanelBtn("🔄 تغییر نوع پنل", 'admin_panel_x_ui_single')],

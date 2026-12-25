@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Telegram\Support;
+namespace SenXify\Admin\Telegram\Support;
 
 use PDO;
 

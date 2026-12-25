@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Payments\Settlement;
+namespace SenXify\Payments\Settlement;
 
 final class ConfirmationFunctions
 {
@@ -12,8 +12,8 @@ final class ConfirmationFunctions
         $host = rtrim(preg_replace('#^https?://#', '', $host), '/');
         $miniAppUrl = $host !== '' ? ('https://' . $host . '/app/') : '';
 
-        $supportRow = \Faoxima\Core\Database\Db::runtimeReady()
-            ? \Faoxima\Core\Database\Db::select('setting', '*', null, null, 'select')
+        $supportRow = \SenXify\Core\Database\Db::runtimeReady()
+            ? \SenXify\Core\Database\Db::select('setting', '*', null, null, 'select')
             : null;
         $supportHandle = '';
         if (is_array($supportRow) && !empty($supportRow['support_username'])) {
@@ -38,7 +38,7 @@ final class ConfirmationFunctions
     public static function payment_confirm_paid(string $orderId, string $cashbackKey, array $reportData = []): array
     {
         global $pdo, $setting;
-        return \Faoxima\Payments\Settlement\Confirmation::confirmPaid($pdo, $setting, $orderId, $cashbackKey, $reportData);
+        return \SenXify\Payments\Settlement\Confirmation::confirmPaid($pdo, $setting, $orderId, $cashbackKey, $reportData);
     }
 
     public static function rx_blupal_confirmation_lines($creditAmountToman, string $payerName, string $payerCard, string $payerBank): array
@@ -60,7 +60,7 @@ final class ConfirmationFunctions
 
     public static function rx_pc_mark_unsettled_terminal($pdo, string $orderId, string $target): ?array
     {
-        return \Faoxima\Payments\Settlement\Confirmation::markUnsettledTerminal($pdo, $orderId, $target);
+        return \SenXify\Payments\Settlement\Confirmation::markUnsettledTerminal($pdo, $orderId, $target);
     }
 
     public static function payment_notify_user_failed(string $orderId, string $reason = ''): bool
@@ -92,6 +92,6 @@ final class ConfirmationFunctions
     public static function payment_mark_expired(string $orderId, ?string $textExpire = null): bool
     {
         global $pdo;
-        return \Faoxima\Payments\Settlement\Confirmation::markExpired($pdo, $orderId, $textExpire);
+        return \SenXify\Payments\Settlement\Confirmation::markExpired($pdo, $orderId, $textExpire);
     }
 }

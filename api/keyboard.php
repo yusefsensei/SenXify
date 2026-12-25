@@ -7,4 +7,4 @@ require_once __DIR__ . '/../botapi.php';
 
 require_once __DIR__ . '/../src/bootstrap.php';
 
-return \Faoxima\Api\Endpoints\Keyboard::handle();
+return \SenXify\Api\Endpoints\Keyboard::handle();

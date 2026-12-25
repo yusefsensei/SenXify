@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Telegram\Routing;
+namespace SenXify\Admin\Telegram\Routing;
 
 /**
  * Handler stage. Inherited by value: $ManagePanel, $adminExecution, $admin_ids, $callback_query_id, $datain, $from_id, $pdo, $text, $update, $user.
@@ -27,7 +27,7 @@ final class RenewalAdminAndDeletion
         $user,
         &$usernameconfig
     ) {
-        if (!isset($adminExecution) || !$adminExecution instanceof \Faoxima\Admin\Security\TelegramAccess) {
+        if (!isset($adminExecution) || !$adminExecution instanceof \SenXify\Admin\Security\TelegramAccess) {
             return;
         }
 
@@ -53,7 +53,7 @@ final class RenewalAdminAndDeletion
         }
         $adminRouteMatched = true;
 
-        return \Faoxima\Admin\Telegram\Handlers\RenewalAdminAndDeletion::handle(
+        return \SenXify\Admin\Telegram\Handlers\RenewalAdminAndDeletion::handle(
             ManagePanel: $ManagePanel ?? null,
             adminAction: $adminAction ?? null,
             adminExecution: $adminExecution ?? null,

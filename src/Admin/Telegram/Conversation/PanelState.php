@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Telegram\Conversation;
+namespace SenXify\Admin\Telegram\Conversation;
 
 /**
  * Handler stage. Inherited by value: $adminExecution, $rxK, $rxV.
@@ -16,11 +16,11 @@ final class PanelState
         $rxV,
         &$user
     ) {
-        if (!isset($adminExecution) || !$adminExecution instanceof \Faoxima\Admin\Security\TelegramAccess) {
+        if (!isset($adminExecution) || !$adminExecution instanceof \SenXify\Admin\Security\TelegramAccess) {
             return;
         }
 
-        if (is_callable([\Faoxima\Orders\Catalog\Products::class, 'nmResolvePanelNameForUser'])) {
+        if (is_callable([\SenXify\Orders\Catalog\Products::class, 'nmResolvePanelNameForUser'])) {
             // Some legacy handlers in this file (panel-name edit, URL edit, etc.)
             // expect $user['Processing_value'] to be a SCALAR panel name. This shim
             // extracts the panel name from a JSON-encoded state and writes it back
@@ -43,7 +43,7 @@ final class PanelState
                 'switchtype_xui_api_mode','switchtype_xui_token','switchtype_confirm',
             ];
             if (!in_array($user['step'] ?? '', $jsonStateSteps, true)) {
-                $rxResolvedPanelName = \Faoxima\Orders\Catalog\Products::nmResolvePanelNameForUser($user);
+                $rxResolvedPanelName = \SenXify\Orders\Catalog\Products::nmResolvePanelNameForUser($user);
                 if ($rxResolvedPanelName !== '') {
                     $rawProcessing = (string)($user['Processing_value'] ?? '');
                     $rxFlatten = ($rawProcessing === '');

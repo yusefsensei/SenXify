@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Telegram\Handlers;
+namespace SenXify\Admin\Telegram\Handlers;
 
 use PDO;
 use PDOException;
@@ -35,28 +35,28 @@ final class WarningsInfoCardsAndProviderFeatures
         &$value,
         &$valuenew
     ) {
-        if (!isset($adminExecution) || !$adminExecution instanceof \Faoxima\Admin\Security\TelegramAccess) {
+        if (!isset($adminExecution) || !$adminExecution instanceof \SenXify\Admin\Security\TelegramAccess) {
             return;
         }
 
         switch ($adminAction) {
         case 1:
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📌 در این بخش می توانید تعیین کنید چند روز مانده است به پایان اشتراک به کاربر اطلاع داده شود. زمان برحسب روز است" . $setting['daywarn'] . "روز", $backadmin, 'HTML');
-            \Faoxima\Telegram\Navigation\Steps::step("getdaywarn", $from_id);
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📌 در این بخش می توانید تعیین کنید چند روز مانده است به پایان اشتراک به کاربر اطلاع داده شود. زمان برحسب روز است" . $setting['daywarn'] . "روز", $backadmin, 'HTML');
+            \SenXify\Telegram\Navigation\Steps::step("getdaywarn", $from_id);
             break;
         case 2:
             if (!isset($update['message']) && empty($text)) { return; }
             if (!ctype_digit($text)) {
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['agent']['invalidvlue'], $backadmin, 'HTML');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['agent']['invalidvlue'], $backadmin, 'HTML');
                 return;
             }
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['cronjob']['changeddata'], $keyboardadmin, 'HTML');
-            \Faoxima\Telegram\Navigation\Steps::step("home", $from_id);
-            \Faoxima\Core\Database\Db::update("setting", "daywarn", $text);
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['cronjob']['changeddata'], $keyboardadmin, 'HTML');
+            \SenXify\Telegram\Navigation\Steps::step("home", $from_id);
+            \SenXify\Core\Database\Db::update("setting", "daywarn", $text);
             break;
         case 3:
 
-            $currentRow = \Faoxima\Core\Database\Db::select("shopSetting", "*", "Namevalue", "infocard_color", "select");
+            $currentRow = \SenXify\Core\Database\Db::select("shopSetting", "*", "Namevalue", "infocard_color", "select");
             $current = (is_array($currentRow) && isset($currentRow['value'])) ? (string)$currentRow['value'] : 'yellow';
             $mark = function ($c) use ($current) { return $c === $current ? '✅ ' : ''; };
             $colorKeyboard = json_encode([
@@ -81,19 +81,19 @@ final class WarningsInfoCardsAndProviderFeatures
             if (function_exists('Editmessagetext') && isset($message_id)) {
                 Editmessagetext($from_id, $message_id, "🎨 رنگ کارت مشخصات سرویس را انتخاب کنید:", $colorKeyboard);
             } else {
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "🎨 رنگ کارت مشخصات سرویس را انتخاب کنید:", $colorKeyboard, 'HTML');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "🎨 رنگ کارت مشخصات سرویس را انتخاب کنید:", $colorKeyboard, 'HTML');
             }
             break;
         case 4:
             $newColor = $colorMatch[1];
-            $existing = \Faoxima\Core\Database\Db::select("shopSetting", "*", "Namevalue", "infocard_color", "select");
+            $existing = \SenXify\Core\Database\Db::select("shopSetting", "*", "Namevalue", "infocard_color", "select");
             if (is_array($existing) && isset($existing['Namevalue'])) {
-                \Faoxima\Core\Database\Db::update("shopSetting", "value", $newColor, "Namevalue", "infocard_color");
+                \SenXify\Core\Database\Db::update("shopSetting", "value", $newColor, "Namevalue", "infocard_color");
             } else {
                 try {
                     $stmt = $pdo->prepare("INSERT INTO shopSetting (Namevalue, value) VALUES (:n, :v) ON DUPLICATE KEY UPDATE value = VALUES(value)");
                     $stmt->execute([':n' => 'infocard_color', ':v' => $newColor]);
-                    if (method_exists(\Faoxima\Core\Database\SelectCache::class, 'clearSelectCache')) \Faoxima\Core\Database\SelectCache::clearSelectCache('shopSetting');
+                    if (method_exists(\SenXify\Core\Database\SelectCache::class, 'clearSelectCache')) \SenXify\Core\Database\SelectCache::clearSelectCache('shopSetting');
                 } catch (\Throwable $e) {
                     error_log('infocard_color insert failed: ' . $e->getMessage());
                 }
@@ -107,7 +107,7 @@ final class WarningsInfoCardsAndProviderFeatures
                 ]);
             }
 
-            $currentRow = \Faoxima\Core\Database\Db::select("shopSetting", "*", "Namevalue", "infocard_color", "select");
+            $currentRow = \SenXify\Core\Database\Db::select("shopSetting", "*", "Namevalue", "infocard_color", "select");
             $current = (is_array($currentRow) && isset($currentRow['value'])) ? (string)$currentRow['value'] : 'yellow';
             $mark = function ($c) use ($current) { return $c === $current ? '✅ ' : ''; };
             $colorKeyboard = json_encode([
@@ -135,7 +135,7 @@ final class WarningsInfoCardsAndProviderFeatures
             break;
         case 5:
             $panelName = (string) ($user['Processing_value'] ?? '');
-            $panel = $panelName === '' ? false : \Faoxima\Core\Database\Db::select("marzban_panel", "*", "name_panel", $panelName, "select", ['cache' => false]);
+            $panel = $panelName === '' ? false : \SenXify\Core\Database\Db::select("marzban_panel", "*", "name_panel", $panelName, "select", ['cache' => false]);
             if (!is_array($panel) || empty($panel['code_panel'])) {
                 self::replyPanelUnavailable($from_id);
                 return;
@@ -148,14 +148,14 @@ final class WarningsInfoCardsAndProviderFeatures
             }
             $customvlume = json_decode($panel['customvolume'], true);
             if (!is_array($customvlume)) { $customvlume = ['f' => '0', 'n' => '0', 'n2' => '0']; }
-            $Bot_Status = json_encode(\Faoxima\Admin\Keyboard\AdminBuildersHelpers::buildPanelFeatureKeyboard($panel, $customvlume, $textbotlang));
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['Status']['BotTitle'], $Bot_Status, 'HTML');
+            $Bot_Status = json_encode(\SenXify\Admin\Keyboard\AdminBuildersHelpers::buildPanelFeatureKeyboard($panel, $customvlume, $textbotlang));
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['Status']['BotTitle'], $Bot_Status, 'HTML');
             break;
         case 6:
             $type = $dataget[1];
             $value = $dataget[2];
             $code_panel = $dataget[3];
-            $panelCurrent = \Faoxima\Core\Database\Db::select("marzban_panel", "*", "code_panel", $code_panel, "select", ['cache' => false]);
+            $panelCurrent = \SenXify\Core\Database\Db::select("marzban_panel", "*", "code_panel", $code_panel, "select", ['cache' => false]);
             if (!is_array($panelCurrent) || empty($panelCurrent['code_panel'])) {
                 self::replyPanelUnavailable($from_id);
                 return;
@@ -231,7 +231,7 @@ final class WarningsInfoCardsAndProviderFeatures
                 $valuenew = ((string)($panelCurrent['on_hold_test'] ?? '0') === "0") ? "1" : "0";
                 $changes['on_hold_test'] = $valuenew;
             } elseif (preg_match('/^pf(\d+)$/', $type, $rxPfMatch)) {
-                $rxFeatKeysOrdered = \Faoxima\Services\Panels\PanelFeatures::panel_feature_keys();
+                $rxFeatKeysOrdered = \SenXify\Services\Panels\PanelFeatures::panel_feature_keys();
                 $featureKey = $rxFeatKeysOrdered[(int) $rxPfMatch[1]] ?? '';
                 if ($featureKey !== '') {
                     $shopFeatures = json_decode((string) ($panelCurrent['shop_features'] ?? ''), true);
@@ -249,8 +249,8 @@ final class WarningsInfoCardsAndProviderFeatures
                 return;
             }
 
-            if (($changes['ip_limit_guard'] ?? null) === 'onipguard' && ($panel['type'] ?? '') === "rebecca" && method_exists(\Faoxima\Services\Panels\Drivers\Rebecca::class, 'rebeccaAccessInsightsPermissionStatus')) {
-                $rxIpGuardCheck = \Faoxima\Services\Panels\Drivers\Rebecca::rebeccaAccessInsightsPermissionStatus($panel['name_panel']);
+            if (($changes['ip_limit_guard'] ?? null) === 'onipguard' && ($panel['type'] ?? '') === "rebecca" && method_exists(\SenXify\Services\Panels\Drivers\Rebecca::class, 'rebeccaAccessInsightsPermissionStatus')) {
+                $rxIpGuardCheck = \SenXify\Services\Panels\Drivers\Rebecca::rebeccaAccessInsightsPermissionStatus($panel['name_panel']);
                 if ($rxIpGuardCheck['status'] === true) {
                     sendmessage($from_id, "✅ محدودیت IP برای پنل «{$panel['name_panel']}» با موفقیت فعال شد.", null, 'html');
                 } elseif ($rxIpGuardCheck['reason'] === 'forbidden') {
@@ -279,7 +279,7 @@ final class WarningsInfoCardsAndProviderFeatures
                 'n2' => '0',
             ], $customvlume);
 
-            $Bot_Status = json_encode(\Faoxima\Admin\Keyboard\AdminBuildersHelpers::buildPanelFeatureKeyboard($panel, $customvlume, $textbotlang));
+            $Bot_Status = json_encode(\SenXify\Admin\Keyboard\AdminBuildersHelpers::buildPanelFeatureKeyboard($panel, $customvlume, $textbotlang));
             $rxToggleTitle = $textbotlang['Admin']['Status']['BotTitle'] ?? '⚙️ وضعیت';
             if ((int) $message_id > 0 && function_exists('rx_telegram_dispatch_concurrent')) {
                 $rxToggleEditText = function_exists('applyPremiumEmojiTransform') ? applyPremiumEmojiTransform($rxToggleTitle, 'HTML') : $rxToggleTitle;
@@ -330,7 +330,7 @@ final class WarningsInfoCardsAndProviderFeatures
     private static function saveExistingPanel(?PDO $pdo, array $panel, array $changes, $adminId, $backKeyboard): ?array
     {
         try {
-            $pdo ??= \Faoxima\Core\Database\Db::getDatabaseConnection();
+            $pdo ??= \SenXify\Core\Database\Db::getDatabaseConnection();
             if (!$pdo instanceof PDO) {
                 throw new PDOException('Database connection unavailable');
             }
@@ -343,8 +343,8 @@ final class WarningsInfoCardsAndProviderFeatures
             $stmt = $pdo->prepare('UPDATE marzban_panel SET ' . implode(', ', $assignments) . ' WHERE id = ? AND code_panel = ?');
             $stmt->execute([...array_values($changes), ...$identity]);
             if ($stmt->rowCount() > 0) {
-                \Faoxima\Core\Database\SelectCache::clearSelectCache('marzban_panel');
-                \Faoxima\Core\Database\SelectCache::faoxima_bust_bot_selectcache('marzban_panel');
+                \SenXify\Core\Database\SelectCache::clearSelectCache('marzban_panel');
+                \SenXify\Core\Database\SelectCache::senxify_bust_bot_selectcache('marzban_panel');
             }
 
             $stmt = $pdo->prepare('SELECT * FROM marzban_panel WHERE id = ? AND code_panel = ? LIMIT 1');
@@ -355,7 +355,7 @@ final class WarningsInfoCardsAndProviderFeatures
             }
         } catch (PDOException $e) {
             error_log('[admin panel features] ' . $e->getMessage());
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($adminId, "❌ ذخیرهٔ تنظیمات پنل ممکن نشد. لطفاً دوباره تلاش کنید.", $backKeyboard, 'HTML');
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($adminId, "❌ ذخیرهٔ تنظیمات پنل ممکن نشد. لطفاً دوباره تلاش کنید.", $backKeyboard, 'HTML');
             return null;
         }
 
@@ -368,6 +368,6 @@ final class WarningsInfoCardsAndProviderFeatures
         $keyboard = json_encode(['inline_keyboard' => [[
             ['text' => 'بازگشت به مدیریت پنل‌ها', 'callback_data' => 'admin_panels'],
         ]]], JSON_UNESCAPED_UNICODE);
-        \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($adminId, "❌ پنل انتخاب‌شده در دسترس نیست. لطفاً دوباره پنل را انتخاب کنید.", $keyboard, 'HTML');
+        \SenXify\Telegram\Support\Replies::nm_adminInstantReply($adminId, "❌ پنل انتخاب‌شده در دسترس نیست. لطفاً دوباره پنل را انتخاب کنید.", $keyboard, 'HTML');
     }
 }

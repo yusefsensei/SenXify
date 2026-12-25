@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Cron\Runtime;
+namespace SenXify\Cron\Runtime;
 
 use PDO;
 

@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Services\Panels;
+namespace SenXify\Services\Panels;
 
 /**
  * Panel provider facade used by the Telegram bot, the web panel, the Mini App API, the payment callbacks and Cron.

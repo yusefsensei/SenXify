@@ -1,8 +1,8 @@
 <?php
 
-namespace Faoxima\Admin\Web\Support;
+namespace SenXify\Admin\Web\Support;
 
-use Faoxima\Admin\Security\WebAccess;
+use SenXify\Admin\Security\WebAccess;
 use PDO;
 
 final class Logviewer

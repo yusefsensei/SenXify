@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Api\Runtime;
+namespace SenXify\Api\Runtime;
 
 final class AppShell
 {

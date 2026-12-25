@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Payments\Settlement;
+namespace SenXify\Payments\Settlement;
 
 use PDO;
 use Throwable;
@@ -78,7 +78,7 @@ final class PendingInvoices
         }
         $stmt = $pdo->prepare($sql);
         $result = $stmt->execute($params);
-        \Faoxima\Core\Database\SelectCache::clearSelectCache('invoice');
+        \SenXify\Core\Database\SelectCache::clearSelectCache('invoice');
         return $result;
     }
 
@@ -183,19 +183,19 @@ final class PendingInvoices
         $cutoff = time() - (self::rx_gateway_stale_minutes($paymentMethod) * 60);
         $stale = [];
         foreach ($result as $row) {
-            $ts = \Faoxima\Core\Support\Formatting::isValidDate((string) ($row['time'] ?? '')) ? strtotime(str_replace('/', '-', (string) $row['time'])) : false;
+            $ts = \SenXify\Core\Support\Formatting::isValidDate((string) ($row['time'] ?? '')) ? strtotime(str_replace('/', '-', (string) $row['time'])) : false;
             if ($ts === false || $ts <= $cutoff) {
                 $stale[] = (string) $row['id_order'];
             }
         }
-        if ($paymentMethod === 'tonpay' && method_exists(\Faoxima\Payments\Gateways\Tonpay\BotRuntime::class, 'tonpayCustomPurgeProtected')) {
+        if ($paymentMethod === 'tonpay' && method_exists(\SenXify\Payments\Gateways\Tonpay\BotRuntime::class, 'tonpayCustomPurgeProtected')) {
             $stale = array_values(array_filter($stale, static function ($staleOrderId) {
-                return !\Faoxima\Payments\Gateways\Tonpay\BotRuntime::tonpayCustomPurgeProtected($staleOrderId);
+                return !\SenXify\Payments\Gateways\Tonpay\BotRuntime::tonpayCustomPurgeProtected($staleOrderId);
             }));
         }
-        if ($paymentMethod === 'atlaspay' && method_exists(\Faoxima\Payments\Gateways\Atlaspay\BotRuntime::class, 'atlaspayCustomPurgeProtected')) {
+        if ($paymentMethod === 'atlaspay' && method_exists(\SenXify\Payments\Gateways\Atlaspay\BotRuntime::class, 'atlaspayCustomPurgeProtected')) {
             $stale = array_values(array_filter($stale, static function ($staleOrderId) {
-                return !\Faoxima\Payments\Gateways\Atlaspay\BotRuntime::atlaspayCustomPurgeProtected($staleOrderId);
+                return !\SenXify\Payments\Gateways\Atlaspay\BotRuntime::atlaspayCustomPurgeProtected($staleOrderId);
             }));
         }
         if (empty($stale)) {
@@ -276,27 +276,27 @@ final class PendingInvoices
             return false;
         }
 
-        if ($paymentMethod === 'tonpay' && method_exists(\Faoxima\Payments\Gateways\Tonpay\BotRuntime::class, 'tonpayCustomFetchReport')) {
-            $customReport = \Faoxima\Payments\Gateways\Tonpay\BotRuntime::tonpayCustomFetchReport($orderId);
+        if ($paymentMethod === 'tonpay' && method_exists(\SenXify\Payments\Gateways\Tonpay\BotRuntime::class, 'tonpayCustomFetchReport')) {
+            $customReport = \SenXify\Payments\Gateways\Tonpay\BotRuntime::tonpayCustomFetchReport($orderId);
             if ($customReport !== null) {
-                $customResult = \Faoxima\Payments\Gateways\Tonpay\BotRuntime::tonpayCustomCancel($orderId, (string) $userId);
+                $customResult = \SenXify\Payments\Gateways\Tonpay\BotRuntime::tonpayCustomCancel($orderId, (string) $userId);
                 return !empty($customResult['ok']);
             }
         }
 
-        if ($paymentMethod === 'atlaspay' && method_exists(\Faoxima\Payments\Gateways\Atlaspay\BotRuntime::class, 'atlaspayCustomFetchReport')) {
-            $customReport = \Faoxima\Payments\Gateways\Atlaspay\BotRuntime::atlaspayCustomFetchReport($orderId);
+        if ($paymentMethod === 'atlaspay' && method_exists(\SenXify\Payments\Gateways\Atlaspay\BotRuntime::class, 'atlaspayCustomFetchReport')) {
+            $customReport = \SenXify\Payments\Gateways\Atlaspay\BotRuntime::atlaspayCustomFetchReport($orderId);
             if ($customReport !== null) {
-                $customResult = \Faoxima\Payments\Gateways\Atlaspay\BotRuntime::atlaspayCustomCancel($orderId, (string) $userId);
+                $customResult = \SenXify\Payments\Gateways\Atlaspay\BotRuntime::atlaspayCustomCancel($orderId, (string) $userId);
                 return !empty($customResult['ok']);
             }
         }
 
-        if ($paymentMethod === 'atlaspay' && is_callable([\Faoxima\Payments\Gateways\Atlaspay\Client::class, 'cancelOrder'])) {
+        if ($paymentMethod === 'atlaspay' && is_callable([\SenXify\Payments\Gateways\Atlaspay\Client::class, 'cancelOrder'])) {
             $atlaspayOrderId = trim((string) ($row['atlaspay_order_id'] ?? ''));
             if ($atlaspayOrderId !== '') {
                 try {
-                    \Faoxima\Payments\Gateways\Atlaspay\Client::cancelOrder($atlaspayOrderId);
+                    \SenXify\Payments\Gateways\Atlaspay\Client::cancelOrder($atlaspayOrderId);
                 } catch (Throwable $e) {
                     error_log('[cancelPendingGatewayInvoice] atlaspayCancelOrder failed: ' . $e->getMessage());
                 }
@@ -381,7 +381,7 @@ final class PendingInvoices
             return false;
         }
 
-        \Faoxima\Core\Database\Db::update("Payment_report", "message_id", intval($response['result']['message_id']), "id_order", $orderId);
+        \SenXify\Core\Database\Db::update("Payment_report", "message_id", intval($response['result']['message_id']), "id_order", $orderId);
         return true;
     }
 }

@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Faoxima\Api\Handlers;
+namespace SenXify\Api\Handlers;
 
 use Throwable;
 
-final class BrandHandler extends \Faoxima\Api\Handlers\BaseHandler
+final class BrandHandler extends \SenXify\Api\Handlers\BaseHandler
 {
 
     public $mode = 'info';
@@ -25,16 +25,41 @@ final class BrandHandler extends \Faoxima\Api\Handlers\BaseHandler
                 $this->handleUpload();
                 return;
         }
-        \Faoxima\Api\Runtime\Response::badRequest('Brand mode invalid');
+        \SenXify\Api\Runtime\Response::badRequest('Brand mode invalid');
     }
 
 
     public static function readSetting(string $key, string $default = ''): string
     {
-        $row = \Faoxima\Core\Database\Db::select('shopSetting', '*', 'Namevalue', $key, 'select');
+        $row = \SenXify\Core\Database\Db::select('shopSetting', '*', 'Namevalue', $key, 'select');
         if (!is_array($row)) return $default;
         $v = $row['value'] ?? '';
         return is_string($v) ? $v : $default;
+    }
+
+
+    public static function normalizeChannelLink(string $raw): string
+    {
+        $raw = trim($raw);
+        if ($raw === '') return '';
+        if ($raw[0] === '@') {
+            $handle = ltrim($raw, '@');
+            if (preg_match('/^[A-Za-z0-9_]{3,64}$/', $handle)) {
+                return 'https://t.me/' . $handle;
+            }
+            return '';
+        }
+        if (preg_match('#^(?:https?://)?(?:www\.)?(?:t\.me|telegram\.me)/(.+)$#i', $raw, $m)) {
+            $path = trim($m[1], " \t\n\r\0\x0B/");
+            if ($path !== '' && !preg_match('/[\s<>"\'`\\\\]/', $path)) {
+                return 'https://t.me/' . $path;
+            }
+            return '';
+        }
+        if (preg_match('#^https://[^\s<>"\'`\\\\]{3,200}$#i', $raw)) {
+            return $raw;
+        }
+        return '';
     }
 
 
@@ -47,6 +72,8 @@ final class BrandHandler extends \Faoxima\Api\Handlers\BaseHandler
         $state = self::readSetting('brand_logo_state', 'default');
         $accent = strtolower(trim(self::readSetting('brand_accent')));
         $mode = strtolower(trim(self::readSetting('brand_mode', 'dark')));
+        $channelName = trim(self::readSetting('brand_channel_name'));
+        $channelLink = self::normalizeChannelLink(self::readSetting('brand_channel_link'));
 
         if ($name === '') $name = self::DEFAULT_NAME;
         if ($mark === '') $mark = 'S';
@@ -92,6 +119,8 @@ final class BrandHandler extends \Faoxima\Api\Handlers\BaseHandler
             'has_custom_logo'  => ($state === 'custom'),
             'accent'           => $accent,
             'mode'             => $mode,
+            'channel_name'     => $channelName,
+            'channel_link'     => $channelLink,
         ];
     }
 
@@ -113,7 +142,7 @@ final class BrandHandler extends \Faoxima\Api\Handlers\BaseHandler
         $this->requireMethod('GET');
         $payload = self::buildBrandPayload();
         $payload['is_admin'] = $this->userIsAdmin();
-        \Faoxima\Api\Runtime\Response::ok($payload);
+        \SenXify\Api\Runtime\Response::ok($payload);
     }
 
 
@@ -122,13 +151,13 @@ final class BrandHandler extends \Faoxima\Api\Handlers\BaseHandler
         $this->requireMethod('POST');
 
         if (!$this->userIsAdmin()) {
-            \Faoxima\Api\Runtime\Response::fail(403, 'admin only');
+            \SenXify\Api\Runtime\Response::fail(403, 'admin only');
         }
 
-        $name = \Faoxima\Api\Runtime\Input::string($this->data, 'name');
-        $mark = \Faoxima\Api\Runtime\Input::string($this->data, 'mark');
-        $title = \Faoxima\Api\Runtime\Input::string($this->data, 'title');
-        $accent = strtolower(trim(\Faoxima\Api\Runtime\Input::string($this->data, 'accent')));
+        $name = \SenXify\Api\Runtime\Input::string($this->data, 'name');
+        $mark = \SenXify\Api\Runtime\Input::string($this->data, 'mark');
+        $title = \SenXify\Api\Runtime\Input::string($this->data, 'title');
+        $accent = strtolower(trim(\SenXify\Api\Runtime\Input::string($this->data, 'accent')));
 
         $name = trim(preg_replace('/\s+/', ' ', $name));
         $mark = trim($mark);
@@ -147,19 +176,36 @@ final class BrandHandler extends \Faoxima\Api\Handlers\BaseHandler
         }
         if ($hasData && array_key_exists('title', $this->data)) {
             if (mb_strlen($title) < 1 || mb_strlen($title) > 10) {
-                \Faoxima\Api\Runtime\Response::badRequest('title must be 1 to 10 characters');
+                \SenXify\Api\Runtime\Response::badRequest('title must be 1 to 10 characters');
             }
             $this->upsertSetting('brand_title', $title);
         }
         if ($accent !== '') {
             if (!preg_match('/^#[0-9a-fA-F]{6}$/', $accent)) {
-                \Faoxima\Api\Runtime\Response::badRequest('accent must be a hex color like #7c5cff');
+                \SenXify\Api\Runtime\Response::badRequest('accent must be a hex color like #7c5cff');
             }
             $this->upsertSetting('brand_accent', $accent);
         }
+        if ($hasData && array_key_exists('channel_name', $this->data)) {
+            $chName = trim(preg_replace('/\s+/', ' ', \SenXify\Api\Runtime\Input::string($this->data, 'channel_name')));
+            if (mb_strlen($chName) > 60) $chName = mb_substr($chName, 0, 60);
+            $this->upsertSetting('brand_channel_name', $chName);
+        }
+        if ($hasData && array_key_exists('channel_link', $this->data)) {
+            $rawChLink = trim(\SenXify\Api\Runtime\Input::string($this->data, 'channel_link'));
+            if ($rawChLink === '') {
+                $this->upsertSetting('brand_channel_link', '');
+            } else {
+                $normChLink = self::normalizeChannelLink($rawChLink);
+                if ($normChLink === '') {
+                    \SenXify\Api\Runtime\Response::badRequest('لینک کانال نامعتبر است. از فرمت @Channel یا https://t.me/Channel استفاده کنید.');
+                }
+                $this->upsertSetting('brand_channel_link', $normChLink);
+            }
+        }
 
         $responsePayload = self::buildBrandPayload();
-        \Faoxima\Api\Runtime\Response::ok($responsePayload + ['message' => 'برند با موفقیت ذخیره شد']);
+        \SenXify\Api\Runtime\Response::ok($responsePayload + ['message' => 'برند با موفقیت ذخیره شد']);
     }
 
 
@@ -167,11 +213,11 @@ final class BrandHandler extends \Faoxima\Api\Handlers\BaseHandler
     {
         $this->requireMethod('POST');
         if (!$this->userIsAdmin()) {
-            \Faoxima\Api\Runtime\Response::fail(403, 'admin only');
+            \SenXify\Api\Runtime\Response::fail(403, 'admin only');
         }
 
 
-        $clear = \Faoxima\Api\Runtime\Input::string($_POST, 'clear');
+        $clear = \SenXify\Api\Runtime\Input::string($_POST, 'clear');
         if ($clear === '1') {
             $this->deleteOldLogo();
             $this->upsertSetting('brand_logo', '');
@@ -179,33 +225,33 @@ final class BrandHandler extends \Faoxima\Api\Handlers\BaseHandler
             // CUSTOM_IMAGE -> DEFAULT is a disallowed transition; once the user has left
             // DEFAULT the app must never resurrect it.
             $this->upsertSetting('brand_logo_state', 'initials');
-            \Faoxima\Api\Runtime\Response::ok(self::buildBrandPayload() + ['message' => 'لوگو حذف شد']);
+            \SenXify\Api\Runtime\Response::ok(self::buildBrandPayload() + ['message' => 'لوگو حذف شد']);
         }
 
         if (!isset($_FILES['logo']) || !is_array($_FILES['logo'])) {
-            \Faoxima\Api\Runtime\Response::badRequest('logo file is required');
+            \SenXify\Api\Runtime\Response::badRequest('logo file is required');
         }
         $f = $_FILES['logo'];
         if ((int)($f['error'] ?? 99) !== UPLOAD_ERR_OK) {
-            \Faoxima\Api\Runtime\Response::badRequest('upload error: ' . ($f['error'] ?? 'unknown'));
+            \SenXify\Api\Runtime\Response::badRequest('upload error: ' . ($f['error'] ?? 'unknown'));
         }
         if ((int)($f['size'] ?? 0) > 4 * 1024 * 1024) {
-            \Faoxima\Api\Runtime\Response::badRequest('logo too large (max 4 MB)');
+            \SenXify\Api\Runtime\Response::badRequest('logo too large (max 4 MB)');
         }
         $tmp = (string)($f['tmp_name'] ?? '');
         if ($tmp === '' || !is_readable($tmp)) {
-            \Faoxima\Api\Runtime\Response::badRequest('logo not accessible on server');
+            \SenXify\Api\Runtime\Response::badRequest('logo not accessible on server');
         }
 
 
         $info = @getimagesize($tmp);
         if (!is_array($info)) {
-            \Faoxima\Api\Runtime\Response::badRequest('invalid image format');
+            \SenXify\Api\Runtime\Response::badRequest('invalid image format');
         }
         $mime = (string)($info['mime'] ?? '');
         $allowed = ['image/png', 'image/jpeg', 'image/webp', 'image/gif'];
         if (!in_array($mime, $allowed, true)) {
-            \Faoxima\Api\Runtime\Response::badRequest('image type not supported');
+            \SenXify\Api\Runtime\Response::badRequest('image type not supported');
         }
 
 
@@ -214,7 +260,7 @@ final class BrandHandler extends \Faoxima\Api\Handlers\BaseHandler
             @mkdir($brandDir, 0775, true);
         }
         if (!is_dir($brandDir) || !is_writable($brandDir)) {
-            \Faoxima\Api\Runtime\Response::fail(503, 'branding folder is not writable on server');
+            \SenXify\Api\Runtime\Response::fail(503, 'branding folder is not writable on server');
         }
 
         $outName = 'logo_' . bin2hex(random_bytes(4)) . '.png';
@@ -222,7 +268,7 @@ final class BrandHandler extends \Faoxima\Api\Handlers\BaseHandler
 
         $resized = $this->resizeToPng($tmp, $mime, $outPath, 256);
         if (!$resized) {
-            \Faoxima\Api\Runtime\Response::fail(500, 'image resize failed (GD missing or write error)');
+            \SenXify\Api\Runtime\Response::fail(500, 'image resize failed (GD missing or write error)');
         }
 
 
@@ -230,25 +276,25 @@ final class BrandHandler extends \Faoxima\Api\Handlers\BaseHandler
         $this->upsertSetting('brand_logo', $outName);
         $this->upsertSetting('brand_logo_state', 'custom');
 
-        \Faoxima\Api\Runtime\Response::ok(self::buildBrandPayload() + ['message' => 'لوگو ذخیره شد']);
+        \SenXify\Api\Runtime\Response::ok(self::buildBrandPayload() + ['message' => 'لوگو ذخیره شد']);
     }
 
 
     private function upsertSetting(string $name, string $value): void
     {
         try {
-            $pdo = \Faoxima\Api\Runtime\Db::pdo();
+            $pdo = \SenXify\Api\Runtime\Db::pdo();
             $stmt = $pdo->prepare(
                 'INSERT INTO shopSetting (Namevalue, value) VALUES (:n, :v)
                   ON DUPLICATE KEY UPDATE value = VALUES(value)'
             );
             $stmt->execute([':n' => $name, ':v' => $value]);
-            if (method_exists(\Faoxima\Core\Database\SelectCache::class, 'clearSelectCache')) {
-                \Faoxima\Core\Database\SelectCache::clearSelectCache('shopSetting');
+            if (method_exists(\SenXify\Core\Database\SelectCache::class, 'clearSelectCache')) {
+                \SenXify\Core\Database\SelectCache::clearSelectCache('shopSetting');
             }
         } catch (Throwable $e) {
-            \Faoxima\Api\Runtime\Logger::exception($e, 'brand upsertSetting failed', ['name' => $name]);
-            \Faoxima\Api\Runtime\Response::fail(500, 'cannot save brand setting');
+            \SenXify\Api\Runtime\Logger::exception($e, 'brand upsertSetting failed', ['name' => $name]);
+            \SenXify\Api\Runtime\Response::fail(500, 'cannot save brand setting');
         }
     }
 

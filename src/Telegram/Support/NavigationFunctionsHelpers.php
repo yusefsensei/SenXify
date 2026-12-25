@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Telegram\Support;
+namespace SenXify\Telegram\Support;
 
 final class NavigationFunctionsHelpers
 {
@@ -19,7 +19,7 @@ final class NavigationFunctionsHelpers
     }
     $state = json_decode((string) $user['Processing_value'], true);
     if (($user['step'] ?? '') === 'getvolumecustomuserforextend') {
-        $invoice = \Faoxima\Core\Database\Db::select('invoice', '*', 'id_invoice', $state['id_invoice'] ?? '', 'select');
+        $invoice = \SenXify\Core\Database\Db::select('invoice', '*', 'id_invoice', $state['id_invoice'] ?? '', 'select');
         if ((string) ($invoice['id_user'] ?? '') !== (string) $fromId) {
             return false;
         }
@@ -27,9 +27,9 @@ final class NavigationFunctionsHelpers
     } else {
         $panelName = is_array($state) ? ($state['name_panel'] ?? '') : $user['Processing_value'];
     }
-    $panel = \Faoxima\Core\Database\Db::select('marzban_panel', '*', 'name_panel', $panelName, 'select');
-    return is_array($panel) && \Faoxima\Orders\Pricing\CustomDuration::fx_duration_config($panel, $user['agent'])['enabled']
-        && isset(\Faoxima\Orders\Pricing\CustomDuration::fx_duration_tariffs($panel, $user['agent'])[(int) $duration]);
+    $panel = \SenXify\Core\Database\Db::select('marzban_panel', '*', 'name_panel', $panelName, 'select');
+    return is_array($panel) && \SenXify\Orders\Pricing\CustomDuration::fx_duration_config($panel, $user['agent'])['enabled']
+        && isset(\SenXify\Orders\Pricing\CustomDuration::fx_duration_tariffs($panel, $user['agent'])[(int) $duration]);
 }
 
     public static function rxBotServiceProductButtons(array $products, string $panelCallback): array
@@ -50,7 +50,7 @@ final class NavigationFunctionsHelpers
         $buttons = [];
         foreach (array_slice($services, ($page - 1) * $perPage, $perPage) as $service) {
             $note = $showNotes && trim((string) ($service['note'] ?? '')) !== '' ? ' | ' . $service['note'] : '';
-            $suffix = \Faoxima\Services\Delivery\ServiceDelivery::rxServiceListStatusSuffix($service);
+            $suffix = \SenXify\Services\Delivery\ServiceDelivery::rxServiceListStatusSuffix($service);
             $buttons[] = [[
                 'text' => '✨' . (string) ($service['username'] ?? '') . $note . $suffix . '✨',
                 'callback_data' => 'quickview_' . $service['id_invoice'],
@@ -82,13 +82,13 @@ final class NavigationFunctionsHelpers
 {
     $stmt = $pdo->prepare("UPDATE user SET Processing_value = '0', Processing_value_one = '', Processing_value_tow = '0' WHERE id = ?");
     $stmt->execute([$fromId]);
-    if (method_exists(\Faoxima\Core\Database\SelectCache::class, 'clearSelectCacheRow')) {
-        \Faoxima\Core\Database\SelectCache::clearSelectCacheRow('user', 'id', $fromId);
+    if (method_exists(\SenXify\Core\Database\SelectCache::class, 'clearSelectCacheRow')) {
+        \SenXify\Core\Database\SelectCache::clearSelectCacheRow('user', 'id', $fromId);
     }
     $user['step'] = 'home';
     $user['Processing_value'] = '0';
     $user['Processing_value_one'] = '';
     $user['Processing_value_tow'] = '0';
-    \Faoxima\Telegram\Navigation\Steps::step('home', $fromId);
+    \SenXify\Telegram\Navigation\Steps::step('home', $fromId);
 }
 }

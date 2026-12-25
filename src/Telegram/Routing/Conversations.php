@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Telegram\Routing;
+namespace SenXify\Telegram\Routing;
 
 /**
  * Handler stage. Inherited by value: $ManagePanel, $Response, $_cc_insert_err, $_rx_acc_styles, $_rx_nav_styles, $_rx_payrcpt_styles, $admin_ids, $apcMatch, $back, $backuser, $btn, $buyreport, $callback_query_id, $caption, $configs, $connect, $cur, $data, $datain, $datakeyboard, $dataoutput, $datatextbot, $domainhosts, $error, $errorreport, $explorerHint, $first_name, $from_id, $fund, $hashHint, $info_product, $invoice, $invoiceMsg, $json_list_helpـcategory, $keyboard, $keyboard_buy, $label, $list_departman, $list_marzban_panel_user, $list_marzban_panel_userom, $loc, $location, $marzban_list_get, $message_id, $mrow, $numberphone, $payload, $payment, $paymentom, $paymentreports, $pdo, $photo, $photoid, $porsantreport, $priceproduct, $prodcut, $query, $queryParams, $r, $randomString, $rccNetwork, $rccPick, $reason, $reporttest, $request_contact, $result, $rialitActionMatch, $rialitViewMatch, $rows, $rwPickMatch, $sendresidcart, $setting, $statuscustom, $statusnote, $step_payment, $stmt, $supportoption, $text, $text_inline, $textbotlang, $textcart, $textscore, $tpcMatch, $txRangeMatch, $txText, $update, $user, $userdate, $userjoin, $username, $usernamePromptKb, $username_ac, $usernamebot, $value, $video, $videoid.
@@ -113,14 +113,14 @@ final class Conversations
         $tkCancelKb = json_encode(['inline_keyboard' => [[['text' => '🔙 انصراف', 'callback_data' => 'tk_cancel']]]], JSON_UNESCAPED_UNICODE);
 
         $telegramRoute =
-            \Faoxima\Telegram\Routing\ConversationRoutes::trial($user, $datain, $text, $datatextbot, $dataget)
-            ?? \Faoxima\Telegram\Routing\ConversationRoutes::paymentFollowup($user, $datain, $update, $rialitActionMatch, $rialitViewMatch, $apcMatch, $tpcMatch)
-            ?? \Faoxima\Telegram\Routing\ConversationRoutes::help($datain, $text, $datatextbot, $dataget)
-            ?? \Faoxima\Telegram\Routing\ConversationRoutes::support($user, $datain, $text, $datatextbot, $photo, $video, $dataget)
-            ?? \Faoxima\Telegram\Routing\ConversationRoutes::wallet($user, $datain, $text, $datatextbot, $txRangeMatch)
-            ?? \Faoxima\Telegram\Routing\ConversationRoutes::purchase($user, $datain, $text, $datatextbot, $statusnote, $dataget)
-            ?? \Faoxima\Telegram\Routing\ConversationRoutes::bulkPurchase($user, $datain, $text, $dataget)
-            ?? \Faoxima\Telegram\Routing\ConversationRoutes::recharge($user, $datain, $photoid, $rwPickMatch, $rccPick);
+            \SenXify\Telegram\Routing\ConversationRoutes::trial($user, $datain, $text, $datatextbot, $dataget)
+            ?? \SenXify\Telegram\Routing\ConversationRoutes::paymentFollowup($user, $datain, $update, $rialitActionMatch, $rialitViewMatch, $apcMatch, $tpcMatch)
+            ?? \SenXify\Telegram\Routing\ConversationRoutes::help($datain, $text, $datatextbot, $dataget)
+            ?? \SenXify\Telegram\Routing\ConversationRoutes::support($user, $datain, $text, $datatextbot, $photo, $video, $dataget)
+            ?? \SenXify\Telegram\Routing\ConversationRoutes::wallet($user, $datain, $text, $datatextbot, $txRangeMatch)
+            ?? \SenXify\Telegram\Routing\ConversationRoutes::purchase($user, $datain, $text, $datatextbot, $statusnote, $dataget)
+            ?? \SenXify\Telegram\Routing\ConversationRoutes::bulkPurchase($user, $datain, $text, $dataget)
+            ?? \SenXify\Telegram\Routing\ConversationRoutes::recharge($user, $datain, $photoid, $rwPickMatch, $rccPick);
         $telegramHandler = match ($telegramRoute) {
             'trial' => 'TrialProvisioning',
             'tonpay_list', 'rialit_action', 'rialit_view', 'tetraminator_action', 'tetraminator_view', 'atlaspay_action', 'tonpay_action', 'tonpay_receipt', 'tonpay_refund', 'checkout_wallet' => 'PaymentFollowup',
@@ -146,7 +146,7 @@ final class Conversations
 
         $telegramHandlerResult = match ($telegramHandler) {
                 null => true,
-                'BulkPurchaseSelection' => \Faoxima\Telegram\Handlers\BulkPurchaseSelection::handle(
+                'BulkPurchaseSelection' => \SenXify\Telegram\Handlers\BulkPurchaseSelection::handle(
                     backuser: $backuser ?? null,
                     callback_query_id: $callback_query_id ?? null,
                     connect: $connect ?? null,
@@ -180,7 +180,7 @@ final class Conversations
                     usernamePromptKb: $usernamePromptKb ?? null,
                     username_ac: $username_ac
                 ),
-                'ConfirmBulkPurchase' => \Faoxima\Telegram\Handlers\ConfirmBulkPurchase::handle(
+                'ConfirmBulkPurchase' => \SenXify\Telegram\Handlers\ConfirmBulkPurchase::handle(
                     ManagePanel: $ManagePanel ?? null,
                     buyreport: $buyreport ?? null,
                     configs: $configs,
@@ -210,7 +210,7 @@ final class Conversations
                     username_ac: $username_ac,
                     value: $value
                 ),
-                'ConfirmPurchase' => \Faoxima\Telegram\Handlers\ConfirmPurchase::handle(
+                'ConfirmPurchase' => \SenXify\Telegram\Handlers\ConfirmPurchase::handle(
                     ManagePanel: $ManagePanel ?? null,
                     Response: $Response,
                     _rx_nav_styles: $_rx_nav_styles ?? null,
@@ -248,7 +248,7 @@ final class Conversations
                     username_ac: $username_ac,
                     value: $value
                 ),
-                'Help' => \Faoxima\Telegram\Handlers\Help::handle(
+                'Help' => \SenXify\Telegram\Handlers\Help::handle(
                     _rx_nav_styles: $_rx_nav_styles ?? null,
                     dataget: $dataget ?? null,
                     datain: $datain,
@@ -260,7 +260,7 @@ final class Conversations
                     telegramRoute: $telegramRoute ?? null,
                     textbotlang: $textbotlang ?? null
                 ),
-                'MiniAppPending' => \Faoxima\Telegram\Handlers\MiniAppPending::handle(
+                'MiniAppPending' => \SenXify\Telegram\Handlers\MiniAppPending::handle(
                     _rx_acc_styles: $_rx_acc_styles ?? null,
                     callback_query_id: $callback_query_id ?? null,
                     datatextbot: $datatextbot ?? null,
@@ -269,7 +269,7 @@ final class Conversations
                     pdo: $pdo ?? null,
                     telegramRoute: $telegramRoute ?? null
                 ),
-                'PaymentFollowup' => \Faoxima\Telegram\Handlers\PaymentFollowup::handle(
+                'PaymentFollowup' => \SenXify\Telegram\Handlers\PaymentFollowup::handle(
                     apcMatch: $apcMatch ?? null,
                     callback_query_id: $callback_query_id ?? null,
                     datain: $datain ?? null,
@@ -285,7 +285,7 @@ final class Conversations
                     update: $update ?? null,
                     user: $user ?? null
                 ),
-                'PurchaseDiscount' => \Faoxima\Telegram\Handlers\PurchaseDiscount::handle(
+                'PurchaseDiscount' => \SenXify\Telegram\Handlers\PurchaseDiscount::handle(
                     _rx_nav_styles: $_rx_nav_styles ?? null,
                     backuser: $backuser ?? null,
                     datatextbot: $datatextbot ?? null,
@@ -304,7 +304,7 @@ final class Conversations
                     user: $user ?? null,
                     userdate: $userdate
                 ),
-                'PurchaseSelection' => \Faoxima\Telegram\Handlers\PurchaseSelection::handle(
+                'PurchaseSelection' => \SenXify\Telegram\Handlers\PurchaseSelection::handle(
                     ManagePanel: $ManagePanel ?? null,
                     back: $back,
                     backuser: $backuser ?? null,
@@ -341,7 +341,7 @@ final class Conversations
                     username_ac: $username_ac,
                     value: $value
                 ),
-                'PurchaseStart' => \Faoxima\Telegram\Handlers\PurchaseStart::handle(
+                'PurchaseStart' => \SenXify\Telegram\Handlers\PurchaseStart::handle(
                     _rx_nav_styles: $_rx_nav_styles ?? null,
                     back: $back,
                     backuser: $backuser,
@@ -367,7 +367,7 @@ final class Conversations
                     update: $update ?? null,
                     user: $user
                 ),
-                'RechargeAmount' => \Faoxima\Telegram\Handlers\RechargeAmount::handle(
+                'RechargeAmount' => \SenXify\Telegram\Handlers\RechargeAmount::handle(
                     backuser: $backuser ?? null,
                     datatextbot: $datatextbot ?? null,
                     from_id: $from_id ?? null,
@@ -381,7 +381,7 @@ final class Conversations
                     update: $update ?? null,
                     user: $user ?? null
                 ),
-                'RechargeCryptoInvoices' => \Faoxima\Telegram\Handlers\RechargeCryptoInvoices::handle(
+                'RechargeCryptoInvoices' => \SenXify\Telegram\Handlers\RechargeCryptoInvoices::handle(
                     callback_query_id: $callback_query_id ?? null,
                     datain: $datain ?? null,
                     datatextbot: $datatextbot ?? null,
@@ -392,7 +392,7 @@ final class Conversations
                     telegramRoute: $telegramRoute ?? null,
                     user: $user ?? null
                 ),
-                'RechargeCryptoReceipts' => \Faoxima\Telegram\Handlers\RechargeCryptoReceipts::handle(
+                'RechargeCryptoReceipts' => \SenXify\Telegram\Handlers\RechargeCryptoReceipts::handle(
                     connect: $connect ?? null,
                     datain: $datain ?? null,
                     datatextbot: $datatextbot ?? null,
@@ -409,7 +409,7 @@ final class Conversations
                     text: $text ?? null,
                     user: $user ?? null
                 ),
-                'RechargePayment' => \Faoxima\Telegram\Handlers\RechargePayment::handle(
+                'RechargePayment' => \SenXify\Telegram\Handlers\RechargePayment::handle(
                     _cc_insert_err: $_cc_insert_err ?? null,
                     _rx_payrcpt_styles: $_rx_payrcpt_styles ?? null,
                     admin_ids: $admin_ids ?? null,
@@ -446,7 +446,7 @@ final class Conversations
                     user: $user,
                     username: $username ?? null
                 ),
-                'RechargeStart' => \Faoxima\Telegram\Handlers\RechargeStart::handle(
+                'RechargeStart' => \SenXify\Telegram\Handlers\RechargeStart::handle(
                     _rx_acc_styles: $_rx_acc_styles ?? null,
                     datatextbot: $datatextbot ?? null,
                     from_id: $from_id ?? null,
@@ -458,7 +458,7 @@ final class Conversations
                     textbotlang: $textbotlang ?? null,
                     user: $user ?? null
                 ),
-                'Tickets' => \Faoxima\Telegram\Handlers\Tickets::handle(
+                'Tickets' => \SenXify\Telegram\Handlers\Tickets::handle(
                     _rx_nav_styles: $_rx_nav_styles ?? null,
                     backuser: $backuser ?? null,
                     caption: $caption ?? null,
@@ -488,7 +488,7 @@ final class Conversations
                     video: $video ?? null,
                     videoid: $videoid ?? null
                 ),
-                'Transactions' => \Faoxima\Telegram\Handlers\Transactions::handle(
+                'Transactions' => \SenXify\Telegram\Handlers\Transactions::handle(
                     from_id: $from_id ?? null,
                     message_id: $message_id ?? null,
                     pdo: $pdo ?? null,
@@ -497,7 +497,7 @@ final class Conversations
                     txRangeMatch: $txRangeMatch ?? null,
                     txText: $txText ?? null
                 ),
-                'TrialProvisioning' => \Faoxima\Telegram\Handlers\TrialProvisioning::handle(
+                'TrialProvisioning' => \SenXify\Telegram\Handlers\TrialProvisioning::handle(
                     Response: $Response,
                     admin_ids: $admin_ids ?? null,
                     backuser: $backuser ?? null,
@@ -526,7 +526,7 @@ final class Conversations
                     username_ac: $username_ac ?? null,
                     value: $value
                 ),
-                'Wallet' => \Faoxima\Telegram\Handlers\Wallet::handle(
+                'Wallet' => \SenXify\Telegram\Handlers\Wallet::handle(
                     datain: $datain,
                     datatextbot: $datatextbot ?? null,
                     first_name: $first_name,
@@ -543,7 +543,7 @@ final class Conversations
                     userjoin: $userjoin,
                     usernamebot: $usernamebot ?? null
                 ),
-                'WalletTransfer' => \Faoxima\Telegram\Handlers\WalletTransfer::handle(
+                'WalletTransfer' => \SenXify\Telegram\Handlers\WalletTransfer::handle(
                     _rx_acc_styles: $_rx_acc_styles ?? null,
                     datain: $datain ?? null,
                     from_id: $from_id ?? null,

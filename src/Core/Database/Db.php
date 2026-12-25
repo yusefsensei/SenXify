@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Core\Database;
+namespace SenXify\Core\Database;
 
 use PDO;
 use PDOException;
@@ -480,15 +480,15 @@ final class Db
 
 
         if ($table === 'marzban_panel' || $table === 'textbot') {
-            \Faoxima\Core\Database\SelectCache::clearSelectCache($table);
-            if (method_exists(\Faoxima\Core\Database\SelectCache::class, 'faoxima_bust_bot_selectcache')) {
-                \Faoxima\Core\Database\SelectCache::faoxima_bust_bot_selectcache($table);
+            \SenXify\Core\Database\SelectCache::clearSelectCache($table);
+            if (method_exists(\SenXify\Core\Database\SelectCache::class, 'senxify_bust_bot_selectcache')) {
+                \SenXify\Core\Database\SelectCache::senxify_bust_bot_selectcache($table);
             }
         } elseif ($whereField !== null && $whereValueToStore !== null
-            && method_exists(\Faoxima\Core\Database\SelectCache::class, 'clearSelectCacheRow')) {
-            \Faoxima\Core\Database\SelectCache::clearSelectCacheRow($table, $whereField, $whereValueToStore);
+            && method_exists(\SenXify\Core\Database\SelectCache::class, 'clearSelectCacheRow')) {
+            \SenXify\Core\Database\SelectCache::clearSelectCacheRow($table, $whereField, $whereValueToStore);
         } else {
-            \Faoxima\Core\Database\SelectCache::clearSelectCache($table);
+            \SenXify\Core\Database\SelectCache::clearSelectCache($table);
         }
     }
 
@@ -503,7 +503,7 @@ final class Db
                 @touch($rxDbMarker);
             }
 
-            return \Faoxima\Core\Database\SelectCache::rx_select_failure_result($type);
+            return \SenXify\Core\Database\SelectCache::rx_select_failure_result($type);
         }
 
         if ($table === 'textbot') {
@@ -528,17 +528,17 @@ final class Db
                 $type,
             ], JSON_UNESCAPED_UNICODE));
 
-            $store =& \Faoxima\Core\Database\SelectCache::getSelectCacheStore();
+            $store =& \SenXify\Core\Database\SelectCache::getSelectCacheStore();
             if (isset($store['results'][$cacheKey])) {
                 return $store['results'][$cacheKey];
             }
 
-            if (!isset(\Faoxima\Core\Database\SelectCache::rx_select_cache_hot_tables()[$table]) && method_exists(\Faoxima\Core\Cache\RedisCache::class, 'rx_redis_is_active') && \Faoxima\Core\Cache\RedisCache::rx_redis_is_active()) {
-                $rxRedisCached = \Faoxima\Core\Cache\RedisCache::rx_redis_get('faoxima:selectcache:' . $cacheKey);
+            if (!isset(\SenXify\Core\Database\SelectCache::rx_select_cache_hot_tables()[$table]) && method_exists(\SenXify\Core\Cache\RedisCache::class, 'rx_redis_is_active') && \SenXify\Core\Cache\RedisCache::rx_redis_is_active()) {
+                $rxRedisCached = \SenXify\Core\Cache\RedisCache::rx_redis_get('senxify:selectcache:' . $cacheKey);
                 if ($rxRedisCached !== null) {
                     $rxRedisDecoded = json_decode($rxRedisCached, true);
                     if (json_last_error() === JSON_ERROR_NONE) {
-                        \Faoxima\Core\Database\SelectCache::rx_select_cache_store_result($store, $table, $cacheKey, $whereField, $whereValue, $rxRedisDecoded);
+                        \SenXify\Core\Database\SelectCache::rx_select_cache_store_result($store, $table, $cacheKey, $whereField, $whereValue, $rxRedisDecoded);
                         return $rxRedisDecoded;
                     }
                 }
@@ -587,20 +587,20 @@ final class Db
 
 
             error_log('select() PDOException on table=' . $table . ': ' . $e->getMessage());
-            return \Faoxima\Core\Database\SelectCache::rx_select_failure_result($type);
+            return \SenXify\Core\Database\SelectCache::rx_select_failure_result($type);
         }
 
         if ($useCache && $cacheKey !== null) {
 
             $skipCache = false;
-            if (isset(\Faoxima\Core\Database\SelectCache::rx_select_cache_hot_tables()[$table])) {
+            if (isset(\SenXify\Core\Database\SelectCache::rx_select_cache_hot_tables()[$table])) {
                 $skipCache = true;
             }
             if (!$skipCache && is_array($result) && count($result) > 1000) {
                 $skipCache = true;
             }
             if (!$skipCache) {
-                $store =& \Faoxima\Core\Database\SelectCache::getSelectCacheStore();
+                $store =& \SenXify\Core\Database\SelectCache::getSelectCacheStore();
 
 
                 $rxCacheMaxEntries = 500;
@@ -616,15 +616,15 @@ final class Db
                         unset($keys);
                     }
                 }
-                $rxRowIdx = \Faoxima\Core\Database\SelectCache::rx_select_cache_store_result($store, $table, $cacheKey, $whereField, $whereValue, $result);
+                $rxRowIdx = \SenXify\Core\Database\SelectCache::rx_select_cache_store_result($store, $table, $cacheKey, $whereField, $whereValue, $result);
 
-                if (method_exists(\Faoxima\Core\Cache\RedisCache::class, 'rx_redis_is_active') && \Faoxima\Core\Cache\RedisCache::rx_redis_is_active()) {
+                if (method_exists(\SenXify\Core\Cache\RedisCache::class, 'rx_redis_is_active') && \SenXify\Core\Cache\RedisCache::rx_redis_is_active()) {
                     $rxRedisEncoded = json_encode($result, JSON_UNESCAPED_UNICODE);
                     if ($rxRedisEncoded !== false) {
-                        $rxSelectCacheTtl = \Faoxima\Core\Database\SelectCache::rx_select_cache_redis_ttl();
-                        \Faoxima\Core\Cache\RedisCache::rx_redis_set('faoxima:selectcache:' . $cacheKey, $rxRedisEncoded, $rxSelectCacheTtl);
-                        \Faoxima\Core\Cache\RedisCache::rx_redis_sadd_index('faoxima:selectcache:tableindex:' . $table, 'faoxima:selectcache:' . $cacheKey, $rxSelectCacheTtl);
-                        \Faoxima\Core\Cache\RedisCache::rx_redis_sadd_index('faoxima:selectcache:rowindex:' . $rxRowIdx, 'faoxima:selectcache:' . $cacheKey, $rxSelectCacheTtl);
+                        $rxSelectCacheTtl = \SenXify\Core\Database\SelectCache::rx_select_cache_redis_ttl();
+                        \SenXify\Core\Cache\RedisCache::rx_redis_set('senxify:selectcache:' . $cacheKey, $rxRedisEncoded, $rxSelectCacheTtl);
+                        \SenXify\Core\Cache\RedisCache::rx_redis_sadd_index('senxify:selectcache:tableindex:' . $table, 'senxify:selectcache:' . $cacheKey, $rxSelectCacheTtl);
+                        \SenXify\Core\Cache\RedisCache::rx_redis_sadd_index('senxify:selectcache:rowindex:' . $rxRowIdx, 'senxify:selectcache:' . $cacheKey, $rxSelectCacheTtl);
                     }
                 }
             }

@@ -7,4 +7,4 @@ require_once REFACTORED_LEGACY_ROOT . '/src/Core/Logging/functions.php';
 @chdir(REFACTORED_LEGACY_ROOT);
 require_once REFACTORED_LEGACY_ROOT . '/src/bootstrap.php';
 
-\Faoxima\Admin\Telegram\Runtime\Dispatcher::run();
+\SenXify\Admin\Telegram\Runtime\Dispatcher::run();

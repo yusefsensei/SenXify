@@ -1,24 +1,24 @@
 <?php
 
-namespace Faoxima\Admin\Keyboard;
+namespace SenXify\Admin\Keyboard;
 
 final class AdminBuildersHelpers
 {
     public static function buildPaymentGatewayKeyboard(array $textbotlang)
 {
-    $cartotcart = \Faoxima\Core\Database\Db::getPaySettingValue('Cartstatus', 'offcard');
-    $plisio = \Faoxima\Core\Database\Db::getPaySettingValue('nowpaymentstatus', 'offnowpayment');
-    $arzireyali2 = \Faoxima\Core\Database\Db::getPaySettingValue('statustarnado', 'offternado');
-    $tonpay_status_raw = \Faoxima\Core\Database\Db::getPaySettingValue('statustonpay', 'offtonpay');
-    $rialit_status_raw = \Faoxima\Core\Database\Db::getPaySettingValue('statusrialit', 'offrialit');
-    $tetraminator_status_raw = \Faoxima\Core\Database\Db::getPaySettingValue('statustetraminator', 'offtetraminator');
-    $cubepay_status_raw = \Faoxima\Core\Database\Db::getPaySettingValue('statuscubepay', 'offcubepay');
-    $blupal_status_raw = \Faoxima\Core\Database\Db::getPaySettingValue('statusblupal', 'offblupal');
-    $atlaspay_status_raw = \Faoxima\Core\Database\Db::getPaySettingValue('statusatlaspay', 'offatlaspay');
-    $zarinpal = \Faoxima\Core\Database\Db::getPaySettingValue('zarinpalstatus', 'offzarinpal');
-    $affilnecurrency = \Faoxima\Core\Database\Db::getPaySettingValue('digistatus', 'offdigi');
-    $paymentsstartelegram = \Faoxima\Core\Database\Db::getPaySettingValue('statusstar', '0');
-    $payment_status_nowpayment = \Faoxima\Core\Database\Db::getPaySettingValue('statusnowpayment', '0');
+    $cartotcart = \SenXify\Core\Database\Db::getPaySettingValue('Cartstatus', 'offcard');
+    $plisio = \SenXify\Core\Database\Db::getPaySettingValue('nowpaymentstatus', 'offnowpayment');
+    $arzireyali2 = \SenXify\Core\Database\Db::getPaySettingValue('statustarnado', 'offternado');
+    $tonpay_status_raw = \SenXify\Core\Database\Db::getPaySettingValue('statustonpay', 'offtonpay');
+    $rialit_status_raw = \SenXify\Core\Database\Db::getPaySettingValue('statusrialit', 'offrialit');
+    $tetraminator_status_raw = \SenXify\Core\Database\Db::getPaySettingValue('statustetraminator', 'offtetraminator');
+    $cubepay_status_raw = \SenXify\Core\Database\Db::getPaySettingValue('statuscubepay', 'offcubepay');
+    $blupal_status_raw = \SenXify\Core\Database\Db::getPaySettingValue('statusblupal', 'offblupal');
+    $atlaspay_status_raw = \SenXify\Core\Database\Db::getPaySettingValue('statusatlaspay', 'offatlaspay');
+    $zarinpal = \SenXify\Core\Database\Db::getPaySettingValue('zarinpalstatus', 'offzarinpal');
+    $affilnecurrency = \SenXify\Core\Database\Db::getPaySettingValue('digistatus', 'offdigi');
+    $paymentsstartelegram = \SenXify\Core\Database\Db::getPaySettingValue('statusstar', '0');
+    $payment_status_nowpayment = \SenXify\Core\Database\Db::getPaySettingValue('statusnowpayment', '0');
 
     $statusOn = $textbotlang['Admin']['Status']['statuson'] ?? 'فعال';
     $statusOff = $textbotlang['Admin']['Status']['statusoff'] ?? 'غیرفعال';
@@ -30,9 +30,9 @@ final class AdminBuildersHelpers
     $tetraminatorstatus = $tetraminator_status_raw === 'ontetraminator' ? $statusOn : $statusOff;
     $cubepaystatus = $cubepay_status_raw === 'oncubepay' ? $statusOn : $statusOff;
     $blupalstatus = $blupal_status_raw === 'onblupal' ? $statusOn : $statusOff;
-    $variza_status_raw = \Faoxima\Core\Database\Db::getPaySettingValue('statusvariza', 'offvariza');
+    $variza_status_raw = \SenXify\Core\Database\Db::getPaySettingValue('statusvariza', 'offvariza');
     $varizastatus = $variza_status_raw === 'onvariza' ? $statusOn : $statusOff;
-    $abangateway_status_raw = \Faoxima\Core\Database\Db::getPaySettingValue('statusabangateway', 'offabangateway');
+    $abangateway_status_raw = \SenXify\Core\Database\Db::getPaySettingValue('statusabangateway', 'offabangateway');
     $abangatewaystatus = $abangateway_status_raw === 'onabangateway' ? $statusOn : $statusOff;
     $atlaspaystatus = $atlaspay_status_raw === 'onatlaspay' ? $statusOn : $statusOff;
     $zarinpalstatus = $zarinpal === 'onzarinpal' ? $statusOn : $statusOff;
@@ -140,8 +140,8 @@ final class AdminBuildersHelpers
 {
     global $textbotlang;
     $keyboard = self::buildPaymentGatewayKeyboard($textbotlang);
-    if (method_exists(\Faoxima\Telegram\Navigation\NavParents::class, 'rxNavSetState')) {
-        \Faoxima\Telegram\Navigation\NavParents::rxNavSetState($chatId, 'finance');
+    if (method_exists(\SenXify\Telegram\Navigation\NavParents::class, 'rxNavSetState')) {
+        \SenXify\Telegram\Navigation\NavParents::rxNavSetState($chatId, 'finance');
     }
     $text = $message ?: "📌 از لیست زیر میتوانید درگاه ها را مدیریت کنید.\n\n⚠️ تیم SenXify هیچ تضمینی برای درگاه ها نخواهد داشت و استفاده  و تمامی مسئولیت ها به عهده شما می باشد";
     sendmessage($chatId, $text, $keyboard, 'HTML');
@@ -277,7 +277,7 @@ final class AdminBuildersHelpers
         ];
     }
     if (
-        (in_array($panel['type'], ["x-ui_single"]) && method_exists(\Faoxima\Services\Panels\Drivers\XuiSingle::class, 'xui_panel_uses_token') && \Faoxima\Services\Panels\Drivers\XuiSingle::xui_panel_uses_token($panel))
+        (in_array($panel['type'], ["x-ui_single"]) && method_exists(\SenXify\Services\Panels\Drivers\XuiSingle::class, 'xui_panel_uses_token') && \SenXify\Services\Panels\Drivers\XuiSingle::xui_panel_uses_token($panel))
         || $panel['type'] == "rebecca"
     ) {
         $Bot_Status['inline_keyboard'][] = [
@@ -304,11 +304,11 @@ final class AdminBuildersHelpers
         'categorytime' => "📂 دسته بندی زمان",
     ];
     $rxManualsaleHiddenFeatures = ['extravolume', 'timeextra', 'changeservice'];
-    foreach (\Faoxima\Services\Panels\PanelFeatures::panel_feature_keys() as $rxFeatIndex => $rxFeatKey) {
+    foreach (\SenXify\Services\Panels\PanelFeatures::panel_feature_keys() as $rxFeatIndex => $rxFeatKey) {
         if ($panel['type'] == "Manualsale" && in_array($rxFeatKey, $rxManualsaleHiddenFeatures)) {
             continue;
         }
-        $rxFeatEnabled = \Faoxima\Services\Panels\PanelFeatures::panel_feature_enabled($panel, $rxFeatKey);
+        $rxFeatEnabled = \SenXify\Services\Panels\PanelFeatures::panel_feature_enabled($panel, $rxFeatKey);
         $Bot_Status['inline_keyboard'][] = [
             ['text' => ($rxFeatEnabled ? $pOn : $pOff), 'callback_data' => "editpanel-pf{$rxFeatIndex}-" . ($rxFeatEnabled ? "1" : "0") . "-{$panel['code_panel']}"],
             ['text' => ($rxShopFeatureLabels[$rxFeatKey] ?? $rxFeatKey), 'callback_data' => "none"],
@@ -323,7 +323,7 @@ final class AdminBuildersHelpers
 
     public static function getIpLoginState()
 {
-    $setting_row = \Faoxima\Core\Database\Db::select("setting", "*", null, null, "select");
+    $setting_row = \SenXify\Core\Database\Db::select("setting", "*", null, null, "select");
     $raw_ip = $setting_row['iplogin'] ?? '';
     $ip_list = [];
     $iplogin_unlimited = false;
@@ -392,7 +392,7 @@ final class AdminBuildersHelpers
 
     public static function getAdminIpLoginState($idAdmin)
 {
-    $row = \Faoxima\Core\Database\Db::select("admin", "iplogin", "id_admin", $idAdmin, "select");
+    $row = \SenXify\Core\Database\Db::select("admin", "iplogin", "id_admin", $idAdmin, "select");
     $raw = is_array($row) ? ($row['iplogin'] ?? null) : null;
     return self::parseIpLoginRaw($raw);
 }

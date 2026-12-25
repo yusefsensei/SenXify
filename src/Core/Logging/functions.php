@@ -6,10 +6,10 @@ if (!defined('REFACTORED_LEGACY_ROOT')) {
     define('REFACTORED_LEGACY_ROOT', dirname(__DIR__, 3));
 }
 require_once __DIR__ . '/RuntimeLog.php';
-\Faoxima\Core\Logging\RuntimeLog::register();
+\SenXify\Core\Logging\RuntimeLog::register();
 
 if (!function_exists('rx_log_event')) {
     function rx_log_event($type, $message, $context = []) {
-        \Faoxima\Core\Logging\RuntimeLog::event((string) $type, (string) $message, (array) $context);
+        \SenXify\Core\Logging\RuntimeLog::event((string) $type, (string) $message, (array) $context);
     }
 }

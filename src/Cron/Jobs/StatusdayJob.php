@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Cron\Jobs;
+namespace SenXify\Cron\Jobs;
 
 use PDO;
 
@@ -11,39 +11,39 @@ final class StatusdayJob
         global $pdo, $setting;
 
 require_once (dirname(__DIR__, 3) . '/cronbot') . '/_init.php';
-\Faoxima\Cron\Runtime\CronRuntime::rx_cron_boot('statusday', 240);
+\SenXify\Cron\Runtime\CronRuntime::rx_cron_boot('statusday', 240);
 
 require_once (dirname(__DIR__, 3) . '/cronbot') . '/../config.php';
 require_once (dirname(__DIR__, 3) . '/cronbot') . '/../botapi.php';
 require_once (dirname(__DIR__, 3) . '/cronbot') . '/../function.php';
 
-if (!\Faoxima\Cron\Runtime\CronRuntime::rx_cron_db_ready('statusday')) {
+if (!\SenXify\Cron\Runtime\CronRuntime::rx_cron_db_ready('statusday')) {
     return;
 }
 
-$setting = \Faoxima\Core\Database\Db::select('setting', '*', null, null, 'select');
+$setting = \SenXify\Core\Database\Db::select('setting', '*', null, null, 'select');
 
-$reportnightRow = \Faoxima\Core\Database\Db::select('topicid', 'idreport', 'report', 'reportnight', 'select');
+$reportnightRow = \SenXify\Core\Database\Db::select('topicid', 'idreport', 'report', 'reportnight', 'select');
 $reportnight    = $reportnightRow['idreport'] ?? null;
 
 if (empty($setting['Channel_Report'])) {
-    if (method_exists(\Faoxima\Cron\Runtime\TaskState::class, 'rx_cron_task_complete')) {
-        \Faoxima\Cron\Runtime\TaskState::rx_cron_task_complete('statusday_no_report_channel');
+    if (method_exists(\SenXify\Cron\Runtime\TaskState::class, 'rx_cron_task_complete')) {
+        \SenXify\Cron\Runtime\TaskState::rx_cron_task_complete('statusday_no_report_channel');
     }
     return;
 }
 
 if (!isset($pdo) || !($pdo instanceof PDO)) {
-    if (method_exists(\Faoxima\Cron\Runtime\TaskState::class, 'rx_cron_task_defer')) {
-        \Faoxima\Cron\Runtime\TaskState::rx_cron_task_defer('pdo_unavailable', 180);
+    if (method_exists(\SenXify\Cron\Runtime\TaskState::class, 'rx_cron_task_defer')) {
+        \SenXify\Cron\Runtime\TaskState::rx_cron_task_defer('pdo_unavailable', 180);
     }
     return;
 }
 
 $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
-$rxStatusOccurrence = \Faoxima\Cron\Runtime\TaskState::rx_cron_task_occurrence(time());
-$report = new \Faoxima\Cron\Services\DailyReport($pdo, \Faoxima\Cron\Services\DailyReport::referenceTimestamp($rxStatusOccurrence));
+$rxStatusOccurrence = \SenXify\Cron\Runtime\TaskState::rx_cron_task_occurrence(time());
+$report = new \SenXify\Cron\Services\DailyReport($pdo, \SenXify\Cron\Services\DailyReport::referenceTimestamp($rxStatusOccurrence));
 
 $chatId = $setting['Channel_Report'];
 $rxStatusAllSent = true;
@@ -59,9 +59,9 @@ foreach ($report->messages() as $message) {
     }
 }
 if ($rxStatusAllSent) {
-    \Faoxima\Cron\Runtime\TaskState::rx_cron_task_complete('statusday_report_sent');
+    \SenXify\Cron\Runtime\TaskState::rx_cron_task_complete('statusday_report_sent');
 } else {
-    \Faoxima\Cron\Runtime\TaskState::rx_cron_task_uncertain('statusday_delivery_uncertain', 1800);
+    \SenXify\Cron\Runtime\TaskState::rx_cron_task_uncertain('statusday_delivery_uncertain', 1800);
 }
     }
 }

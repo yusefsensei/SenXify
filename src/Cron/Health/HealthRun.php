@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Cron\Health;
+namespace SenXify\Cron\Health;
 
 use PDO;
 
@@ -8,8 +8,8 @@ final class HealthRun
 {
     public static function rx_cron_health_orch_begin(): string
     {
-        $inv = \Faoxima\Cron\Health\HealthStorage::rx_cron_health_new_id(8);
-        $pending = \Faoxima\Cron\Health\HealthStorage::rx_cron_health_marker_pending();
+        $inv = \SenXify\Cron\Health\HealthStorage::rx_cron_health_new_id(8);
+        $pending = \SenXify\Cron\Health\HealthStorage::rx_cron_health_marker_pending();
         $GLOBALS['rxCronHealthOrch'] = [
             'inv' => $inv,
             'entry' => time(),
@@ -20,9 +20,9 @@ final class HealthRun
             'exited' => false,
         ];
         if ($pending) {
-            \Faoxima\Cron\Health\HealthStorage::rx_cron_health_journal_append($inv, ['t' => 'orch', 'entry' => time(), 'state' => 'entry']);
+            \SenXify\Cron\Health\HealthStorage::rx_cron_health_journal_append($inv, ['t' => 'orch', 'entry' => time(), 'state' => 'entry']);
         }
-        register_shutdown_function([\Faoxima\Cron\Health\HealthRun::class, 'rx_cron_health_orch_shutdown']);
+        register_shutdown_function([\SenXify\Cron\Health\HealthRun::class, 'rx_cron_health_orch_shutdown']);
         return $inv;
     }
 
@@ -53,8 +53,8 @@ final class HealthRun
             'exited' => $o['exited'],
         ];
         $state = isset($o['stages']['complete']) ? 'complete' : ($o['exited'] ? 'exited' : 'running');
-        $pdo = \Faoxima\Cron\Health\HealthStorage::rx_cron_health_current_pdo();
-        if ($pdo instanceof PDO && \Faoxima\Cron\Health\HealthStorage::rx_cron_health_ensure_tables($pdo)) {
+        $pdo = \SenXify\Cron\Health\HealthStorage::rx_cron_health_current_pdo();
+        if ($pdo instanceof PDO && \SenXify\Cron\Health\HealthStorage::rx_cron_health_ensure_tables($pdo)) {
             try {
                 $stmt = $pdo->prepare('INSERT INTO cron_health_event (invocation_id, kind, job_key, worker, state, started_at, finished_at, data, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE state = VALUES(state), finished_at = VALUES(finished_at), data = VALUES(data)');
                 if ($stmt->execute([$o['inv'], 'orch', '', 0, $state, (int) $o['entry'], $o['exited'] ? time() : 0, json_encode($record), time()])) {
@@ -63,7 +63,7 @@ final class HealthRun
             } catch (\Throwable $e) {
             }
         }
-        return \Faoxima\Cron\Health\HealthStorage::rx_cron_health_journal_append($o['inv'], ['t' => 'orch', 'entry' => $o['entry'], 'state' => $state, 'full' => 1, 'data' => $record]);
+        return \SenXify\Cron\Health\HealthStorage::rx_cron_health_journal_append($o['inv'], ['t' => 'orch', 'entry' => $o['entry'], 'state' => $state, 'full' => 1, 'data' => $record]);
     }
 
     public static function rx_cron_health_orch_shutdown(): void
@@ -121,14 +121,14 @@ final class HealthRun
         }
         try {
             $GLOBALS['rxCronHealthOrch']['diag'] = [
-                'dirs' => \Faoxima\Cron\Health\HealthStorage::rx_cron_health_fs_checks(),
-                'files' => \Faoxima\Cron\Health\HealthStorage::rx_cron_health_required_files(),
+                'dirs' => \SenXify\Cron\Health\HealthStorage::rx_cron_health_fs_checks(),
+                'files' => \SenXify\Cron\Health\HealthStorage::rx_cron_health_required_files(),
             ];
             self::rx_cron_health_orch_stage('diagnostics', 'completed');
         } catch (\Throwable $e) {
             self::rx_cron_health_orch_stage('diagnostics', 'failed');
         }
-        \Faoxima\Cron\Health\HealthStorage::rx_cron_health_journal_prune();
+        \SenXify\Cron\Health\HealthStorage::rx_cron_health_journal_prune();
         if ($pdo instanceof PDO) {
             try {
                 $pdo->prepare('DELETE FROM cron_health_event WHERE created_at < ?')->execute([time() - 3 * 86400]);
@@ -145,13 +145,13 @@ final class HealthRun
             self::rx_cron_health_orch_persist();
         }
         if ($active && $pdo instanceof PDO && function_exists('telegram')) {
-            \Faoxima\Cron\Health\CronHealth::rx_cron_health_finalize_due($pdo, 3);
+            \SenXify\Cron\Health\CronHealth::rx_cron_health_finalize_due($pdo, 3);
         }
     }
 
     public static function rx_cron_health_load_test(PDO $pdo, string $testId): ?array
     {
-        if (!\Faoxima\Cron\Health\HealthStorage::rx_cron_health_valid_id($testId)) {
+        if (!\SenXify\Cron\Health\HealthStorage::rx_cron_health_valid_id($testId)) {
             return null;
         }
         try {
@@ -178,7 +178,7 @@ final class HealthRun
             }
         } catch (\Throwable $e) {
         }
-        foreach (\Faoxima\Cron\Health\HealthStorage::rx_cron_health_journal_scan($from - 5) as $rec) {
+        foreach (\SenXify\Cron\Health\HealthStorage::rx_cron_health_journal_scan($from - 5) as $rec) {
             if (($rec['t'] ?? '') !== 'orch') {
                 continue;
             }
@@ -259,7 +259,7 @@ final class HealthRun
         if (!empty($test['invocation_id'])) {
             $rec = is_array($c['claimed']) ? $c['claimed'] : null;
             $settled = is_array($rec) && (isset($rec['stages']['complete']) || !empty($rec['exited']));
-            if (!$settled && $now < $deadline + \Faoxima\Cron\Health\HealthStorage::rx_cron_health_settle_grace()) {
+            if (!$settled && $now < $deadline + \SenXify\Cron\Health\HealthStorage::rx_cron_health_settle_grace()) {
                 return ['verdict' => 'pending', 'observed' => true, 'failed' => []];
             }
             $failed = is_array($rec) ? self::rx_cron_health_failures($rec, true) : ['پایان کامل اجرای کرون اصلی'];

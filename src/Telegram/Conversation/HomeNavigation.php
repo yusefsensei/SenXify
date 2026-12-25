@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Telegram\Conversation;
+namespace SenXify\Telegram\Conversation;
 
 use PDO;
 

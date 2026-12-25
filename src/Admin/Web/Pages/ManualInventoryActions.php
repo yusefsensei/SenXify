@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Web\Pages;
+namespace SenXify\Admin\Web\Pages;
 
 /**
  * Handler stage. Inherited by value: $adminWebPage, $panelNameOf, $pdo, $productByCode, $tableMissing, $totalStorageUsedBytes.
@@ -39,7 +39,7 @@ final class ManualInventoryActions
 
             $action = $_POST['_action'] ?? '';
             if ($action !== '') {
-                \Faoxima\Admin\Web\Support\Csrf::fx_csrf_guard();
+                \SenXify\Admin\Web\Support\Csrf::fx_csrf_guard();
             }
 
             if ($action === 'update_storage_limit') {
@@ -47,7 +47,7 @@ final class ManualInventoryActions
                 if ($newGb <= 0) $newGb = 1.0;
                 if ($newGb > 1000) $newGb = 1000.0;
 
-                if (\Faoxima\Admin\Web\Pages\ManualServiceRequestHelpers::faoxima_set_ms_setting($pdo, 'max_storage_gb', (string)$newGb)) {
+                if (\SenXify\Admin\Web\Pages\ManualServiceRequestHelpers::senxify_set_ms_setting($pdo, 'max_storage_gb', (string)$newGb)) {
                     $flash['ok'] = "حداکثر حجم ذخیره‌سازی با موفقیت به {$newGb} گیگابایت تغییر یافت و پیکربندی دیتابیس بروزرسانی شد.";
                     $maxStorageGb = $newGb;
                     $maxStorageBytes = (int)round($maxStorageGb * 1073741824);
@@ -69,13 +69,13 @@ final class ManualInventoryActions
                 $configSource = (string)($_POST['config_source']   ?? 'text');
                 $pasteText    = (string)($_POST['contentrecord']    ?? '');
                 $itemsJson    = (string)($_POST['items_json']        ?? '');
-                $customExt    = \Faoxima\Admin\Web\Pages\ManualServiceRequestHelpers::faoxima_ms_normalize_ext((string)($_POST['custom_ext'] ?? ''));
+                $customExt    = \SenXify\Admin\Web\Pages\ManualServiceRequestHelpers::senxify_ms_normalize_ext((string)($_POST['custom_ext'] ?? ''));
                 $sendAsFile   = (($_POST['send_as_file'] ?? '') === '1');
                 $entryMode    = (string)($_POST['entry_mode'] ?? 'single');
                 $entryMode    = in_array($entryMode, ['bulk', 'multi'], true) ? $entryMode : 'single';
                 $payload      = ($itemsJson !== '') ? $itemsJson : $pasteText;
 
-                $items = \Faoxima\Admin\Web\Pages\ManualServiceRequestHelpers::fx_ms_prepare_items($_POST, $_FILES, $configSource, $entryMode, $payload, $customExt, $sendAsFile, $flash);
+                $items = \SenXify\Admin\Web\Pages\ManualServiceRequestHelpers::fx_ms_prepare_items($_POST, $_FILES, $configSource, $entryMode, $payload, $customExt, $sendAsFile, $flash);
 
                 if ($flash['err'] === '' && $codePanel === '') {
                     $flash['err'] = 'پنل فروش دستی را انتخاب کنید.';
@@ -111,7 +111,7 @@ final class ManualInventoryActions
                     }
                 }
                 if ($flash['err'] === '') {
-                    [$ok, $bad, $isMultiItem] = \Faoxima\Admin\Web\Pages\ManualServiceRequestHelpers::fx_ms_store_items($pdo, $items, $entryMode, $codePanel, $codeProduct, $nameRecord);
+                    [$ok, $bad, $isMultiItem] = \SenXify\Admin\Web\Pages\ManualServiceRequestHelpers::fx_ms_store_items($pdo, $items, $entryMode, $codePanel, $codeProduct, $nameRecord);
 
                     if ($ok > 0) {
                         $flash['ok'] = ($isMultiItem
@@ -123,7 +123,7 @@ final class ManualInventoryActions
                     }
                 }
             } elseif (in_array($action, ['ms_delete_config_hard', 'ms_delete_group_hard', 'ms_purge_deleted', 'ms_bulk_delete'], true)) {
-                [$flash, $clearSelection] = \Faoxima\Admin\Web\Pages\ManualServiceRequestHelpers::fx_ms_delete_action($pdo, $action, $_POST, $flash);
+                [$flash, $clearSelection] = \SenXify\Admin\Web\Pages\ManualServiceRequestHelpers::fx_ms_delete_action($pdo, $action, $_POST, $flash);
                 if ($clearSelection !== null) {
                     $msBulkClear = $clearSelection;
                 }

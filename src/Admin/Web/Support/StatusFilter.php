@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Web\Support;
+namespace SenXify\Admin\Web\Support;
 
 final class StatusFilter
 {
@@ -25,7 +25,7 @@ final class StatusFilter
     public static function fx_status_filter_ui(string $baseUrl, array $options, string $current, array $keepParams = [], string $param = 'status', string $title = 'فیلتر بر اساس وضعیت'): string
     {
         $link = function (string $value) use ($baseUrl, $keepParams, $param) {
-            $qs = \Faoxima\Admin\Web\Support\Pagination::fx_qs($keepParams, [$param => $value !== '' ? $value : null]);
+            $qs = \SenXify\Admin\Web\Support\Pagination::fx_qs($keepParams, [$param => $value !== '' ? $value : null]);
             return htmlspecialchars($baseUrl . '?' . $qs, ENT_QUOTES, 'UTF-8');
         };
 

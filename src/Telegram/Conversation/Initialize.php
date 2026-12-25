@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Telegram\Conversation;
+namespace SenXify\Telegram\Conversation;
 
 /**
  * Handler stage. Inherited by value: none.

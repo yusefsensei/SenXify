@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Payments\Gateways\Plisio;
+namespace SenXify\Payments\Gateways\Plisio;
 
 
 
@@ -8,10 +8,10 @@ final class Client
 {
     public static function create($domainhosts, $order_id, $price)
     {
-        $rowPlisio = \Faoxima\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "api_plisio", "select");
+        $rowPlisio = \SenXify\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "api_plisio", "select");
         $api_key = is_array($rowPlisio) ? trim((string)($rowPlisio['ValuePay'] ?? '')) : '';
         if ($api_key === '' || $api_key === '0') {
-            $rowLegacy = \Faoxima\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "apinowpayment", "select");
+            $rowLegacy = \SenXify\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "apinowpayment", "select");
             $api_key = is_array($rowLegacy) ? trim((string)($rowLegacy['ValuePay'] ?? '')) : '';
         }
 

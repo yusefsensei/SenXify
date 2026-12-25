@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Web\Support;
+namespace SenXify\Admin\Web\Support;
 
 final class BulkPricePage
 {
@@ -15,7 +15,7 @@ final class BulkPricePage
         header('Cache-Control: no-store');
     }
     if (!isset($body['message']) && isset($body['error'])) {
-        $messages = \Faoxima\Admin\Web\Support\BulkPrice::fx_bp_messages();
+        $messages = \SenXify\Admin\Web\Support\BulkPrice::fx_bp_messages();
         if (isset($messages[$body['error']])) {
             $body['message'] = $messages[$body['error']];
         }

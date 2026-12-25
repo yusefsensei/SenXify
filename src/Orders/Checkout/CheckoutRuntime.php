@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Orders\Checkout;
+namespace SenXify\Orders\Checkout;
 
 use PDO;
 use Throwable;
@@ -10,55 +10,55 @@ final class CheckoutRuntime
     public static function rx_ck_fetch(string $checkoutId, $userId = null): ?array
     {
         global $pdo;
-        return \Faoxima\Orders\Checkout\Checkout::fetch($pdo, $checkoutId, $userId);
+        return \SenXify\Orders\Checkout\Checkout::fetch($pdo, $checkoutId, $userId);
     }
 
     public static function rx_ck_open(array $p): ?array
     {
         global $pdo;
-        return \Faoxima\Orders\Checkout\Checkout::open($pdo, $p);
+        return \SenXify\Orders\Checkout\Checkout::open($pdo, $p);
     }
 
     public static function rx_ck_preview(array $ck): array
     {
         global $pdo;
-        return \Faoxima\Orders\Checkout\Checkout::preview($pdo, $ck);
+        return \SenXify\Orders\Checkout\Checkout::preview($pdo, $ck);
     }
 
     public static function rx_ck_select(string $checkoutId, $userId, string $choice): array
     {
         global $pdo;
-        return \Faoxima\Orders\Checkout\Checkout::select($pdo, $checkoutId, $userId, $choice);
+        return \SenXify\Orders\Checkout\Checkout::select($pdo, $checkoutId, $userId, $choice);
     }
 
     public static function rx_ck_confirm(string $checkoutId, $userId, string $choice, ?int $expectedWallet = null, ?int $expectedExternal = null): array
     {
         global $pdo;
-        return \Faoxima\Orders\Checkout\Checkout::confirm($pdo, $checkoutId, $userId, $choice, $expectedWallet, $expectedExternal);
+        return \SenXify\Orders\Checkout\Checkout::confirm($pdo, $checkoutId, $userId, $choice, $expectedWallet, $expectedExternal);
     }
 
     public static function rx_ck_cancel(string $checkoutId, $userId, string $reason = 'user_cancelled'): array
     {
         global $pdo;
-        return \Faoxima\Orders\Checkout\Checkout::cancel($pdo, $checkoutId, $userId, $reason);
+        return \SenXify\Orders\Checkout\Checkout::cancel($pdo, $checkoutId, $userId, $reason);
     }
 
     public static function rx_ck_validate_payment(string $checkoutId, $userId, ?string $method = null): array
     {
         global $pdo;
-        return \Faoxima\Orders\Checkout\Checkout::validatePayment($pdo, $checkoutId, $userId, $method);
+        return \SenXify\Orders\Checkout\Checkout::validatePayment($pdo, $checkoutId, $userId, $method);
     }
 
     public static function rx_ck_find_for_key($userId, string $opKey, array $statuses = ['confirmed', 'awaiting_payment']): ?array
     {
         global $pdo;
-        return \Faoxima\Orders\Checkout\Checkout::findForKey($pdo, $userId, $opKey, $statuses);
+        return \SenXify\Orders\Checkout\Checkout::findForKey($pdo, $userId, $opKey, $statuses);
     }
 
     public static function rx_ck_release_for_order(string $orderId, string $newStatus = 'cancelled', string $reason = 'payment_closed', bool $force = false): string
     {
         global $pdo;
-        return \Faoxima\Orders\Checkout\Settlement::releaseForOrder($pdo, $orderId, $newStatus, $reason, $force);
+        return \SenXify\Orders\Checkout\Settlement::releaseForOrder($pdo, $orderId, $newStatus, $reason, $force);
     }
 
     public static function rx_ck_money($value): string
@@ -68,8 +68,8 @@ final class CheckoutRuntime
 
     public static function rx_ck_text(string $key, string $default): string
     {
-        if (method_exists(\Faoxima\Telegram\Support\Texts::class, 'faoxima_textbot_get')) {
-            return (string) \Faoxima\Telegram\Support\Texts::faoxima_textbot_get($key, $default);
+        if (method_exists(\SenXify\Telegram\Support\Texts::class, 'senxify_textbot_get')) {
+            return (string) \SenXify\Telegram\Support\Texts::senxify_textbot_get($key, $default);
         }
         return $default;
     }
@@ -153,13 +153,13 @@ final class CheckoutRuntime
     public static function rx_ck_bot_choice_keyboard(array $preview): string
     {
         require_once dirname(__DIR__, 3) . '/src/bootstrap.php';
-        return \Faoxima\Telegram\Keyboard\CheckoutKeyboard::choice($preview, [\Faoxima\Orders\Checkout\CheckoutRuntime::class, 'rx_ck_btn'], [\Faoxima\Orders\Checkout\CheckoutRuntime::class, 'rx_ck_text']);
+        return \SenXify\Telegram\Keyboard\CheckoutKeyboard::choice($preview, [\SenXify\Orders\Checkout\CheckoutRuntime::class, 'rx_ck_btn'], [\SenXify\Orders\Checkout\CheckoutRuntime::class, 'rx_ck_text']);
     }
 
     public static function rx_ck_bot_summary_keyboard(string $checkoutId): string
     {
         require_once dirname(__DIR__, 3) . '/src/bootstrap.php';
-        return \Faoxima\Telegram\Keyboard\CheckoutKeyboard::summary($checkoutId, [\Faoxima\Orders\Checkout\CheckoutRuntime::class, 'rx_ck_btn'], [\Faoxima\Orders\Checkout\CheckoutRuntime::class, 'rx_ck_text']);
+        return \SenXify\Telegram\Keyboard\CheckoutKeyboard::summary($checkoutId, [\SenXify\Orders\Checkout\CheckoutRuntime::class, 'rx_ck_btn'], [\SenXify\Orders\Checkout\CheckoutRuntime::class, 'rx_ck_text']);
     }
 
     public static function rx_ck_bot_show($chatId, $messageId, string $text, string $keyboard): void
@@ -200,9 +200,9 @@ final class CheckoutRuntime
             self::rx_ck_bot_enter_payment($user, $conf['checkout'], $messageId);
             return $conf['checkout'];
         }
-        \Faoxima\Core\Database\Db::update('user', 'Processing_value_one', (string) ($p['one'] ?? ''), 'id', $chatId);
-        \Faoxima\Core\Database\Db::update('user', 'Processing_value_tow', (string) ($p['tow'] ?? ''), 'id', $chatId);
-        \Faoxima\Telegram\Navigation\Steps::step('ckw_choice', $chatId);
+        \SenXify\Core\Database\Db::update('user', 'Processing_value_one', (string) ($p['one'] ?? ''), 'id', $chatId);
+        \SenXify\Core\Database\Db::update('user', 'Processing_value_tow', (string) ($p['tow'] ?? ''), 'id', $chatId);
+        \SenXify\Telegram\Navigation\Steps::step('ckw_choice', $chatId);
         self::rx_ck_bot_show($chatId, $messageId, self::rx_ck_choice_text($preview), self::rx_ck_bot_choice_keyboard($preview));
         return $ck;
     }
@@ -211,14 +211,14 @@ final class CheckoutRuntime
     {
         global $step_payment, $textbotlang;
         $chatId = $user['id'];
-        $meta = \Faoxima\Orders\Checkout\Checkout::meta($ck);
-        \Faoxima\Core\Database\Db::update('user', 'Processing_value', (string) (int) $ck['external_amount'], 'id', $chatId);
-        \Faoxima\Core\Database\Db::update('user', 'Processing_value_one', (string) ($meta['one'] ?? ''), 'id', $chatId);
-        \Faoxima\Core\Database\Db::update('user', 'Processing_value_tow', (string) ($meta['tow'] ?? ''), 'id', $chatId);
+        $meta = \SenXify\Orders\Checkout\Checkout::meta($ck);
+        \SenXify\Core\Database\Db::update('user', 'Processing_value', (string) (int) $ck['external_amount'], 'id', $chatId);
+        \SenXify\Core\Database\Db::update('user', 'Processing_value_one', (string) ($meta['one'] ?? ''), 'id', $chatId);
+        \SenXify\Core\Database\Db::update('user', 'Processing_value_tow', (string) ($meta['tow'] ?? ''), 'id', $chatId);
         if (($meta['four'] ?? '') !== '') {
-            \Faoxima\Core\Database\Db::update('user', 'Processing_value_four', (string) $meta['four'], 'id', $chatId);
+            \SenXify\Core\Database\Db::update('user', 'Processing_value_four', (string) $meta['four'], 'id', $chatId);
         }
-        \Faoxima\Telegram\Navigation\Steps::step('get_step_payment', $chatId);
+        \SenXify\Telegram\Navigation\Steps::step('get_step_payment', $chatId);
         $text = '';
         if ((int) $ck['wallet_amount'] > 0) {
             $text .= '💼 ' . self::rx_ck_text('dyn_ck_wallet_part', 'سهم کیف پول') . ': ' . self::rx_ck_money($ck['wallet_amount']) . " تومان\n";
@@ -245,7 +245,7 @@ final class CheckoutRuntime
         }
         if ($action === 'cancel') {
             $res = self::rx_ck_cancel($checkoutId, $chatId);
-            \Faoxima\Telegram\Navigation\Steps::step('home', $chatId);
+            \SenXify\Telegram\Navigation\Steps::step('home', $chatId);
             if (!empty($res['ok'])) {
                 self::rx_ck_bot_show($chatId, $messageId, self::rx_ck_text('dyn_ck_cancelled', '❌ خرید لغو شد و مبلغی از کیف پول شما کسر نشد.'), json_encode(['inline_keyboard' => []]));
             } else {
@@ -302,7 +302,7 @@ final class CheckoutRuntime
     {
         $tow = (string) ($user['Processing_value_tow'] ?? '');
         $one = (string) ($user['Processing_value_one'] ?? '');
-        if (!in_array($tow, \Faoxima\Orders\Checkout\Checkout::operations(), true) || $one === '') {
+        if (!in_array($tow, \SenXify\Orders\Checkout\Checkout::operations(), true) || $one === '') {
             return true;
         }
         $opKey = $tow . '|' . $one;
@@ -312,7 +312,7 @@ final class CheckoutRuntime
         }
         if ((string) $ck['status'] === 'awaiting_choice') {
             $preview = self::rx_ck_preview($ck);
-            \Faoxima\Telegram\Navigation\Steps::step('ckw_choice', $user['id']);
+            \SenXify\Telegram\Navigation\Steps::step('ckw_choice', $user['id']);
             self::rx_ck_bot_show($user['id'], (int) $messageId, self::rx_ck_choice_text($preview), self::rx_ck_bot_choice_keyboard($preview));
             return false;
         }
@@ -321,16 +321,16 @@ final class CheckoutRuntime
             $fresh = self::rx_ck_fetch((string) $ck['checkout_id'], $user['id']);
             if ($fresh !== null && (string) $fresh['status'] === 'awaiting_choice') {
                 $preview = self::rx_ck_preview($fresh);
-                \Faoxima\Telegram\Navigation\Steps::step('ckw_choice', $user['id']);
+                \SenXify\Telegram\Navigation\Steps::step('ckw_choice', $user['id']);
                 self::rx_ck_bot_show($user['id'], (int) $messageId, self::rx_ck_text('dyn_ck_refresh', '⚠️ موجودی شما تغییر کرده است. لطفاً دوباره انتخاب کنید.') . "\n\n" . self::rx_ck_choice_text($preview), self::rx_ck_bot_choice_keyboard($preview));
             } else {
-                \Faoxima\Telegram\Navigation\Steps::step('home', $user['id']);
+                \SenXify\Telegram\Navigation\Steps::step('home', $user['id']);
                 sendmessage($user['id'], self::rx_ck_text('dyn_ck_not_found', '❌ این سفارش دیگر معتبر نیست. لطفاً مراحل را از ابتدا انجام دهید.'), null, 'HTML');
             }
             return false;
         }
         $user['Processing_value'] = (string) (int) $res['checkout']['external_amount'];
-        \Faoxima\Core\Database\Db::update('user', 'Processing_value', $user['Processing_value'], 'id', $user['id']);
+        \SenXify\Core\Database\Db::update('user', 'Processing_value', $user['Processing_value'], 'id', $user['id']);
         return true;
     }
 }

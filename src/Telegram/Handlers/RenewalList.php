@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Telegram\Handlers;
+namespace SenXify\Telegram\Handlers;
 
 /**
  * Handler stage. Inherited by value: $_rx_nav_styles, $connect, $from_id, $message_id, $pdo, $previous_page, $statusnote, $telegramRoute, $textbotlang, $user.
@@ -88,7 +88,7 @@ final class RenewalList
         }
 
         if ($firstPage) {
-            \Faoxima\Telegram\Media\SectionMedia::rx_section_media_enter('extend', $from_id, $datain, $message_id, ['extendbtn']);
+            \SenXify\Telegram\Media\SectionMedia::rx_section_media_enter('extend', $from_id, $datain, $message_id, ['extendbtn']);
             $pages = 1;
         } elseif ($telegramRoute === 'renewal_next') {
             $next_page = $page;
@@ -96,10 +96,10 @@ final class RenewalList
 
         $keyboardlists = ['inline_keyboard' => []];
         $showNote = (bool) $statusnote;
-        $duplicateLabels = \Faoxima\Services\Delivery\ServiceDelivery::rxServiceListUserDuplicateKeys($from_id, $eligibleStatuses, $showNote);
+        $duplicateLabels = \SenXify\Services\Delivery\ServiceDelivery::rxServiceListUserDuplicateKeys($from_id, $eligibleStatuses, $showNote);
         foreach ($invoices as $row) {
             $data = $showNote ? ' | ' . ($row['note'] ?? '') : '';
-            $label = \Faoxima\Services\Delivery\ServiceDelivery::rxServiceListLabel($row, $duplicateLabels, $showNote);
+            $label = \SenXify\Services\Delivery\ServiceDelivery::rxServiceListLabel($row, $duplicateLabels, $showNote);
             $keyboardlists['inline_keyboard'][] = [[
                 'text' => "✨{$label}{$data}✨",
                 'callback_data' => 'extend_' . $row['id_invoice'],
@@ -127,11 +127,11 @@ final class RenewalList
 
         $navStyles = is_array($_rx_nav_styles) ? $_rx_nav_styles : [];
         $backuser = [
-            \Faoxima\Telegram\Keyboard\LayoutFunctions::rx_kb_style(['text' => $textbotlang['users']['backbtn'], 'callback_data' => 'backuser'], 'backuser', $navStyles),
+            \SenXify\Telegram\Keyboard\LayoutFunctions::rx_kb_style(['text' => $textbotlang['users']['backbtn'], 'callback_data' => 'backuser'], 'backuser', $navStyles),
         ];
         $keyboardlists['inline_keyboard'][] = $backuser;
         $keyboardJson = json_encode($keyboardlists);
-        \Faoxima\Core\Database\Db::update('user', 'pagenumber', $page, 'id', $from_id);
+        \SenXify\Core\Database\Db::update('user', 'pagenumber', $page, 'id', $from_id);
         $message = $textbotlang['users']['extend']['selectOrderDirect'];
         if (!$firstPage || $datain === 'backorder') {
             Editmessagetext($from_id, $message_id, $message, $keyboardJson);

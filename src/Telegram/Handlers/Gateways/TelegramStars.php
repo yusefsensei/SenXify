@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Telegram\Handlers\Gateways;
+namespace SenXify\Telegram\Handlers\Gateways;
 
 /**
  * Handler stage. Inherited by value: $connect, $datatextbot, $errorreport, $from_id, $keyboard, $pdo, $setting, $textbotlang, $user, $username.
@@ -26,35 +26,35 @@ final class TelegramStars
         $user,
         $username
     ) {
-        $rates = \Faoxima\Payments\Gateways\Tronado\Runtime::requireTronRates(['USD']);
+        $rates = \SenXify\Payments\Gateways\Tronado\Runtime::requireTronRates(['USD']);
                 if ($rates === null) {
                     sendmessage($from_id, $textbotlang['users']['Balance']['errorLinkPayment'], $keyboard, 'HTML');
-                    \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+                    \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
                     return;
                 }
                 $usd = $rates['USD'];
                 if (!is_numeric($usd) || $usd <= 0) {
                     sendmessage($from_id, $textbotlang['users']['Balance']['errorLinkPayment'], $keyboard, 'HTML');
-                    \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+                    \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
                     return;
                 }
                 $userAmountUsd = round($user['Processing_value'] / $usd, 2);
-                $starPriceSetting = \Faoxima\Core\Database\Db::getPaySettingValue('star_price_usd', '0.016');
+                $starPriceSetting = \SenXify\Core\Database\Db::getPaySettingValue('star_price_usd', '0.016');
                 if (is_string($starPriceSetting)) {
                     $starPriceSetting = str_replace(',', '.', $starPriceSetting);
                 }
                 $starPriceUsd = is_numeric($starPriceSetting) ? (float) $starPriceSetting : 0.016;
                 if ($starPriceUsd <= 0) {
                     sendmessage($from_id, $textbotlang['users']['Balance']['errorLinkPayment'], $keyboard, 'HTML');
-                    \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+                    \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
                     return;
                 }
                 $starAmount = (int) ceil($userAmountUsd / $starPriceUsd);
                 if ($starAmount < 1) {
                     $starAmount = 1;
                 }
-                $mainbalance = \Faoxima\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "minbalancestar", "select")['ValuePay'];
-                $maxbalance = \Faoxima\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "maxbalancestar", "select")['ValuePay'];
+                $mainbalance = \SenXify\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "minbalancestar", "select")['ValuePay'];
+                $maxbalance = \SenXify\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "maxbalancestar", "select")['ValuePay'];
                 if ($user['Processing_value'] < $mainbalance || $user['Processing_value'] > $maxbalance) {
                     $mainbalance = number_format($mainbalance);
                     $maxbalance = number_format($maxbalance);
@@ -72,12 +72,12 @@ final class TelegramStars
                 $stmt->bind_param("sssssss", $from_id, $randomString, $dateacc, $user['Processing_value'], $payment_Status, $Payment_Method, $invoice);
                 $saved = $stmt->execute();
                 $stmt->close();
-                if (!$saved || !\Faoxima\Payments\Settlement\GatewayFlows::paymentV2Mark($pdo, $randomString, ['stars_amount' => $starAmount])) {
+                if (!$saved || !\SenXify\Payments\Settlement\GatewayFlows::paymentV2Mark($pdo, $randomString, ['stars_amount' => $starAmount])) {
                     sendmessage($from_id, $textbotlang['users']['Balance']['errorLinkPayment'], $keyboard, 'HTML');
-                    \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+                    \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
                     return;
                 }
-                $affilnecurrency = \Faoxima\Core\Database\Db::select("PaySetting", "*", "NamePay", "walletaddress", "select")['ValuePay'];
+                $affilnecurrency = \SenXify\Core\Database\Db::select("PaySetting", "*", "NamePay", "walletaddress", "select")['ValuePay'];
                 $invoiceParams = [
                     'title' => "Buy for Price {$user['Processing_value']}",
                     'description' => "Buy price",
@@ -97,7 +97,7 @@ final class TelegramStars
                 if ($straCreateLink['ok'] == false) {
                     $text_error = json_encode($straCreateLink);
                     sendmessage($from_id, $textbotlang['users']['Balance']['errorLinkPayment'], $keyboard, 'HTML');
-                    \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+                    \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
                     $ErrorsLinkPayment = "
 خطا در هنگام ساخت فاکتور استار
 <blockquote>✍️ دلیل خطا : $text_error</blockquote>
@@ -135,13 +135,13 @@ final class TelegramStars
 🔹 هر تراکنش ۱ روز معتبر است؛ بعد از انقضا از واریز خودداری کنید.
 
 ✅ در صورت مشکل، با پشتیبانی در ارتباط باشید.";
-                $gethelp = \Faoxima\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "helpstar", "select")['ValuePay'];
+                $gethelp = \SenXify\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "helpstar", "select")['ValuePay'];
                 if (intval($gethelp) != 2) {
                     $data = json_decode($gethelp, true);
-                    \Faoxima\Telegram\Support\FeatureFunctionsHelpers::rxSendPaymentGuide($from_id, $data);
+                    \SenXify\Telegram\Support\FeatureFunctionsHelpers::rxSendPaymentGuide($from_id, $data);
                 }
                 $message_id = sendmessage($from_id, $textstar, $paymentkeyboard, 'HTML');
-                \Faoxima\Payments\Settlement\PendingInvoices::updatePaymentMessageId($message_id, $randomString);
+                \SenXify\Payments\Settlement\PendingInvoices::updatePaymentMessageId($message_id, $randomString);
 
         return true;
     }

@@ -1,10 +1,10 @@
 <?php
 
-namespace Faoxima\Payments\Receipts;
+namespace SenXify\Payments\Receipts;
 
 use PDO;
 use Throwable;
-use Faoxima\Api\Runtime\Db;
+use SenXify\Api\Runtime\Db;
 
 final class Settings
 {
@@ -26,9 +26,9 @@ final class Settings
         if ($pdo instanceof PDO) {
             return $pdo;
         }
-        if (class_exists(\Faoxima\Api\Runtime\Db::class)) {
+        if (class_exists(\SenXify\Api\Runtime\Db::class)) {
             try {
-                $p = \Faoxima\Api\Runtime\Db::pdo();
+                $p = \SenXify\Api\Runtime\Db::pdo();
                 if ($p instanceof PDO) {
                     return $p;
                 }
@@ -205,9 +205,9 @@ final class Settings
             } else {
                 $pdo->prepare("INSERT INTO PaySetting (NamePay, ValuePay) VALUES (?, ?)")->execute([$name, $value]);
             }
-            if (method_exists(\Faoxima\Core\Database\SelectCache::class, 'clearSelectCache')) {
+            if (method_exists(\SenXify\Core\Database\SelectCache::class, 'clearSelectCache')) {
                 try {
-                    \Faoxima\Core\Database\SelectCache::clearSelectCache('PaySetting');
+                    \SenXify\Core\Database\SelectCache::clearSelectCache('PaySetting');
                 } catch (Throwable $e) {
                 }
             }

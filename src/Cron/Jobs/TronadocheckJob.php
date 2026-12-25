@@ -1,10 +1,10 @@
 <?php
 
-namespace Faoxima\Cron\Jobs;
+namespace SenXify\Cron\Jobs;
 
-use Faoxima\Cron\Runtime\PaymentJob;
-use Faoxima\Cron\Runtime\TaskState;
-use Faoxima\Payments\Gateways\Tronado\Settlement;
+use SenXify\Cron\Runtime\PaymentJob;
+use SenXify\Cron\Runtime\TaskState;
+use SenXify\Payments\Gateways\Tronado\Settlement;
 
 final class TronadocheckJob
 {

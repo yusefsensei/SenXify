@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Telegram\Handlers;
+namespace SenXify\Admin\Telegram\Handlers;
 
 use RuntimeException;
 use Throwable;
@@ -27,7 +27,7 @@ final class ReceiptDecisionAndUserManagement
         &$stmt,
         $textbotlang
     ) {
-        if (!isset($adminExecution) || !$adminExecution instanceof \Faoxima\Admin\Security\TelegramAccess) {
+        if (!isset($adminExecution) || !$adminExecution instanceof \SenXify\Admin\Security\TelegramAccess) {
             return;
         }
 
@@ -35,7 +35,7 @@ final class ReceiptDecisionAndUserManagement
         case 1:
 
             $id_user = $datagetr[1];
-            $request_agent = \Faoxima\Core\Database\Db::select("Requestagent", "*", "id", $id_user, "select", ['cache' => false]);
+            $request_agent = \SenXify\Core\Database\Db::select("Requestagent", "*", "id", $id_user, "select", ['cache' => false]);
 
             if (!$request_agent) {
                 telegram('answerCallbackQuery', array(
@@ -89,10 +89,10 @@ final class ReceiptDecisionAndUserManagement
                     if ($stmtBalance->rowCount() < 1) {
                         throw new RuntimeException('agent request refund affected no user row');
                     }
-                    if (method_exists(\Faoxima\Core\Database\SelectCache::class, 'clearSelectCacheRow')) {
-                        \Faoxima\Core\Database\SelectCache::clearSelectCacheRow('user', 'id', $id_user);
+                    if (method_exists(\SenXify\Core\Database\SelectCache::class, 'clearSelectCacheRow')) {
+                        \SenXify\Core\Database\SelectCache::clearSelectCacheRow('user', 'id', $id_user);
                     }
-                    if (!\Faoxima\Wallet\Ledger\Ledger::record($pdo, $id_user, 'credit', $rxAgentRefund, 'refund', 'بازگشت هزینه درخواست نمایندگی', null, 'Requestagent', (string) $id_user)) {
+                    if (!\SenXify\Wallet\Ledger\Ledger::record($pdo, $id_user, 'credit', $rxAgentRefund, 'refund', 'بازگشت هزینه درخواست نمایندگی', null, 'Requestagent', (string) $id_user)) {
                         throw new RuntimeException('agent request refund ledger failed');
                     }
                 }
@@ -110,7 +110,7 @@ final class ReceiptDecisionAndUserManagement
                     [['text' => "✅درخواست رد شده.", 'callback_data' => "reject"]],
                 ]
             ]);
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "✅ درخواست با موفقیت رد گردید.", null, 'HTML');
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "✅ درخواست با موفقیت رد گردید.", null, 'HTML');
             sendmessage($id_user, "❌ کاربر گرامی درخواست نمایندگی شما رد گردید.", null, 'HTML');
             $textrequestagent = "📣 یک کاربر درخواست نمایندگی ثبت کرده لطفا اطلاعات را بررسی و وضعیت را مشخص کنید.\n\nآیدی عددی : $id_user\nنام کاربری : {$request_agent['username']}\nتوضیحات :  {$request_agent['Description']} ";
             $textrequestagent .= "\nوضعیت: رد شد.";
@@ -125,7 +125,7 @@ final class ReceiptDecisionAndUserManagement
         case 2:
 
             $id_user = $datagetr[1];
-            $request_agent = \Faoxima\Core\Database\Db::select("Requestagent", "*", "id", $id_user, "select", ['cache' => false]);
+            $request_agent = \SenXify\Core\Database\Db::select("Requestagent", "*", "id", $id_user, "select", ['cache' => false]);
             if (!$request_agent) {
                 telegram('answerCallbackQuery', array(
                     'callback_query_id' => $callback_query_id,
@@ -165,7 +165,7 @@ final class ReceiptDecisionAndUserManagement
         case 3:
 
             $id_user = $datagetr[1];
-            $request_agent = \Faoxima\Core\Database\Db::select("Requestagent", "*", "id", $id_user, "select", ['cache' => false]);
+            $request_agent = \SenXify\Core\Database\Db::select("Requestagent", "*", "id", $id_user, "select", ['cache' => false]);
             if (!$request_agent) {
                 telegram('answerCallbackQuery', array(
                     'callback_query_id' => $callback_query_id,
@@ -207,7 +207,7 @@ final class ReceiptDecisionAndUserManagement
         case 4:
 
             $id_user = $datagetr[1];
-            $request_agent = \Faoxima\Core\Database\Db::select("Requestagent", "*", "id", $id_user, "select", ['cache' => false]);
+            $request_agent = \SenXify\Core\Database\Db::select("Requestagent", "*", "id", $id_user, "select", ['cache' => false]);
             if (!$request_agent) {
                 telegram('answerCallbackQuery', array(
                     'callback_query_id' => $callback_query_id,
@@ -269,7 +269,7 @@ final class ReceiptDecisionAndUserManagement
             }
 
             sendmessage($id_user, "✅ کاربر گرامی با درخواست نمایندگی شما موافقت و شما نماینده شدید.", null, 'HTML');
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['agent']['useragented'], $keyboardadmin, 'HTML');
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['agent']['useragented'], $keyboardadmin, 'HTML');
             $agentTypeButtons = [];
             foreach ($agentTypeLabels as $typeCode => $label) {
                 $buttonText = ($typeCode === $defaultAgentType ? "✅ " : "") . $label;

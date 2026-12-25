@@ -1,22 +1,22 @@
 <?php
 
-namespace Faoxima\Cron\Services;
+namespace SenXify\Cron\Services;
 
-use Faoxima\Cashback\Credits;
-use Faoxima\Cashback\Eligibility;
-use Faoxima\Core\Cache\RedisCache;
-use Faoxima\Core\Database\Db;
-use Faoxima\Core\Support\Formatting;
-use Faoxima\Cron\Runtime\CronBatches;
-use Faoxima\Cron\Runtime\CronRuntime;
-use Faoxima\Cron\Runtime\TaskState;
-use Faoxima\Payments\Fulfillment\FulfillmentRuntime;
-use Faoxima\Payments\Fulfillment\PaymentPolicy;
-use Faoxima\Payments\Receipts\ReceiptRuntime;
-use Faoxima\Payments\Receipts\Settings;
-use Faoxima\Payments\Settlement\CallbackClaims;
-use Faoxima\Services\Fulfillment\Delivery;
-use Faoxima\Telegram\Conversation\ConversationData;
+use SenXify\Cashback\Credits;
+use SenXify\Cashback\Eligibility;
+use SenXify\Core\Cache\RedisCache;
+use SenXify\Core\Database\Db;
+use SenXify\Core\Support\Formatting;
+use SenXify\Cron\Runtime\CronBatches;
+use SenXify\Cron\Runtime\CronRuntime;
+use SenXify\Cron\Runtime\TaskState;
+use SenXify\Payments\Fulfillment\FulfillmentRuntime;
+use SenXify\Payments\Fulfillment\PaymentPolicy;
+use SenXify\Payments\Receipts\ReceiptRuntime;
+use SenXify\Payments\Receipts\Settings;
+use SenXify\Payments\Settlement\CallbackClaims;
+use SenXify\Services\Fulfillment\Delivery;
+use SenXify\Telegram\Conversation\ConversationData;
 use PDO;
 use Throwable;
 
@@ -290,12 +290,12 @@ final class CardReceiptSweep
     private function creditCashback(array $payment, $user): void
     {
         $percent = Db::select("PaySetting", "ValuePay", "NamePay", "chashbackcart", "select")['ValuePay'];
-        $eligible = !method_exists(\Faoxima\Admin\Telegram\AgentCashbackKeyboards::class, 'rx_cashbackEligibleForKey')
+        $eligible = !method_exists(\SenXify\Admin\Telegram\AgentCashbackKeyboards::class, 'rx_cashbackEligibleForKey')
             || Eligibility::cashbackEligibleForKey($this->pdo, "chashbackcart", $user['register'] ?? null, $payment['id_invoice'] ?? null, $user['id'] ?? null, $payment['id_order'] ?? null);
         if ($eligible && $percent != "0") {
             $amount = intval(($payment['price'] * $percent) / 100);
             if (Credits::creditOnce($this->pdo, $payment['id_order'], $user['id'], $amount, 'chashbackcart', 'هدیه بازگشت وجه کارت به کارت (تایید خودکار)') === 'credited') {
-                $text = \Faoxima\Telegram\Support\MessageTemplates::get('notify_cashback_gift', ['amount' => Formatting::rxFormatToman($amount)]);
+                $text = \SenXify\Telegram\Support\MessageTemplates::get('notify_cashback_gift', ['amount' => Formatting::rxFormatToman($amount)]);
                 sendmessage($user['id'], $text, null, 'HTML');
             }
         }

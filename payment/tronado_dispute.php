@@ -11,30 +11,30 @@ require_once __DIR__ . '/../src/bootstrap.php';
 
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
-    \Faoxima\Payments\Gateways\Tronado\DisputeCallbacks::tronado_dispute_respond(405, 'Method not allowed');
+    \SenXify\Payments\Gateways\Tronado\DisputeCallbacks::tronado_dispute_respond(405, 'Method not allowed');
 }
 
 $rawBody = (string) file_get_contents('php://input');
-$signingRow = \Faoxima\Core\Database\Db::select("PaySetting", "*", "NamePay", "ipnsigningkeytronado", "select");
+$signingRow = \SenXify\Core\Database\Db::select("PaySetting", "*", "NamePay", "ipnsigningkeytronado", "select");
 $signingKey = is_array($signingRow) ? trim((string) ($signingRow['ValuePay'] ?? '')) : '';
 if ($signingKey === '') {
-    \Faoxima\Payments\Gateways\Tronado\DisputeCallbacks::tronado_dispute_respond(500, 'Signing key not configured');
+    \SenXify\Payments\Gateways\Tronado\DisputeCallbacks::tronado_dispute_respond(500, 'Signing key not configured');
 }
 $signatureHeader = isset($_SERVER['HTTP_X_TRONADO_SIG']) ? (string) $_SERVER['HTTP_X_TRONADO_SIG'] : '';
 $expectedSignature = hash_hmac('sha512', $rawBody, $signingKey);
 if ($signatureHeader === '' || !hash_equals($expectedSignature, strtolower($signatureHeader))) {
     error_log('[tronado-dispute] signature verification failed from ' . ($_SERVER['REMOTE_ADDR'] ?? 'unknown'));
-    \Faoxima\Payments\Gateways\Tronado\DisputeCallbacks::tronado_dispute_respond(401, 'Invalid signature');
+    \SenXify\Payments\Gateways\Tronado\DisputeCallbacks::tronado_dispute_respond(401, 'Invalid signature');
 }
 
 $data = json_decode($rawBody, true);
 if (!is_array($data)) {
-    \Faoxima\Payments\Gateways\Tronado\DisputeCallbacks::tronado_dispute_respond(400, 'Invalid body');
+    \SenXify\Payments\Gateways\Tronado\DisputeCallbacks::tronado_dispute_respond(400, 'Invalid body');
 }
 
-if (!is_callable([\Faoxima\Payments\Gateways\Tronado\Settlement::class, 'handleDispute'])) {
-    \Faoxima\Payments\Gateways\Tronado\DisputeCallbacks::tronado_dispute_respond(500, 'Handler unavailable');
+if (!is_callable([\SenXify\Payments\Gateways\Tronado\Settlement::class, 'handleDispute'])) {
+    \SenXify\Payments\Gateways\Tronado\DisputeCallbacks::tronado_dispute_respond(500, 'Handler unavailable');
 }
-$setting = \Faoxima\Core\Database\Db::select("setting", "*");
-[$code, $body] = \Faoxima\Payments\Gateways\Tronado\Settlement::handleDispute($pdo, $data);
-\Faoxima\Payments\Gateways\Tronado\DisputeCallbacks::tronado_dispute_respond($code, $body);
+$setting = \SenXify\Core\Database\Db::select("setting", "*");
+[$code, $body] = \SenXify\Payments\Gateways\Tronado\Settlement::handleDispute($pdo, $data);
+\SenXify\Payments\Gateways\Tronado\DisputeCallbacks::tronado_dispute_respond($code, $body);

@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Services\Panels;
+namespace SenXify\Services\Panels;
 
 final class PanelFeatures
 {
@@ -49,10 +49,10 @@ final class PanelFeatures
     public static function panel_feature_global_value($table, $globalKey)
     {
         if ($table === "setting") {
-            $row = \Faoxima\Core\Database\Db::select("setting", "*");
+            $row = \SenXify\Core\Database\Db::select("setting", "*");
             return is_array($row) && isset($row[$globalKey]) ? (string) $row[$globalKey] : '';
         }
-        $row = \Faoxima\Core\Database\Db::select("shopSetting", "*", "Namevalue", $globalKey, "select");
+        $row = \SenXify\Core\Database\Db::select("shopSetting", "*", "Namevalue", $globalKey, "select");
         return is_array($row) && isset($row['value']) ? (string) $row['value'] : '';
     }
 
@@ -75,9 +75,9 @@ final class PanelFeatures
         if ($identifier === '') {
             return null;
         }
-        $row = \Faoxima\Core\Database\Db::select("marzban_panel", "*", "name_panel", $identifier, "select");
+        $row = \SenXify\Core\Database\Db::select("marzban_panel", "*", "name_panel", $identifier, "select");
         if (!is_array($row) || empty($row)) {
-            $row = \Faoxima\Core\Database\Db::select("marzban_panel", "*", "code_panel", $identifier, "select");
+            $row = \SenXify\Core\Database\Db::select("marzban_panel", "*", "code_panel", $identifier, "select");
         }
         return is_array($row) ? $row : null;
     }

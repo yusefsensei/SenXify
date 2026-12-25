@@ -1,10 +1,10 @@
 <?php
 
-namespace Faoxima\Cron\Jobs;
+namespace SenXify\Cron\Jobs;
 
-use Faoxima\Cron\Runtime\CronRuntime;
-use Faoxima\Cron\Runtime\TaskState;
-use Faoxima\Services\Delivery\AutoFileQueue;
+use SenXify\Cron\Runtime\CronRuntime;
+use SenXify\Cron\Runtime\TaskState;
+use SenXify\Services\Delivery\AutoFileQueue;
 use ManagePanel;
 
 final class AutoFileDeliveryJob
@@ -22,7 +22,7 @@ final class AutoFileDeliveryJob
             return;
         }
 
-        $setting = \Faoxima\Core\Database\Db::select('setting', '*');
+        $setting = \SenXify\Core\Database\Db::select('setting', '*');
         $ManagePanel = new ManagePanel();
         AutoFileQueue::drain($pdo, $ManagePanel);
         TaskState::rx_cron_task_complete('auto_file_delivery_finished');

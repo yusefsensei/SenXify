@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Web\Pages;
+namespace SenXify\Admin\Web\Pages;
 
 use PDO;
 
@@ -27,8 +27,8 @@ final class BroadcastRequest
             exit;
         }
 
-        \Faoxima\Admin\Web\Support\Csrf::fx_csrf_guard();
-        $_csrf = \Faoxima\Admin\Web\Support\Csrf::fx_csrf_token();
+        \SenXify\Admin\Web\Support\Csrf::fx_csrf_guard();
+        $_csrf = \SenXify\Admin\Web\Support\Csrf::fx_csrf_token();
 
 
 
@@ -44,13 +44,13 @@ final class BroadcastRequest
             $ajax = (string)$_GET['ajax'];
 
             if ($ajax === 'count') {
-                echo json_encode(\Faoxima\Admin\Web\Pages\BroadcastRequestHelpers::fx_broadcast_count($pdo, $_GET));
+                echo json_encode(\SenXify\Admin\Web\Pages\BroadcastRequestHelpers::fx_broadcast_count($pdo, $_GET));
                 exit;
             }
 
             if ($ajax === 'send_batch') {
                 @set_time_limit(20);
-                echo json_encode(\Faoxima\Admin\Web\Pages\BroadcastRequestHelpers::fx_broadcast_send_batch($pdo, $_GET, $_POST));
+                echo json_encode(\SenXify\Admin\Web\Pages\BroadcastRequestHelpers::fx_broadcast_send_batch($pdo, $_GET, $_POST));
                 exit;
             }
 

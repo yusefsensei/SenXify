@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Payments\Receipts;
+namespace SenXify\Payments\Receipts;
 
 final class ForappCallbacks
 {

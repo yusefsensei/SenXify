@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Orders\Discounts;
+namespace SenXify\Orders\Discounts;
 
 use PDO;
 use Throwable;
@@ -68,7 +68,7 @@ final class SellDiscounts
         }
 
         if ($section !== 'charge' && intval($user['pricediscount'] ?? 0) != 0) {
-            $res['reason'] = \Faoxima\Telegram\Support\Texts::faoxima_textbot_get('dyn_errors_exclusive_discount_conflict', '❌ شما تخفیف اختصاصی دارید و امکان استفاده از کد تخفیف وجود ندارد.');
+            $res['reason'] = \SenXify\Telegram\Support\Texts::senxify_textbot_get('dyn_errors_exclusive_discount_conflict', '❌ شما تخفیف اختصاصی دارید و امکان استفاده از کد تخفیف وجود ندارد.');
             return $res;
         }
 
@@ -110,7 +110,7 @@ final class SellDiscounts
         }
 
         if (intval($row['time']) != 0 && time() >= intval($row['time'])) {
-            $res['reason'] = \Faoxima\Telegram\Support\Texts::faoxima_textbot_get('dyn_errors_discount_expired', '❌ زمان کد تخفیف به پایان رسیده است.');
+            $res['reason'] = \SenXify\Telegram\Support\Texts::senxify_textbot_get('dyn_errors_discount_expired', '❌ زمان کد تخفیف به پایان رسیده است.');
             return $res;
         }
 
@@ -133,7 +133,7 @@ final class SellDiscounts
         }
 
         if ((string)($row['usefirst'] ?? '') === '1') {
-            $invoiceCount = \Faoxima\Orders\Discounts\DiscountRules::completedPurchaseCount($pdo, (string)$from_id);
+            $invoiceCount = \SenXify\Orders\Discounts\DiscountRules::completedPurchaseCount($pdo, (string)$from_id);
             if (intval($invoiceCount) != 0) {
                 $res['reason'] = '❌ این کد تخفیف فقط برای اولین خرید قابل استفاده است.';
                 return $res;
@@ -188,16 +188,16 @@ final class SellDiscounts
         if ($code === '') return;
 
         $useLegacy = true;
-        if (is_callable([\Faoxima\Orders\Discounts\SellDiscounts::class, 'discountMarkUsedAtomic'])) {
+        if (is_callable([\SenXify\Orders\Discounts\SellDiscounts::class, 'discountMarkUsedAtomic'])) {
             $markResult = self::discountMarkUsedAtomic($runtimePdo, $code, $from_id, 'sell');
             $useLegacy = empty($markResult['ok']) && (string)($markResult['reason'] ?? '') === 'db_unavailable';
         }
         if ($useLegacy) {
             try {
-                $row = \Faoxima\Core\Database\Db::select("DiscountSell", "*", "codeDiscount", $code, "select");
+                $row = \SenXify\Core\Database\Db::select("DiscountSell", "*", "codeDiscount", $code, "select");
                 if ($row != false) {
                     $value = intval($row['usedDiscount']) + 1;
-                    \Faoxima\Core\Database\Db::update("DiscountSell", "usedDiscount", $value, "codeDiscount", $code);
+                    \SenXify\Core\Database\Db::update("DiscountSell", "usedDiscount", $value, "codeDiscount", $code);
                 }
             } catch (Throwable $e) {
                 error_log('nm_markSellDiscountUsed update failed: ' . $e->getMessage());
@@ -308,8 +308,8 @@ final class SellDiscounts
             } else {
                 $pdo->exec('RELEASE SAVEPOINT ' . $savepoint);
             }
-            if (method_exists(\Faoxima\Core\Database\SelectCache::class, 'clearSelectCacheRow')) {
-                \Faoxima\Core\Database\SelectCache::clearSelectCacheRow('DiscountSell', 'codeDiscount', $code);
+            if (method_exists(\SenXify\Core\Database\SelectCache::class, 'clearSelectCacheRow')) {
+                \SenXify\Core\Database\SelectCache::clearSelectCacheRow('DiscountSell', 'codeDiscount', $code);
             }
             return ['ok' => true];
         } catch (Throwable $e) {
@@ -358,12 +358,12 @@ final class SellDiscounts
                 }
             }
             $charged = (float)$amount > 0
-                ? \Faoxima\Wallet\Balance\Balances::charge($pdo, $user['id'], $amount, $allowNegative)
+                ? \SenXify\Wallet\Balance\Balances::charge($pdo, $user['id'], $amount, $allowNegative)
                 : ['ok' => true, 'new_balance' => (float)($user['Balance'] ?? 0)];
             if (empty($charged['ok'])) {
                 throw new RuntimeException(($charged['reason'] ?? '') === 'insufficient-or-stale' ? 'insufficient_balance' : 'charge_failed');
             }
-            if ($debit !== null && (float) $amount > 0 && !\Faoxima\Wallet\Ledger\Ledger::record(
+            if ($debit !== null && (float) $amount > 0 && !\SenXify\Wallet\Ledger\Ledger::record(
                 $pdo, $user['id'], 'debit', $amount, $debit['category'], $debit['note'], $operationId, 'invoice', $debit['invoice']
             )) {
                 throw new RuntimeException('ledger_not_saved');
@@ -418,8 +418,8 @@ final class SellDiscounts
             } else {
                 $pdo->exec('RELEASE SAVEPOINT ' . $savepoint);
             }
-            if (method_exists(\Faoxima\Core\Database\SelectCache::class, 'clearSelectCacheRow')) {
-                \Faoxima\Core\Database\SelectCache::clearSelectCacheRow('DiscountSell', 'codeDiscount', $code);
+            if (method_exists(\SenXify\Core\Database\SelectCache::class, 'clearSelectCacheRow')) {
+                \SenXify\Core\Database\SelectCache::clearSelectCacheRow('DiscountSell', 'codeDiscount', $code);
             }
             return true;
         } catch (Throwable $e) {
@@ -431,9 +431,9 @@ final class SellDiscounts
                     $pdo->exec('RELEASE SAVEPOINT ' . $savepoint);
                 }
             } catch (Throwable $rollbackError) {
-                \Faoxima\Api\Runtime\Logger::critical('Wallet discount release rollback failed', ['operation_id' => $operationId]);
+                \SenXify\Api\Runtime\Logger::critical('Wallet discount release rollback failed', ['operation_id' => $operationId]);
             }
-            \Faoxima\Api\Runtime\Logger::error('Wallet discount release failed', ['operation_id' => $operationId, 'error' => $e->getMessage()]);
+            \SenXify\Api\Runtime\Logger::error('Wallet discount release failed', ['operation_id' => $operationId, 'error' => $e->getMessage()]);
             return false;
         }
     }

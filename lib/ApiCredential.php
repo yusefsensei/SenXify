@@ -1,6 +1,6 @@
 <?php
 
-final class FaoximaApiCredential
+final class SenXifyApiCredential
 {
     private static function path(): string
     {

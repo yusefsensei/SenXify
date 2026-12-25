@@ -4,8 +4,8 @@ require_once __DIR__ . '/../src/bootstrap.php';
 $adminWebPage = 'reports.php';
 
 // legacy runtime bootstrap (global scope): session settings, config.php, ad_boot.php and library loads
-if (!defined('FAOXIMA_SKIP_BOTAPI_ROUTER')) {
-    define('FAOXIMA_SKIP_BOTAPI_ROUTER', true);
+if (!defined('SENXIFY_SKIP_BOTAPI_ROUTER')) {
+    define('SENXIFY_SKIP_BOTAPI_ROUTER', true);
 }
 
 register_shutdown_function(static function () {
@@ -51,7 +51,7 @@ if (!@include_once __DIR__ . '/lib/ad_boot.php') { http_response_code(503); head
 require_once __DIR__ . '/lib/csrf.php';
 require_once __DIR__ . '/../jdf.php';
 
-if (\Faoxima\Admin\Web\Pages\ReportsRequest::handle(
+if (\SenXify\Admin\Web\Pages\ReportsRequest::handle(
         avgOrder: $avgOrder,
         discountCount: $discountCount,
         discountTopCodes: $discountTopCodes,
@@ -99,7 +99,7 @@ unset($adminWebPage);
             <div class="page-head">
                 <div>
                     <div class="page-head__title">
-                        <?php echo \Faoxima\Admin\Web\Support\Icons::icon('chart-bar', 'svg-icon svg-lg'); ?>
+                        <?php echo \SenXify\Admin\Web\Support\Icons::icon('chart-bar', 'svg-icon svg-lg'); ?>
                         گزارش‌ها و تحلیل
                     </div>
                     <div class="page-head__sub"><?php echo function_exists('jdate') ? jdate('F Y') : date('Y/m'); ?></div>
@@ -125,7 +125,7 @@ unset($adminWebPage);
                             <span class="stat-card__label">میانگین ارزش سفارش</span>
 
                         </div>
-                        <span class="stat-card__icon icon-cyan"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('receipt', 'svg-icon'); ?></span>
+                        <span class="stat-card__icon icon-cyan"><?php echo \SenXify\Admin\Web\Support\Icons::icon('receipt', 'svg-icon'); ?></span>
                     </div>
                     <div class="report-stat-metric"><span class="stat-card__value"><span data-count="<?php echo (int)$avgOrder; ?>"><?php echo number_format($avgOrder); ?></span> <small class="currency-unit">تومان</small></span></div>
                 </div>
@@ -136,7 +136,7 @@ unset($adminWebPage);
                             <span class="stat-card__label">کل سفارشات</span>
 
                         </div>
-                        <span class="stat-card__icon icon-rose"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('cart-check-round', 'svg-icon'); ?></span>
+                        <span class="stat-card__icon icon-rose"><?php echo \SenXify\Admin\Web\Support\Icons::icon('cart-check-round', 'svg-icon'); ?></span>
                     </div>
                     <div class="report-stat-metric"><span class="stat-card__value" data-count="<?php echo (int)$totalOrders; ?>"><?php echo number_format($totalOrders); ?></span></div>
                 </div>
@@ -147,7 +147,7 @@ unset($adminWebPage);
                             <span class="stat-card__label">کل کاربران</span>
 
                         </div>
-                        <span class="stat-card__icon icon-blue"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('users', 'svg-icon'); ?></span>
+                        <span class="stat-card__icon icon-blue"><?php echo \SenXify\Admin\Web\Support\Icons::icon('users', 'svg-icon'); ?></span>
                     </div>
                     <div class="report-stat-metric"><span class="stat-card__value" data-count="<?php echo (int)$totalUsers; ?>"><?php echo number_format($totalUsers); ?></span></div>
                 </div>
@@ -158,7 +158,7 @@ unset($adminWebPage);
                             <span class="stat-card__label">مجموع مبلغ تخفیف</span>
 
                         </div>
-                        <span class="stat-card__icon icon-amber"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('percent-discount', 'svg-icon'); ?></span>
+                        <span class="stat-card__icon icon-amber"><?php echo \SenXify\Admin\Web\Support\Icons::icon('percent-discount', 'svg-icon'); ?></span>
                     </div>
                     <div class="report-stat-metric"><span class="stat-card__value"><span data-count="<?php echo (int)$discountTotal; ?>"><?php echo number_format($discountTotal); ?></span> <small class="currency-unit">تومان</small></span></div>
                 </div>
@@ -169,7 +169,7 @@ unset($adminWebPage);
                             <span class="stat-card__label">تعداد استفاده از تخفیف</span>
 
                         </div>
-                        <span class="stat-card__icon icon-purple"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('coupon', 'svg-icon'); ?></span>
+                        <span class="stat-card__icon icon-purple"><?php echo \SenXify\Admin\Web\Support\Icons::icon('coupon', 'svg-icon'); ?></span>
                     </div>
                     <div class="report-stat-metric"><span class="stat-card__value" data-count="<?php echo (int)$discountCount; ?>"><?php echo number_format($discountCount); ?></span></div>
                 </div>
@@ -226,7 +226,7 @@ unset($adminWebPage);
                                 <tbody>
                                 <?php foreach ($groupRows as $g): ?>
                                     <tr>
-                                        <td data-label="گروه"><span class="group-report-name"><span aria-hidden="true"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('users', 'svg-icon svg-sm'); ?></span><?php echo htmlspecialchars($g['label'], ENT_QUOTES, 'UTF-8'); ?></span></td>
+                                        <td data-label="گروه"><span class="group-report-name"><span aria-hidden="true"><?php echo \SenXify\Admin\Web\Support\Icons::icon('users', 'svg-icon svg-sm'); ?></span><?php echo htmlspecialchars($g['label'], ENT_QUOTES, 'UTF-8'); ?></span></td>
                                         <td data-label="تعداد کاربران"><?php echo number_format($g['users']); ?></td>
                                         <td data-label="تعداد سفارش"><?php echo number_format($g['orders']); ?></td>
                                         <td data-label="مجموع خرید"><?php echo number_format($g['revenue']); ?> <small class="currency-unit">تومان</small></td>
@@ -353,13 +353,13 @@ unset($adminWebPage);
                 <div class="lb-grid">
                     <?php foreach ($leaderboards as $lb): ?>
                         <button type="button" class="lb-btn" data-lb-open="lbmodal-<?php echo $lb['id']; ?>"<?php echo empty($lb['rows']) ? ' disabled' : ''; ?>>
-                            <span class="lb-btn__icon <?php echo $lb['tone']; ?>"><?php echo \Faoxima\Admin\Web\Support\Icons::icon($lb['icon'], 'svg-icon'); ?></span>
+                            <span class="lb-btn__icon <?php echo $lb['tone']; ?>"><?php echo \SenXify\Admin\Web\Support\Icons::icon($lb['icon'], 'svg-icon'); ?></span>
                             <span class="lb-btn__text">
                                 <span class="lb-btn__title"><?php echo $lb['title']; ?></span>
                                 <span class="lb-btn__sub"><?php echo empty($lb['rows']) ? 'داده‌ای برای نمایش نیست' : $lb['btn']; ?></span>
                             </span>
                             <span class="lb-btn__count"><strong><?php echo number_format($lb['count']); ?></strong><small>کاربر</small></span>
-                            <span class="lb-btn__arrow" aria-hidden="true"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('arrow-left', 'svg-icon'); ?></span>
+                            <span class="lb-btn__arrow" aria-hidden="true"><?php echo \SenXify\Admin\Web\Support\Icons::icon('arrow-left', 'svg-icon'); ?></span>
                         </button>
                     <?php endforeach; ?>
                 </div>
@@ -374,7 +374,7 @@ unset($adminWebPage);
         <div class="modal-box lb-modal__box">
             <div class="modal-head">
                 <div class="lb-modal__head">
-                    <span class="lb-btn__icon <?php echo $lb['tone']; ?>"><?php echo \Faoxima\Admin\Web\Support\Icons::icon($lb['icon'], 'svg-icon'); ?></span>
+                    <span class="lb-btn__icon <?php echo $lb['tone']; ?>"><?php echo \SenXify\Admin\Web\Support\Icons::icon($lb['icon'], 'svg-icon'); ?></span>
                     <div>
                         <div class="modal-head__title" id="lbtitle-<?php echo $lb['id']; ?>"><?php echo $lb['title']; ?></div>
                         <div class="panel__sub"><?php echo $lb['sub']; ?></div>
@@ -530,7 +530,7 @@ unset($adminWebPage);
     }
 
     function buildAll(){ buildProduct(); buildGroup(); }
-    document.addEventListener('faoxima:themechange', function(){ buildAll(); });
+    document.addEventListener('senxify:themechange', function(){ buildAll(); });
     var rzT = null, rzN = null;
     window.addEventListener('resize', function(){
         if (rzT) clearTimeout(rzT);

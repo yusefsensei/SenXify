@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Web\Pages;
+namespace SenXify\Admin\Web\Pages;
 
 use PDO;
 
@@ -17,11 +17,11 @@ final class ReceiptsRequestHelpers
 
     public static function fx_receipts_send_media(string $mediaOrder, $APIKEY): void
 {
-    if (method_exists(\Faoxima\Payments\Receipts\ReceiptRuntime::class, 'rx_sbv_is_verify_order') && \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_is_verify_order($mediaOrder)) {
+    if (method_exists(\SenXify\Payments\Receipts\ReceiptRuntime::class, 'rx_sbv_is_verify_order') && \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_is_verify_order($mediaOrder)) {
         http_response_code(404);
         exit;
     }
-    $mediaReport = \Faoxima\Payments\Receipts\ReceiptActions::rxReceiptGet($mediaOrder, false);
+    $mediaReport = \SenXify\Payments\Receipts\ReceiptActions::rxReceiptGet($mediaOrder, false);
     if (!$mediaReport) {
         http_response_code(404);
         exit;
@@ -63,7 +63,7 @@ final class ReceiptsRequestHelpers
 {
     $deletedCount = 0;
     foreach ($orderIds as $orderId) {
-        if (\Faoxima\Payments\Receipts\ReceiptActions::rxReceiptHardDelete($orderId)) {
+        if (\SenXify\Payments\Receipts\ReceiptActions::rxReceiptHardDelete($orderId)) {
             $deletedCount++;
         }
     }
@@ -72,7 +72,7 @@ final class ReceiptsRequestHelpers
 
     public static function fx_receipts_bulk_result(array $post): array
 {
-    $rxRequestedIds = \Faoxima\Admin\Web\Support\BulkDelete::fx_bulk_string_ids($post['ids'] ?? []);
+    $rxRequestedIds = \SenXify\Admin\Web\Support\BulkDelete::fx_bulk_string_ids($post['ids'] ?? []);
     $rxDeletedCount = self::fx_receipts_delete_orders($rxRequestedIds);
     $rxRequestedCount = count($rxRequestedIds);
     if ($rxRequestedCount === 0) {
@@ -92,10 +92,10 @@ final class ReceiptsRequestHelpers
     $rxFlash = null;
     if ($rxOrderId === '') {
         $rxFlash = ['type' => 'err', 'text' => 'درخواست نامعتبر است.'];
-    } elseif (method_exists(\Faoxima\Payments\Receipts\ReceiptRuntime::class, 'rx_sbv_is_verify_order') && \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_is_verify_order($rxOrderId)) {
+    } elseif (method_exists(\SenXify\Payments\Receipts\ReceiptRuntime::class, 'rx_sbv_is_verify_order') && \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_is_verify_order($rxOrderId)) {
         $rxFlash = ['type' => 'err', 'text' => 'این پرداخت از نوع فوراپ است و باید از بخش فوراپ مدیریت شود.'];
     } elseif ($rxAction === 'confirm') {
-        $res = \Faoxima\Payments\Receipts\ReceiptActions::rxReceiptConfirm($rxOrderId, ['actor_label' => $rxActorLabel, 'override_reason' => trim((string) ($post['reason'] ?? ''))]);
+        $res = \SenXify\Payments\Receipts\ReceiptActions::rxReceiptConfirm($rxOrderId, ['actor_label' => $rxActorLabel, 'override_reason' => trim((string) ($post['reason'] ?? ''))]);
         if ($res['ok']) {
             $rxFlash = ['type' => 'ok', 'text' => 'رسید با موفقیت تایید شد.'];
         } elseif (($res['reason'] ?? '') === 'verify_reason_required') {
@@ -114,18 +114,18 @@ final class ReceiptsRequestHelpers
         if ($rxReason === '') {
             $rxFlash = ['type' => 'err', 'text' => 'برای رد کردن رسید باید دلیل را وارد کنید.'];
         } else {
-            $res = \Faoxima\Payments\Receipts\ReceiptActions::rxReceiptReject($rxOrderId, $rxReason, ['actor_label' => $rxActorLabel]);
+            $res = \SenXify\Payments\Receipts\ReceiptActions::rxReceiptReject($rxOrderId, $rxReason, ['actor_label' => $rxActorLabel]);
             $rxFlash = $res['ok']
                 ? ['type' => 'ok', 'text' => 'رسید با موفقیت رد شد.']
                 : ['type' => 'err', 'text' => 'این رسید قبلاً بررسی شده یا وضعیت آن تغییر کرده است.'];
         }
     } elseif ($rxAction === 'reopen') {
-        $res = \Faoxima\Payments\Receipts\ReceiptActions::rxReceiptReopen($rxOrderId);
+        $res = \SenXify\Payments\Receipts\ReceiptActions::rxReceiptReopen($rxOrderId);
         $rxFlash = $res['ok']
             ? ['type' => 'ok', 'text' => 'رسید دوباره در انتظار بررسی قرار گرفت.']
             : ['type' => 'err', 'text' => 'این رسید قابل بازگردانی نیست.'];
     } elseif ($rxAction === 'delete') {
-        $ok = \Faoxima\Payments\Receipts\ReceiptActions::rxReceiptHardDelete($rxOrderId);
+        $ok = \SenXify\Payments\Receipts\ReceiptActions::rxReceiptHardDelete($rxOrderId);
         $rxFlash = $ok
             ? ['type' => 'ok', 'text' => 'رسید با موفقیت حذف شد.']
             : ['type' => 'err', 'text' => 'حذف رسید ممکن نشد.'];
@@ -135,7 +135,7 @@ final class ReceiptsRequestHelpers
 
     public static function fx_receipts_filter(string $rxQ, array $rxDf, $rxStatus, array $rxStatusOptions, array $rxAf, string $rxType): array
 {
-    $rxWhereSql = \Faoxima\Payments\Receipts\ReceiptActions::rxReceiptListScopeSql();
+    $rxWhereSql = \SenXify\Payments\Receipts\ReceiptActions::rxReceiptListScopeSql();
     $rxWhereParams = [];
     if ($rxQ !== '') {
         $rxLike = '%' . $rxQ . '%';
@@ -144,9 +144,9 @@ final class ReceiptsRequestHelpers
         $rxWhereParams[':l2'] = $rxLike;
         $rxWhereParams[':l3'] = $rxLike;
     }
-    $rxWhereSql .= \Faoxima\Admin\Web\Support\DateFilter::fx_date_filter_sql_mixed_named('time', $rxDf['from'], $rxDf['to'], $rxWhereParams, 'd');
-    $rxWhereSql .= \Faoxima\Admin\Web\Support\StatusFilter::fx_status_filter_sql('payment_Status', $rxStatus, $rxStatusOptions, $rxWhereParams, ':statusVal');
-    $rxWhereSql .= \Faoxima\Admin\Web\Support\ExtraFilter::fx_amount_filter_sql('price', $rxAf, $rxWhereParams, 'am');
+    $rxWhereSql .= \SenXify\Admin\Web\Support\DateFilter::fx_date_filter_sql_mixed_named('time', $rxDf['from'], $rxDf['to'], $rxWhereParams, 'd');
+    $rxWhereSql .= \SenXify\Admin\Web\Support\StatusFilter::fx_status_filter_sql('payment_Status', $rxStatus, $rxStatusOptions, $rxWhereParams, ':statusVal');
+    $rxWhereSql .= \SenXify\Admin\Web\Support\ExtraFilter::fx_amount_filter_sql('price', $rxAf, $rxWhereParams, 'am');
     if ($rxType === 'wallet') {
         $rxWhereSql .= " AND (id_invoice IS NULL OR CAST(SUBSTRING_INDEX(id_invoice, '|', 1) AS BINARY) NOT IN ('getconfigafterpay', 'getextenduser', 'getextravolumeuser', 'getextratimeuser'))";
     } elseif ($rxType !== '') {
@@ -158,7 +158,7 @@ final class ReceiptsRequestHelpers
 
     public static function fx_receipts_page(PDO $pdo, string $rxWhereSql, array $rxWhereParams): array
 {
-    $rxPg = \Faoxima\Admin\Web\Support\Pagination::fx_paginate($pdo, "SELECT COUNT(*) FROM Payment_report WHERE $rxWhereSql", $rxWhereParams, 20);
+    $rxPg = \SenXify\Admin\Web\Support\Pagination::fx_paginate($pdo, "SELECT COUNT(*) FROM Payment_report WHERE $rxWhereSql", $rxWhereParams, 20);
 
     $rxListStmt = $pdo->prepare("SELECT * FROM Payment_report WHERE $rxWhereSql ORDER BY id DESC LIMIT :perPage OFFSET :offset");
     foreach ($rxWhereParams as $k => $v) $rxListStmt->bindValue($k, $v, is_int($v) ? PDO::PARAM_INT : PDO::PARAM_STR);
@@ -171,11 +171,11 @@ final class ReceiptsRequestHelpers
 
     public static function fx_receipts_summary(PDO $pdo): array
 {
-    $rxPendingCount = (int) $pdo->query("SELECT COUNT(*) FROM Payment_report WHERE " . \Faoxima\Payments\Receipts\ManualReview::receiptListScopeSql($pdo) . " AND payment_Status = 'waiting'")->fetchColumn();
+    $rxPendingCount = (int) $pdo->query("SELECT COUNT(*) FROM Payment_report WHERE " . \SenXify\Payments\Receipts\ManualReview::receiptListScopeSql($pdo) . " AND payment_Status = 'waiting'")->fetchColumn();
 
     $rxTodayStart = strtotime(date('Y-m-d 00:00:00'));
     $rxConfirmedTodayStmt = $pdo->prepare(
-        "SELECT COUNT(*), COALESCE(SUM(price),0) FROM Payment_report WHERE " . \Faoxima\Payments\Receipts\ManualReview::receiptListScopeSql($pdo) . " AND payment_Status = 'paid' "
+        "SELECT COUNT(*), COALESCE(SUM(price),0) FROM Payment_report WHERE " . \SenXify\Payments\Receipts\ManualReview::receiptListScopeSql($pdo) . " AND payment_Status = 'paid' "
         . "AND ((`time` REGEXP '^[0-9]+$' AND CAST(`time` AS UNSIGNED) >= :t1) OR (`time` NOT REGEXP '^[0-9]+$' AND STR_TO_DATE(REPLACE(`time`, '/', '-'), '%Y-%m-%d %H:%i:%s') >= FROM_UNIXTIME(:t2)))"
     );
     $rxConfirmedTodayStmt->execute([':t1' => $rxTodayStart, ':t2' => $rxTodayStart]);
@@ -184,7 +184,7 @@ final class ReceiptsRequestHelpers
     $rxConfirmedTodayAmount = (int) ($rxConfirmedTodayRow[1] ?? 0);
 
     $rxRejectedTodayStmt = $pdo->prepare(
-        "SELECT COUNT(*) FROM Payment_report WHERE " . \Faoxima\Payments\Receipts\ManualReview::receiptListScopeSql($pdo) . " AND payment_Status = 'reject' "
+        "SELECT COUNT(*) FROM Payment_report WHERE " . \SenXify\Payments\Receipts\ManualReview::receiptListScopeSql($pdo) . " AND payment_Status = 'reject' "
         . "AND ((`time` REGEXP '^[0-9]+$' AND CAST(`time` AS UNSIGNED) >= :t1) OR (`time` NOT REGEXP '^[0-9]+$' AND STR_TO_DATE(REPLACE(`time`, '/', '-'), '%Y-%m-%d %H:%i:%s') >= FROM_UNIXTIME(:t2)))"
     );
     $rxRejectedTodayStmt->execute([':t1' => $rxTodayStart, ':t2' => $rxTodayStart]);

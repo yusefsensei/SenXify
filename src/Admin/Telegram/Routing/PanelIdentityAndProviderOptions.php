@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Telegram\Routing;
+namespace SenXify\Admin\Telegram\Routing;
 
 /**
  * Handler stage. Inherited by value: $adminExecution, $adminrulecheck, $backadmin, $callback_query_id, $datain, $from_id, $marzban_list, $message_id, $pdo, $text, $textbotlang, $update, $user.
@@ -28,7 +28,7 @@ final class PanelIdentityAndProviderOptions
         $update,
         $user
     ) {
-        if (!isset($adminExecution) || !$adminExecution instanceof \Faoxima\Admin\Security\TelegramAccess) {
+        if (!isset($adminExecution) || !$adminExecution instanceof \SenXify\Admin\Security\TelegramAccess) {
             return;
         }
 
@@ -74,7 +74,7 @@ final class PanelIdentityAndProviderOptions
         }
         $adminRouteMatched = true;
 
-        return \Faoxima\Admin\Telegram\Handlers\PanelIdentityAndProviderOptions::handle(
+        return \SenXify\Admin\Telegram\Handlers\PanelIdentityAndProviderOptions::handle(
             adminAction: $adminAction ?? null,
             adminExecution: $adminExecution ?? null,
             backadmin: $backadmin ?? null,

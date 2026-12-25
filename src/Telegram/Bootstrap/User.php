@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Telegram\Bootstrap;
+namespace SenXify\Telegram\Bootstrap;
 
 use PDO;
 
@@ -31,9 +31,9 @@ final class User
         $username,
         $valueverify
     ) {
-        $user = \Faoxima\Core\Database\Db::select("user", "*", "id", $from_id, "select", ['cache' => false]);
+        $user = \SenXify\Core\Database\Db::select("user", "*", "id", $from_id, "select", ['cache' => false]);
         $isNewUser = !is_array($user);
-        $otherreport = \Faoxima\Core\Database\Db::select("topicid", "idreport", "report", "otherreport", "select")['idreport'];
+        $otherreport = \SenXify\Core\Database\Db::select("topicid", "idreport", "report", "otherreport", "select")['idreport'];
         if ($isNewUser && $setting['statusnewuser'] == "onnewuser") {
             $Response = json_encode([
                 'inline_keyboard' => [
@@ -80,8 +80,8 @@ final class User
             $stmt->bindParam(':processing_value_tow', $initialProcessingValueTow);
             $stmt->bindParam(':processing_value_four', $initialProcessingValueFour);
             $stmt->execute();
-            \Faoxima\Core\Database\SelectCache::clearSelectCache('user');
-            $user = \Faoxima\Core\Database\Db::select("user", "*", "id", $from_id, "select", ['cache' => false]);
+            \SenXify\Core\Database\SelectCache::clearSelectCache('user');
+            $user = \SenXify\Core\Database\Db::select("user", "*", "id", $from_id, "select", ['cache' => false]);
             $isNewUser = !is_array($user);
         }
         if (!is_array($user)) {
@@ -108,17 +108,17 @@ final class User
                 'limitchangeloc' => ''
             );
         } else {
-            $user['codeInvitation'] = \Faoxima\Services\Referrals\Referrals::ensureUserInvitationCode($from_id, $user['codeInvitation'] ?? null);
+            $user['codeInvitation'] = \SenXify\Services\Referrals\Referrals::ensureUserInvitationCode($from_id, $user['codeInvitation'] ?? null);
         }
-        $admin_ids = \Faoxima\Core\Database\Db::select("admin", "id_admin", null, null, "FETCH_COLUMN", ['cache' => false]);
+        $admin_ids = \SenXify\Core\Database\Db::select("admin", "id_admin", null, null, "FETCH_COLUMN", ['cache' => false]);
         if (!is_array($admin_ids)) {
             $admin_ids = [];
         }
         $admin_ids_str = array_map('strval', $admin_ids);
 
-        if (\Faoxima\Telegram\Conversation\MiniAppRedirect::forced($setting, $from_id, $admin_ids_str)) {
-            $rxSuggestText = method_exists(\Faoxima\Telegram\Support\Texts::class, 'faoxima_textbot_get') ? trim((string) \Faoxima\Telegram\Support\Texts::faoxima_textbot_get('miniapp_suggest_1', '')) : '';
-            \Faoxima\Telegram\Conversation\MiniAppRedirect::show(
+        if (\SenXify\Telegram\Conversation\MiniAppRedirect::forced($setting, $from_id, $admin_ids_str)) {
+            $rxSuggestText = method_exists(\SenXify\Telegram\Support\Texts::class, 'senxify_textbot_get') ? trim((string) \SenXify\Telegram\Support\Texts::senxify_textbot_get('miniapp_suggest_1', '')) : '';
+            \SenXify\Telegram\Conversation\MiniAppRedirect::show(
                 $from_id,
                 $message_id,
                 $user['first_name'] ?? '',

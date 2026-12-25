@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Faoxima\Core\Config;
+namespace SenXify\Core\Config;
 
 final readonly class RuntimeConfig
 {

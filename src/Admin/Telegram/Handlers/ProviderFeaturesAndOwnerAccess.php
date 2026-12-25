@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Telegram\Handlers;
+namespace SenXify\Admin\Telegram\Handlers;
 
 use PDO;
 use Throwable;
@@ -47,7 +47,7 @@ final class ProviderFeaturesAndOwnerAccess
         $user,
         $variza
     ) {
-        if (!isset($adminExecution) || !$adminExecution instanceof \Faoxima\Admin\Security\TelegramAccess) {
+        if (!isset($adminExecution) || !$adminExecution instanceof \SenXify\Admin\Security\TelegramAccess) {
             return;
         }
 
@@ -55,110 +55,110 @@ final class ProviderFeaturesAndOwnerAccess
         case 1:
             $blupalWebhookUrl = 'https://' . $domainhosts . '/payment/blupal.php';
             $blupalCallbackUrl = 'https://' . $domainhosts . '/payment/blupal_return.php';
-            \Faoxima\Core\Database\Db::update("PaySetting", "ValuePay", $text, "NamePay", "apiblupal");
+            \SenXify\Core\Database\Db::update("PaySetting", "ValuePay", $text, "NamePay", "apiblupal");
             $textblupalSaved = $textbotlang['Admin']['SettingnowPayment']['Savaapi'] . "\n\n";
             $textblupalSaved .= "⚠️ فراموش نکنید آدرس‌های زیر را در داشبورد بلوپال (بخش مدیریت API Key) ثبت کنید:\n\n";
             $textblupalSaved .= "🔗 درگاه Webhook:\n<code>{$blupalWebhookUrl}</code>\n\n";
             $textblupalSaved .= "🔙 Callback page:\n<code>{$blupalCallbackUrl}</code>";
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textblupalSaved, $blupal, 'HTML');
-            \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textblupalSaved, $blupal, 'HTML');
+            \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
             break;
         case 2:
-            $PaySetting = \Faoxima\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "apicubepay", "select");
+            $PaySetting = \SenXify\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "apicubepay", "select");
             $currentKey = $PaySetting['ValuePay'] ?? 'ثبت نشده';
             $textcubepay = "🔑 توکن API کیوب‌پی خود را اینجا وارد کنید.\n\nتوکن فعلی شما: {$currentKey}";
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textcubepay, $backadmin, 'HTML');
-            \Faoxima\Telegram\Navigation\Steps::step('apicubepay', $from_id);
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textcubepay, $backadmin, 'HTML');
+            \SenXify\Telegram\Navigation\Steps::step('apicubepay', $from_id);
             break;
         case 3:
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['SettingnowPayment']['Savaapi'], $cubepay, 'HTML');
-            \Faoxima\Core\Database\Db::update("PaySetting", "ValuePay", $text, "NamePay", "apicubepay");
-            \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['SettingnowPayment']['Savaapi'], $cubepay, 'HTML');
+            \SenXify\Core\Database\Db::update("PaySetting", "ValuePay", $text, "NamePay", "apicubepay");
+            \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
             break;
         case 4:
-            $PaySetting = \Faoxima\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "apivariza", "select");
+            $PaySetting = \SenXify\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "apivariza", "select");
             $currentKey = $PaySetting['ValuePay'] ?? 'ثبت نشده';
             $varizaWebhookUrl = 'https://' . $domainhosts . '/payment/variza_webhook.php';
             $textvariza = "🔑 توکن API واریزا خود را اینجا وارد کنید.\n\nتوکن فعلی شما: {$currentKey}\n\n";
             $textvariza .= "⚠️ پیش از ادامه، آدرس زیر را در پنل واریزا (بخش وب‌هوک پروفایل) ثبت کنید تا تأیید خودکار پرداخت‌ها کار کند:\n\n";
             $textvariza .= "🔗 درگاه Webhook:\n<code>{$varizaWebhookUrl}</code>";
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textvariza, $backadmin, 'HTML');
-            \Faoxima\Telegram\Navigation\Steps::step('apivariza', $from_id);
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textvariza, $backadmin, 'HTML');
+            \SenXify\Telegram\Navigation\Steps::step('apivariza', $from_id);
             break;
         case 5:
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['SettingnowPayment']['Savaapi'], $variza, 'HTML');
-            \Faoxima\Core\Database\Db::update("PaySetting", "ValuePay", trim($text), "NamePay", "apivariza");
-            \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['SettingnowPayment']['Savaapi'], $variza, 'HTML');
+            \SenXify\Core\Database\Db::update("PaySetting", "ValuePay", trim($text), "NamePay", "apivariza");
+            \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
             break;
         case 6:
-            $PaySetting = \Faoxima\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "variza_webhook_secret", "select");
+            $PaySetting = \SenXify\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "variza_webhook_secret", "select");
             $currentSecret = $PaySetting['ValuePay'] ?? 'ثبت نشده';
             $textvariza = "🔐 کلید وب‌هوک واریزا خود را اینجا وارد کنید (همان کلیدی که در پنل واریزا، بخش وب‌هوک به شما نمایش داده شد).\n\nکلید فعلی شما: {$currentSecret}";
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textvariza, $backadmin, 'HTML');
-            \Faoxima\Telegram\Navigation\Steps::step('variza_webhook_secret', $from_id);
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textvariza, $backadmin, 'HTML');
+            \SenXify\Telegram\Navigation\Steps::step('variza_webhook_secret', $from_id);
             break;
         case 7:
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['SettingnowPayment']['Savaapi'], $variza, 'HTML');
-            \Faoxima\Core\Database\Db::update("PaySetting", "ValuePay", trim($text), "NamePay", "variza_webhook_secret");
-            \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['SettingnowPayment']['Savaapi'], $variza, 'HTML');
+            \SenXify\Core\Database\Db::update("PaySetting", "ValuePay", trim($text), "NamePay", "variza_webhook_secret");
+            \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
             break;
         case 8:
-            $currentUrl = trim((string) (\Faoxima\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "urlabangateway", "select")['ValuePay'] ?? ''));
+            $currentUrl = trim((string) (\SenXify\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "urlabangateway", "select")['ValuePay'] ?? ''));
             $textabangateway = "🔗 آدرس درگاه آبان گیت وی را اینجا بفرستید.\n\n";
             $textabangateway .= "این آدرس و «کلید اتصال» را ربات آبان گیت وی (@Abangw_bot) به شما میدهد: تنظیمات ← اتصال به ربات ها ← اتصال ربات جدید ← SenXify آپدیت شده.\n\n";
             $textabangateway .= "آدرس فعلی: " . ($currentUrl !== '' ? "<code>" . htmlspecialchars($currentUrl, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . "</code>" : "ثبت نشده");
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textabangateway, $backadmin, 'HTML');
-            \Faoxima\Telegram\Navigation\Steps::step('urlabangateway', $from_id);
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textabangateway, $backadmin, 'HTML');
+            \SenXify\Telegram\Navigation\Steps::step('urlabangateway', $from_id);
             break;
         case 9:
             $abangatewayUrl = rtrim(trim((string) $text), '/');
             if (stripos($abangatewayUrl, 'https://') !== 0 || filter_var($abangatewayUrl, FILTER_VALIDATE_URL) === false) {
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "❌ آدرس درگاه باید با https:// شروع شود. همان آدرسی را بفرستید که ربات آبان گیت وی به شما داده است.", $backadmin, 'HTML');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "❌ آدرس درگاه باید با https:// شروع شود. همان آدرسی را بفرستید که ربات آبان گیت وی به شما داده است.", $backadmin, 'HTML');
                 return;
             }
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['SettingnowPayment']['Savaapi'], $abangateway, 'HTML');
-            \Faoxima\Core\Database\Db::update("PaySetting", "ValuePay", $abangatewayUrl, "NamePay", "urlabangateway");
-            \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['SettingnowPayment']['Savaapi'], $abangateway, 'HTML');
+            \SenXify\Core\Database\Db::update("PaySetting", "ValuePay", $abangatewayUrl, "NamePay", "urlabangateway");
+            \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
             break;
         case 10:
-            $currentKey = trim((string) (\Faoxima\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "apiabangateway", "select")['ValuePay'] ?? ''));
+            $currentKey = trim((string) (\SenXify\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "apiabangateway", "select")['ValuePay'] ?? ''));
             // Shown masked: this screen can be open in a chat somebody else can see.
             $maskedKey = ($currentKey === '' || $currentKey === '0') ? 'ثبت نشده' : ('••••' . substr($currentKey, -4));
             $textabangateway = "🔑 کلید اتصال آبان گیت وی را اینجا بفرستید.\n\nکلید فعلی: {$maskedKey}\n\n";
             $textabangateway .= "این کلید فقط یک بار در ربات آبان گیت وی نشان داده میشود. اگر آن را ندارید، اتصال را آنجا حذف کنید و دوباره بسازید.";
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textabangateway, $backadmin, 'HTML');
-            \Faoxima\Telegram\Navigation\Steps::step('apiabangateway', $from_id);
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textabangateway, $backadmin, 'HTML');
+            \SenXify\Telegram\Navigation\Steps::step('apiabangateway', $from_id);
             break;
         case 11:
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['SettingnowPayment']['Savaapi'], $abangateway, 'HTML');
-            \Faoxima\Core\Database\Db::update("PaySetting", "ValuePay", trim((string) $text), "NamePay", "apiabangateway");
-            \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['SettingnowPayment']['Savaapi'], $abangateway, 'HTML');
+            \SenXify\Core\Database\Db::update("PaySetting", "ValuePay", trim((string) $text), "NamePay", "apiabangateway");
+            \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
             break;
         case 12:
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "یک گزینه را انتخاب کنید", $tronnowpayments, 'HTML');
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "یک گزینه را انتخاب کنید", $tronnowpayments, 'HTML');
             break;
         case 13:
             if ($rxGatewayLabelRoute['is_prompt']) {
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $rxGatewayLabelRoute['prompt'], $backadmin, 'HTML');
-                \Faoxima\Telegram\Navigation\Steps::step($rxGatewayLabelRoute['step'], $from_id);
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $rxGatewayLabelRoute['prompt'], $backadmin, 'HTML');
+                \SenXify\Telegram\Navigation\Steps::step($rxGatewayLabelRoute['step'], $from_id);
             } else {
-                \Faoxima\Admin\Telegram\Support\SettingsFunctionsHelpers::rxAdminSaveGatewayLabel($from_id, $text, $rxGatewayLabelRoute['key'], (['CartManage' => $CartManage ?? null, 'NowPaymentsManage' => $NowPaymentsManage ?? null, 'Startelegram' => $Startelegram ?? null, 'abangateway' => $abangateway ?? null, 'atlaspay' => $atlaspay ?? null, 'blupal' => $blupal ?? null, 'cubepay' => $cubepay ?? null, 'iranpaykeyboard' => $iranpaykeyboard ?? null, 'keyboardzarinpal' => $keyboardzarinpal ?? null, 'nowpayment_setting_keyboard' => $nowpayment_setting_keyboard ?? null, 'tonpay' => $tonpay ?? null, 'trnado' => $trnado ?? null, 'tronnowpayments' => $tronnowpayments ?? null, 'variza' => $variza ?? null][$rxGatewayLabelRoute['keyboard']] ?? null));
+                \SenXify\Admin\Telegram\Support\SettingsFunctionsHelpers::rxAdminSaveGatewayLabel($from_id, $text, $rxGatewayLabelRoute['key'], (['CartManage' => $CartManage ?? null, 'NowPaymentsManage' => $NowPaymentsManage ?? null, 'Startelegram' => $Startelegram ?? null, 'abangateway' => $abangateway ?? null, 'atlaspay' => $atlaspay ?? null, 'blupal' => $blupal ?? null, 'cubepay' => $cubepay ?? null, 'iranpaykeyboard' => $iranpaykeyboard ?? null, 'keyboardzarinpal' => $keyboardzarinpal ?? null, 'nowpayment_setting_keyboard' => $nowpayment_setting_keyboard ?? null, 'tonpay' => $tonpay ?? null, 'trnado' => $trnado ?? null, 'tronnowpayments' => $tronnowpayments ?? null, 'variza' => $variza ?? null][$rxGatewayLabelRoute['keyboard']] ?? null));
             }
             break;
         case 14:
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['managepanel']['Inbound']['GetProtocol'], $keyboardprotocol, 'HTML');
-            \Faoxima\Telegram\Navigation\Steps::step('getprotocoldisable', $from_id);
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['managepanel']['Inbound']['GetProtocol'], $keyboardprotocol, 'HTML');
+            \SenXify\Telegram\Navigation\Steps::step('getprotocoldisable', $from_id);
             break;
         case 15:
             if (!isset($update['message']) && empty($text)) { return; }
             $protocol = ["vless", "vmess", "trojan", "shadowsocks"];
             if (!in_array($text, $protocol)) {
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['managepanel']['Inbound']['invalidprotocol'], null, 'HTML');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['managepanel']['Inbound']['invalidprotocol'], null, 'HTML');
                 return;
             }
-            $getinbounds = \Faoxima\Services\Panels\Drivers\Marzban::getinbounds($user['Processing_value']);
+            $getinbounds = \SenXify\Services\Panels\Drivers\Marzban::getinbounds($user['Processing_value']);
             if (is_array($getinbounds) && !empty($getinbounds['error'])) {
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "❌ " . \Faoxima\Services\Panels\PanelMessages::rx_panel_error_text($getinbounds['error']), null, 'HTML');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "❌ " . \SenXify\Services\Panels\PanelMessages::rx_panel_error_text($getinbounds['error']), null, 'HTML');
                 return;
             }
             $getinbounds = $getinbounds[$text];
@@ -175,15 +175,15 @@ final class ProviderFeaturesAndOwnerAccess
                 ['text' => "🏠 بازگشت به منوی مدیریت"],
             ];
             $json_list_marzban_panel_inbounds = json_encode($list_marzban_panel_inbounds);
-            \Faoxima\Core\Database\Db::update("user", "Processing_value_one", $text, "id", $from_id);
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['managepanel']['Inbound']['getInbound'], $json_list_marzban_panel_inbounds, 'HTML');
-            \Faoxima\Telegram\Navigation\Steps::step('getInbounddisable', $from_id);
+            \SenXify\Core\Database\Db::update("user", "Processing_value_one", $text, "id", $from_id);
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['managepanel']['Inbound']['getInbound'], $json_list_marzban_panel_inbounds, 'HTML');
+            \SenXify\Telegram\Navigation\Steps::step('getInbounddisable', $from_id);
             break;
         case 16:
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "نام اینباند با موفقیت ذخیره گردید", $optionMarzban, 'HTML');
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "نام اینباند با موفقیت ذخیره گردید", $optionMarzban, 'HTML');
             $textpro = "{$user['Processing_value_one']}*$text";
-            \Faoxima\Core\Database\Db::update("marzban_panel", "inbound_deactive", $textpro, "name_panel", $user['Processing_value']);
-            \Faoxima\Telegram\Navigation\Steps::step("home", $from_id);
+            \SenXify\Core\Database\Db::update("marzban_panel", "inbound_deactive", $textpro, "name_panel", $user['Processing_value']);
+            \SenXify\Telegram\Navigation\Steps::step("home", $from_id);
             break;
         case 17:
             $textoptimize = "❌❌❌❌❌❌❌ متن زیر را با دقت بخوانید
@@ -217,13 +217,13 @@ final class ProviderFeaturesAndOwnerAccess
                     ],
                 ]
             ]);
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textoptimize, $Response, 'HTML');
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textoptimize, $Response, 'HTML');
             break;
         case 18:
             $mainAdminId = trim((string) ($adminnumber ?? ''));
             $currentUserId = trim((string) $from_id);
             if ($mainAdminId !== '' && $currentUserId !== $mainAdminId) {
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "⚠️ فقط ادمین اصلی می‌تواند این بخش را مشاهده کند.", null, 'HTML');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "⚠️ فقط ادمین اصلی می‌تواند این بخش را مشاهده کند.", null, 'HTML');
                 return;
             }
             $resetWarning = "⚠️ هشدار مهم\n\nبا تایید بازنشانی، تمامی جداول پایگاه داده حذف و مجدداً ساخته خواهند شد. این عملیات غیرقابل بازگشت است.\n\nآیا از انجام این کار مطمئن هستید؟";
@@ -235,7 +235,7 @@ final class ProviderFeaturesAndOwnerAccess
                     ],
                 ],
             ], JSON_UNESCAPED_UNICODE);
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $resetWarning, $resetKeyboard, 'HTML');
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $resetWarning, $resetKeyboard, 'HTML');
             break;
         case 19:
             telegram('answerCallbackQuery', array(
@@ -290,7 +290,7 @@ final class ProviderFeaturesAndOwnerAccess
             if ($dropError !== null) {
                 file_put_contents(REFACTORED_LEGACY_ROOT . '/resetbot_error.log', '[' . date('Y-m-d H:i:s') . "] DROP ERROR: " . $dropError->getMessage() . PHP_EOL, FILE_APPEND);
                 Editmessagetext($from_id, $message_id, "❌ خطا در حذف جداول. لطفاً فایل resetbot_error.log را بررسی کنید.", null);
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "❌ عملیات بازنشانی به دلیل خطا در حذف جداول متوقف شد.", null, 'HTML');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "❌ عملیات بازنشانی به دلیل خطا در حذف جداول متوقف شد.", null, 'HTML');
                 return;
             }
 
@@ -370,14 +370,14 @@ final class ProviderFeaturesAndOwnerAccess
                 $localTablePath = REFACTORED_LEGACY_ROOT . '/table.php';
                 if (is_file($localTablePath)) {
                     try {
-                        \Faoxima\Admin\Telegram\Support\LegacyInstaller::runTableScript($localTablePath);
+                        \SenXify\Admin\Telegram\Support\LegacyInstaller::runTableScript($localTablePath);
                         $reinstallSuccess = true;
                         $resetUrlUsed = 'local include';
                     } catch (Throwable $tableError) {
                         $installerErrors[] = 'local table include: ' . $tableError->getMessage();
                         file_put_contents(REFACTORED_LEGACY_ROOT . '/resetbot_error.log', '[' . date('Y-m-d H:i:s') . "] TABLE ERROR: " . $tableError->getMessage() . PHP_EOL, FILE_APPEND);
                         Editmessagetext($from_id, $message_id, "⚠️ جداول حذف شدند اما اجرای table.php با خطا مواجه شد.", null);
-                        \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "⚠️ اجرای table.php با خطا مواجه شد. لطفاً فایل resetbot_error.log را بررسی کنید.", null, 'HTML');
+                        \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "⚠️ اجرای table.php با خطا مواجه شد. لطفاً فایل resetbot_error.log را بررسی کنید.", null, 'HTML');
                         return;
                     }
                 }
@@ -386,7 +386,7 @@ final class ProviderFeaturesAndOwnerAccess
             if ($reinstallSuccess) {
                 $successMessage = "✅ بازنشانی ربات با موفقیت انجام شد." . (!empty($resetUrlUsed) ? "\nمنبع اجرا: {$resetUrlUsed}" : '');
                 Editmessagetext($from_id, $message_id, $successMessage, null);
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "✅ عملیات بازنشانی ربات با موفقیت انجام شد.", null, 'HTML');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "✅ عملیات بازنشانی ربات با موفقیت انجام شد.", null, 'HTML');
             } else {
                 if (!empty($installerErrors)) {
                     file_put_contents(REFACTORED_LEGACY_ROOT . '/resetbot_error.log', '[' . date('Y-m-d H:i:s') . "] INSTALL ERROR: " . implode(' | ', $installerErrors) . PHP_EOL, FILE_APPEND);
@@ -394,7 +394,7 @@ final class ProviderFeaturesAndOwnerAccess
                 $manualUrlHint = !empty($normalizedHost) ? "لطفاً لینک https://{$normalizedHost}/table.php را به صورت دستی باز کنید." : "لطفاً فایل table.php را به صورت دستی اجرا کنید.";
                 $warningText = "⚠️ جداول حذف شدند اما اجرای table.php انجام نشد. {$manualUrlHint}";
                 Editmessagetext($from_id, $message_id, $warningText, null);
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $warningText, null, 'HTML');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $warningText, null, 'HTML');
             }
             break;
         }

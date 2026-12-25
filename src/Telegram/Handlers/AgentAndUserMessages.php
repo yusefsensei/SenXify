@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Telegram\Handlers;
+namespace SenXify\Telegram\Handlers;
 
 use PDOException;
 use RuntimeException;
@@ -41,10 +41,10 @@ final class AgentAndUserMessages
         switch ($telegramRoute) {
         case 'service_search':
             sendmessage($from_id, $textbotlang['users']['search']['usernamgeget'], $backuser, 'HTML');
-            \Faoxima\Telegram\Navigation\Steps::step('getuseragnetservice', $from_id);
+            \SenXify\Telegram\Navigation\Steps::step('getuseragnetservice', $from_id);
             break;
         case 'user_response':
-            \Faoxima\Telegram\Navigation\Steps::step('getmessageAsuser', $from_id);
+            \SenXify\Telegram\Navigation\Steps::step('getmessageAsuser', $from_id);
             sendmessage($from_id, $textbotlang['Admin']['ManageUser']['GetTextResponse'], $backuser, 'HTML');
             break;
         case 'user_message':
@@ -58,7 +58,7 @@ final class AgentAndUserMessages
                 ]
             ]);
             foreach ($admin_ids as $id_admin) {
-                $adminrulecheck = \Faoxima\Core\Database\Db::select("admin", "*", "id_admin", $id_admin, "select");
+                $adminrulecheck = \SenXify\Core\Database\Db::select("admin", "*", "id_admin", $id_admin, "select");
                 if ($adminrulecheck['rule'] == "Seller")
                     continue;
                 if ($text) {
@@ -76,10 +76,10 @@ final class AgentAndUserMessages
                     ]);
                 }
             }
-            \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+            \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
             break;
         case 'agent_panel':
-            if ($setting['inlinebtnmain'] == "oninline" || (method_exists(\Faoxima\Telegram\Presentation\Sections::class, 'rx_richSectionActive') && \Faoxima\Telegram\Presentation\Sections::rx_richSectionActive('agent'))) {
+            if ($setting['inlinebtnmain'] == "oninline" || (method_exists(\SenXify\Telegram\Presentation\Sections::class, 'rx_richSectionActive') && \SenXify\Telegram\Presentation\Sections::rx_richSectionActive('agent'))) {
                 Editmessagetext($from_id, $message_id, $textbotlang['Admin']['agent']['agenttext'], $keyboardagent, 'HTML');
             } else {
                 sendmessage($from_id, $textbotlang['Admin']['agent']['agenttext'], $keyboardagent, 'HTML');
@@ -87,7 +87,7 @@ final class AgentAndUserMessages
             break;
         case 'agent_name_prompt':
             sendmessage($from_id, $textbotlang['users']['selectusername'], $backuser, 'html');
-            \Faoxima\Telegram\Navigation\Steps::step('selectusernamecustom', $from_id);
+            \SenXify\Telegram\Navigation\Steps::step('selectusernamecustom', $from_id);
             break;
         case 'agent_name':
             if (!isset($update['message']) && empty($text)) { return; }
@@ -97,8 +97,8 @@ final class AgentAndUserMessages
                 return;
             }
             sendmessage($from_id, $textbotlang['Admin']['agent']['submitusername'], $keyboardagent, 'html');
-            \Faoxima\Core\Database\Db::update("user", "namecustom", $text, "id", $from_id);
-            \Faoxima\Telegram\Navigation\Steps::step("home", $from_id);
+            \SenXify\Core\Database\Db::update("user", "namecustom", $text, "id", $from_id);
+            \SenXify\Telegram\Navigation\Steps::step("home", $from_id);
             break;
         case 'agent_start':
             if ($user['Balance'] < $setting['agentreqprice']) {
@@ -106,7 +106,7 @@ final class AgentAndUserMessages
                 sendmessage($from_id, sprintf($textbotlang['users']['agenttext']['insufficientbalanceagent'], $priceagent), $backuser, 'HTML');
                 return;
             }
-            $existingAgentRequest = \Faoxima\Core\Database\Db::select("Requestagent", "*", "id", $from_id, "select", ['cache' => false]);
+            $existingAgentRequest = \SenXify\Core\Database\Db::select("Requestagent", "*", "id", $from_id, "select", ['cache' => false]);
             if ($existingAgentRequest) {
                 // فقط درخواستی که هنوز در حال بررسی (waiting) است مانع ثبت درخواست جدید می‌شود.
                 if ($existingAgentRequest['status'] == "waiting") {
@@ -128,16 +128,16 @@ final class AgentAndUserMessages
             } else {
                 sendmessage($from_id, $datatextbot['text_request_agent_dec'], $backuser, 'html');
             }
-            \Faoxima\Telegram\Navigation\Steps::step("getagentrequest", $from_id);
+            \SenXify\Telegram\Navigation\Steps::step("getagentrequest", $from_id);
             break;
         case 'agent_request':
             if (!isset($update['message']) && empty($text)) { return; }
             // اطمینان از نبود درخواست قدیمیِ رد/تاییدشده تا INSERT جدید با خطای کلید تکراری مواجه نشود.
-            $oldReq = \Faoxima\Core\Database\Db::select("Requestagent", "*", "id", $from_id, "select", ['cache' => false]);
+            $oldReq = \SenXify\Core\Database\Db::select("Requestagent", "*", "id", $from_id, "select", ['cache' => false]);
             if ($oldReq && $oldReq['status'] == "waiting") {
                 // اگر همزمان درخواست در حال بررسی ثبت شده، از ثبت دوباره جلوگیری می‌کنیم.
                 sendmessage($from_id, $textbotlang['users']['agenttext']['requestreport'], $keyboard, 'html');
-                \Faoxima\Telegram\Navigation\Steps::step("home", $from_id);
+                \SenXify\Telegram\Navigation\Steps::step("home", $from_id);
                 return;
             }
             if ($oldReq) {
@@ -145,9 +145,9 @@ final class AgentAndUserMessages
                 $stmtDelOld->execute([':id' => $from_id]);
             }
             $balancelow = $user['Balance'] - $setting['agentreqprice'];
-            \Faoxima\Core\Database\Db::update("user", "Balance", $balancelow, "id", $from_id);
+            \SenXify\Core\Database\Db::update("user", "Balance", $balancelow, "id", $from_id);
             sendmessage($from_id, $textbotlang['users']['agenttext']['endrequest'], $keyboard, 'html');
-            \Faoxima\Telegram\Navigation\Steps::step("home", $from_id);
+            \SenXify\Telegram\Navigation\Steps::step("home", $from_id);
             $stmt = $pdo->prepare("INSERT INTO Requestagent (id, username, time, Description, status, type) VALUES (:id, :username, :time, :description, :status, :type)");
             $status = "waiting";
             $type = "None";
@@ -166,7 +166,7 @@ final class AgentAndUserMessages
                 $requestAgentInserted = true;
             } catch (PDOException $e) {
                 if (strpos($e->getMessage(), 'Incorrect string value') !== false) {
-                    $tableConverted = \Faoxima\Core\Database\Db::ensureTableUtf8mb4('Requestagent');
+                    $tableConverted = \SenXify\Core\Database\Db::ensureTableUtf8mb4('Requestagent');
                     if ($tableConverted) {
                         try {
                             $stmt->execute([

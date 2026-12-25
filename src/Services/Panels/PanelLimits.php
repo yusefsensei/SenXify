@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Services\Panels;
+namespace SenXify\Services\Panels;
 
 use Throwable;
 
@@ -40,7 +40,7 @@ final class PanelLimits
 
     public static function panel_limit_stats($panel)
     {
-        $row = \Faoxima\Services\Panels\PanelFeatures::panel_feature_resolve_row($panel);
+        $row = \SenXify\Services\Panels\PanelFeatures::panel_feature_resolve_row($panel);
         if (!is_array($row) || empty($row['name_panel'])) {
             return null;
         }
@@ -68,7 +68,7 @@ final class PanelLimits
     public static function panel_limit_lock_acquire($panelName)
     {
         global $pdo;
-        $lockKey = 'faoxima_panel_limit_' . md5((string) $panelName);
+        $lockKey = 'senxify_panel_limit_' . md5((string) $panelName);
         try {
             $stmt = $pdo->prepare("SELECT GET_LOCK(?, 3)");
             $stmt->execute([$lockKey]);
@@ -97,7 +97,7 @@ final class PanelLimits
 
     public static function panel_limit_set($panel, $newLimit)
     {
-        $row = \Faoxima\Services\Panels\PanelFeatures::panel_feature_resolve_row($panel);
+        $row = \SenXify\Services\Panels\PanelFeatures::panel_feature_resolve_row($panel);
         if (!is_array($row) || empty($row['name_panel'])) {
             return false;
         }
@@ -109,8 +109,8 @@ final class PanelLimits
 
         $lockKey = self::panel_limit_lock_acquire($panelName);
         try {
-            \Faoxima\Core\Database\Db::update("marzban_panel", "limit_panel", $newLimit, "name_panel", $panelName);
-            \Faoxima\Core\Database\Db::update("marzban_panel", "limit_reset_at", (string) time(), "name_panel", $panelName);
+            \SenXify\Core\Database\Db::update("marzban_panel", "limit_panel", $newLimit, "name_panel", $panelName);
+            \SenXify\Core\Database\Db::update("marzban_panel", "limit_reset_at", (string) time(), "name_panel", $panelName);
         } finally {
             self::panel_limit_lock_release($lockKey);
         }
@@ -119,7 +119,7 @@ final class PanelLimits
 
     public static function panel_limit_reset($panel)
     {
-        $row = \Faoxima\Services\Panels\PanelFeatures::panel_feature_resolve_row($panel);
+        $row = \SenXify\Services\Panels\PanelFeatures::panel_feature_resolve_row($panel);
         if (!is_array($row) || empty($row['name_panel'])) {
             return false;
         }
@@ -127,7 +127,7 @@ final class PanelLimits
 
         $lockKey = self::panel_limit_lock_acquire($panelName);
         try {
-            \Faoxima\Core\Database\Db::update("marzban_panel", "limit_reset_at", (string) time(), "name_panel", $panelName);
+            \SenXify\Core\Database\Db::update("marzban_panel", "limit_reset_at", (string) time(), "name_panel", $panelName);
         } finally {
             self::panel_limit_lock_release($lockKey);
         }
@@ -136,7 +136,7 @@ final class PanelLimits
 
     public static function panel_limit_set_unlimited($panel)
     {
-        $row = \Faoxima\Services\Panels\PanelFeatures::panel_feature_resolve_row($panel);
+        $row = \SenXify\Services\Panels\PanelFeatures::panel_feature_resolve_row($panel);
         if (!is_array($row) || empty($row['name_panel'])) {
             return false;
         }
@@ -144,7 +144,7 @@ final class PanelLimits
 
         $lockKey = self::panel_limit_lock_acquire($panelName);
         try {
-            \Faoxima\Core\Database\Db::update("marzban_panel", "limit_panel", "unlimited", "name_panel", $panelName);
+            \SenXify\Core\Database\Db::update("marzban_panel", "limit_panel", "unlimited", "name_panel", $panelName);
         } finally {
             self::panel_limit_lock_release($lockKey);
         }
@@ -153,7 +153,7 @@ final class PanelLimits
 
     public static function panel_creation_limit_reached_unlocked($panel)
     {
-        $row = \Faoxima\Services\Panels\PanelFeatures::panel_feature_resolve_row($panel);
+        $row = \SenXify\Services\Panels\PanelFeatures::panel_feature_resolve_row($panel);
         if (!is_array($row) || empty($row['name_panel'])) {
             return true;
         }
@@ -175,7 +175,7 @@ final class PanelLimits
 
     public static function panel_creation_limit_reached($panel)
     {
-        $row = \Faoxima\Services\Panels\PanelFeatures::panel_feature_resolve_row($panel);
+        $row = \SenXify\Services\Panels\PanelFeatures::panel_feature_resolve_row($panel);
         if (!is_array($row) || empty($row['name_panel'])) {
             return true;
         }

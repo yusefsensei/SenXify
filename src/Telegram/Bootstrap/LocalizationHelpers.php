@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Telegram\Bootstrap;
+namespace SenXify\Telegram\Bootstrap;
 
 final class LocalizationHelpers
 {
@@ -27,7 +27,7 @@ final class LocalizationHelpers
             return;
         }
 
-        $marker = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'faoxima_topic_' . md5($channelId . '|' . $reportKey) . '.lock';
+        $marker = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'senxify_topic_' . md5($channelId . '|' . $reportKey) . '.lock';
         $markerExisted = is_file($marker);
         $markerHandle = @fopen($marker, 'c');
         if ($markerHandle !== false) {
@@ -57,7 +57,7 @@ final class LocalizationHelpers
             error_log("Failed to create forum topic {$reportKey}: {$context}");
 
             if (is_array($response) && isset($response['error_code']) && in_array($response['error_code'], [400, 403], true)) {
-                \Faoxima\Core\Database\Db::update("topicid", "idreport", -1, "report", $reportKey);
+                \SenXify\Core\Database\Db::update("topicid", "idreport", -1, "report", $reportKey);
             }
 
             return;
@@ -65,7 +65,7 @@ final class LocalizationHelpers
 
         $threadId = $response['result']['message_thread_id'] ?? null;
         if ($threadId !== null) {
-            \Faoxima\Core\Database\Db::update("topicid", "idreport", $threadId, "report", $reportKey);
+            \SenXify\Core\Database\Db::update("topicid", "idreport", $threadId, "report", $reportKey);
         }
     }
 }

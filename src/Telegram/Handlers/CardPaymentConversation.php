@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Telegram\Handlers;
+namespace SenXify\Telegram\Handlers;
 
 /**
  * Handler stage. Inherited by value: $_rx_payrcpt_styles, $admin_ids, $backuser, $callback_query_id, $connect, $dataget, $datain, $datatextbot, $from_id, $keyboard, $message_id, $pdo, $photo, $photoid, $sendresidcart, $setting, $telegramRoute, $text, $textcart, $update, $user.
@@ -43,24 +43,24 @@ final class CardPaymentConversation
             $stmt->execute([':u' => (string) $from_id, ':t' => $timefivemin]);
             $paymentcount = $stmt->rowCount();
             if ($paymentcount != 0 and !in_array($from_id, $admin_ids)) {
-                sendmessage($from_id, \Faoxima\Telegram\Support\MessageTemplates::get('payment_card_receipt_rate_limited'), null, 'HTML');
+                sendmessage($from_id, \SenXify\Telegram\Support\MessageTemplates::get('payment_card_receipt_rate_limited'), null, 'HTML');
                 return;
             }
-            $payemntcheck = \Faoxima\Core\Database\Db::select("Payment_report", "*", "id_order", $dataget[1], "select", ['cache' => false]);
+            $payemntcheck = \SenXify\Core\Database\Db::select("Payment_report", "*", "id_order", $dataget[1], "select", ['cache' => false]);
             if (!is_array($payemntcheck) || (string) ($payemntcheck['id_user'] ?? '') !== (string) $from_id) {
-                sendmessage($from_id, \Faoxima\Telegram\Support\Texts::faoxima_textbot_get('dyn_errors_data_fetch_restart', '❌ خطایی در هنگام دریافت اطلاعات رخ داده است لطفا مراحل را از اول انجام دهید'), null, 'HTML');
+                sendmessage($from_id, \SenXify\Telegram\Support\Texts::senxify_textbot_get('dyn_errors_data_fetch_restart', '❌ خطایی در هنگام دریافت اطلاعات رخ داده است لطفا مراحل را از اول انجام دهید'), null, 'HTML');
                 return;
             }
             if ($payemntcheck['payment_Status'] == "paid") {
-                sendmessage($from_id, \Faoxima\Telegram\Support\MessageTemplates::get('payment_already_confirmed'), null, 'HTML');
+                sendmessage($from_id, \SenXify\Telegram\Support\MessageTemplates::get('payment_already_confirmed'), null, 'HTML');
                 return;
             }
             if ($payemntcheck['payment_Status'] == "expire" || $payemntcheck['payment_Status'] == "cancelled") {
-                sendmessage($from_id, \Faoxima\Telegram\Support\MessageTemplates::get('payment_expired_no_receipt'), null, 'HTML');
+                sendmessage($from_id, \SenXify\Telegram\Support\MessageTemplates::get('payment_expired_no_receipt'), null, 'HTML');
                 return;
             }
-            if (is_callable([\Faoxima\Payments\Receipts\ReceiptOrders::class, 'receiptGate'])) {
-                $_sbv_gate = \Faoxima\Payments\Receipts\ReceiptOrders::receiptGate($pdo, (string) $payemntcheck['id_order']);
+            if (is_callable([\SenXify\Payments\Receipts\ReceiptOrders::class, 'receiptGate'])) {
+                $_sbv_gate = \SenXify\Payments\Receipts\ReceiptOrders::receiptGate($pdo, (string) $payemntcheck['id_order']);
                 if (empty($_sbv_gate['ok'])) {
                     $_sbv_alert = telegram('answerCallbackQuery', [
                         'callback_query_id' => $callback_query_id,
@@ -75,26 +75,26 @@ final class CardPaymentConversation
                 }
             }
             deletemessage($from_id, $message_id);
-            sendmessage($from_id, \Faoxima\Telegram\Support\MessageTemplates::get('payment_card_ask_receipt_image'), $backuser, 'HTML');
-            \Faoxima\Telegram\Navigation\Steps::step('cart_to_cart_user', $from_id);
-            \Faoxima\Core\Database\Db::update("user", "Processing_value", $dataget[1], "id", $from_id);
+            sendmessage($from_id, \SenXify\Telegram\Support\MessageTemplates::get('payment_card_ask_receipt_image'), $backuser, 'HTML');
+            \SenXify\Telegram\Navigation\Steps::step('cart_to_cart_user', $from_id);
+            \SenXify\Core\Database\Db::update("user", "Processing_value", $dataget[1], "id", $from_id);
             break;
         case 'card_select':
             if (!isset($update['callback_query'])) { return; }
             $orderId = (string)($user['Processing_value'] ?? '');
             if ($orderId === '' || $orderId === '0') {
-                sendmessage($from_id, \Faoxima\Telegram\Support\MessageTemplates::get('payment_internal_error_restart'), $keyboard, 'HTML');
-                \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+                sendmessage($from_id, \SenXify\Telegram\Support\MessageTemplates::get('payment_internal_error_restart'), $keyboard, 'HTML');
+                \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
                 return;
             }
             if ($datain === 'cv_new') {
-                \Faoxima\Telegram\Navigation\Steps::step('card_photo_step', $from_id);
+                \SenXify\Telegram\Navigation\Steps::step('card_photo_step', $from_id);
                 deletemessage($from_id, $message_id);
                 sendmessage($from_id, $datatextbot['dyn_wallet_card_auth_active_notice'] ?? "⚠️ احراز هویت کارت به کارت فعال است
 
 📸 لطفا تصویر کارت فیزیکی خود را که قصد واریز با آن را دارید، ارسال کنید.
 
-🔘 نکته مهم: برای تایید تراکنش، الزامی است که ۴ رقم آخر شماره کارت و نام شما در تصویر کاملاً واضح و خوانا باشد. (سایر اطلاعات را می‌توانید بپوشانید).", (method_exists(\Faoxima\Payments\Receipts\ReceiptRuntime::class, 'rx_sbv_cancel_keyboard') && \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_cancel_keyboard((string) $orderId) !== null) ? \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_cancel_keyboard((string) $orderId) : $backuser, 'HTML');
+🔘 نکته مهم: برای تایید تراکنش، الزامی است که ۴ رقم آخر شماره کارت و نام شما در تصویر کاملاً واضح و خوانا باشد. (سایر اطلاعات را می‌توانید بپوشانید).", (method_exists(\SenXify\Payments\Receipts\ReceiptRuntime::class, 'rx_sbv_cancel_keyboard') && \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_cancel_keyboard((string) $orderId) !== null) ? \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_cancel_keyboard((string) $orderId) : $backuser, 'HTML');
                 return;
             }
             if (preg_match('/^cv_use_(\d{4})$/', $datain, $_cv_m)) {
@@ -104,17 +104,17 @@ final class CardPaymentConversation
                 $_cv_check->execute();
                 $_cv_check_res = $_cv_check->get_result();
                 if ($_cv_check_res->num_rows === 0) {
-                    sendmessage($from_id, \Faoxima\Telegram\Support\MessageTemplates::get('payment_card_invalid_selection'), null, 'HTML');
+                    sendmessage($from_id, \SenXify\Telegram\Support\MessageTemplates::get('payment_card_invalid_selection'), null, 'HTML');
                     $_cv_check->close();
                     return;
                 }
                 $_cv_check->close();
-                \Faoxima\Core\Database\Db::update("Payment_report", "card_last4", $_cv_last4, "id_order", $orderId);
+                \SenXify\Core\Database\Db::update("Payment_report", "card_last4", $_cv_last4, "id_order", $orderId);
                 deletemessage($from_id, $message_id);
-                \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+                \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
 
                 $_cv_note = "<blockquote>ℹ️ کاربر <code>{$from_id}</code> از کارت تاییدشده **** **** **** {$_cv_last4} استفاده کرده است.</blockquote>\n<blockquote>🛒 کد پیگیری: {$orderId}</blockquote>\nلطفاً ۴ رقم آخر رسید را بررسی کنید.";
-                $_cv_receipt_route = \Faoxima\Services\Delivery\ServiceDelivery::rxReceiptDeliveryRoute('paymentreport');
+                $_cv_receipt_route = \SenXify\Services\Delivery\ServiceDelivery::rxReceiptDeliveryRoute('paymentreport');
                 $_cv_report_group = trim((string)($_cv_receipt_route['chat_id'] ?? ''));
                 if (!empty($_cv_receipt_route['topic_enabled']) && $_cv_report_group !== '') {
                     $_cv_topic_payload = ['chat_id' => $_cv_report_group, 'text' => $_cv_note, 'parse_mode' => 'HTML'];
@@ -128,7 +128,7 @@ final class CardPaymentConversation
                     }
                 }
 
-                $payRecord = \Faoxima\Core\Database\Db::select("Payment_report", "*", "id_order", $orderId);
+                $payRecord = \SenXify\Core\Database\Db::select("Payment_report", "*", "id_order", $orderId);
                 $_uid = intval($from_id);
                 $_access = "((cn.is_active = 1 AND (NOT EXISTS (SELECT 1 FROM card_whitelist cw WHERE cw.card_id = cn.id) OR EXISTS (SELECT 1 FROM card_whitelist cw WHERE cw.card_id = cn.id AND cw.user_id = {$_uid}))) OR (cn.is_active = 0 AND EXISTS (SELECT 1 FROM card_whitelist cw WHERE cw.card_id = cn.id AND cw.user_id = {$_uid}))) AND NOT EXISTS (SELECT 1 FROM user_card_block ucb WHERE ucb.card_id = cn.id AND ucb.user_id = {$_uid})";
                 $_cmode_res = mysqli_query($connect, "SELECT ValuePay FROM PaySetting WHERE NamePay = 'card_display_mode' LIMIT 1");
@@ -173,14 +173,14 @@ final class CardPaymentConversation
                 }
 
                 if (!$card_info || empty($card_info['cardnumber'])) {
-                    sendmessage($from_id, \Faoxima\Telegram\Support\MessageTemplates::get('payment_card_none_active_contact_support'), $keyboard, 'HTML');
+                    sendmessage($from_id, \SenXify\Telegram\Support\MessageTemplates::get('payment_card_none_active_contact_support'), $keyboard, 'HTML');
                     return;
                 }
                 $card_number = $card_info['cardnumber'];
                 $PaySettingname = $card_info['namecard'];
                 $valueprice = number_format($payRecord['price'] ?? 0);
                 $price_copy = intval(($payRecord['price'] ?? 0) . "0");
-                $_sbv_bot = method_exists(\Faoxima\Payments\Receipts\ReceiptRuntime::class, 'rx_sbv_bot_payment_view') ? \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_bot_payment_view((string) $orderId) : null;
+                $_sbv_bot = method_exists(\SenXify\Payments\Receipts\ReceiptRuntime::class, 'rx_sbv_bot_payment_view') ? \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_bot_payment_view((string) $orderId) : null;
                 if ($_sbv_bot !== null) {
                     $valueprice = $_sbv_bot['valueprice'];
                     $price_copy = $_sbv_bot['price_copy'];
@@ -198,13 +198,13 @@ final class CardPaymentConversation
                 if ($setting['statuscopycart'] == "1" || $_sbv_bot !== null) {
                     $_kb_rows = [[
                         ...($setting['statuscopycart'] == "1" ? [['text' => "کپی کارت اول", 'copy_text' => ["text" => $card_number], '_rxck' => 'card_num']] : []),
-                        ['text' => $_sbv_bot !== null ? $_sbv_bot['copy_label'] : \Faoxima\Telegram\Support\MessageTemplates::plain('payment_card_btn_copy_amount'), 'copy_text' => ["text" => (string) $price_copy], '_rxck' => 'card_amount'],
+                        ['text' => $_sbv_bot !== null ? $_sbv_bot['copy_label'] : \SenXify\Telegram\Support\MessageTemplates::plain('payment_card_btn_copy_amount'), 'copy_text' => ["text" => (string) $price_copy], '_rxck' => 'card_amount'],
                     ]];
                     if ($setting['statuscopycart'] == "1" && $_cmode == 'direct' && !empty($_card2['cardnumber'])) {
                         $_kb_rows[] = [['text' => "کپی کارت دوم", 'copy_text' => ["text" => $_card2['cardnumber']], '_rxck' => 'card_num_2']];
                     }
-                    $_kb_rows[] = [\Faoxima\Telegram\Keyboard\LayoutFunctions::rx_kb_style(['text' => $_sbv_bot !== null ? $_sbv_bot['receipt_label'] : \Faoxima\Telegram\Support\MessageTemplates::plain('payment_card_btn_send_receipt'), 'callback_data' => "sendresidcart-{$orderId}"], 'pay_sendreceipt', $_prcpt_s)];
-                    $_sbv_cancel_row = ($_sbv_bot !== null && method_exists(\Faoxima\Payments\Receipts\ReceiptRuntime::class, 'rx_sbv_cancel_row')) ? \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_cancel_row((string) $orderId) : null;
+                    $_kb_rows[] = [\SenXify\Telegram\Keyboard\LayoutFunctions::rx_kb_style(['text' => $_sbv_bot !== null ? $_sbv_bot['receipt_label'] : \SenXify\Telegram\Support\MessageTemplates::plain('payment_card_btn_send_receipt'), 'callback_data' => "sendresidcart-{$orderId}"], 'pay_sendreceipt', $_prcpt_s)];
+                    $_sbv_cancel_row = ($_sbv_bot !== null && method_exists(\SenXify\Payments\Receipts\ReceiptRuntime::class, 'rx_sbv_cancel_row')) ? \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_cancel_row((string) $orderId) : null;
                     if ($_sbv_cancel_row !== null) {
                         $_kb_rows[] = $_sbv_cancel_row;
                     }
@@ -212,11 +212,11 @@ final class CardPaymentConversation
                 } else {
                     $sendresidcart = json_encode([
                         'inline_keyboard' => [
-                            [\Faoxima\Telegram\Keyboard\LayoutFunctions::rx_kb_style(['text' => $_sbv_bot !== null ? $_sbv_bot['receipt_label'] : \Faoxima\Telegram\Support\MessageTemplates::plain('payment_card_btn_send_receipt'), 'callback_data' => "sendresidcart-{$orderId}"], 'pay_sendreceipt', $_prcpt_s)],
+                            [\SenXify\Telegram\Keyboard\LayoutFunctions::rx_kb_style(['text' => $_sbv_bot !== null ? $_sbv_bot['receipt_label'] : \SenXify\Telegram\Support\MessageTemplates::plain('payment_card_btn_send_receipt'), 'callback_data' => "sendresidcart-{$orderId}"], 'pay_sendreceipt', $_prcpt_s)],
                         ]
                     ]);
                 }
-                $gethelp = \Faoxima\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "helpcart", "select")['ValuePay'] ?? null;
+                $gethelp = \SenXify\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "helpcart", "select")['ValuePay'] ?? null;
                 if ($gethelp && $gethelp != 2) {
                     $data = json_decode($gethelp, true);
                     if (is_array($data)) {
@@ -225,54 +225,54 @@ final class CardPaymentConversation
                         elseif ($data['type'] == "video") { sendvideo($from_id, $data['videoid'], $data['text']); }
                     }
                 }
-                $cartMsgResult = \Faoxima\Telegram\Media\SectionMedia::rx_send_banner_message($from_id, 'cart', $textcart, $sendresidcart, 'html');
-                \Faoxima\Payments\Settlement\PendingInvoices::updatePaymentMessageId($cartMsgResult, $orderId);
+                $cartMsgResult = \SenXify\Telegram\Media\SectionMedia::rx_send_banner_message($from_id, 'cart', $textcart, $sendresidcart, 'html');
+                \SenXify\Payments\Settlement\PendingInvoices::updatePaymentMessageId($cartMsgResult, $orderId);
                 return;
             }
             break;
         case 'card_photo':
             if (!isset($update['message']) && empty($text)) { return; }
             if (!$photo || isset($update['message']['media_group_id'])) {
-                sendmessage($from_id, \Faoxima\Telegram\Support\MessageTemplates::get('payment_card_single_photo_required'), null, 'HTML');
+                sendmessage($from_id, \SenXify\Telegram\Support\MessageTemplates::get('payment_card_single_photo_required'), null, 'HTML');
                 return;
             }
             $orderId = (string)($user['Processing_value'] ?? '');
             if ($orderId === '' || $orderId === '0') {
-                sendmessage($from_id, \Faoxima\Telegram\Support\MessageTemplates::get('payment_internal_error_restart'), $keyboard, 'HTML');
-                \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+                sendmessage($from_id, \SenXify\Telegram\Support\MessageTemplates::get('payment_internal_error_restart'), $keyboard, 'HTML');
+                \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
                 return;
             }
-            $payRecord = \Faoxima\Core\Database\Db::select("Payment_report", "*", "id_order", $orderId);
+            $payRecord = \SenXify\Core\Database\Db::select("Payment_report", "*", "id_order", $orderId);
             if ($payRecord === false || (string)($payRecord['id_user'] ?? '') !== (string)$from_id) {
-                sendmessage($from_id, \Faoxima\Telegram\Support\MessageTemplates::get('payment_record_not_found_restart'), $keyboard, 'HTML');
-                \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+                sendmessage($from_id, \SenXify\Telegram\Support\MessageTemplates::get('payment_record_not_found_restart'), $keyboard, 'HTML');
+                \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
                 return;
             }
-            \Faoxima\Core\Database\Db::update("Payment_report", "card_photo_file_id", $photoid, "id_order", $orderId);
-            \Faoxima\Telegram\Navigation\Steps::step('card_last4_step', $from_id);
-            sendmessage($from_id, \Faoxima\Telegram\Support\MessageTemplates::get('payment_card_ask_last4'), null, 'HTML');
+            \SenXify\Core\Database\Db::update("Payment_report", "card_photo_file_id", $photoid, "id_order", $orderId);
+            \SenXify\Telegram\Navigation\Steps::step('card_last4_step', $from_id);
+            sendmessage($from_id, \SenXify\Telegram\Support\MessageTemplates::get('payment_card_ask_last4'), null, 'HTML');
             break;
         case 'card_last_four':
             if (!isset($update['message']) && empty($text)) { return; }
             $_cl4 = trim((string)($text ?? ''));
             if (!preg_match('/^\d{4}$/', $_cl4)) {
-                sendmessage($from_id, \Faoxima\Telegram\Support\MessageTemplates::get('payment_card_last4_invalid'), null, 'HTML');
+                sendmessage($from_id, \SenXify\Telegram\Support\MessageTemplates::get('payment_card_last4_invalid'), null, 'HTML');
                 return;
             }
             $orderId = (string)($user['Processing_value'] ?? '');
             if ($orderId === '' || $orderId === '0') {
-                sendmessage($from_id, \Faoxima\Telegram\Support\MessageTemplates::get('payment_internal_error_restart'), $keyboard, 'HTML');
-                \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+                sendmessage($from_id, \SenXify\Telegram\Support\MessageTemplates::get('payment_internal_error_restart'), $keyboard, 'HTML');
+                \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
                 return;
             }
-            $payRecord = \Faoxima\Core\Database\Db::select("Payment_report", "*", "id_order", $orderId);
+            $payRecord = \SenXify\Core\Database\Db::select("Payment_report", "*", "id_order", $orderId);
             if ($payRecord === false || (string)($payRecord['id_user'] ?? '') !== (string)$from_id) {
-                sendmessage($from_id, \Faoxima\Telegram\Support\MessageTemplates::get('payment_record_not_found_restart'), $keyboard, 'HTML');
-                \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+                sendmessage($from_id, \SenXify\Telegram\Support\MessageTemplates::get('payment_record_not_found_restart'), $keyboard, 'HTML');
+                \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
                 return;
             }
-            \Faoxima\Core\Database\Db::update("Payment_report", "card_last4", $_cl4, "id_order", $orderId);
-            \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+            \SenXify\Core\Database\Db::update("Payment_report", "card_last4", $_cl4, "id_order", $orderId);
+            \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
             $_uid = intval($from_id);
             $_access = "((cn.is_active = 1 AND (NOT EXISTS (SELECT 1 FROM card_whitelist cw WHERE cw.card_id = cn.id) OR EXISTS (SELECT 1 FROM card_whitelist cw WHERE cw.card_id = cn.id AND cw.user_id = {$_uid}))) OR (cn.is_active = 0 AND EXISTS (SELECT 1 FROM card_whitelist cw WHERE cw.card_id = cn.id AND cw.user_id = {$_uid})))";
             $_cmode_res = mysqli_query($connect, "SELECT ValuePay FROM PaySetting WHERE NamePay = 'card_display_mode' LIMIT 1");
@@ -317,14 +317,14 @@ final class CardPaymentConversation
             }
 
             if (!$card_info || empty($card_info['cardnumber'])) {
-                sendmessage($from_id, \Faoxima\Telegram\Support\MessageTemplates::get('payment_card_none_active_contact_support'), $keyboard, 'HTML');
+                sendmessage($from_id, \SenXify\Telegram\Support\MessageTemplates::get('payment_card_none_active_contact_support'), $keyboard, 'HTML');
                 return;
             }
             $card_number = $card_info['cardnumber'];
             $PaySettingname = $card_info['namecard'];
             $valueprice = number_format($payRecord['price'] ?? 0);
             $price_copy = intval(($payRecord['price'] ?? 0) . "0");
-            $_sbv_bot = method_exists(\Faoxima\Payments\Receipts\ReceiptRuntime::class, 'rx_sbv_bot_payment_view') ? \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_bot_payment_view((string) $orderId) : null;
+            $_sbv_bot = method_exists(\SenXify\Payments\Receipts\ReceiptRuntime::class, 'rx_sbv_bot_payment_view') ? \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_bot_payment_view((string) $orderId) : null;
             if ($_sbv_bot !== null) {
                 $valueprice = $_sbv_bot['valueprice'];
                 $price_copy = $_sbv_bot['price_copy'];
@@ -342,13 +342,13 @@ final class CardPaymentConversation
             if ($setting['statuscopycart'] == "1" || $_sbv_bot !== null) {
                 $_kb_rows = [[
                     ...($setting['statuscopycart'] == "1" ? [['text' => "کپی شماره کارت", 'copy_text' => ["text" => $card_number], '_rxck' => 'card_num']] : []),
-                    ['text' => $_sbv_bot !== null ? $_sbv_bot['copy_label'] : \Faoxima\Telegram\Support\MessageTemplates::plain('payment_card_btn_copy_amount'), 'copy_text' => ["text" => (string) $price_copy], '_rxck' => 'card_amount'],
+                    ['text' => $_sbv_bot !== null ? $_sbv_bot['copy_label'] : \SenXify\Telegram\Support\MessageTemplates::plain('payment_card_btn_copy_amount'), 'copy_text' => ["text" => (string) $price_copy], '_rxck' => 'card_amount'],
                 ]];
                 if ($setting['statuscopycart'] == "1" && $_cmode == 'direct' && !empty($_card2['cardnumber'])) {
                     $_kb_rows[] = [['text' => "کپی شماره کارت دوم", 'copy_text' => ["text" => $_card2['cardnumber']], '_rxck' => 'card_num_2']];
                 }
-                $_kb_rows[] = [\Faoxima\Telegram\Keyboard\LayoutFunctions::rx_kb_style(['text' => $_sbv_bot !== null ? $_sbv_bot['receipt_label'] : \Faoxima\Telegram\Support\MessageTemplates::plain('payment_card_btn_send_receipt'), 'callback_data' => "sendresidcart-{$orderId}"], 'pay_sendreceipt', $_prcpt_s)];
-                $_sbv_cancel_row = ($_sbv_bot !== null && method_exists(\Faoxima\Payments\Receipts\ReceiptRuntime::class, 'rx_sbv_cancel_row')) ? \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_cancel_row((string) $orderId) : null;
+                $_kb_rows[] = [\SenXify\Telegram\Keyboard\LayoutFunctions::rx_kb_style(['text' => $_sbv_bot !== null ? $_sbv_bot['receipt_label'] : \SenXify\Telegram\Support\MessageTemplates::plain('payment_card_btn_send_receipt'), 'callback_data' => "sendresidcart-{$orderId}"], 'pay_sendreceipt', $_prcpt_s)];
+                $_sbv_cancel_row = ($_sbv_bot !== null && method_exists(\SenXify\Payments\Receipts\ReceiptRuntime::class, 'rx_sbv_cancel_row')) ? \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_cancel_row((string) $orderId) : null;
                 if ($_sbv_cancel_row !== null) {
                     $_kb_rows[] = $_sbv_cancel_row;
                 }
@@ -356,11 +356,11 @@ final class CardPaymentConversation
             } else {
                 $sendresidcart = json_encode([
                     'inline_keyboard' => [
-                        [\Faoxima\Telegram\Keyboard\LayoutFunctions::rx_kb_style(['text' => $_sbv_bot !== null ? $_sbv_bot['receipt_label'] : \Faoxima\Telegram\Support\MessageTemplates::plain('payment_card_btn_send_receipt'), 'callback_data' => "sendresidcart-{$orderId}"], 'pay_sendreceipt', $_prcpt_s)],
+                        [\SenXify\Telegram\Keyboard\LayoutFunctions::rx_kb_style(['text' => $_sbv_bot !== null ? $_sbv_bot['receipt_label'] : \SenXify\Telegram\Support\MessageTemplates::plain('payment_card_btn_send_receipt'), 'callback_data' => "sendresidcart-{$orderId}"], 'pay_sendreceipt', $_prcpt_s)],
                     ]
                 ]);
             }
-            $gethelp = \Faoxima\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "helpcart", "select")['ValuePay'] ?? null;
+            $gethelp = \SenXify\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "helpcart", "select")['ValuePay'] ?? null;
             if ($gethelp && $gethelp != 2) {
                 $data = json_decode($gethelp, true);
                 if (is_array($data)) {
@@ -369,8 +369,8 @@ final class CardPaymentConversation
                     elseif ($data['type'] == "video") { sendvideo($from_id, $data['videoid'], $data['text']); }
                 }
             }
-            $cartMsgResult = \Faoxima\Telegram\Media\SectionMedia::rx_send_banner_message($from_id, 'cart', $textcart, $sendresidcart, 'html');
-            \Faoxima\Payments\Settlement\PendingInvoices::updatePaymentMessageId($cartMsgResult, $orderId);
+            $cartMsgResult = \SenXify\Telegram\Media\SectionMedia::rx_send_banner_message($from_id, 'cart', $textcart, $sendresidcart, 'html');
+            \SenXify\Payments\Settlement\PendingInvoices::updatePaymentMessageId($cartMsgResult, $orderId);
             break;
         }
 

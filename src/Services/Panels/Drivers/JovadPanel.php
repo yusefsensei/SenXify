@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Services\Panels\Drivers;
+namespace SenXify\Services\Panels\Drivers;
 
 use PDO;
 use CURLFile;
@@ -14,9 +14,9 @@ final class JovadPanel
     if ($pdo instanceof PDO) {
         return $pdo;
     }
-    if (\Faoxima\Core\Database\Db::runtimeReady()) {
+    if (\SenXify\Core\Database\Db::runtimeReady()) {
         try {
-            $connection = \Faoxima\Core\Database\Db::getDatabaseConnection();
+            $connection = \SenXify\Core\Database\Db::getDatabaseConnection();
             if ($connection instanceof PDO) {
                 return $connection;
             }
@@ -105,7 +105,7 @@ final class JovadPanel
     if (is_array($namePanelOrRow)) {
         $panel = $namePanelOrRow;
     } else {
-        $panel = \Faoxima\Core\Database\Db::select("marzban_panel", "*", "name_panel", (string) $namePanelOrRow, "select");
+        $panel = \SenXify\Core\Database\Db::select("marzban_panel", "*", "name_panel", (string) $namePanelOrRow, "select");
     }
     if (!is_array($panel) || ($panel['type'] ?? null) !== 'jovadpanel') {
         return ['status' => false, 'msg' => 'JovadPanel panel not found'];
@@ -188,8 +188,8 @@ final class JovadPanel
         $body = '{}';
         $headers[] = 'Content-Type: application/json';
     }
-    $timeoutInfo = method_exists(\Faoxima\Services\Panels\PanelHttp::class, 'faoxima_panel_timeout_info')
-        ? \Faoxima\Services\Panels\PanelHttp::faoxima_panel_timeout_info()
+    $timeoutInfo = method_exists(\SenXify\Services\Panels\PanelHttp::class, 'senxify_panel_timeout_info')
+        ? \SenXify\Services\Panels\PanelHttp::senxify_panel_timeout_info()
         : ['timeout' => 20, 'connect_timeout' => 8];
     $attempts = $method === 'GET' ? 2 : 1;
     $lastError = '';
@@ -207,8 +207,8 @@ final class JovadPanel
             curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
             curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 0);
         }
-        if (function_exists('faoxima_apply_curl_proxy')) {
-            faoxima_apply_curl_proxy($ch, 'panel');
+        if (function_exists('senxify_apply_curl_proxy')) {
+            senxify_apply_curl_proxy($ch, 'panel');
         }
         if ($body !== null) {
             curl_setopt($ch, CURLOPT_POSTFIELDS, $body);
@@ -1590,7 +1590,7 @@ final class JovadPanel
         $links = [];
     }
     if ((string) ($panel['subvip'] ?? '') === 'onsubvip') {
-        $invoice = \Faoxima\Core\Database\Db::select("invoice", "*", "username", (string) $username, "select");
+        $invoice = \SenXify\Core\Database\Db::select("invoice", "*", "username", (string) $username, "select");
         if (is_array($invoice)) {
             $subUrl = "https://$domainhosts/sub/" . $invoice['id_invoice'];
         }
@@ -1844,8 +1844,8 @@ final class JovadPanel
             self::jovadpanelMappingUpsert($panel, $username, $idInvoice, $label, (string) $existing['id'], (string) ($existing['subUrl'] ?? ''), (string) ($existing['proto'] ?? ''));
             return self::jovadpanelCreatedOutput($panel, $username, $existing, ['remote_id' => (string) $existing['id'], 'sub_url' => (string) ($existing['subUrl'] ?? '')]);
         }
-        if (method_exists(\Faoxima\Services\Renewal\RenewalLog::class, 'rx_renewal_log')) {
-            \Faoxima\Services\Renewal\RenewalLog::rx_renewal_log('jovad_create', 'uncertain_result', [
+        if (method_exists(\SenXify\Services\Renewal\RenewalLog::class, 'rx_renewal_log')) {
+            \SenXify\Services\Renewal\RenewalLog::rx_renewal_log('jovad_create', 'uncertain_result', [
                 'panel' => (string) ($panel['name_panel'] ?? ''),
                 'username' => (string) $username,
                 'label' => $label,
@@ -1900,7 +1900,7 @@ final class JovadPanel
     $proto = !empty($channels) ? implode(',', $channels) : $rowProto;
     $configs = self::jovadpanelDeliveryConfigs($panel, $remoteId, $proto, $channels, $resolvedChannels['source'] !== 'remote_channels');
     if ((string) ($panel['subvip'] ?? '') === 'onsubvip') {
-        $invoice = \Faoxima\Core\Database\Db::select("invoice", "*", "username", (string) $username, "select");
+        $invoice = \SenXify\Core\Database\Db::select("invoice", "*", "username", (string) $username, "select");
         if (is_array($invoice)) {
             $subUrl = "https://$domainhosts/sub/" . $invoice['id_invoice'];
         }
@@ -2620,7 +2620,7 @@ final class JovadPanel
     public static function jovadpanelFetchSubJson($url, $baseUrl)
 {
     $ch = curl_init($url);
-    $timeoutInfo = method_exists(\Faoxima\Services\Panels\PanelHttp::class, 'faoxima_panel_timeout_info') ? \Faoxima\Services\Panels\PanelHttp::faoxima_panel_timeout_info() : ['timeout' => 20, 'connect_timeout' => 8];
+    $timeoutInfo = method_exists(\SenXify\Services\Panels\PanelHttp::class, 'senxify_panel_timeout_info') ? \SenXify\Services\Panels\PanelHttp::senxify_panel_timeout_info() : ['timeout' => 20, 'connect_timeout' => 8];
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
     curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);
     curl_setopt($ch, CURLOPT_TIMEOUT, (int) $timeoutInfo['timeout']);
@@ -2900,7 +2900,7 @@ final class JovadPanel
     $httpStatus = 0;
     try {
         $ch = curl_init($url);
-        $timeoutInfo = method_exists(\Faoxima\Services\Panels\PanelHttp::class, 'faoxima_panel_timeout_info') ? \Faoxima\Services\Panels\PanelHttp::faoxima_panel_timeout_info() : ['timeout' => 20, 'connect_timeout' => 8];
+        $timeoutInfo = method_exists(\SenXify\Services\Panels\PanelHttp::class, 'senxify_panel_timeout_info') ? \SenXify\Services\Panels\PanelHttp::senxify_panel_timeout_info() : ['timeout' => 20, 'connect_timeout' => 8];
         curl_setopt($ch, CURLOPT_FILE, $handle);
         curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);
         curl_setopt($ch, CURLOPT_TIMEOUT, (int) $timeoutInfo['timeout']);
@@ -2994,9 +2994,9 @@ final class JovadPanel
     $deliverFile = is_array($options) && is_callable($options['deliver_file'] ?? null) ? $options['deliver_file'] : null;
     $attemptedKeys = [];
     $rxJovadNameCounts = [];
-    if (\Faoxima\Services\Delivery\FileNaming::rxFileNamingEnabled()) {
+    if (\SenXify\Services\Delivery\FileNaming::rxFileNamingEnabled()) {
         foreach ($files['files'] as $rxJovadMetaFile) {
-            $rxJovadDescriptor = \Faoxima\Services\Delivery\FileNaming::rxFileNamingJovadDescriptor($rxJovadMetaFile, $kind);
+            $rxJovadDescriptor = \SenXify\Services\Delivery\FileNaming::rxFileNamingJovadDescriptor($rxJovadMetaFile, $kind);
             if (is_array($rxJovadDescriptor)) {
                 $rxJovadMetaKey = $rxJovadDescriptor['key'];
                 $rxJovadNameCounts[$rxJovadMetaKey] = isset($rxJovadNameCounts[$rxJovadMetaKey]) ? $rxJovadNameCounts[$rxJovadMetaKey] + 1 : 1;
@@ -3010,12 +3010,12 @@ final class JovadPanel
             continue;
         }
         $attemptedKeys[$rxJovadFileKey] = true;
-        $rxJovadDescriptor = \Faoxima\Services\Delivery\FileNaming::rxFileNamingJovadDescriptor($file, $kind);
+        $rxJovadDescriptor = \SenXify\Services\Delivery\FileNaming::rxFileNamingJovadDescriptor($file, $kind);
         $rxJovadKey = is_array($rxJovadDescriptor) ? $rxJovadDescriptor['key'] : '';
         $rxJovadAmbiguous = ($rxJovadKey !== '' && (($rxJovadNameCounts[$rxJovadKey] ?? 0) > 1));
         $thisCaption = $total === 0 ? (string) $caption : '';
         if ($deliverFile !== null) {
-            $resume = \Faoxima\Services\Delivery\FileNaming::rxFileNamingResolve($panel, 'jovad', $rxJovadKey, '', $thisCaption, $rxJovadAmbiguous);
+            $resume = \SenXify\Services\Delivery\FileNaming::rxFileNamingResolve($panel, 'jovad', $rxJovadKey, '', $thisCaption, $rxJovadAmbiguous);
             $resumedStatus = $deliverFile($rxJovadFileKey, null, '', $resume['caption']);
             if ($resumedStatus !== null) {
                 $total++;
@@ -3049,7 +3049,7 @@ final class JovadPanel
                 $attempted = true;
                 $status = 'failed';
                 if ($deliverFile !== null) {
-                    $resolved = \Faoxima\Services\Delivery\FileNaming::rxFileNamingResolve($panel, 'jovad', $rxJovadKey, '', $thisCaption, $rxJovadAmbiguous);
+                    $resolved = \SenXify\Services\Delivery\FileNaming::rxFileNamingResolve($panel, 'jovad', $rxJovadKey, '', $thisCaption, $rxJovadAmbiguous);
                     $status = $deliverFile($rxJovadFileKey, '', '', $resolved['caption']);
                 }
                 $failed += (int) ($status === 'failed');
@@ -3077,7 +3077,7 @@ final class JovadPanel
             }
             $total++;
             $attempted = true;
-            $rxJovadResolved = \Faoxima\Services\Delivery\FileNaming::rxFileNamingResolve($panel, 'jovad', $rxJovadKey, $publicName, $thisCaption, $rxJovadAmbiguous);
+            $rxJovadResolved = \SenXify\Services\Delivery\FileNaming::rxFileNamingResolve($panel, 'jovad', $rxJovadKey, $publicName, $thisCaption, $rxJovadAmbiguous);
             $publicName = $rxJovadResolved['filename'];
             $thisCaption = $rxJovadResolved['caption'];
             if (is_string($contentHash)) {
@@ -3107,7 +3107,7 @@ final class JovadPanel
             if ($onResult !== null) {
                 $onResult($rxJovadFileKey, $sendStatus, 'document delivery ' . $sendStatus);
             }
-        } catch (\Faoxima\Services\Delivery\AutoFileRateLimit $e) {
+        } catch (\SenXify\Services\Delivery\AutoFileRateLimit $e) {
             throw $e;
         } catch (Throwable $e) {
             if ($attempted) {
@@ -3385,8 +3385,8 @@ final class JovadPanel
     if (!self::jovadMiniAppPanelBlocked($panel)) {
         return false;
     }
-    if (class_exists(\Faoxima\Api\Runtime\Response::class)) {
-        \Faoxima\Api\Runtime\Response::fail(403, \Faoxima\Telegram\Support\Texts::faoxima_textbot_get('dyn_jovad_miniapp_blocked', '❌ خرید این پنل از طریق مینی‌اپ امکان‌پذیر نیست. لطفاً از ربات تلگرام استفاده کنید.'));
+    if (class_exists(\SenXify\Api\Runtime\Response::class)) {
+        \SenXify\Api\Runtime\Response::fail(403, \SenXify\Telegram\Support\Texts::senxify_textbot_get('dyn_jovad_miniapp_blocked', '❌ خرید این پنل از طریق مینی‌اپ امکان‌پذیر نیست. لطفاً از ربات تلگرام استفاده کنید.'));
     }
     return true;
 }
@@ -3397,8 +3397,8 @@ final class JovadPanel
     $apiKey = trim((string) ($panel['api_key'] ?? ''));
     $baseUrl = self::jovadpanelBaseUrl($panel['url_panel'] ?? '');
     if ($apiKey === '' || $baseUrl === '') {
-        \Faoxima\Services\Panels\PanelCapability::rx_cap_set($report, 'connection', 'failed', $apiKey === '' ? 'کلید API برای این پنل تنظیم نشده است.' : 'آدرس پنل تنظیم نشده است.');
-        \Faoxima\Services\Panels\PanelCapability::rx_cap_mark_untested_after_connection_failure($report);
+        \SenXify\Services\Panels\PanelCapability::rx_cap_set($report, 'connection', 'failed', $apiKey === '' ? 'کلید API برای این پنل تنظیم نشده است.' : 'آدرس پنل تنظیم نشده است.');
+        \SenXify\Services\Panels\PanelCapability::rx_cap_mark_untested_after_connection_failure($report);
         return;
     }
     $account = self::jovadpanelDecode(self::jovadpanelHttp($panel, 'GET', 'me'));
@@ -3407,65 +3407,65 @@ final class JovadPanel
         if ((int) $account['http'] > 0) {
             $message .= ' (HTTP ' . (int) $account['http'] . ')';
         }
-        \Faoxima\Services\Panels\PanelCapability::rx_cap_set($report, 'connection', 'failed', \Faoxima\Services\Panels\PanelCapability::rx_cap_clean_text($message, 160));
-        \Faoxima\Services\Panels\PanelCapability::rx_cap_mark_untested_after_connection_failure($report);
+        \SenXify\Services\Panels\PanelCapability::rx_cap_set($report, 'connection', 'failed', \SenXify\Services\Panels\PanelCapability::rx_cap_clean_text($message, 160));
+        \SenXify\Services\Panels\PanelCapability::rx_cap_mark_untested_after_connection_failure($report);
         return;
     }
-    \Faoxima\Services\Panels\PanelCapability::rx_cap_set($report, 'connection', 'verified', 'GET /me موفق بود.');
+    \SenXify\Services\Panels\PanelCapability::rx_cap_set($report, 'connection', 'verified', 'GET /me موفق بود.');
     $data = is_array($account['data']) ? $account['data'] : array();
-    \Faoxima\Services\Panels\PanelCapability::rx_cap_info($report, 'نام فروشگاه', (string) ($data['shopName'] ?? ($data['displayName'] ?? '')));
+    \SenXify\Services\Panels\PanelCapability::rx_cap_info($report, 'نام فروشگاه', (string) ($data['shopName'] ?? ($data['displayName'] ?? '')));
     if (isset($data['creditGb'])) {
-        \Faoxima\Services\Panels\PanelCapability::rx_cap_info($report, 'اعتبار فروشنده (GB)', (string) $data['creditGb']);
+        \SenXify\Services\Panels\PanelCapability::rx_cap_info($report, 'اعتبار فروشنده (GB)', (string) $data['creditGb']);
     }
     if (isset($data['activeConfigs'])) {
-        \Faoxima\Services\Panels\PanelCapability::rx_cap_info($report, 'کانفیگ‌های فعال', (string) $data['activeConfigs']);
+        \SenXify\Services\Panels\PanelCapability::rx_cap_info($report, 'کانفیگ‌های فعال', (string) $data['activeConfigs']);
     }
     if (isset($data['limits']['maxConfigs'])) {
-        \Faoxima\Services\Panels\PanelCapability::rx_cap_info($report, 'سقف تعداد کانفیگ', (string) $data['limits']['maxConfigs']);
+        \SenXify\Services\Panels\PanelCapability::rx_cap_info($report, 'سقف تعداد کانفیگ', (string) $data['limits']['maxConfigs']);
     }
     if (isset($data['limits']['rateLimitPerMinute'])) {
-        \Faoxima\Services\Panels\PanelCapability::rx_cap_info($report, 'محدودیت درخواست در دقیقه', (string) $data['limits']['rateLimitPerMinute']);
+        \SenXify\Services\Panels\PanelCapability::rx_cap_info($report, 'محدودیت درخواست در دقیقه', (string) $data['limits']['rateLimitPerMinute']);
     }
     $walletInfo = self::jovadpanelDecode(self::jovadpanelHttp($panel, 'GET', 'wallet'));
     if ($walletInfo['ok'] === true && is_array($walletInfo['data']['balances'] ?? null)) {
         $walletBalances = $walletInfo['data']['balances'];
         if (isset($walletBalances['sellerCreditGb']) && is_numeric($walletBalances['sellerCreditGb'])) {
-            \Faoxima\Services\Panels\PanelCapability::rx_cap_info($report, 'اعتبار حجم فروشنده (GB)', (string) $walletBalances['sellerCreditGb']);
+            \SenXify\Services\Panels\PanelCapability::rx_cap_info($report, 'اعتبار حجم فروشنده (GB)', (string) $walletBalances['sellerCreditGb']);
         }
         if (isset($walletBalances['unlimitedUnits']) && is_numeric($walletBalances['unlimitedUnits'])) {
-            \Faoxima\Services\Panels\PanelCapability::rx_cap_info($report, 'موجودی اشتراک نامحدود', (string) $walletBalances['unlimitedUnits']);
+            \SenXify\Services\Panels\PanelCapability::rx_cap_info($report, 'موجودی اشتراک نامحدود', (string) $walletBalances['unlimitedUnits']);
         }
         if (isset($walletBalances['vpoints']) && is_numeric($walletBalances['vpoints'])) {
-            \Faoxima\Services\Panels\PanelCapability::rx_cap_info($report, 'موجودی VPoints', (string) $walletBalances['vpoints']);
+            \SenXify\Services\Panels\PanelCapability::rx_cap_info($report, 'موجودی VPoints', (string) $walletBalances['vpoints']);
         }
         if (isset($walletBalances['shopRevenueToman']) && is_numeric($walletBalances['shopRevenueToman'])) {
-            \Faoxima\Services\Panels\PanelCapability::rx_cap_info($report, 'درآمد فروشگاه (تومان)', (string) $walletBalances['shopRevenueToman']);
+            \SenXify\Services\Panels\PanelCapability::rx_cap_info($report, 'درآمد فروشگاه (تومان)', (string) $walletBalances['shopRevenueToman']);
         }
         if (is_array($walletInfo['data']['billing'] ?? null) && !empty($walletInfo['data']['billing']['mode'])) {
-            \Faoxima\Services\Panels\PanelCapability::rx_cap_info($report, 'حالت پرداخت', (string) $walletInfo['data']['billing']['mode']);
+            \SenXify\Services\Panels\PanelCapability::rx_cap_info($report, 'حالت پرداخت', (string) $walletInfo['data']['billing']['mode']);
         }
     }
     $list = self::jovadpanelDecode(self::jovadpanelHttp($panel, 'GET', 'configs?limit=1&status=active'));
     if ($list['ok'] === true) {
         $total = isset($list['data']['total']) ? (int) $list['data']['total'] : null;
-        \Faoxima\Services\Panels\PanelCapability::rx_cap_set($report, 'list_users', 'verified', 'GET /configs موفق بود' . ($total !== null ? '؛ تعداد قابل مشاهده: ' . $total : '') . '.');
+        \SenXify\Services\Panels\PanelCapability::rx_cap_set($report, 'list_users', 'verified', 'GET /configs موفق بود' . ($total !== null ? '؛ تعداد قابل مشاهده: ' . $total : '') . '.');
     } else {
         $listStatus = (int) $list['http'] === 403 ? 'denied' : 'failed';
-        \Faoxima\Services\Panels\PanelCapability::rx_cap_set($report, 'list_users', $listStatus, 'GET /configs: ' . \Faoxima\Services\Panels\PanelCapability::rx_cap_clean_text($list['message'] !== '' ? $list['message'] : $list['code'], 120));
+        \SenXify\Services\Panels\PanelCapability::rx_cap_set($report, 'list_users', $listStatus, 'GET /configs: ' . \SenXify\Services\Panels\PanelCapability::rx_cap_clean_text($list['message'] !== '' ? $list['message'] : $list['code'], 120));
     }
-    \Faoxima\Services\Panels\PanelCapability::rx_cap_probe_sample_user_via_manager($panel, $report);
+    \SenXify\Services\Panels\PanelCapability::rx_cap_probe_sample_user_via_manager($panel, $report);
     $writeNote = 'مطابق مستندات API این پنل موجود است؛ هیچ عملیات نوشتنی در این بررسی اجرا نشد.';
     foreach (['create', 'update', 'delete', 'reset', 'revoke'] as $key) {
-        \Faoxima\Services\Panels\PanelCapability::rx_cap_set($report, $key, 'allowed', $writeNote);
+        \SenXify\Services\Panels\PanelCapability::rx_cap_set($report, $key, 'allowed', $writeNote);
     }
     $servers = self::jovadpanelDecode(self::jovadpanelHttp($panel, 'GET', 'servers'));
     if ($servers['ok'] === true) {
         $count = is_array($servers['data']['servers'] ?? null) ? count($servers['data']['servers']) : 0;
-        \Faoxima\Services\Panels\PanelCapability::rx_cap_set($report, 'resources', 'verified', 'GET /servers موفق بود؛ ' . $count . ' سرور قابل مشاهده.');
+        \SenXify\Services\Panels\PanelCapability::rx_cap_set($report, 'resources', 'verified', 'GET /servers موفق بود؛ ' . $count . ' سرور قابل مشاهده.');
     } else {
-        \Faoxima\Services\Panels\PanelCapability::rx_cap_set($report, 'resources', 'failed', 'GET /servers: ' . \Faoxima\Services\Panels\PanelCapability::rx_cap_clean_text($servers['message'] !== '' ? $servers['message'] : $servers['code'], 120));
+        \SenXify\Services\Panels\PanelCapability::rx_cap_set($report, 'resources', 'failed', 'GET /servers: ' . \SenXify\Services\Panels\PanelCapability::rx_cap_clean_text($servers['message'] !== '' ? $servers['message'] : $servers['code'], 120));
     }
-    \Faoxima\Services\Panels\PanelCapability::rx_cap_note($report, 'این پنل امکان گزارش اتصال کاربر و محدودیت IP را ارائه نمی‌دهد و این قابلیت‌ها برای آن فعال نشده‌اند.');
+    \SenXify\Services\Panels\PanelCapability::rx_cap_note($report, 'این پنل امکان گزارش اتصال کاربر و محدودیت IP را ارائه نمی‌دهد و این قابلیت‌ها برای آن فعال نشده‌اند.');
 }
 
     public static function jovadpanelFmtNum($value, $decimals = 2)

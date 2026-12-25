@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Core\Cron;
+namespace SenXify\Core\Cron;
 
 use PDO;
 use Throwable;
@@ -178,7 +178,7 @@ final class Schedules
     {
         $definitions = self::getCronJobDefinitions();
         $schedules = self::getDefaultCronSchedules();
-        $pdo = \Faoxima\Core\Database\Db::getDatabaseConnection();
+        $pdo = \SenXify\Core\Database\Db::getDatabaseConnection();
         if (!($pdo instanceof PDO)) return $schedules;
         try {
             $stmt = $pdo->query('SELECT job_key, unit, value, enabled FROM cron_runtime_state');
@@ -199,7 +199,7 @@ final class Schedules
     {
         $definitions = self::getCronJobDefinitions();
         if (!isset($definitions[$jobKey])) return false;
-        $pdo = \Faoxima\Core\Database\Db::getDatabaseConnection();
+        $pdo = \SenXify\Core\Database\Db::getDatabaseConnection();
         if (!($pdo instanceof PDO)) return false;
         $normalized = self::normalizeCronScheduleConfig($config, $definitions[$jobKey]['default']);
         $enabled = $normalized['unit'] === 'disabled' ? 0 : 1;
@@ -231,11 +231,11 @@ final class Schedules
 
         if (is_string($minuteOrJobKey) && $minuteOrJobKey !== '') {
             $jobKey = $minuteOrJobKey;
-            $pdo = \Faoxima\Core\Database\Db::runtimeReady() ? \Faoxima\Core\Database\Db::getDatabaseConnection() : null;
+            $pdo = \SenXify\Core\Database\Db::runtimeReady() ? \SenXify\Core\Database\Db::getDatabaseConnection() : null;
             if (!($pdo instanceof PDO)) return true;
 
             try {
-                $state = method_exists(\Faoxima\Core\Cron\Schedules::class, 'loadCronRuntimeState') ? self::loadCronRuntimeState($pdo) : [];
+                $state = method_exists(\SenXify\Core\Cron\Schedules::class, 'loadCronRuntimeState') ? self::loadCronRuntimeState($pdo) : [];
             } catch (\Throwable $e) {
                 $state = [];
             }
@@ -260,11 +260,11 @@ final class Schedules
         $value = max(1, (int) ($config['value'] ?? 1));
         if ($unit === 'disabled') return false;
 
-        $pdo = \Faoxima\Core\Database\Db::runtimeReady() ? \Faoxima\Core\Database\Db::getDatabaseConnection() : null;
+        $pdo = \SenXify\Core\Database\Db::runtimeReady() ? \SenXify\Core\Database\Db::getDatabaseConnection() : null;
         if (!($pdo instanceof PDO)) return true;
 
         try {
-            $state = method_exists(\Faoxima\Core\Cron\Schedules::class, 'loadCronRuntimeState') ? self::loadCronRuntimeState($pdo) : [];
+            $state = method_exists(\SenXify\Core\Cron\Schedules::class, 'loadCronRuntimeState') ? self::loadCronRuntimeState($pdo) : [];
         } catch (\Throwable $e) {
             $state = [];
         }
@@ -380,14 +380,14 @@ final class Schedules
 
     public static function rx_cron_job_work_available(string $jobKey, ?PDO $pdo = null): ?bool
     {
-        $pdo = $pdo instanceof PDO ? $pdo : (\Faoxima\Core\Database\Db::runtimeReady() ? \Faoxima\Core\Database\Db::getDatabaseConnection() : null);
+        $pdo = $pdo instanceof PDO ? $pdo : (\SenXify\Core\Database\Db::runtimeReady() ? \SenXify\Core\Database\Db::getDatabaseConnection() : null);
         if (!($pdo instanceof PDO)) {
             return null;
         }
         $now = time();
-        $paymentWindow = $jobKey === 'payment_expire' ? '1=1' : (is_callable([\Faoxima\Payments\Fulfillment\PaymentPolicy::class, 'cronWindowSql']) ? \Faoxima\Payments\Fulfillment\PaymentPolicy::cronWindowSql() : '1=0');
+        $paymentWindow = $jobKey === 'payment_expire' ? '1=1' : (is_callable([\SenXify\Payments\Fulfillment\PaymentPolicy::class, 'cronWindowSql']) ? \SenXify\Payments\Fulfillment\PaymentPolicy::cronWindowSql() : '1=0');
         if ($jobKey === 'sendmessage') {
-            return \Faoxima\Admin\Broadcast\BroadcastQueue::rx_broadcast_work_available();
+            return \SenXify\Admin\Broadcast\BroadcastQueue::rx_broadcast_work_available();
         }
         if ($jobKey === 'gift') {
             $cronbot = dirname(__DIR__, 3) . DIRECTORY_SEPARATOR . 'cronbot';

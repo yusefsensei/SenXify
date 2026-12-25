@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Telegram\Routing;
+namespace SenXify\Telegram\Routing;
 
 use PDO;
 
@@ -51,7 +51,7 @@ final class PaymentCallbacks
                 ));
                 return;
             }
-            $StatusPayment = \Faoxima\Payments\Gateways\Nowpayments\Client::status($id_payment);
+            $StatusPayment = \SenXify\Payments\Gateways\Nowpayments\Client::status($id_payment);
             if ($StatusPayment['payment_status'] == "finished") {
                 $rxClaimPaid = $pdo->prepare("UPDATE Payment_report SET payment_Status = 'paid' WHERE id_order = :o AND payment_Status <> 'paid'");
                 $rxClaimPaid->execute([':o' => $Payment_report['id_order']]);
@@ -64,32 +64,32 @@ final class PaymentCallbacks
                     ));
                     return;
                 }
-                if (method_exists(\Faoxima\Core\Database\SelectCache::class, 'clearSelectCache')) \Faoxima\Core\Database\SelectCache::clearSelectCache('Payment_report');
+                if (method_exists(\SenXify\Core\Database\SelectCache::class, 'clearSelectCache')) \SenXify\Core\Database\SelectCache::clearSelectCache('Payment_report');
                 telegram('answerCallbackQuery', array(
                     'callback_query_id' => $callback_query_id,
                     'text' => $textbotlang['users']['Balance']['finished'],
                     'show_alert' => true,
                     'cache_time' => 5,
                 ));
-                \Faoxima\Payments\Gateways\GatewayRuntime::DirectPayment($Payment_report['id_order']);
+                \SenXify\Payments\Gateways\GatewayRuntime::DirectPayment($Payment_report['id_order']);
                 $_uid = $Payment_report['id_user'];
                 $_stmt = $connect->prepare("SELECT * FROM user WHERE id = ? LIMIT 1");
                 $_stmt->bind_param("s", $_uid); $_stmt->execute();
                 $Balance_id = $_stmt->get_result()->fetch_assoc(); $_stmt->close();
-                $priceFormatted = \Faoxima\Core\Support\Formatting::rxFormatToman($Payment_report['price']);
+                $priceFormatted = \SenXify\Core\Support\Formatting::rxFormatToman($Payment_report['price']);
                 $text_report = "💵 پرداخت جدید
 
 <blockquote>آیدی عددی کاربر : $from_id</blockquote>
 <blockquote>مبلغ تراکنش : {$priceFormatted}</blockquote>
 <blockquote>روش پرداخت : درگاه ارزی ریالی اول</blockquote>";
-                $pricecashback = \Faoxima\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "chashbackiranpay2", "select")['ValuePay'];
-                $cashbackEligible = !method_exists(\Faoxima\Admin\Telegram\AgentCashbackKeyboards::class, 'rx_cashbackEligibleForKey')
-                    || \Faoxima\Admin\Telegram\AgentCashbackKeyboards::rx_cashbackEligibleForKey("chashbackiranpay2", $Balance_id['register'] ?? null, $Payment_report['id_invoice'] ?? null, $Balance_id['id'] ?? null, $Payment_report['id_order'] ?? null);
+                $pricecashback = \SenXify\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "chashbackiranpay2", "select")['ValuePay'];
+                $cashbackEligible = !method_exists(\SenXify\Admin\Telegram\AgentCashbackKeyboards::class, 'rx_cashbackEligibleForKey')
+                    || \SenXify\Admin\Telegram\AgentCashbackKeyboards::rx_cashbackEligibleForKey("chashbackiranpay2", $Balance_id['register'] ?? null, $Payment_report['id_invoice'] ?? null, $Balance_id['id'] ?? null, $Payment_report['id_order'] ?? null);
                 if ($cashbackEligible && $pricecashback != "0") {
                     $result = (int) floor(($Payment_report['price'] * $pricecashback) / 100);
-                    if (\Faoxima\Payments\Settlement\SettlementRuntime::rx_cashback_credit_once($Payment_report['id_order'], $Payment_report['id_user'], $result, 'chashbackiranpay2', 'هدیه بازگشت وجه درگاه ارزی ریالی') === 'credited') {
+                    if (\SenXify\Payments\Settlement\SettlementRuntime::rx_cashback_credit_once($Payment_report['id_order'], $Payment_report['id_user'], $result, 'chashbackiranpay2', 'هدیه بازگشت وجه درگاه ارزی ریالی') === 'credited') {
                         $pricecashback = number_format($pricecashback);
-                        $text_report = sprintf($textbotlang['users']['Discount']['gift-deposit'], \Faoxima\Core\Support\Formatting::rxFormatToman($result));
+                        $text_report = sprintf($textbotlang['users']['Discount']['gift-deposit'], \SenXify\Core\Support\Formatting::rxFormatToman($result));
                         sendmessage($Payment_report['id_user'], $text_report, null, 'HTML');
                     }
                 }
@@ -101,9 +101,9 @@ final class PaymentCallbacks
                         'parse_mode' => "HTML"
                     ]);
                 }
-                \Faoxima\Core\Database\Db::update("user", "Processing_value_one", "none", "id", $Payment_report['id_user']);
-                \Faoxima\Core\Database\Db::update("user", "Processing_value_tow", "none", "id", $Payment_report['id_user']);
-                \Faoxima\Core\Database\Db::update("user", "Processing_value_four", "none", "id", $Payment_report['id_user']);
+                \SenXify\Core\Database\Db::update("user", "Processing_value_one", "none", "id", $Payment_report['id_user']);
+                \SenXify\Core\Database\Db::update("user", "Processing_value_tow", "none", "id", $Payment_report['id_user']);
+                \SenXify\Core\Database\Db::update("user", "Processing_value_four", "none", "id", $Payment_report['id_user']);
             } elseif ($StatusPayment['payment_status'] == "expired") {
                 telegram('answerCallbackQuery', array(
                     'callback_query_id' => $callback_query_id,
@@ -141,9 +141,9 @@ final class PaymentCallbacks
                 ));
             }
         }
-        if (preg_match('/^sbv(resume|cancel)_(\w+)$/', (string) $datain, $_sbvm) && method_exists(\Faoxima\Payments\Receipts\ReceiptRuntime::class, 'rx_sbv_active_payment')) {
+        if (preg_match('/^sbv(resume|cancel)_(\w+)$/', (string) $datain, $_sbvm) && method_exists(\SenXify\Payments\Receipts\ReceiptRuntime::class, 'rx_sbv_active_payment')) {
             if ($_sbvm[1] === 'cancel') {
-                $_sbv_res = \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_cancel_active($from_id, $_sbvm[2]);
+                $_sbv_res = \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_cancel_active($from_id, $_sbvm[2]);
                 telegram('answerCallbackQuery', [
                     'callback_query_id' => $callback_query_id,
                     'text' => $_sbv_res['message'],
@@ -153,13 +153,13 @@ final class PaymentCallbacks
                 if (!empty($_sbv_res['ok']) || ($_sbv_res['code'] ?? '') === 'not_active') {
                     if (in_array((string) ($user['step'] ?? ''), ['card_select_step', 'card_photo_step', 'card_last4_step', 'cart_to_cart_user'], true)
                         && (string) ($user['Processing_value'] ?? '') === $_sbvm[2]) {
-                        \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+                        \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
                     }
-                    \Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_bot_mark_cancelled($from_id, $message_id, !empty($_sbv_res['ok'])
+                    \SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_bot_mark_cancelled($from_id, $message_id, !empty($_sbv_res['ok'])
                         ? "❌ این پرداخت لغو شد و دیگر قابل واریز نیست.\n🛒 کد پیگیری: <code>" . htmlspecialchars($_sbvm[2], ENT_QUOTES, 'UTF-8') . "</code>\n\nاکنون می‌توانید پرداخت جدیدی ایجاد کنید."
                         : $_sbv_res['message']);
                 }
-            } elseif (\Faoxima\Payments\Receipts\ReceiptRuntime::rx_sbv_bot_resume($from_id, $_sbvm[2], $user)) {
+            } elseif (\SenXify\Payments\Receipts\ReceiptRuntime::rx_sbv_bot_resume($from_id, $_sbvm[2], $user)) {
                 telegram('answerCallbackQuery', ['callback_query_id' => $callback_query_id, 'cache_time' => 0]);
                 deletemessage($from_id, $message_id);
             } else {

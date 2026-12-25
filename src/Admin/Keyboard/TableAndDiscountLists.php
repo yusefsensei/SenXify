@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Keyboard;
+namespace SenXify\Admin\Keyboard;
 
 use PDO;
 
@@ -38,7 +38,7 @@ final class TableAndDiscountLists
         $result = $stmt->fetchAll();
         $table_exists = count($result) > 0;
         if ($table_exists) {
-            $getdataprotocol = \Faoxima\Core\Database\Db::select("protocol","*",null,null,"fetchAll");
+            $getdataprotocol = \SenXify\Core\Database\Db::select("protocol","*",null,null,"fetchAll");
             $protocol = [];
             foreach($getdataprotocol as $result)
             {

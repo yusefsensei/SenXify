@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Faoxima\Api\Handlers;
+namespace SenXify\Api\Handlers;
 
 use CURLFile;
 
-final class TicketsHandler extends \Faoxima\Api\Handlers\BaseHandler
+final class TicketsHandler extends \SenXify\Api\Handlers\BaseHandler
 {
     public $mode = 'list';
 
@@ -68,11 +68,11 @@ final class TicketsHandler extends \Faoxima\Api\Handlers\BaseHandler
         $this->requireMethod('GET');
         $uid = $this->uid();
 
-        $limit = \Faoxima\Api\Runtime\Input::intRange($this->data, 'limit', 1, 50, 10);
-        $page  = \Faoxima\Api\Runtime\Input::intMin($this->data, 'page', 1, 1);
+        $limit = \SenXify\Api\Runtime\Input::intRange($this->data, 'limit', 1, 50, 10);
+        $page  = \SenXify\Api\Runtime\Input::intMin($this->data, 'page', 1, 1);
         $offset = ($page - 1) * $limit;
 
-        $totalItems = (int) \Faoxima\Api\Runtime\Db::fetchScalar(
+        $totalItems = (int) \SenXify\Api\Runtime\Db::fetchScalar(
             "SELECT COUNT(*) FROM (
                 SELECT Tracking FROM support_message WHERE iduser = :u GROUP BY Tracking, name_departman
              ) t",
@@ -80,7 +80,7 @@ final class TicketsHandler extends \Faoxima\Api\Handlers\BaseHandler
         );
         $totalPages = $totalItems > 0 ? (int)ceil($totalItems / $limit) : 0;
 
-        $rows = \Faoxima\Api\Runtime\Db::fetchAll(
+        $rows = \SenXify\Api\Runtime\Db::fetchAll(
             "SELECT Tracking, name_departman, MAX(id) last_id, MAX(time) last_time, MAX(status) status, COUNT(*) cnt
                FROM support_message WHERE iduser = :u
                GROUP BY Tracking, name_departman ORDER BY last_id DESC LIMIT :limit OFFSET :offset",
@@ -88,7 +88,7 @@ final class TicketsHandler extends \Faoxima\Api\Handlers\BaseHandler
         );
 
         $subjects = [];
-        foreach (\Faoxima\Api\Runtime\Db::fetchAll(
+        foreach (\SenXify\Api\Runtime\Db::fetchAll(
             "SELECT s.Tracking, s.text FROM support_message s
                INNER JOIN (SELECT Tracking, MIN(id) mid FROM support_message WHERE iduser = :u GROUP BY Tracking) f
                ON s.id = f.mid",
@@ -111,7 +111,7 @@ final class TicketsHandler extends \Faoxima\Api\Handlers\BaseHandler
             ];
         }
 
-        \Faoxima\Api\Runtime\Response::ok([
+        \SenXify\Api\Runtime\Response::ok([
             'items'       => $items,
             'total'       => $totalItems,
             'total_pages' => $totalPages,
@@ -124,26 +124,26 @@ final class TicketsHandler extends \Faoxima\Api\Handlers\BaseHandler
     {
         $this->requireMethod('GET');
         $uid = $this->uid();
-        $T = \Faoxima\Api\Runtime\Input::string($this->data, 't');
+        $T = \SenXify\Api\Runtime\Input::string($this->data, 't');
         if ($T === '') {
-            \Faoxima\Api\Runtime\Response::badRequest('t is required');
+            \SenXify\Api\Runtime\Response::badRequest('t is required');
         }
 
-        $head = \Faoxima\Api\Runtime\Db::fetchOne(
+        $head = \SenXify\Api\Runtime\Db::fetchOne(
             "SELECT * FROM support_message WHERE Tracking = :t AND iduser = :u ORDER BY id ASC LIMIT 1",
             [':t' => $T, ':u' => $uid]
         );
         if ($head === null) {
-            \Faoxima\Api\Runtime\Response::notFound('ticket not found');
+            \SenXify\Api\Runtime\Response::notFound('ticket not found');
         }
 
-        $all = \Faoxima\Api\Runtime\Db::fetchAll("SELECT * FROM support_message WHERE Tracking = :t ORDER BY id ASC", [':t' => $T]);
+        $all = \SenXify\Api\Runtime\Db::fetchAll("SELECT * FROM support_message WHERE Tracking = :t ORDER BY id ASC", [':t' => $T]);
 
         $ids = array_map(function ($m) { return (int)$m['id']; }, $all);
         $reactionsByMsg = $this->fetchReactions($ids);
 
         // Mark the counterparty's messages as seen by the current viewer (mini-app user).
-        \Faoxima\Api\Runtime\Db::execute(
+        \SenXify\Api\Runtime\Db::execute(
             "UPDATE support_message SET seen_by_user = 1 WHERE Tracking = :t AND result = 'admin' AND seen_by_user = 0",
             [':t' => $T]
         );
@@ -180,7 +180,7 @@ final class TicketsHandler extends \Faoxima\Api\Handlers\BaseHandler
             $status = (string)$m['status'];
         }
 
-        \Faoxima\Api\Runtime\Response::ok([
+        \SenXify\Api\Runtime\Response::ok([
             'tracking'   => $T,
             'department' => (string)$head['name_departman'],
             'subject'    => $this->parseSubject($head['text']),
@@ -201,7 +201,7 @@ final class TicketsHandler extends \Faoxima\Api\Handlers\BaseHandler
             $placeholders[] = $key;
             $params[$key] = $id;
         }
-        $rows = \Faoxima\Api\Runtime\Db::fetchAll(
+        $rows = \SenXify\Api\Runtime\Db::fetchAll(
             "SELECT message_id, actor, actor_id, emoji FROM support_message_reaction WHERE message_id IN (" . implode(',', $placeholders) . ")",
             $params
         );
@@ -222,31 +222,31 @@ final class TicketsHandler extends \Faoxima\Api\Handlers\BaseHandler
     {
         $this->requireMethod('POST');
         $uid = $this->uid();
-        $messageId = \Faoxima\Api\Runtime\Input::int($this->data, 'message_id');
-        $emoji = trim(\Faoxima\Api\Runtime\Input::string($this->data, 'emoji'));
+        $messageId = \SenXify\Api\Runtime\Input::int($this->data, 'message_id');
+        $emoji = trim(\SenXify\Api\Runtime\Input::string($this->data, 'emoji'));
         if ($messageId <= 0) {
-            \Faoxima\Api\Runtime\Response::badRequest('message_id is required');
+            \SenXify\Api\Runtime\Response::badRequest('message_id is required');
         }
         if ($emoji !== '' && !in_array($emoji, self::REACTION_EMOJI, true)) {
-            \Faoxima\Api\Runtime\Response::badRequest('invalid emoji');
+            \SenXify\Api\Runtime\Response::badRequest('invalid emoji');
         }
 
-        $msg = \Faoxima\Api\Runtime\Db::fetchOne("SELECT id, Tracking, result FROM support_message WHERE id = :id", [':id' => $messageId]);
+        $msg = \SenXify\Api\Runtime\Db::fetchOne("SELECT id, Tracking, result FROM support_message WHERE id = :id", [':id' => $messageId]);
         if ($msg === null) {
-            \Faoxima\Api\Runtime\Response::notFound('message not found');
+            \SenXify\Api\Runtime\Response::notFound('message not found');
         }
-        $own = \Faoxima\Api\Runtime\Db::fetchOne("SELECT id FROM support_message WHERE Tracking = :t AND iduser = :u LIMIT 1", [':t' => $msg['Tracking'], ':u' => $uid]);
+        $own = \SenXify\Api\Runtime\Db::fetchOne("SELECT id FROM support_message WHERE Tracking = :t AND iduser = :u LIMIT 1", [':t' => $msg['Tracking'], ':u' => $uid]);
         if ($own === null) {
-            \Faoxima\Api\Runtime\Response::fail(403, 'forbidden');
+            \SenXify\Api\Runtime\Response::fail(403, 'forbidden');
         }
         if ((string)$msg['result'] !== 'admin') {
-            \Faoxima\Api\Runtime\Response::fail(403, 'نمی‌توانید به پیام خودتان واکنش بدهید');
+            \SenXify\Api\Runtime\Response::fail(403, 'نمی‌توانید به پیام خودتان واکنش بدهید');
         }
 
         if ($emoji === '') {
-            \Faoxima\Api\Runtime\Db::execute("DELETE FROM support_message_reaction WHERE message_id = :m AND actor_id = :a", [':m' => $messageId, ':a' => $uid]);
+            \SenXify\Api\Runtime\Db::execute("DELETE FROM support_message_reaction WHERE message_id = :m AND actor_id = :a", [':m' => $messageId, ':a' => $uid]);
         } else {
-            \Faoxima\Api\Runtime\Db::execute(
+            \SenXify\Api\Runtime\Db::execute(
                 "INSERT INTO support_message_reaction (message_id, actor, actor_id, emoji, time)
                  VALUES (:m, 'user', :a, :e, :tm)
                  ON DUPLICATE KEY UPDATE emoji = VALUES(emoji), time = VALUES(time)",
@@ -255,18 +255,18 @@ final class TicketsHandler extends \Faoxima\Api\Handlers\BaseHandler
         }
 
         $reactions = $this->fetchReactions([$messageId]);
-        \Faoxima\Api\Runtime\Response::ok(['reactions' => $reactions[$messageId] ?? []]);
+        \SenXify\Api\Runtime\Response::ok(['reactions' => $reactions[$messageId] ?? []]);
     }
 
     private function handleDepartments(): void
     {
         $this->requireMethod('GET');
-        $rows = \Faoxima\Api\Runtime\Db::fetchAll("SELECT id, name_departman FROM departman ORDER BY id ASC", []);
+        $rows = \SenXify\Api\Runtime\Db::fetchAll("SELECT id, name_departman FROM departman ORDER BY id ASC", []);
         $items = [];
         foreach ($rows as $d) {
             $items[] = ['id' => (int)$d['id'], 'name' => (string)$d['name_departman']];
         }
-        \Faoxima\Api\Runtime\Response::ok(['items' => $items]);
+        \SenXify\Api\Runtime\Response::ok(['items' => $items]);
     }
 
     private function handleCreate(): void
@@ -274,18 +274,18 @@ final class TicketsHandler extends \Faoxima\Api\Handlers\BaseHandler
         $this->requireMethod('POST');
         $uid = $this->uid();
 
-        $depId = \Faoxima\Api\Runtime\Input::int($this->data, 'department_id');
-        $subject = trim(\Faoxima\Api\Runtime\Input::string($this->data, 'subject'));
-        $text = \Faoxima\Api\Runtime\Input::string($this->data, 'text');
+        $depId = \SenXify\Api\Runtime\Input::int($this->data, 'department_id');
+        $subject = trim(\SenXify\Api\Runtime\Input::string($this->data, 'subject'));
+        $text = \SenXify\Api\Runtime\Input::string($this->data, 'text');
 
-        $dep = $depId > 0 ? \Faoxima\Core\Database\Db::select('departman', '*', 'id', $depId, 'select') : \Faoxima\Core\Database\Db::select('departman', '*', null, null, 'select');
+        $dep = $depId > 0 ? \SenXify\Core\Database\Db::select('departman', '*', 'id', $depId, 'select') : \SenXify\Core\Database\Db::select('departman', '*', null, null, 'select');
         if (!is_array($dep)) {
-            \Faoxima\Api\Runtime\Response::badRequest('department invalid');
+            \SenXify\Api\Runtime\Response::badRequest('department invalid');
         }
 
         $uploads = $this->collectUploads();
         if ($text === '' && count($uploads) === 0) {
-            \Faoxima\Api\Runtime\Response::badRequest('text or media is required');
+            \SenXify\Api\Runtime\Response::badRequest('text or media is required');
         }
 
         $idsupport = (string)($dep['idsupport'] ?? '');
@@ -302,7 +302,7 @@ final class TicketsHandler extends \Faoxima\Api\Handlers\BaseHandler
         $body = trim($subjToken . $text . $this->mediaTokens($mediaArr));
         $time = date('Y/m/d H:i:s');
 
-        \Faoxima\Api\Runtime\Db::execute(
+        \SenXify\Api\Runtime\Db::execute(
             "INSERT IGNORE INTO support_message (Tracking,idsupport,iduser,name_departman,text,result,time,status)
              VALUES (:t,:s,:u,:n,:x,'user',:tm,'Unseen')",
             [':t' => $T, ':s' => $idsupport, ':u' => $uid, ':n' => (string)$dep['name_departman'], ':x' => $body, ':tm' => $time]
@@ -311,40 +311,40 @@ final class TicketsHandler extends \Faoxima\Api\Handlers\BaseHandler
         $report = "🎫 تیکت جدید پشتیبانی (مینی‌اپ)\n\nکاربر : <a href=\"tg://user?id=$uid\">$uid</a>\nدپارتمان : " . (string)$dep['name_departman'] . "\nموضوع : " . ($subject !== '' ? $subject : '—') . "\nکد پیگیری : <code>$T</code>\nزمان : " . jdate('Y/m/d H:i:s') . "\n\nمتن : " . $text;
         $this->notifyAdmins($idsupport, $report, $mediaArr, $uploadTarget, $T);
 
-        \Faoxima\Api\Runtime\Response::ok(['tracking' => $T, 'message' => '✅ تیکت شما ثبت شد و پس از بررسی پاسخ داده می‌شود.']);
+        \SenXify\Api\Runtime\Response::ok(['tracking' => $T, 'message' => '✅ تیکت شما ثبت شد و پس از بررسی پاسخ داده می‌شود.']);
     }
 
     private function handleReply(): void
     {
         $this->requireMethod('POST');
         $uid = $this->uid();
-        $T = \Faoxima\Api\Runtime\Input::string($this->data, 't');
+        $T = \SenXify\Api\Runtime\Input::string($this->data, 't');
         if ($T === '') {
-            \Faoxima\Api\Runtime\Response::badRequest('t is required');
+            \SenXify\Api\Runtime\Response::badRequest('t is required');
         }
 
-        $tk = \Faoxima\Api\Runtime\Db::fetchOne(
+        $tk = \SenXify\Api\Runtime\Db::fetchOne(
             "SELECT * FROM support_message WHERE Tracking = :t AND iduser = :u ORDER BY id ASC LIMIT 1",
             [':t' => $T, ':u' => $uid]
         );
         if ($tk === null) {
-            \Faoxima\Api\Runtime\Response::notFound('ticket not found');
+            \SenXify\Api\Runtime\Response::notFound('ticket not found');
         }
 
-        $cur = \Faoxima\Api\Runtime\Db::fetchOne("SELECT status FROM support_message WHERE Tracking = :t ORDER BY id DESC LIMIT 1", [':t' => $T]);
+        $cur = \SenXify\Api\Runtime\Db::fetchOne("SELECT status FROM support_message WHERE Tracking = :t ORDER BY id DESC LIMIT 1", [':t' => $T]);
         if (($cur['status'] ?? '') === 'close') {
-            \Faoxima\Api\Runtime\Response::fail(409, 'این تیکت بسته است؛ تا زمانی که پشتیبانی پاسخ ندهد یا آن را باز نکند نمی‌توانید پیام ارسال کنید.');
+            \SenXify\Api\Runtime\Response::fail(409, 'این تیکت بسته است؛ تا زمانی که پشتیبانی پاسخ ندهد یا آن را باز نکند نمی‌توانید پیام ارسال کنید.');
         }
 
-        $text = \Faoxima\Api\Runtime\Input::string($this->data, 'text');
+        $text = \SenXify\Api\Runtime\Input::string($this->data, 'text');
         $uploads = $this->collectUploads();
         if ($text === '' && count($uploads) === 0) {
-            \Faoxima\Api\Runtime\Response::badRequest('text or media is required');
+            \SenXify\Api\Runtime\Response::badRequest('text or media is required');
         }
 
-        $replyToId = \Faoxima\Api\Runtime\Input::int($this->data, 'reply_to_id');
+        $replyToId = \SenXify\Api\Runtime\Input::int($this->data, 'reply_to_id');
         if ($replyToId > 0) {
-            $replyTarget = \Faoxima\Api\Runtime\Db::fetchOne("SELECT id FROM support_message WHERE id = :id AND Tracking = :t", [':id' => $replyToId, ':t' => $T]);
+            $replyTarget = \SenXify\Api\Runtime\Db::fetchOne("SELECT id FROM support_message WHERE id = :id AND Tracking = :t", [':id' => $replyToId, ':t' => $T]);
             if ($replyTarget === null) $replyToId = 0;
         }
 
@@ -360,60 +360,60 @@ final class TicketsHandler extends \Faoxima\Api\Handlers\BaseHandler
         $body = trim($text . $this->mediaTokens($mediaArr));
         $time = date('Y/m/d H:i:s');
 
-        \Faoxima\Api\Runtime\Db::execute(
+        \SenXify\Api\Runtime\Db::execute(
             "INSERT IGNORE INTO support_message (Tracking,idsupport,iduser,name_departman,text,result,time,status,reply_to_id)
              VALUES (:t,:s,:u,:n,:x,'user',:tm,'Customerresponse',:r)",
             [':t' => $T, ':s' => $idsupport, ':u' => $uid, ':n' => (string)$tk['name_departman'], ':x' => $body, ':tm' => $time, ':r' => $replyToId > 0 ? $replyToId : null]
         );
-        \Faoxima\Core\Database\Db::update('support_message', 'status', 'Customerresponse', 'Tracking', $T);
+        \SenXify\Core\Database\Db::update('support_message', 'status', 'Customerresponse', 'Tracking', $T);
 
         $report = "💬 پاسخ جدید کاربر در تیکت (مینی‌اپ)\n\nکاربر : <a href=\"tg://user?id=$uid\">$uid</a>\nدپارتمان : " . (string)$tk['name_departman'] . "\nکد پیگیری : <code>$T</code>\nزمان : " . jdate('Y/m/d H:i:s') . "\n\nمتن : " . $text;
         $this->notifyAdmins($idsupport, $report, $mediaArr, $uploadTarget, $T);
 
-        \Faoxima\Api\Runtime\Response::ok(['message' => '✅ پاسخ شما ثبت شد و پس از بررسی پاسخ داده می‌شود.']);
+        \SenXify\Api\Runtime\Response::ok(['message' => '✅ پاسخ شما ثبت شد و پس از بررسی پاسخ داده می‌شود.']);
     }
 
     private function handleClose(): void
     {
         $this->requireMethod('POST');
         $uid = $this->uid();
-        $T = \Faoxima\Api\Runtime\Input::string($this->data, 't');
+        $T = \SenXify\Api\Runtime\Input::string($this->data, 't');
         if ($T === '') {
-            \Faoxima\Api\Runtime\Response::badRequest('t is required');
+            \SenXify\Api\Runtime\Response::badRequest('t is required');
         }
-        $tk = \Faoxima\Api\Runtime\Db::fetchOne(
+        $tk = \SenXify\Api\Runtime\Db::fetchOne(
             "SELECT * FROM support_message WHERE Tracking = :t AND iduser = :u ORDER BY id ASC LIMIT 1",
             [':t' => $T, ':u' => $uid]
         );
         if ($tk === null) {
-            \Faoxima\Api\Runtime\Response::notFound('ticket not found');
+            \SenXify\Api\Runtime\Response::notFound('ticket not found');
         }
-        \Faoxima\Core\Database\Db::update('support_message', 'status', 'close', 'Tracking', $T);
+        \SenXify\Core\Database\Db::update('support_message', 'status', 'close', 'Tracking', $T);
         $report = "🔒 کاربر <a href=\"tg://user?id=$uid\">$uid</a> تیکت <code>$T</code> را از مینی‌اپ بست.";
         $this->notifyAdmins((string)($tk['idsupport'] ?? ''), $report, [], '');
-        \Faoxima\Api\Runtime\Response::ok(['message' => '🔒 تیکت بسته شد.']);
+        \SenXify\Api\Runtime\Response::ok(['message' => '🔒 تیکت بسته شد.']);
     }
 
     private function handleMedia(): void
     {
         $uid = $this->uid();
-        $id = \Faoxima\Api\Runtime\Input::int($this->data, 'id');
+        $id = \SenXify\Api\Runtime\Input::int($this->data, 'id');
         if ($id <= 0) {
             http_response_code(404);
             exit;
         }
-        $row = \Faoxima\Api\Runtime\Db::fetchOne("SELECT Tracking, text FROM support_message WHERE id = :id LIMIT 1", [':id' => $id]);
+        $row = \SenXify\Api\Runtime\Db::fetchOne("SELECT Tracking, text FROM support_message WHERE id = :id LIMIT 1", [':id' => $id]);
         if ($row === null) {
             http_response_code(404);
             exit;
         }
-        $own = \Faoxima\Api\Runtime\Db::fetchOne("SELECT id FROM support_message WHERE Tracking = :t AND iduser = :u LIMIT 1", [':t' => $row['Tracking'], ':u' => $uid]);
+        $own = \SenXify\Api\Runtime\Db::fetchOne("SELECT id FROM support_message WHERE Tracking = :t AND iduser = :u LIMIT 1", [':t' => $row['Tracking'], ':u' => $uid]);
         if ($own === null) {
             http_response_code(403);
             exit;
         }
         $info = $this->parseMedia($row['text']);
-        $idx = \Faoxima\Api\Runtime\Input::int($this->data, 'i');
+        $idx = \SenXify\Api\Runtime\Input::int($this->data, 'i');
         if ($idx < 0) $idx = 0;
         $item = $info['media'][$idx] ?? null;
         if ($item === null) {
@@ -521,7 +521,7 @@ final class TicketsHandler extends \Faoxima\Api\Handlers\BaseHandler
     private function notifyAdmins(string $idsupport, string $text, array $mediaArr, string $uploadTarget, string $tracking = ''): void
     {
         $channel = (string)($this->setting['Channel_Report'] ?? '');
-        $topicRow = \Faoxima\Core\Database\Db::select('topicid', 'idreport', 'report', 'otherservice', 'select');
+        $topicRow = \SenXify\Core\Database\Db::select('topicid', 'idreport', 'report', 'otherservice', 'select');
         $topic = is_array($topicRow) ? (string)($topicRow['idreport'] ?? '') : '';
         $miniappOnly = (string)($this->setting['miniapp_ticket_mode'] ?? '0') === '1';
         if ($miniappOnly) {
@@ -563,7 +563,7 @@ final class TicketsHandler extends \Faoxima\Api\Handlers\BaseHandler
         if ($idsupport !== '' && $idsupport !== '0') $pv[$idsupport] = true;
         if ($main !== '' && $main !== '0') $pv[$main] = true;
         if (count($pv) === 0) {
-            foreach (\Faoxima\Api\Runtime\Db::fetchAll("SELECT id_admin FROM admin WHERE id_admin IS NOT NULL AND id_admin <> '' AND id_admin <> '0'", []) as $a) {
+            foreach (\SenXify\Api\Runtime\Db::fetchAll("SELECT id_admin FROM admin WHERE id_admin IS NOT NULL AND id_admin <> '' AND id_admin <> '0'", []) as $a) {
                 $aid = (string)($a['id_admin'] ?? '');
                 if ($aid !== '') $pv[$aid] = true;
             }

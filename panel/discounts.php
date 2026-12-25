@@ -4,13 +4,13 @@ require_once __DIR__ . '/../src/bootstrap.php';
 $adminWebPage = 'discounts.php';
 
 // legacy runtime bootstrap (global scope): session settings, config.php, ad_boot.php and library loads
-if (!defined('FAOXIMA_SKIP_BOTAPI_ROUTER')) {
-    define('FAOXIMA_SKIP_BOTAPI_ROUTER', true);
+if (!defined('SENXIFY_SKIP_BOTAPI_ROUTER')) {
+    define('SENXIFY_SKIP_BOTAPI_ROUTER', true);
 }
 
 
-if (!defined('FAOXIMA_SKIP_BOTAPI_ROUTER')) {
-    define('FAOXIMA_SKIP_BOTAPI_ROUTER', true);
+if (!defined('SENXIFY_SKIP_BOTAPI_ROUTER')) {
+    define('SENXIFY_SKIP_BOTAPI_ROUTER', true);
 }
 ini_set('session.cookie_samesite', 'Lax');
 ini_set('session.cookie_httponly', '1');
@@ -23,7 +23,7 @@ require_once __DIR__ . '/lib/date_filter.php';
 require_once __DIR__ . '/lib/search_filter.php';
 require_once __DIR__ . '/lib/csrf.php';
 
-if (\Faoxima\Admin\Web\Pages\DiscountsRequest::handle(
+if (\SenXify\Admin\Web\Pages\DiscountsRequest::handle(
         _csrf: $_csrf,
         action: $action,
         df1: $df1,
@@ -50,7 +50,7 @@ if (\Faoxima\Admin\Web\Pages\DiscountsRequest::handle(
     unset($adminWebPage);
     return;
 }
-if (\Faoxima\Admin\Web\Pages\DiscountSearchResults::handle(
+if (\SenXify\Admin\Web\Pages\DiscountSearchResults::handle(
         adminWebPage: $adminWebPage ?? null,
         df1: $df1 ?? null,
         df2: $df2 ?? null,
@@ -109,11 +109,11 @@ unset($adminWebPage);
                 </div>
                 <div style="display:flex; gap:8px; flex-wrap:wrap;">
                     <button class="btn btn-soft-success" onclick="openModal('modal-add-gift')">
-                        <?php echo \Faoxima\Admin\Web\Support\Icons::icon('plus', 'svg-icon svg-sm'); ?>
+                        <?php echo \SenXify\Admin\Web\Support\Icons::icon('plus', 'svg-icon svg-sm'); ?>
                         <span>افزودن کد هدیه</span>
                     </button>
                     <button class="btn btn-primary" onclick="openModal('modal-add-discount')">
-                        <?php echo \Faoxima\Admin\Web\Support\Icons::icon('plus', 'svg-icon svg-sm'); ?>
+                        <?php echo \SenXify\Admin\Web\Support\Icons::icon('plus', 'svg-icon svg-sm'); ?>
                         <span>افزودن کد تخفیف</span>
                     </button>
                 </div>
@@ -121,7 +121,7 @@ unset($adminWebPage);
 
             <?php if ($flash['ok']): ?>
                 <div class="alert" style="background:var(--color-success-soft); border:1px solid var(--color-success); color:var(--color-success); padding:12px 16px; border-radius:var(--radius-md); margin-bottom:18px; display:flex; align-items:center; gap:10px;">
-                    <?php echo \Faoxima\Admin\Web\Support\Icons::icon('circle-check', 'svg-icon'); ?>
+                    <?php echo \SenXify\Admin\Web\Support\Icons::icon('circle-check', 'svg-icon'); ?>
                     <span><?php echo htmlspecialchars($flash['ok'], ENT_QUOTES); ?></span>
                 </div>
             <?php endif; ?>
@@ -131,15 +131,15 @@ unset($adminWebPage);
                 </div>
             <?php endif; ?>
 
-            <?php echo \Faoxima\Admin\Web\Support\BulkDelete::fx_bulk_delete_flash_html('1', 'کدهای تخفیف'); ?>
-            <?php echo \Faoxima\Admin\Web\Support\BulkDelete::fx_bulk_delete_flash_html('2', 'کدهای هدیه'); ?>
-            <?php echo \Faoxima\Admin\Web\Support\BulkDelete::fx_filter_delete_flash_html('1', 'کدهای تخفیف'); ?>
-            <?php echo \Faoxima\Admin\Web\Support\BulkDelete::fx_filter_delete_flash_html('2', 'کدهای هدیه'); ?>
+            <?php echo \SenXify\Admin\Web\Support\BulkDelete::fx_bulk_delete_flash_html('1', 'کدهای تخفیف'); ?>
+            <?php echo \SenXify\Admin\Web\Support\BulkDelete::fx_bulk_delete_flash_html('2', 'کدهای هدیه'); ?>
+            <?php echo \SenXify\Admin\Web\Support\BulkDelete::fx_filter_delete_flash_html('1', 'کدهای تخفیف'); ?>
+            <?php echo \SenXify\Admin\Web\Support\BulkDelete::fx_filter_delete_flash_html('2', 'کدهای هدیه'); ?>
 
-            <?php echo \Faoxima\Admin\Web\Support\SearchFilter::fx_search_ui('discounts.php', $discQ, array_merge(['p2' => $pg2['page'] > 1 ? $pg2['page'] : null, 'q2' => $giftQ !== '' ? $giftQ : null], $discDateKeep, $giftDateKeep), 'جستجو در کد تخفیف یا کاربر هدف…', 'q1'); ?>
+            <?php echo \SenXify\Admin\Web\Support\SearchFilter::fx_search_ui('discounts.php', $discQ, array_merge(['p2' => $pg2['page'] > 1 ? $pg2['page'] : null, 'q2' => $giftQ !== '' ? $giftQ : null], $discDateKeep, $giftDateKeep), 'جستجو در کد تخفیف یا کاربر هدف…', 'q1'); ?>
 
-            <?php $fxFd = \Faoxima\Admin\Web\Support\BulkDelete::fx_filter_delete_parts('discounts.php', array_merge(['q1' => $discQ !== '' ? $discQ : null, 'q2' => $giftQ !== '' ? $giftQ : null, 'p2' => $pg2['page'] > 1 ? $pg2['page'] : null], $discDateKeep, $giftDateKeep), $discFilterActive ? (int)$pg1['total'] : 0, $discFilterCriteria, '1'); ?>
-            <?php echo \Faoxima\Admin\Web\Support\DateFilter::fx_date_filter_ui('discounts.php', '1', array_merge(['p2' => $pg2['page'] > 1 ? $pg2['page'] : null, 'q1' => $discQ !== '' ? $discQ : null, 'q2' => $giftQ !== '' ? $giftQ : null], $giftDateKeep), 'انقضا', $fxFd['button'], $fxFd['form'], true); ?>
+            <?php $fxFd = \SenXify\Admin\Web\Support\BulkDelete::fx_filter_delete_parts('discounts.php', array_merge(['q1' => $discQ !== '' ? $discQ : null, 'q2' => $giftQ !== '' ? $giftQ : null, 'p2' => $pg2['page'] > 1 ? $pg2['page'] : null], $discDateKeep, $giftDateKeep), $discFilterActive ? (int)$pg1['total'] : 0, $discFilterCriteria, '1'); ?>
+            <?php echo \SenXify\Admin\Web\Support\DateFilter::fx_date_filter_ui('discounts.php', '1', array_merge(['p2' => $pg2['page'] > 1 ? $pg2['page'] : null, 'q1' => $discQ !== '' ? $discQ : null, 'q2' => $giftQ !== '' ? $giftQ : null], $giftDateKeep), 'انقضا', $fxFd['button'], $fxFd['form'], true); ?>
 
             <div class="card invoice-results">
                 <div class="invoice-results__head"><div><h2>کدهای تخفیف</h2><p>مدیریت تخفیف خرید، تمدید و سایر خدمات</p></div><span class="invoice-page-count"><?php echo strtr(number_format((int)$pg1['total']), ['0'=>'۰','1'=>'۱','2'=>'۲','3'=>'۳','4'=>'۴','5'=>'۵','6'=>'۶','7'=>'۷','8'=>'۸','9'=>'۹']); ?> کد<?php echo $discQ !== '' ? ' مطابق جستجو' : ''; ?></span></div>
@@ -148,7 +148,7 @@ unset($adminWebPage);
                     <table id="discountsTable" class="display app-table app-table--summary" style="width:100%">
                         <thead>
                             <tr>
-                                <th><input type="checkbox" id="check-all-1" onclick="faoximaToggleAll(this, 'bulk-scope-1')"></th>
+                                <th><input type="checkbox" id="check-all-1" onclick="senxifyToggleAll(this, 'bulk-scope-1')"></th>
                                 <th>کد</th>
                                 <th>نوع</th>
                                 <th>مقدار</th>
@@ -169,11 +169,11 @@ unset($adminWebPage);
                             if (!in_array($kind, ['percent','amount','free'], true)) {
                                 $kind = in_array(($d['type'] ?? ''), ['percent','amount','free'], true) ? $d['type'] : 'percent';
                             }
-                            [$typeLabel, $typeBadge] = \Faoxima\Admin\Web\Pages\DiscountsRequestHelpers::faoxima_d_label_type($kind);
+                            [$typeLabel, $typeBadge] = \SenXify\Admin\Web\Pages\DiscountsRequestHelpers::senxify_d_label_type($kind);
                             $sectionVal = $d['section'] ?? '';
                             if ($sectionVal === '') $sectionVal = in_array(($d['type'] ?? ''), ['buy','extend'], true) ? $d['type'] : 'all';
-                            [$secLabel, $secBadge] = \Faoxima\Admin\Web\Pages\DiscountsRequestHelpers::faoxima_d_label_section($sectionVal);
-                            [$agentLabel, $agentBadge] = \Faoxima\Admin\Web\Pages\DiscountsRequestHelpers::faoxima_d_label_agent($d['agent'] ?? '');
+                            [$secLabel, $secBadge] = \SenXify\Admin\Web\Pages\DiscountsRequestHelpers::senxify_d_label_section($sectionVal);
+                            [$agentLabel, $agentBadge] = \SenXify\Admin\Web\Pages\DiscountsRequestHelpers::senxify_d_label_agent($d['agent'] ?? '');
                             $valDisplay = htmlspecialchars((string)$d['price'], ENT_QUOTES);
                             if ($kind === 'percent') $valDisplay .= '%';
                             elseif ($kind === 'amount') $valDisplay = number_format((int)$d['price']) . ' <small>تومان</small>';
@@ -187,7 +187,7 @@ unset($adminWebPage);
                             $editExpDays = ($editExpTs > time()) ? (int)ceil(($editExpTs - time()) / 86400) : 0;
                             $targetingMode = in_array(($d['targeting_mode'] ?? ''), ['category','panel'], true) ? $d['targeting_mode'] : 'none';
                             $codeCategoryVal = (string)($d['code_category'] ?? 'all');
-                            [$targetingLabel, $targetingBadge] = \Faoxima\Admin\Web\Pages\DiscountsRequestHelpers::faoxima_d_label_targeting($targetingMode, $codeCategoryVal, $d['code_panel'] ?? '', $panelNameByCode);
+                            [$targetingLabel, $targetingBadge] = \SenXify\Admin\Web\Pages\DiscountsRequestHelpers::senxify_d_label_targeting($targetingMode, $codeCategoryVal, $d['code_panel'] ?? '', $panelNameByCode);
                         ?>
                             <tr data-detail-row data-detail-title="کد <?php echo htmlspecialchars($d['codeDiscount'], ENT_QUOTES); ?>">
                                 <td><label class="fx-check-row"><input type="checkbox" name="ids[]" value="<?php echo (int)$d['id']; ?>"></label></td>
@@ -204,7 +204,7 @@ unset($adminWebPage);
                                         if ($targetingMode !== 'none') {
                                             $discountTypeBadgesHtml[] = '<span class="badge ' . $targetingBadge . '">' . $targetingLabel . '</span>';
                                         }
-                                        echo \Faoxima\Admin\Web\Support\CompactBadges::faoxima_render_compact_badges($discountTypeBadgesHtml);
+                                        echo \SenXify\Admin\Web\Support\CompactBadges::senxify_render_compact_badges($discountTypeBadgesHtml);
                                     ?>
                                 </td>
                                 <td data-label="مقدار" data-summary="1"><?php echo $valDisplay; ?></td>
@@ -243,22 +243,22 @@ unset($adminWebPage);
                                             data-category="<?php echo htmlspecialchars($codeCategoryVal === 'all' ? '' : $codeCategoryVal, ENT_QUOTES); ?>"
                                             data-panel="<?php echo htmlspecialchars((string)($d['code_panel'] ?? ''), ENT_QUOTES); ?>"
                                             onclick="editDiscount(this)">
-                                            <?php echo \Faoxima\Admin\Web\Support\Icons::icon('pen-to-square', 'svg-icon'); ?>
+                                            <?php echo \SenXify\Admin\Web\Support\Icons::icon('pen-to-square', 'svg-icon'); ?>
                                         </button>
                                         <form method="POST" style="display:inline" onsubmit="return confirm('شمارنده استفاده این کد صفر شود؟');">
-                                            <?php echo \Faoxima\Admin\Web\Support\Csrf::fx_csrf_field(); ?>
+                                            <?php echo \SenXify\Admin\Web\Support\Csrf::fx_csrf_field(); ?>
                                             <input type="hidden" name="_action" value="reset_usage">
                                             <input type="hidden" name="id" value="<?php echo (int)$d['id']; ?>">
                                             <button type="submit" class="btn btn-sm btn-soft-warning" title="بازنشانی شمارنده استفاده">
-                                                <?php echo \Faoxima\Admin\Web\Support\Icons::icon('rotate-left', 'svg-icon'); ?>
+                                                <?php echo \SenXify\Admin\Web\Support\Icons::icon('rotate-left', 'svg-icon'); ?>
                                             </button>
                                         </form>
                                         <form method="POST" style="display:inline" onsubmit="return confirm('کد <?php echo htmlspecialchars($d['codeDiscount'], ENT_QUOTES); ?> حذف شود؟');">
-                                            <?php echo \Faoxima\Admin\Web\Support\Csrf::fx_csrf_field(); ?>
+                                            <?php echo \SenXify\Admin\Web\Support\Csrf::fx_csrf_field(); ?>
                                             <input type="hidden" name="_action" value="delete">
                                             <input type="hidden" name="id" value="<?php echo (int)$d['id']; ?>">
                                             <button type="submit" class="btn btn-sm btn-soft-danger">
-                                                <?php echo \Faoxima\Admin\Web\Support\Icons::icon('trash', 'svg-icon'); ?>
+                                                <?php echo \SenXify\Admin\Web\Support\Icons::icon('trash', 'svg-icon'); ?>
                                             </button>
                                         </form>
                                     </div>
@@ -272,21 +272,21 @@ unset($adminWebPage);
                     foreach (['dpreset1', 'ddays1', 'dfrom1', 'dto1', 'dpreset2', 'ddays2', 'dfrom2', 'dto2'] as $dk) {
                         if (isset($_GET[$dk]) && $_GET[$dk] !== '') $d1Keep[$dk] = $_GET[$dk];
                     }
-                    echo \Faoxima\Admin\Web\Support\Pagination::fx_pager_html($pg1['page'], $pg1['pages'], $pg1['total'], count($list), 'discounts.php', $d1Keep, 'p1');
+                    echo \SenXify\Admin\Web\Support\Pagination::fx_pager_html($pg1['page'], $pg1['pages'], $pg1['total'], count($list), 'discounts.php', $d1Keep, 'p1');
                     ?>
                 </div>
                 <div style="padding:12px 0;">
-                    <button type="button" class="btn btn-soft-danger btn-sm js-bulk-delete-btn js-bulk-delete-btn-1" style="display:none;" onclick="faoximaBulkDelete('bulk-scope-1', 'bulk_delete', '_action')">
-                        <?php echo \Faoxima\Admin\Web\Support\Icons::icon('trash', 'svg-icon'); ?> حذف انتخاب‌شده‌ها
+                    <button type="button" class="btn btn-soft-danger btn-sm js-bulk-delete-btn js-bulk-delete-btn-1" style="display:none;" onclick="senxifyBulkDelete('bulk-scope-1', 'bulk_delete', '_action')">
+                        <?php echo \SenXify\Admin\Web\Support\Icons::icon('trash', 'svg-icon'); ?> حذف انتخاب‌شده‌ها
                     </button>
                 </div>
                 </div>
             </div>
 
-            <?php echo \Faoxima\Admin\Web\Support\SearchFilter::fx_search_ui('discounts.php', $giftQ, array_merge(['p1' => $pg1['page'] > 1 ? $pg1['page'] : null, 'q1' => $discQ !== '' ? $discQ : null], $discDateKeep, $giftDateKeep), 'جستجو در کد هدیه یا کاربر هدف…', 'q2'); ?>
+            <?php echo \SenXify\Admin\Web\Support\SearchFilter::fx_search_ui('discounts.php', $giftQ, array_merge(['p1' => $pg1['page'] > 1 ? $pg1['page'] : null, 'q1' => $discQ !== '' ? $discQ : null], $discDateKeep, $giftDateKeep), 'جستجو در کد هدیه یا کاربر هدف…', 'q2'); ?>
 
-            <?php $fxFd2 = \Faoxima\Admin\Web\Support\BulkDelete::fx_filter_delete_parts('discounts.php', array_merge(['q1' => $discQ !== '' ? $discQ : null, 'q2' => $giftQ !== '' ? $giftQ : null, 'p1' => $pg1['page'] > 1 ? $pg1['page'] : null], $discDateKeep, $giftDateKeep), $giftFilterActive ? (int)$pg2['total'] : 0, $giftFilterCriteria, '2'); ?>
-            <?php echo \Faoxima\Admin\Web\Support\DateFilter::fx_date_filter_ui('discounts.php', '2', array_merge(['p1' => $pg1['page'] > 1 ? $pg1['page'] : null, 'q2' => $giftQ !== '' ? $giftQ : null, 'q1' => $discQ !== '' ? $discQ : null], $discDateKeep), 'انقضا', $fxFd2['button'], $fxFd2['form'], true); ?>
+            <?php $fxFd2 = \SenXify\Admin\Web\Support\BulkDelete::fx_filter_delete_parts('discounts.php', array_merge(['q1' => $discQ !== '' ? $discQ : null, 'q2' => $giftQ !== '' ? $giftQ : null, 'p1' => $pg1['page'] > 1 ? $pg1['page'] : null], $discDateKeep, $giftDateKeep), $giftFilterActive ? (int)$pg2['total'] : 0, $giftFilterCriteria, '2'); ?>
+            <?php echo \SenXify\Admin\Web\Support\DateFilter::fx_date_filter_ui('discounts.php', '2', array_merge(['p1' => $pg1['page'] > 1 ? $pg1['page'] : null, 'q2' => $giftQ !== '' ? $giftQ : null, 'q1' => $discQ !== '' ? $discQ : null], $discDateKeep), 'انقضا', $fxFd2['button'], $fxFd2['form'], true); ?>
 
             <div class="card invoice-results" style="margin-top:18px">
                 <div class="invoice-results__head"><div><h2>کدهای هدیه</h2><p>مدیریت اعتبار هدیه و شارژ کیف پول کاربران</p></div><span class="invoice-page-count"><?php echo strtr(number_format((int)$pg2['total']), ['0'=>'۰','1'=>'۱','2'=>'۲','3'=>'۳','4'=>'۴','5'=>'۵','6'=>'۶','7'=>'۷','8'=>'۸','9'=>'۹']); ?> کد<?php echo $giftQ !== '' ? ' مطابق جستجو' : ''; ?></span></div>
@@ -295,7 +295,7 @@ unset($adminWebPage);
                     <table id="giftsTable" class="display app-table app-table--summary" style="width:100%">
                         <thead>
                             <tr>
-                                <th><input type="checkbox" id="check-all-2" onclick="faoximaToggleAll(this, 'bulk-scope-2')"></th>
+                                <th><input type="checkbox" id="check-all-2" onclick="senxifyToggleAll(this, 'bulk-scope-2')"></th>
                                 <th>کد</th>
                                 <th>مبلغ</th>
                                 <th>سقف کل</th>
@@ -331,13 +331,13 @@ unset($adminWebPage);
                                             data-target="<?php echo htmlspecialchars($gtarget, ENT_QUOTES); ?>"
                                             data-exp="<?php echo (int)$gEditExpDays; ?>"
                                             onclick="editGift(this)">
-                                            <?php echo \Faoxima\Admin\Web\Support\Icons::icon('pen-to-square', 'svg-icon'); ?>
+                                            <?php echo \SenXify\Admin\Web\Support\Icons::icon('pen-to-square', 'svg-icon'); ?>
                                         </button>
                                         <form method="POST" style="display:inline" onsubmit="return confirm('کد هدیه حذف شود؟');">
-                                            <?php echo \Faoxima\Admin\Web\Support\Csrf::fx_csrf_field(); ?>
+                                            <?php echo \SenXify\Admin\Web\Support\Csrf::fx_csrf_field(); ?>
                                             <input type="hidden" name="_action" value="gift_delete">
                                             <input type="hidden" name="id" value="<?php echo (int)$g['id']; ?>">
-                                            <button type="submit" class="btn btn-sm btn-soft-danger"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('trash', 'svg-icon'); ?></button>
+                                            <button type="submit" class="btn btn-sm btn-soft-danger"><?php echo \SenXify\Admin\Web\Support\Icons::icon('trash', 'svg-icon'); ?></button>
                                         </form>
                                     </div>
                                 </td>
@@ -350,12 +350,12 @@ unset($adminWebPage);
                     foreach (['dpreset1', 'ddays1', 'dfrom1', 'dto1', 'dpreset2', 'ddays2', 'dfrom2', 'dto2'] as $dk) {
                         if (isset($_GET[$dk]) && $_GET[$dk] !== '') $d2Keep[$dk] = $_GET[$dk];
                     }
-                    echo \Faoxima\Admin\Web\Support\Pagination::fx_pager_html($pg2['page'], $pg2['pages'], $pg2['total'], count($giftList), 'discounts.php', $d2Keep, 'p2');
+                    echo \SenXify\Admin\Web\Support\Pagination::fx_pager_html($pg2['page'], $pg2['pages'], $pg2['total'], count($giftList), 'discounts.php', $d2Keep, 'p2');
                     ?>
                 </div>
                 <div style="padding:12px 0;">
-                    <button type="button" class="btn btn-soft-danger btn-sm js-bulk-delete-btn js-bulk-delete-btn-2" style="display:none;" onclick="faoximaBulkDelete('bulk-scope-2', 'gift_bulk_delete', '_action')">
-                        <?php echo \Faoxima\Admin\Web\Support\Icons::icon('trash', 'svg-icon'); ?> حذف انتخاب‌شده‌ها
+                    <button type="button" class="btn btn-soft-danger btn-sm js-bulk-delete-btn js-bulk-delete-btn-2" style="display:none;" onclick="senxifyBulkDelete('bulk-scope-2', 'gift_bulk_delete', '_action')">
+                        <?php echo \SenXify\Admin\Web\Support\Icons::icon('trash', 'svg-icon'); ?> حذف انتخاب‌شده‌ها
                     </button>
                 </div>
                 </div>
@@ -369,7 +369,7 @@ unset($adminWebPage);
             <button type="button" class="modal-close" onclick="closeModal('modal-add-discount')">&times;</button>
         </div>
         <form method="POST" action="discounts.php">
-            <?php echo \Faoxima\Admin\Web\Support\Csrf::fx_csrf_field(); ?>
+            <?php echo \SenXify\Admin\Web\Support\Csrf::fx_csrf_field(); ?>
             <input type="hidden" name="_action" value="add">
 
             <div class="form-row">
@@ -417,7 +417,7 @@ unset($adminWebPage);
 
             <div class="form-group">
                 <label class="form-label">نحوه هدف‌گیری</label>
-                <select name="targeting_mode" id="targeting_mode" class="form-control" onchange="faoximaToggleTargeting(this.value)">
+                <select name="targeting_mode" id="targeting_mode" class="form-control" onchange="senxifyToggleTargeting(this.value)">
                     <option value="none">بدون محدودیت (همه محصولات/پنل‌ها)</option>
                     <option value="category">بر اساس دسته‌بندی</option>
                     <option value="panel">بر اساس پنل مشخص</option>
@@ -477,7 +477,7 @@ unset($adminWebPage);
             <div class="modal-foot">
                 <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('modal-add-discount')">انصراف</button>
                 <button type="submit" class="btn btn-primary btn-sm">
-                    <?php echo \Faoxima\Admin\Web\Support\Icons::icon('plus', 'svg-icon svg-sm'); ?>
+                    <?php echo \SenXify\Admin\Web\Support\Icons::icon('plus', 'svg-icon svg-sm'); ?>
                     افزودن کد
                 </button>
             </div>
@@ -492,7 +492,7 @@ unset($adminWebPage);
             <button type="button" class="modal-close" onclick="closeModal('modal-add-gift')">&times;</button>
         </div>
         <form method="POST" action="discounts.php">
-            <?php echo \Faoxima\Admin\Web\Support\Csrf::fx_csrf_field(); ?>
+            <?php echo \SenXify\Admin\Web\Support\Csrf::fx_csrf_field(); ?>
             <input type="hidden" name="_action" value="gift_add">
             <div class="form-row">
                 <div class="form-group">
@@ -520,7 +520,7 @@ unset($adminWebPage);
             </div>
             <div class="modal-foot">
                 <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('modal-add-gift')">انصراف</button>
-                <button type="submit" class="btn btn-primary btn-sm"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('plus', 'svg-icon svg-sm'); ?> افزودن</button>
+                <button type="submit" class="btn btn-primary btn-sm"><?php echo \SenXify\Admin\Web\Support\Icons::icon('plus', 'svg-icon svg-sm'); ?> افزودن</button>
             </div>
         </form>
     </div>
@@ -533,7 +533,7 @@ unset($adminWebPage);
             <button type="button" class="modal-close" onclick="closeModal('modal-edit-discount')">&times;</button>
         </div>
         <form method="POST" action="discounts.php">
-            <?php echo \Faoxima\Admin\Web\Support\Csrf::fx_csrf_field(); ?>
+            <?php echo \SenXify\Admin\Web\Support\Csrf::fx_csrf_field(); ?>
             <input type="hidden" name="_action" value="edit">
             <input type="hidden" name="id" id="ed_id">
             <div class="form-row">
@@ -579,7 +579,7 @@ unset($adminWebPage);
 
             <div class="form-group">
                 <label class="form-label">نحوه هدف‌گیری</label>
-                <select name="targeting_mode" id="ed_targeting_mode" class="form-control" onchange="faoximaToggleEditTargeting(this.value)">
+                <select name="targeting_mode" id="ed_targeting_mode" class="form-control" onchange="senxifyToggleEditTargeting(this.value)">
                     <option value="none">بدون محدودیت (همه محصولات/پنل‌ها)</option>
                     <option value="category">بر اساس دسته‌بندی</option>
                     <option value="panel">بر اساس پنل مشخص</option>
@@ -635,7 +635,7 @@ unset($adminWebPage);
             </div>
             <div class="modal-foot">
                 <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('modal-edit-discount')">انصراف</button>
-                <button type="submit" class="btn btn-primary btn-sm"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('pen-to-square', 'svg-icon svg-sm'); ?> ذخیره تغییرات</button>
+                <button type="submit" class="btn btn-primary btn-sm"><?php echo \SenXify\Admin\Web\Support\Icons::icon('pen-to-square', 'svg-icon svg-sm'); ?> ذخیره تغییرات</button>
             </div>
         </form>
     </div>
@@ -648,7 +648,7 @@ unset($adminWebPage);
             <button type="button" class="modal-close" onclick="closeModal('modal-edit-gift')">&times;</button>
         </div>
         <form method="POST" action="discounts.php">
-            <?php echo \Faoxima\Admin\Web\Support\Csrf::fx_csrf_field(); ?>
+            <?php echo \SenXify\Admin\Web\Support\Csrf::fx_csrf_field(); ?>
             <input type="hidden" name="_action" value="gift_edit">
             <input type="hidden" name="id" id="ed_g_id">
             <div class="form-row">
@@ -677,7 +677,7 @@ unset($adminWebPage);
             </div>
             <div class="modal-foot">
                 <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('modal-edit-gift')">انصراف</button>
-                <button type="submit" class="btn btn-primary btn-sm"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('pen-to-square', 'svg-icon svg-sm'); ?> ذخیره تغییرات</button>
+                <button type="submit" class="btn btn-primary btn-sm"><?php echo \SenXify\Admin\Web\Support\Icons::icon('pen-to-square', 'svg-icon svg-sm'); ?> ذخیره تغییرات</button>
             </div>
         </form>
     </div>
@@ -686,7 +686,7 @@ unset($adminWebPage);
 <script src="js/bulk-select.js?v=fx2"></script>
 <script src="js/compact-badges.js?v=fx1"></script>
 <script>
-function faoximaToggleAll(master, scopeId) {
+function senxifyToggleAll(master, scopeId) {
     var scope = scopeId ? document.getElementById(scopeId) : document;
     scope.querySelectorAll('input[name="ids[]"]:not(:disabled)').forEach(function(cb) {
         if (cb.checked === master.checked) return;
@@ -710,7 +710,7 @@ var fxBulkHandle2 = FxBulkSelect.init({
     deleteButtonSelector: '.js-bulk-delete-btn-2',
     clearOnQueryFlags: ['bulk2']
 });
-function faoximaBulkDelete(scopeId, actionValue, actionField) {
+function senxifyBulkDelete(scopeId, actionValue, actionField) {
     var scope = document.getElementById(scopeId);
     var handle = scopeId === 'bulk-scope-1' ? fxBulkHandle1 : fxBulkHandle2;
     var idSet = {};
@@ -749,11 +749,11 @@ function openModal(id) {
     if (id === 'modal-add-discount') {
         m.querySelector('form')?.reset();
         var picker = document.querySelector('#targeting_category_wrap [data-category-picker]');
-        if (picker) faoximaCategoryPickerSetSelected(picker, []);
-        faoximaToggleTargeting('none');
+        if (picker) senxifyCategoryPickerSetSelected(picker, []);
+        senxifyToggleTargeting('none');
         updateValueHint('percent');
-        faoximaSectionPickerSetSelected(m.querySelector('[data-section-picker]'), ['all']);
-        faoximaAgentPickerSetSelected(m.querySelector('[data-agent-picker]'), ['allusers']);
+        senxifySectionPickerSetSelected(m.querySelector('[data-section-picker]'), ['all']);
+        senxifyAgentPickerSetSelected(m.querySelector('[data-agent-picker]'), ['allusers']);
     }
 }
 function closeModal(id) { var m = document.getElementById(id); if (m) m.classList.remove('active'); }
@@ -763,8 +763,8 @@ function updateValueHint(type) {
     if (type === 'percent') lbl.textContent = 'مقدار تخفیف (٪)';
     else if (type === 'amount') lbl.textContent = 'مقدار تخفیف (تومان)';
     else lbl.textContent = 'مقدار (استفاده‌نمی‌شود)';
-    if (window.FaoximaMoneyInput) {
-        window.FaoximaMoneyInput.setMode(document.getElementById('add_price'), type === 'amount');
+    if (window.SenXifyMoneyInput) {
+        window.SenXifyMoneyInput.setMode(document.getElementById('add_price'), type === 'amount');
     }
 }
 
@@ -774,58 +774,58 @@ function updateEditValueHint(type) {
     if (type === 'percent') lbl.textContent = 'مقدار تخفیف (٪)';
     else if (type === 'amount') lbl.textContent = 'مقدار تخفیف (تومان)';
     else lbl.textContent = 'مقدار (استفاده‌نمی‌شود)';
-    if (window.FaoximaMoneyInput) {
-        window.FaoximaMoneyInput.setMode(document.getElementById('ed_price'), type === 'amount');
+    if (window.SenXifyMoneyInput) {
+        window.SenXifyMoneyInput.setMode(document.getElementById('ed_price'), type === 'amount');
     }
 }
 
-function faoximaToggleTargeting(mode) {
+function senxifyToggleTargeting(mode) {
     document.getElementById('targeting_category_wrap').style.display = (mode === 'category') ? '' : 'none';
     document.getElementById('targeting_panel_wrap').style.display = (mode === 'panel') ? '' : 'none';
 }
-function faoximaToggleEditTargeting(mode) {
+function senxifyToggleEditTargeting(mode) {
     document.getElementById('ed_targeting_category_wrap').style.display = (mode === 'category') ? '' : 'none';
     document.getElementById('ed_targeting_panel_wrap').style.display = (mode === 'panel') ? '' : 'none';
 }
 
-function faoximaChipPickerSync(picker, hiddenAttr, chipAttr) {
+function senxifyChipPickerSync(picker, hiddenAttr, chipAttr) {
     var hidden = picker.parentElement.querySelector('[' + hiddenAttr + ']');
     if (!hidden) return;
     var values = Array.from(picker.querySelectorAll('.chip.is-active')).map(function (c) { return c.getAttribute('data-value'); });
     hidden.value = values.join(',');
 }
-function faoximaChipPickerSetSelected(picker, values, chipAttr, hiddenAttr) {
+function senxifyChipPickerSetSelected(picker, values, chipAttr, hiddenAttr) {
     var set = values.filter(function (v) { return v !== ''; });
     picker.querySelectorAll('.chip[' + chipAttr + ']').forEach(function (chip) {
         chip.classList.toggle('is-active', set.indexOf(chip.getAttribute('data-value')) !== -1);
     });
-    faoximaChipPickerSync(picker, hiddenAttr, chipAttr);
+    senxifyChipPickerSync(picker, hiddenAttr, chipAttr);
 }
-function faoximaCategoryPickerSync(picker) {
-    faoximaChipPickerSync(picker, 'data-category-hidden', 'data-category-chip');
+function senxifyCategoryPickerSync(picker) {
+    senxifyChipPickerSync(picker, 'data-category-hidden', 'data-category-chip');
 }
-function faoximaCategoryPickerSetSelected(picker, values) {
-    faoximaChipPickerSetSelected(picker, values, 'data-category-chip', 'data-category-hidden');
+function senxifyCategoryPickerSetSelected(picker, values) {
+    senxifyChipPickerSetSelected(picker, values, 'data-category-chip', 'data-category-hidden');
 }
-function faoximaPanelPickerSync(picker) {
-    faoximaChipPickerSync(picker, 'data-panel-hidden', 'data-panel-chip');
+function senxifyPanelPickerSync(picker) {
+    senxifyChipPickerSync(picker, 'data-panel-hidden', 'data-panel-chip');
 }
-function faoximaPanelPickerSetSelected(picker, values) {
-    faoximaChipPickerSetSelected(picker, values, 'data-panel-chip', 'data-panel-hidden');
+function senxifyPanelPickerSetSelected(picker, values) {
+    senxifyChipPickerSetSelected(picker, values, 'data-panel-chip', 'data-panel-hidden');
 }
-function faoximaSectionPickerSync(picker) {
-    faoximaChipPickerSync(picker, 'data-section-hidden', 'data-section-chip');
+function senxifySectionPickerSync(picker) {
+    senxifyChipPickerSync(picker, 'data-section-hidden', 'data-section-chip');
 }
-function faoximaSectionPickerSetSelected(picker, values) {
-    faoximaChipPickerSetSelected(picker, values, 'data-section-chip', 'data-section-hidden');
+function senxifySectionPickerSetSelected(picker, values) {
+    senxifyChipPickerSetSelected(picker, values, 'data-section-chip', 'data-section-hidden');
 }
-function faoximaAgentPickerSync(picker) {
-    faoximaChipPickerSync(picker, 'data-agent-hidden', 'data-agent-chip');
+function senxifyAgentPickerSync(picker) {
+    senxifyChipPickerSync(picker, 'data-agent-hidden', 'data-agent-chip');
 }
-function faoximaAgentPickerSetSelected(picker, values) {
-    faoximaChipPickerSetSelected(picker, values, 'data-agent-chip', 'data-agent-hidden');
+function senxifyAgentPickerSetSelected(picker, values) {
+    senxifyChipPickerSetSelected(picker, values, 'data-agent-chip', 'data-agent-hidden');
 }
-function faoximaBindChipPicker(pickerRootSelector, chipSelector, syncFn) {
+function senxifyBindChipPicker(pickerRootSelector, chipSelector, syncFn) {
     document.querySelectorAll(pickerRootSelector).forEach(function (picker) {
         picker.addEventListener('click', function (ev) {
             var chip = ev.target.closest(chipSelector);
@@ -835,10 +835,10 @@ function faoximaBindChipPicker(pickerRootSelector, chipSelector, syncFn) {
         });
     });
 }
-faoximaBindChipPicker('[data-category-picker]', '.chip[data-category-chip]', faoximaCategoryPickerSync);
-faoximaBindChipPicker('[data-panel-picker]', '.chip[data-panel-chip]', faoximaPanelPickerSync);
-faoximaBindChipPicker('[data-section-picker]', '.chip[data-section-chip]', faoximaSectionPickerSync);
-faoximaBindChipPicker('[data-agent-picker]', '.chip[data-agent-chip]', faoximaAgentPickerSync);
+senxifyBindChipPicker('[data-category-picker]', '.chip[data-category-chip]', senxifyCategoryPickerSync);
+senxifyBindChipPicker('[data-panel-picker]', '.chip[data-panel-chip]', senxifyPanelPickerSync);
+senxifyBindChipPicker('[data-section-picker]', '.chip[data-section-chip]', senxifySectionPickerSync);
+senxifyBindChipPicker('[data-agent-picker]', '.chip[data-agent-chip]', senxifyAgentPickerSync);
 
 function editDiscount(btn) {
     document.getElementById('ed_id').value      = btn.getAttribute('data-id');
@@ -856,26 +856,26 @@ function editDiscount(btn) {
     document.getElementById('ed_targeting_mode').value = targetingMode;
     var categoryStr = btn.getAttribute('data-category') || '';
     var categoryArr = categoryStr.split(',').map(function (s) { return s.trim(); }).filter(function (s) { return s !== ''; });
-    faoximaCategoryPickerSetSelected(document.getElementById('ed_category_picker'), categoryArr);
+    senxifyCategoryPickerSetSelected(document.getElementById('ed_category_picker'), categoryArr);
     var panelStr = btn.getAttribute('data-panel') || '';
     var panelArr = panelStr.split(',').map(function (s) { return s.trim(); }).filter(function (s) { return s !== ''; });
-    faoximaPanelPickerSetSelected(document.getElementById('ed_panel_picker'), panelArr);
-    faoximaToggleEditTargeting(targetingMode);
+    senxifyPanelPickerSetSelected(document.getElementById('ed_panel_picker'), panelArr);
+    senxifyToggleEditTargeting(targetingMode);
 
     var sectionStr = btn.getAttribute('data-section') || 'all';
     var sectionArr = sectionStr.split(',').map(function (s) { return s.trim(); }).filter(function (s) { return s !== ''; });
-    faoximaSectionPickerSetSelected(document.getElementById('ed_section_picker'), sectionArr);
+    senxifySectionPickerSetSelected(document.getElementById('ed_section_picker'), sectionArr);
 
     var agentStr = btn.getAttribute('data-agent') || 'allusers';
     var agentArr = agentStr.split(',').map(function (s) { return s.trim(); }).filter(function (s) { return s !== ''; });
-    faoximaAgentPickerSetSelected(document.getElementById('ed_agent_picker'), agentArr);
+    senxifyAgentPickerSetSelected(document.getElementById('ed_agent_picker'), agentArr);
 
     openModal('modal-edit-discount');
 }
 function editGift(btn) {
     document.getElementById('ed_g_id').value     = btn.getAttribute('data-id');
     document.getElementById('ed_g_code').value   = btn.getAttribute('data-code');
-    document.getElementById('ed_g_price').value  = window.FaoximaMoneyInput ? window.FaoximaMoneyInput.format(btn.getAttribute('data-price')) : btn.getAttribute('data-price');
+    document.getElementById('ed_g_price').value  = window.SenXifyMoneyInput ? window.SenXifyMoneyInput.format(btn.getAttribute('data-price')) : btn.getAttribute('data-price');
     document.getElementById('ed_g_limit').value  = btn.getAttribute('data-limit');
     document.getElementById('ed_g_target').value = btn.getAttribute('data-target');
     document.getElementById('ed_g_exp').value    = btn.getAttribute('data-exp');

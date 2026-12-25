@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Payments\Gateways\Tonpay;
+namespace SenXify\Payments\Gateways\Tonpay;
 
 use PDO;
 use Throwable;
@@ -10,7 +10,7 @@ final class CustomClient
 {
     public static function apiKey()
     {
-        $row = \Faoxima\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "tonpay_custom_api_key", "select");
+        $row = \SenXify\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "tonpay_custom_api_key", "select");
         return is_array($row) ? trim((string) ($row['ValuePay'] ?? '')) : '';
         }
 
@@ -29,8 +29,8 @@ final class CustomClient
                 $stmt = $pdo->prepare("INSERT INTO PaySetting (ValuePay, NamePay) VALUES (?, ?)");
             }
             $stmt->execute([trim((string) $apiKey), 'tonpay_custom_api_key']);
-            if (method_exists(\Faoxima\Core\Database\SelectCache::class, 'clearSelectCacheRow')) {
-                \Faoxima\Core\Database\SelectCache::clearSelectCacheRow('PaySetting', 'NamePay', 'tonpay_custom_api_key');
+            if (method_exists(\SenXify\Core\Database\SelectCache::class, 'clearSelectCacheRow')) {
+                \SenXify\Core\Database\SelectCache::clearSelectCacheRow('PaySetting', 'NamePay', 'tonpay_custom_api_key');
             }
             return true;
         } catch (Throwable $e) {
@@ -92,7 +92,7 @@ final class CustomClient
         if ($apiKey === '') {
             return self::error('MISSING_API_KEY', 'کلید API درگاه کاستوم تون‌پی تنظیم نشده است');
         }
-        $buyer = \Faoxima\Payments\Gateways\Tonpay\Client::normalizeBuyerChatId($buyerChatId);
+        $buyer = \SenXify\Payments\Gateways\Tonpay\Client::normalizeBuyerChatId($buyerChatId);
         if ($buyer === null) {
             return self::error('INVALID_BUYER', 'شناسه تلگرام خریدار نامعتبر است');
         }
@@ -103,10 +103,10 @@ final class CustomClient
             'buyer_chat_id' => $buyer,
             'callback_url' => 'https://' . $domainhosts . '/payment/tonpay.php',
         ];
-        $decoded = \Faoxima\Payments\Gateways\Tonpay\Client::curlJson('POST', TONPAY_CUSTOM_BASE_URL . '/invoices/telegram/create', $payload, $apiKey);
+        $decoded = \SenXify\Payments\Gateways\Tonpay\Client::curlJson('POST', TONPAY_CUSTOM_BASE_URL . '/invoices/telegram/create', $payload, $apiKey);
         $invoice = self::normalizeInvoice($decoded);
         if ($invoice === null) {
-            $error = \Faoxima\Payments\Gateways\Tonpay\Client::normalizeError($decoded, 'پاسخ نامعتبر از سرویس تون‌پی');
+            $error = \SenXify\Payments\Gateways\Tonpay\Client::normalizeError($decoded, 'پاسخ نامعتبر از سرویس تون‌پی');
             error_log('TonPay custom create invoice failed: ' . json_encode([
                 'order_id' => (string) $orderId,
                 'status_code' => $error['status_code'],
@@ -116,7 +116,7 @@ final class CustomClient
             return $error;
         }
         if ($invoice['request_amount'] !== $amount || $invoice['final_amount'] < $amount) {
-            $cancelResult = \Faoxima\Payments\Gateways\Tonpay\PaymentOrders::cancelConfirmedPending($invoice['invoice_id']);
+            $cancelResult = \SenXify\Payments\Gateways\Tonpay\PaymentOrders::cancelConfirmedPending($invoice['invoice_id']);
             error_log('TonPay custom create invoice amount mismatch: ' . json_encode([
                 'order_id' => (string) $orderId,
                 'invoice_id' => $invoice['invoice_id'],
@@ -139,7 +139,7 @@ final class CustomClient
         if ($apiKey === '') {
             return null;
         }
-        return \Faoxima\Payments\Gateways\Tonpay\Client::curlJson('GET', TONPAY_CUSTOM_BASE_URL . '/invoices/check/' . rawurlencode((string) $invoiceId), [], $apiKey);
+        return \SenXify\Payments\Gateways\Tonpay\Client::curlJson('GET', TONPAY_CUSTOM_BASE_URL . '/invoices/check/' . rawurlencode((string) $invoiceId), [], $apiKey);
         }
 
     public static function changeCardRequest($invoiceId)
@@ -148,7 +148,7 @@ final class CustomClient
         if ($apiKey === '') {
             return null;
         }
-        return \Faoxima\Payments\Gateways\Tonpay\Client::curlJson('POST', TONPAY_CUSTOM_BASE_URL . '/invoices/' . rawurlencode((string) $invoiceId) . '/change-card', [], $apiKey);
+        return \SenXify\Payments\Gateways\Tonpay\Client::curlJson('POST', TONPAY_CUSTOM_BASE_URL . '/invoices/' . rawurlencode((string) $invoiceId) . '/change-card', [], $apiKey);
         }
 
     public static function cancelRequest($invoiceId)
@@ -157,7 +157,7 @@ final class CustomClient
         if ($apiKey === '') {
             return null;
         }
-        return \Faoxima\Payments\Gateways\Tonpay\Client::curlJson('POST', TONPAY_CUSTOM_BASE_URL . '/invoices/' . rawurlencode((string) $invoiceId) . '/cancel', [], $apiKey, false, true);
+        return \SenXify\Payments\Gateways\Tonpay\Client::curlJson('POST', TONPAY_CUSTOM_BASE_URL . '/invoices/' . rawurlencode((string) $invoiceId) . '/cancel', [], $apiKey, false, true);
         }
 
     public static function refundRequest($invoiceId, $cardNumber, $cardHolder)
@@ -166,7 +166,7 @@ final class CustomClient
         if ($apiKey === '') {
             return null;
         }
-        return \Faoxima\Payments\Gateways\Tonpay\Client::curlJson(
+        return \SenXify\Payments\Gateways\Tonpay\Client::curlJson(
             'POST',
             TONPAY_CUSTOM_BASE_URL . '/invoices/' . rawurlencode((string) $invoiceId) . '/refund',
             [
@@ -184,7 +184,7 @@ final class CustomClient
         if ($apiKey === '') {
             return null;
         }
-        return \Faoxima\Payments\Gateways\Tonpay\Client::curlJson(
+        return \SenXify\Payments\Gateways\Tonpay\Client::curlJson(
             'POST',
             TONPAY_CUSTOM_BASE_URL . '/invoices/' . rawurlencode((string) $invoiceId) . '/receipt',
             ['file' => new CURLFile($filePath, $mime, $fileName)],

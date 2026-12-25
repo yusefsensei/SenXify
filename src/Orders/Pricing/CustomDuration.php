@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Orders\Pricing;
+namespace SenXify\Orders\Pricing;
 
 use InvalidArgumentException;
 use Throwable;
@@ -13,7 +13,7 @@ final class CustomDuration
         $config = is_array($map) && in_array($agent, ['f', 'n', 'n2'], true) ? ($map[$agent] ?? []) : [];
         $tariffs = [];
         foreach ((array) ($config['tariffs'] ?? []) as $days => $price) {
-            $amount = \Faoxima\Orders\Pricing\ExchangePricing::fxNormalizeAmount($price);
+            $amount = \SenXify\Orders\Pricing\ExchangePricing::fxNormalizeAmount($price);
             if (ctype_digit((string) $days) && (int) $days > 0 && $amount !== null) {
                 $tariffs[(int) $days] = $amount;
             }
@@ -30,8 +30,8 @@ final class CustomDuration
 
     public static function fx_duration_tariffs(array $panel, string $agent): array
     {
-        $min = \Faoxima\Orders\Pricing\ExchangePricing::fxPanelRawUnitPrice($panel, 'maintime', $agent) ?? 0;
-        $max = \Faoxima\Orders\Pricing\ExchangePricing::fxPanelRawUnitPrice($panel, 'maxtime', $agent) ?? 0;
+        $min = \SenXify\Orders\Pricing\ExchangePricing::fxPanelRawUnitPrice($panel, 'maintime', $agent) ?? 0;
+        $max = \SenXify\Orders\Pricing\ExchangePricing::fxPanelRawUnitPrice($panel, 'maxtime', $agent) ?? 0;
         return array_filter(self::fx_duration_config($panel, $agent)['tariffs'], static function ($days) use ($min, $max) {
             return $days >= $min && $days <= $max;
         }, ARRAY_FILTER_USE_KEY);
@@ -41,28 +41,28 @@ final class CustomDuration
     {
         $prices = [];
         foreach (self::fx_duration_tariffs($panel, $agent) as $days => $price) {
-            $prices[$days] = (float)\Faoxima\Orders\Pricing\ExchangePricing::fxAdjustBaseToman(self::fx_duration_unit_price($panel, $agent, $price, $days), $panel, 'custom_volume');
+            $prices[$days] = (float)\SenXify\Orders\Pricing\ExchangePricing::fxAdjustBaseToman(self::fx_duration_unit_price($panel, $agent, $price, $days), $panel, 'custom_volume');
         }
         return $prices;
     }
 
     public static function fx_duration_unit_price(array $panel, string $agent, float $tariff, int $days): float
     {
-        $base = \Faoxima\Orders\Pricing\ExchangePricing::fxPanelRawUnitPrice($panel, 'pricecustomvolume', $agent) ?? 0.0;
+        $base = \SenXify\Orders\Pricing\ExchangePricing::fxPanelRawUnitPrice($panel, 'pricecustomvolume', $agent) ?? 0.0;
         return in_array($days, self::fx_duration_config($panel, $agent)['surcharge_days'], true) ? $base + $tariff : ($tariff > 0 ? $tariff : $base);
     }
 
     public static function fx_custom_resolve(array $panel, string $agent, $volume, $days): array
     {
         $config = self::fx_duration_config($panel, $agent);
-        $volumeUnit = \Faoxima\Orders\Pricing\ExchangePricing::fxPanelRawUnitPrice($panel, 'pricecustomvolume', $agent) ?? 0.0;
-        $timeUnit = \Faoxima\Orders\Pricing\ExchangePricing::fxPanelRawUnitPrice($panel, 'pricecustomtime', $agent) ?? 0.0;
+        $volumeUnit = \SenXify\Orders\Pricing\ExchangePricing::fxPanelRawUnitPrice($panel, 'pricecustomvolume', $agent) ?? 0.0;
+        $timeUnit = \SenXify\Orders\Pricing\ExchangePricing::fxPanelRawUnitPrice($panel, 'pricecustomtime', $agent) ?? 0.0;
         if ($config['enabled']) {
             if (!in_array($agent, ['f', 'n', 'n2'], true) || !is_numeric($volume) || !is_numeric($days)
                 || !is_finite((float) $volume) || !is_finite((float) $days)
                 || (float) $volume != (int) $volume || (float) $days != (int) $days
-                || $volume < (\Faoxima\Orders\Pricing\ExchangePricing::fxPanelRawUnitPrice($panel, 'mainvolume', $agent) ?? 0)
-                || $volume > (\Faoxima\Orders\Pricing\ExchangePricing::fxPanelRawUnitPrice($panel, 'maxvolume', $agent) ?? 0)) {
+                || $volume < (\SenXify\Orders\Pricing\ExchangePricing::fxPanelRawUnitPrice($panel, 'mainvolume', $agent) ?? 0)
+                || $volume > (\SenXify\Orders\Pricing\ExchangePricing::fxPanelRawUnitPrice($panel, 'maxvolume', $agent) ?? 0)) {
                 throw new InvalidArgumentException('❌ حجم نامعتبر است.');
             }
             $tariffs = self::fx_duration_tariffs($panel, $agent);
@@ -72,13 +72,13 @@ final class CustomDuration
             $volumeUnit = self::fx_duration_unit_price($panel, $agent, $tariffs[(int) $days], (int)$days);
             $timeUnit = 0.0;
         }
-        $price = (float) $volume * (float) \Faoxima\Orders\Pricing\ExchangePricing::fxAdjustBaseToman($volumeUnit, $panel, 'custom_volume')
-            + (float) $days * (float) \Faoxima\Orders\Pricing\ExchangePricing::fxAdjustBaseToman($timeUnit, $panel, 'custom_time');
+        $price = (float) $volume * (float) \SenXify\Orders\Pricing\ExchangePricing::fxAdjustBaseToman($volumeUnit, $panel, 'custom_volume')
+            + (float) $days * (float) \SenXify\Orders\Pricing\ExchangePricing::fxAdjustBaseToman($timeUnit, $panel, 'custom_time');
         return [
             'mode' => $config['enabled'] ? 'duration' : 'legacy',
             'volume_gb' => (int) $volume,
             'time_days' => (int) $days,
-            'price_per_gb' => (float) \Faoxima\Orders\Pricing\ExchangePricing::fxAdjustBaseToman($volumeUnit, $panel, 'custom_volume'),
+            'price_per_gb' => (float) \SenXify\Orders\Pricing\ExchangePricing::fxAdjustBaseToman($volumeUnit, $panel, 'custom_volume'),
             'base_price' => (float) $volume * $volumeUnit + (float) $days * $timeUnit,
             'price' => $price,
         ];
@@ -113,7 +113,7 @@ final class CustomDuration
 
     public static function fx_custom_quote_context(array $panel, $kinds): ?array
     {
-        $context = \Faoxima\Orders\Pricing\ExchangePricing::fxContext($panel, $kinds);
+        $context = \SenXify\Orders\Pricing\ExchangePricing::fxContext($panel, $kinds);
         $kinds = (array) $kinds;
         if (!in_array('custom_volume', $kinds, true) || !in_array('custom_time', $kinds, true)) {
             return $context;
@@ -131,24 +131,24 @@ final class CustomDuration
     public static function fx_custom_api_quote_panel(array $panel, array $user, array $product, string $flow, string $discountCode = ''): array
     {
         $kinds = ['custom_volume', 'custom_time'];
-        $price = $flow === 'buy' ? (float)$product['price_product'] : (float)\Faoxima\Orders\Pricing\ExchangePricing::fxFinalizeAmount($product['price_product'], $panel, $kinds);
+        $price = $flow === 'buy' ? (float)$product['price_product'] : (float)\SenXify\Orders\Pricing\ExchangePricing::fxFinalizeAmount($product['price_product'], $panel, $kinds);
         $discount = (int)($user['pricediscount'] ?? 0);
         if ($flow === 'buy') {
-            $price = \Faoxima\Orders\Pricing\ExchangePricing::fxApplyUserDiscount($price, min(100, max(0, $discount)));
+            $price = \SenXify\Orders\Pricing\ExchangePricing::fxApplyUserDiscount($price, min(100, max(0, $discount)));
         }
         if ($discountCode !== '') {
-            $validation = \Faoxima\Orders\Discounts\DiscountRules::validateSellForCategories(\Faoxima\Api\Runtime\Db::pdo(), $discountCode, $flow, (string)$product['code_product'],
-                (string)$panel['code_panel'], \Faoxima\Orders\Catalog\NameCascades::nmProductCategoryList($product), $user);
+            $validation = \SenXify\Orders\Discounts\DiscountRules::validateSellForCategories(\SenXify\Api\Runtime\Db::pdo(), $discountCode, $flow, (string)$product['code_product'],
+                (string)$panel['code_panel'], \SenXify\Orders\Catalog\NameCascades::nmProductCategoryList($product), $user);
             if (empty($validation['ok'])) {
                 throw new InvalidArgumentException((string)($validation['reason'] ?? 'کد تخفیف نامعتبر است.'));
             }
-            $price = \Faoxima\Orders\Pricing\ExchangePricing::fxFinalizeAmount(\Faoxima\Orders\Discounts\DiscountRules::applyToPrice($validation['row'], (float)$price), $panel, $kinds);
+            $price = \SenXify\Orders\Pricing\ExchangePricing::fxFinalizeAmount(\SenXify\Orders\Discounts\DiscountRules::applyToPrice($validation['row'], (float)$price), $panel, $kinds);
         }
         if ($flow !== 'buy') {
-            $price = (int)round(\Faoxima\Orders\Pricing\ExchangePricing::fxApplyUserDiscount($price, $discount));
+            $price = (int)round(\SenXify\Orders\Pricing\ExchangePricing::fxApplyUserDiscount($price, $discount));
         }
         $panel['_custom_quote_user'] = [(string)$user['id'], (string)($user['agent'] ?? 'f'), $discount];
-        $panel['_custom_quote_total'] = \Faoxima\Orders\Pricing\ExchangePricing::fxFinalizeAmount($price, $panel, $kinds);
+        $panel['_custom_quote_total'] = \SenXify\Orders\Pricing\ExchangePricing::fxFinalizeAmount($price, $panel, $kinds);
         $panel['_custom_quote_selection'] = [$flow, (int)$product['Volume_constraint'], (int)$product['Service_time'], $discountCode];
         return $panel;
     }
@@ -181,9 +181,9 @@ final class CustomDuration
         if (is_array($datatextbot) && array_key_exists($key, $datatextbot)) {
             $template = (string) $datatextbot[$key];
         }
-        if (\Faoxima\Core\Database\Db::runtimeReady()) {
+        if (\SenXify\Core\Database\Db::runtimeReady()) {
             try {
-                $row = \Faoxima\Core\Database\Db::select('textbot', '*', 'id_text', $key);
+                $row = \SenXify\Core\Database\Db::select('textbot', '*', 'id_text', $key);
             } catch (Throwable $e) {
                 $row = null;
             }

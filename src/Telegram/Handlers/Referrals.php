@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Telegram\Handlers;
+namespace SenXify\Telegram\Handlers;
 
 use PDO;
 
@@ -27,7 +27,7 @@ final class Referrals
     ) {
         switch ($telegramRoute) {
         case 'referral':
-            if (!\Faoxima\Telegram\Support\Transport::check_active_btn($setting['keyboardmain'], "text_affiliates")) {
+            if (!\SenXify\Telegram\Support\Transport::check_active_btn($setting['keyboardmain'], "text_affiliates")) {
                 sendmessage($from_id, $datatextbot['dyn_errors_button_disabled'] ?? "❌ این دکمه غیرفعال می باشد", null, 'HTML');
                 return;
             }
@@ -35,10 +35,10 @@ final class Referrals
                 sendmessage($from_id, $textbotlang['users']['affiliates']['offaffiliates'], null, 'HTML');
                 return;
             }
-            $affiliates = \Faoxima\Core\Database\Db::select("affiliates", "*", null, null, "select");
+            $affiliates = \SenXify\Core\Database\Db::select("affiliates", "*", null, null, "select");
             $rxAffiliateLink = "https://t.me/$usernamebot?start=$from_id";
             $rxAffiliateBannerTpl = !empty($affiliates['banner_text']) ? $affiliates['banner_text'] : ($affiliates['description'] ?? '');
-            $rxAffiliateBannerText = \Faoxima\Telegram\Support\Texts::faoxima_render_text($rxAffiliateBannerTpl, [
+            $rxAffiliateBannerText = \SenXify\Telegram\Support\Texts::senxify_render_text($rxAffiliateBannerTpl, [
                 'link' => $rxAffiliateLink,
                 'name' => $user['first_name'] ?? $username,
                 'code' => $user['codeInvitation'] ?? $from_id,
@@ -52,7 +52,7 @@ final class Referrals
                     'parse_mode' => "HTML",
                 ]);
             }
-            $affiliatescommission = \Faoxima\Core\Database\Db::select("affiliates", "*", null, null, "select");
+            $affiliatescommission = \SenXify\Core\Database\Db::select("affiliates", "*", null, null, "select");
             $sqlPanel = "SELECT COUNT(*) AS orders, COALESCE(SUM(price_product), 0) AS total_price
                  FROM invoice
                  WHERE Status IN ('active', 'end_of_time', 'end_of_volume', 'sendedwarn', 'send_on_hold')
@@ -66,8 +66,8 @@ final class Referrals
             $keyboard_share = json_encode([
                 'inline_keyboard' => [
                     [
-                        ['text' => \Faoxima\Telegram\Support\MessageTemplates::plain('referral_btn_gift'), 'callback_data' => "get_gift_start", '_rxcolor' => 'affiliate:gift', '_rxsk' => 'affiliatesbtn', '_rxkeep' => true],
-                        ['text' => \Faoxima\Telegram\Support\MessageTemplates::plain('referral_btn_share_link'), 'url' => "https://t.me/share/url?url=https://t.me/$usernamebot?start=$from_id", '_rxcolor' => 'affiliate:share', '_rxsk' => 'affiliatesbtn', '_rxkeep' => true],
+                        ['text' => \SenXify\Telegram\Support\MessageTemplates::plain('referral_btn_gift'), 'callback_data' => "get_gift_start", '_rxcolor' => 'affiliate:gift', '_rxsk' => 'affiliatesbtn', '_rxkeep' => true],
+                        ['text' => \SenXify\Telegram\Support\MessageTemplates::plain('referral_btn_share_link'), 'url' => "https://t.me/share/url?url=https://t.me/$usernamebot?start=$from_id", '_rxcolor' => 'affiliate:share', '_rxsk' => 'affiliatesbtn', '_rxkeep' => true],
                     ],
                 ]
             ]);
@@ -79,7 +79,7 @@ final class Referrals
             $rxPendingGiftStmt = $pdo->prepare("SELECT COUNT(*) FROM reagent_report WHERE reagent = :reagent AND get_gift = 0");
             $rxPendingGiftStmt->execute([':reagent' => $from_id]);
             $rxPendingGiftCount = (int) $rxPendingGiftStmt->fetchColumn();
-            $textaffiliates = \Faoxima\Telegram\Support\FeatureFunctionsHelpers::rxBotReferralSummary(
+            $textaffiliates = \SenXify\Telegram\Support\FeatureFunctionsHelpers::rxBotReferralSummary(
                 $affiliatescommission,
                 $Percent_porsant,
                 $user['affiliatescount'],
@@ -93,10 +93,10 @@ final class Referrals
             sendmessage($from_id, $textaffiliates, $keyboard_share, 'HTML');
             break;
         case 'referral_gift':
-            $rxGiftResult = \Faoxima\Services\Referrals\Referrals::rxReferralGiftPayout($from_id);
+            $rxGiftResult = \SenXify\Services\Referrals\Referrals::rxReferralGiftPayout($from_id);
             $rxGiftStatus = (string) ($rxGiftResult['status'] ?? 'failed');
             if ($rxGiftStatus === 'paid') {
-                \Faoxima\Services\Referrals\Referrals::rxReferralGiftNotify($rxGiftResult);
+                \SenXify\Services\Referrals\Referrals::rxReferralGiftNotify($rxGiftResult);
             } elseif ($rxGiftStatus === 'disabled' || $rxGiftStatus === 'no_amount') {
                 sendmessage($from_id, $datatextbot['dyn_affiliates_extra_section_disabled'] ?? "📛 این بخش درحال حاضر غیرفعال می باشد", $keyboard, 'HTML');
             } elseif ($rxGiftStatus === 'not_referred') {

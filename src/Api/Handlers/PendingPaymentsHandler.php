@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Faoxima\Api\Handlers;
+namespace SenXify\Api\Handlers;
 
 use Throwable;
 
-final class PendingPaymentsHandler extends \Faoxima\Api\Handlers\BaseHandler
+final class PendingPaymentsHandler extends \SenXify\Api\Handlers\BaseHandler
 {
     private const MAX_AGE_SEC = 86400;
 
@@ -16,14 +16,14 @@ final class PendingPaymentsHandler extends \Faoxima\Api\Handlers\BaseHandler
 
         $userId = (string)($this->user['id'] ?? '');
         if ($userId === '') {
-            \Faoxima\Api\Runtime\Response::ok(['pending' => []]);
+            \SenXify\Api\Runtime\Response::ok(['pending' => []]);
         }
 
-        $sbvSourceSql = (method_exists(\Faoxima\Payments\Receipts\ReceiptRuntime::class, 'rx_sbv_has_schema') && \Faoxima\Payments\Receipts\Settings::hasSchema(\Faoxima\Api\Runtime\Db::pdo()))
+        $sbvSourceSql = (method_exists(\SenXify\Payments\Receipts\ReceiptRuntime::class, 'rx_sbv_has_schema') && \SenXify\Payments\Receipts\Settings::hasSchema(\SenXify\Api\Runtime\Db::pdo()))
             ? " OR EXISTS (SELECT 1 FROM card_sms_payment csp WHERE csp.id_order = Payment_report.id_order)"
             : '';
         try {
-            $rows = \Faoxima\Api\Runtime\Db::fetchAll(
+            $rows = \SenXify\Api\Runtime\Db::fetchAll(
                 "SELECT id, id_order, time, price, payment_Status, Payment_Method,
                         dec_not_confirmed, crypto_currency, crypto_tx_hash, tonpay_invoice_id, cubepay_payment_link, blupal_invoice_id, atlaspay_order_id,
                         rialit_token, rialit_status, rialit_created_at, rialit_payer_amount, rialit_payer_fee,
@@ -42,23 +42,23 @@ final class PendingPaymentsHandler extends \Faoxima\Api\Handlers\BaseHandler
                 [':u' => $userId]
             );
         } catch (Throwable $e) {
-            \Faoxima\Api\Runtime\Logger::userFacing('PendingPayments fetch failed', ['err' => $e->getMessage()]);
-            \Faoxima\Api\Runtime\Response::ok(['pending' => []]);
+            \SenXify\Api\Runtime\Logger::userFacing('PendingPayments fetch failed', ['err' => $e->getMessage()]);
+            \SenXify\Api\Runtime\Response::ok(['pending' => []]);
         }
 
         if (!is_array($rows) || empty($rows)) {
-            \Faoxima\Api\Runtime\Response::ok(['pending' => []]);
+            \SenXify\Api\Runtime\Response::ok(['pending' => []]);
         }
 
         $now = time();
         $sbvMap = [];
-        if (method_exists(\Faoxima\Payments\Receipts\ReceiptRuntime::class, 'rx_sbv_has_schema') && \Faoxima\Payments\Receipts\Settings::hasSchema(\Faoxima\Api\Runtime\Db::pdo())) {
+        if (method_exists(\SenXify\Payments\Receipts\ReceiptRuntime::class, 'rx_sbv_has_schema') && \SenXify\Payments\Receipts\Settings::hasSchema(\SenXify\Api\Runtime\Db::pdo())) {
             $sbvIds = array_values(array_filter(array_map(static function ($r) {
                 return (string) ($r['id_order'] ?? '');
             }, $rows)));
             if (!empty($sbvIds)) {
                 try {
-                    $sbvRows = \Faoxima\Api\Runtime\Db::fetchAll(
+                    $sbvRows = \SenXify\Api\Runtime\Db::fetchAll(
                         'SELECT id_order, expires_at, state FROM card_sms_payment WHERE id_order IN (' . implode(',', array_fill(0, count($sbvIds), '?')) . ')',
                         $sbvIds
                     );
@@ -70,12 +70,12 @@ final class PendingPaymentsHandler extends \Faoxima\Api\Handlers\BaseHandler
                 }
             }
         }
-        $sbvActive = method_exists(\Faoxima\Payments\Receipts\ReceiptRuntime::class, 'rx_sbv_active_payment') ? \Faoxima\Payments\Receipts\ReceiptOrders::activePayment(\Faoxima\Api\Runtime\Db::pdo(), $userId) : null;
+        $sbvActive = method_exists(\SenXify\Payments\Receipts\ReceiptRuntime::class, 'rx_sbv_active_payment') ? \SenXify\Payments\Receipts\ReceiptOrders::activePayment(\SenXify\Api\Runtime\Db::pdo(), $userId) : null;
         $seenMethods = [];
         $pending = [];
         $labels = [];
         try {
-            $txtRows = \Faoxima\Api\Runtime\Db::fetchAll("SELECT id_text, text FROM textbot");
+            $txtRows = \SenXify\Api\Runtime\Db::fetchAll("SELECT id_text, text FROM textbot");
             if (is_array($txtRows)) {
                 foreach ($txtRows as $tr) {
                     if (isset($tr['id_text'])) {
@@ -159,16 +159,16 @@ final class PendingPaymentsHandler extends \Faoxima\Api\Handlers\BaseHandler
                 if ($decVal === '') continue;
             }
 
-            if ($createdAt + self::MAX_AGE_SEC < $now && !($methodLc === 'tonpay' && (string) ($r['payment_Status'] ?? '') !== 'expire' && method_exists(\Faoxima\Payments\Gateways\Tonpay\BotRuntime::class, 'tonpayCustomFetchReport') && \Faoxima\Payments\Gateways\Tonpay\PaymentOrders::fetchReport(\Faoxima\Api\Runtime\Db::pdo(), (string) $r['id_order']) !== null)) continue;
+            if ($createdAt + self::MAX_AGE_SEC < $now && !($methodLc === 'tonpay' && (string) ($r['payment_Status'] ?? '') !== 'expire' && method_exists(\SenXify\Payments\Gateways\Tonpay\BotRuntime::class, 'tonpayCustomFetchReport') && \SenXify\Payments\Gateways\Tonpay\PaymentOrders::fetchReport(\SenXify\Api\Runtime\Db::pdo(), (string) $r['id_order']) !== null)) continue;
 
             $status = (string)($r['payment_Status'] ?? '');
             $windowSec = $this->methodWindow($method, false);
             $expiresAt = isset($sbvMap[(string) $r['id_order']]) ? (int) $sbvMap[(string) $r['id_order']]['expires_at'] : $createdAt + $windowSec;
-            if ($methodLc === 'tonpay' && $status !== 'expire' && method_exists(\Faoxima\Payments\Gateways\Tonpay\BotRuntime::class, 'tonpayCustomFetchReport')) {
-                $customRow = \Faoxima\Payments\Gateways\Tonpay\PaymentOrders::fetchReport(\Faoxima\Api\Runtime\Db::pdo(), (string) $r['id_order']);
+            if ($methodLc === 'tonpay' && $status !== 'expire' && method_exists(\SenXify\Payments\Gateways\Tonpay\BotRuntime::class, 'tonpayCustomFetchReport')) {
+                $customRow = \SenXify\Payments\Gateways\Tonpay\PaymentOrders::fetchReport(\SenXify\Api\Runtime\Db::pdo(), (string) $r['id_order']);
                 if ($customRow !== null) {
-                    if (is_callable([\Faoxima\Payments\Gateways\Tonpay\PaymentOrders::class, 'buildState'])) {
-                        $customCancelEligible = !empty(\Faoxima\Payments\Gateways\Tonpay\PaymentOrders::buildState($customRow)['can_cancel']);
+                    if (is_callable([\SenXify\Payments\Gateways\Tonpay\PaymentOrders::class, 'buildState'])) {
+                        $customCancelEligible = !empty(\SenXify\Payments\Gateways\Tonpay\PaymentOrders::buildState($customRow)['can_cancel']);
                     }
                     if ((int) ($customRow['tonpay_review_deadline_at'] ?? 0) > 0) {
                         $expiresAt = (int) $customRow['tonpay_review_deadline_at'];
@@ -178,10 +178,10 @@ final class PendingPaymentsHandler extends \Faoxima\Api\Handlers\BaseHandler
                     }
                 }
             }
-            if ($methodLc === 'atlaspay' && method_exists(\Faoxima\Payments\Gateways\Atlaspay\BotRuntime::class, 'atlaspayCustomFetchReport')) {
-                $atlasRow = \Faoxima\Payments\Gateways\Atlaspay\PaymentOrders::fetchReport(\Faoxima\Api\Runtime\Db::pdo(), (string) $r['id_order']);
+            if ($methodLc === 'atlaspay' && method_exists(\SenXify\Payments\Gateways\Atlaspay\BotRuntime::class, 'atlaspayCustomFetchReport')) {
+                $atlasRow = \SenXify\Payments\Gateways\Atlaspay\PaymentOrders::fetchReport(\SenXify\Api\Runtime\Db::pdo(), (string) $r['id_order']);
                 if ($atlasRow !== null) {
-                    $atlasState = \Faoxima\Payments\Gateways\Atlaspay\PaymentOrders::buildState($atlasRow);
+                    $atlasState = \SenXify\Payments\Gateways\Atlaspay\PaymentOrders::buildState($atlasRow);
                     if ($atlasState['deadline_at'] > 0 && $atlasState['phase'] === 'awaiting_payment') {
                         $expiresAt = $atlasState['deadline_at'];
                     } elseif ($atlasState['open'] || in_array($atlasState['phase'], ['confirming', 'manual_review'], true)) {
@@ -263,7 +263,7 @@ final class PendingPaymentsHandler extends \Faoxima\Api\Handlers\BaseHandler
             }
         }
 
-        \Faoxima\Api\Runtime\Response::ok(['pending' => $pending]);
+        \SenXify\Api\Runtime\Response::ok(['pending' => $pending]);
     }
 
 

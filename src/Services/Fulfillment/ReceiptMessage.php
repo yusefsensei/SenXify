@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Services\Fulfillment;
+namespace SenXify\Services\Fulfillment;
 
 use PDO;
 use Throwable;

@@ -2,31 +2,31 @@
 
 declare(strict_types=1);
 
-namespace Faoxima\Api\Handlers;
+namespace SenXify\Api\Handlers;
 
-final class ServiceLocationsHandler extends \Faoxima\Api\Handlers\BaseHandler
+final class ServiceLocationsHandler extends \SenXify\Api\Handlers\BaseHandler
 {
     public function handle(): void
     {
         $this->requireMethod('GET');
 
-        $username = \Faoxima\Api\Runtime\Input::string($this->data, 'username');
+        $username = \SenXify\Api\Runtime\Input::string($this->data, 'username');
         if ($username === '') {
-            \Faoxima\Api\Runtime\Response::badRequest('username is required');
+            \SenXify\Api\Runtime\Response::badRequest('username is required');
         }
 
-        $invoice = \Faoxima\Api\Runtime\Db::fetchOne(
+        $invoice = \SenXify\Api\Runtime\Db::fetchOne(
             'SELECT * FROM invoice WHERE id_user = :u AND username = :n LIMIT 1',
             [':u' => $this->user['id'], ':n' => $username]
         );
         if ($invoice === null) {
-            \Faoxima\Api\Runtime\Response::notFound('Service not found');
+            \SenXify\Api\Runtime\Response::notFound('Service not found');
         }
 
         $currentPanel = (string)($invoice['Service_location'] ?? '');
         $agent = (string)($this->user['agent'] ?? 'f');
 
-        $rows = \Faoxima\Api\Runtime\Db::fetchAll(
+        $rows = \SenXify\Api\Runtime\Db::fetchAll(
             "SELECT * FROM marzban_panel
               WHERE status = 'active'
                 AND type != 'jovadpanel'
@@ -57,7 +57,7 @@ final class ServiceLocationsHandler extends \Faoxima\Api\Handlers\BaseHandler
         $limitEnforced = (int)($this->setting['statuslimitchangeloc'] ?? 0) === 1;
         $userLimitUsed = (int)($this->user['limitchangeloc'] ?? 0);
 
-        \Faoxima\Api\Runtime\Response::ok([
+        \SenXify\Api\Runtime\Response::ok([
             'panels'      => $list,
             'is_free'     => !$limitEnforced || $userLimitUsed < $limitFreeMax,
             'limit_left'  => $limitEnforced ? max(0, $limitAll - $userLimitUsed) : null,

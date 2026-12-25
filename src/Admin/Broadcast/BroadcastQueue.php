@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Broadcast;
+namespace SenXify\Admin\Broadcast;
 
 final class BroadcastQueue
 {

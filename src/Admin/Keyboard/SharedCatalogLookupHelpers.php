@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Keyboard;
+namespace SenXify\Admin\Keyboard;
 
 use PDO;
 
@@ -31,8 +31,8 @@ final class SharedCatalogLookupHelpers
     };
 
     $addToken($rawToken);
-    if (method_exists(\Faoxima\Telegram\Keyboard\LayoutFunctions::class, 'rx_resolveInlineButtonText')) {
-        $resolved = \Faoxima\Telegram\Keyboard\LayoutFunctions::rx_resolveInlineButtonText((string) $rawToken);
+    if (method_exists(\SenXify\Telegram\Keyboard\LayoutFunctions::class, 'rx_resolveInlineButtonText')) {
+        $resolved = \SenXify\Telegram\Keyboard\LayoutFunctions::rx_resolveInlineButtonText((string) $rawToken);
         if ($resolved !== null) {
             $addToken($resolved);
         }
@@ -96,8 +96,8 @@ final class SharedCatalogLookupHelpers
     foreach ($tokens as $token) {
         $token = trim((string) $token);
         if ($token === '' || preg_match('/^pid:\d+$/', $token)) continue;
-        if (method_exists(\Faoxima\Orders\Catalog\CatalogLookups::class, 'nmProductByCodeForPanel')) {
-            $row = \Faoxima\Orders\Catalog\CatalogLookups::nmProductByCodeForPanel($token, $panelName, $agent);
+        if (method_exists(\SenXify\Orders\Catalog\CatalogLookups::class, 'nmProductByCodeForPanel')) {
+            $row = \SenXify\Orders\Catalog\CatalogLookups::nmProductByCodeForPanel($token, $panelName, $agent);
             if (is_array($row) && isset($row['price_product'])) return $row;
         }
         $row = $queryProduct('AND code_product = :rx_code_product', [':rx_code_product' => $token]);
@@ -116,8 +116,8 @@ final class SharedCatalogLookupHelpers
     foreach ($tokens as $token) {
         $token = trim((string) $token);
         if ($token === '' || preg_match('/^pid:\d+$/', $token)) continue;
-        if (method_exists(\Faoxima\Orders\Catalog\CatalogLookups::class, 'nmProductByNameForPanel')) {
-            $row = \Faoxima\Orders\Catalog\CatalogLookups::nmProductByNameForPanel($token, $panelName, $agent, $category);
+        if (method_exists(\SenXify\Orders\Catalog\CatalogLookups::class, 'nmProductByNameForPanel')) {
+            $row = \SenXify\Orders\Catalog\CatalogLookups::nmProductByNameForPanel($token, $panelName, $agent, $category);
             if (is_array($row) && isset($row['price_product'])) return $row;
         }
         $cleanName = preg_replace('/\s*-\s*[0-9,\.]+\s*تومان\s*$/u', '', $token);

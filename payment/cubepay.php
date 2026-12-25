@@ -22,4 +22,4 @@ require_once __DIR__ . '/../src/bootstrap.php';
 
 
 
-\Faoxima\Payments\Gateways\Cubepay\Callbacks::cubepay_process_webhook();
+\SenXify\Payments\Gateways\Cubepay\Callbacks::cubepay_process_webhook();

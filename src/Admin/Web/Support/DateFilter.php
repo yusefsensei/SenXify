@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Web\Support;
+namespace SenXify\Admin\Web\Support;
 
 final class DateFilter
 {
@@ -87,7 +87,7 @@ final class DateFilter
         $title = $expiryLabel !== '' ? 'فیلتر بر اساس تاریخ ' . $expiryLabel : 'فیلتر بر اساس تاریخ';
 
         $presetLink = function (string $preset) use ($baseUrl, $keepParams, $suffix) {
-            $qs = \Faoxima\Admin\Web\Support\Pagination::fx_qs($keepParams, ['dpreset' . $suffix => $preset, 'ddays' . $suffix => null, 'dfrom' . $suffix => null, 'dto' . $suffix => null]);
+            $qs = \SenXify\Admin\Web\Support\Pagination::fx_qs($keepParams, ['dpreset' . $suffix => $preset, 'ddays' . $suffix => null, 'dfrom' . $suffix => null, 'dto' . $suffix => null]);
             return htmlspecialchars($baseUrl . '?' . $qs, ENT_QUOTES, 'UTF-8');
         };
 
@@ -126,7 +126,7 @@ final class DateFilter
         $html .= '<div class="fx-date-filter__actions">';
         $html .= '<button type="submit" class="btn btn-primary">اعمال فیلتر</button>';
         if ($df['active']) {
-            $qs = \Faoxima\Admin\Web\Support\Pagination::fx_qs($keepParams, ['dpreset' . $suffix => null, 'ddays' . $suffix => null, 'dfrom' . $suffix => null, 'dto' . $suffix => null]);
+            $qs = \SenXify\Admin\Web\Support\Pagination::fx_qs($keepParams, ['dpreset' . $suffix => null, 'ddays' . $suffix => null, 'dfrom' . $suffix => null, 'dto' . $suffix => null]);
             $html .= '<a class="btn btn-outline" href="' . htmlspecialchars($baseUrl . '?' . $qs, ENT_QUOTES, 'UTF-8') . '">حذف فیلتر</a>';
         }
         $html .= $actionsExtra;

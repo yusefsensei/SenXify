@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Web\Support;
+namespace SenXify\Admin\Web\Support;
 
 use DOMComment;
 use DOMDocument;
@@ -159,7 +159,7 @@ final class TextbotEdge
                 'reason'  => 'این متن برای تشخیص و مسیریابی دکمه‌ها استفاده می‌شود؛ افزودن قالب‌بندی آن را از کار می‌اندازد.',
             ];
         }
-        if (method_exists(\Faoxima\Payments\Gateways\Tonpay\Templates::class, 'tonpayTemplateIsKnown') && \Faoxima\Payments\Gateways\Tonpay\Templates::tonpayTemplateIsKnown($key)) {
+        if (method_exists(\SenXify\Payments\Gateways\Tonpay\Templates::class, 'tonpayTemplateIsKnown') && \SenXify\Payments\Gateways\Tonpay\Templates::tonpayTemplateIsKnown($key)) {
             return [
                 'allowed' => false,
                 'tables'  => false,

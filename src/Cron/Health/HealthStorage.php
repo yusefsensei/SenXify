@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Cron\Health;
+namespace SenXify\Cron\Health;
 
 use PDO;
 
@@ -14,8 +14,8 @@ final class HealthStorage
     public static function rx_cron_health_window(): int
     {
         $window = 90;
-        if (defined('FAOXIMA_CRON_HEALTH_WINDOW')) {
-            $window = (int) FAOXIMA_CRON_HEALTH_WINDOW;
+        if (defined('SENXIFY_CRON_HEALTH_WINDOW')) {
+            $window = (int) SENXIFY_CRON_HEALTH_WINDOW;
         } elseif (isset($GLOBALS['cronHealthWindow']) && is_numeric($GLOBALS['cronHealthWindow'])) {
             $window = (int) $GLOBALS['cronHealthWindow'];
         }

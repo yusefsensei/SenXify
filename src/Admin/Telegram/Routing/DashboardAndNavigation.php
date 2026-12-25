@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Telegram\Routing;
+namespace SenXify\Admin\Telegram\Routing;
 
 /**
  * Handler stage. Inherited by value: $CartManage, $NowPaymentsManage, $Startelegram, $abangateway, $adminChannelMenu, $adminExecution, $adminPanelsMenu, $adminUsersMenu, $admin_ids, $adminrulecheck, $atlaspay, $backadmin, $blupal, $change_product, $cubepay, $datain, $domainhostsEscaped, $from_id, $iranpaykeyboard, $keyboard_Category_manage, $keyboard_shop_manage, $keyboard_stat, $keyboardadmin, $keyboardhelpadmin, $keyboardzarinpal, $message_id, $miniAppInstructionText, $nowpayment_setting_keyboard, $resolvedName, $rialit, $rx_back_origin, $rx_pem_entry_step, $setting, $setting_panel, $shopkeyboard, $text, $text_panel_admin_login_template, $textadmin, $textbot, $textbotlang, $tonpay, $trnado, $tronnowpayments, $variza, $version.
@@ -61,7 +61,7 @@ final class DashboardAndNavigation
         $variza,
         $version
     ) {
-        if (!isset($adminExecution) || !$adminExecution instanceof \Faoxima\Admin\Security\TelegramAccess) {
+        if (!isset($adminExecution) || !$adminExecution instanceof \SenXify\Admin\Security\TelegramAccess) {
             return;
         }
 
@@ -85,7 +85,7 @@ final class DashboardAndNavigation
         }
         $adminRouteMatched = true;
 
-        return \Faoxima\Admin\Telegram\Handlers\DashboardAndNavigation::handle(
+        return \SenXify\Admin\Telegram\Handlers\DashboardAndNavigation::handle(
             CartManage: $CartManage ?? null,
             NowPaymentsManage: $NowPaymentsManage ?? null,
             Startelegram: $Startelegram ?? null,

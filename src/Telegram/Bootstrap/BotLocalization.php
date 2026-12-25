@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Telegram\Bootstrap;
+namespace SenXify\Telegram\Bootstrap;
 
 use PDO;
 
@@ -26,7 +26,7 @@ final class BotLocalization
             'text_dec_Tariff_list' => '',
             'text_affiliates' => '',
             'text_pishinvoice' => '',
-            'text_custom_price_summary' => \Faoxima\Orders\Pricing\CustomDuration::fx_custom_price_text_default(),
+            'text_custom_price_summary' => \SenXify\Orders\Pricing\CustomDuration::fx_custom_price_text_default(),
             'text_account_info' => '',
             'text_service_detail' => '',
             'dyn_errors_verification_failed' => '',

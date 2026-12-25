@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Telegram\Bootstrap;
+namespace SenXify\Admin\Telegram\Bootstrap;
 
 /**
  * Handler stage. Inherited by value: $adminExecution, $adminrulecheck, $callback_query_id, $datain, $from_id, $message_id, $text, $update.
@@ -21,15 +21,15 @@ final class PreDispatch
         $update,
         &$user
     ) {
-        if (!isset($adminExecution) || !$adminExecution instanceof \Faoxima\Admin\Security\TelegramAccess) {
+        if (!isset($adminExecution) || !$adminExecution instanceof \SenXify\Admin\Security\TelegramAccess) {
             return;
         }
 
-        if (method_exists(\Faoxima\Admin\Telegram\PremiumEmoji::class, 'rxPremiumEmojiCancelKind')
+        if (method_exists(\SenXify\Admin\Telegram\PremiumEmoji::class, 'rxPremiumEmojiCancelKind')
             && ($adminrulecheck['rule'] ?? '') === "administrator"
-            && in_array(isset($rx_pem_entry_step) ? (string) $rx_pem_entry_step : (string) ($user['step'] ?? ''), \Faoxima\Admin\Telegram\PremiumEmoji::rxPremiumEmojiInputSteps(), true)) {
-            $rxPemCancelKind = \Faoxima\Admin\Telegram\PremiumEmoji::rxPremiumEmojiCancelKind($text ?? '', $datain ?? '');
-            $rxPemStepLeft = !in_array((string) ($user['step'] ?? ''), \Faoxima\Admin\Telegram\PremiumEmoji::rxPremiumEmojiInputSteps(), true);
+            && in_array(isset($rx_pem_entry_step) ? (string) $rx_pem_entry_step : (string) ($user['step'] ?? ''), \SenXify\Admin\Telegram\PremiumEmoji::rxPremiumEmojiInputSteps(), true)) {
+            $rxPemCancelKind = \SenXify\Admin\Telegram\PremiumEmoji::rxPremiumEmojiCancelKind($text ?? '', $datain ?? '');
+            $rxPemStepLeft = !in_array((string) ($user['step'] ?? ''), \SenXify\Admin\Telegram\PremiumEmoji::rxPremiumEmojiInputSteps(), true);
             if ($rxPemCancelKind !== null || $rxPemStepLeft) {
                 $rxPemCancelPage = 1;
                 $rxPemCancelState = (string) ($user['Processing_value'] ?? '');
@@ -41,7 +41,7 @@ final class PreDispatch
                 if (preg_match('/^premium_emoji_pack_link_(\d+)$/', (string)($rx_pem_entry_step ?? $user['step'] ?? ''), $rxPemCancelPg)) {
                     $rxPemCancelPage = max(1, (int)$rxPemCancelPg[1]);
                 }
-                \Faoxima\Admin\Telegram\PremiumEmoji::rxPremiumEmojiResetState($from_id);
+                \SenXify\Admin\Telegram\PremiumEmoji::rxPremiumEmojiResetState($from_id);
                 $user['step'] = 'home';
                 $user['Processing_value'] = '0';
                 if ($rxPemCancelKind === 'panel') {
@@ -49,8 +49,8 @@ final class PreDispatch
                         $rxPemCancelPage = max(1, (int) $rxPemCancelPg[1]);
                     }
                     unset($rx_pem_entry_step);
-                    if (method_exists(\Faoxima\Admin\Telegram\PremiumEmoji::class, 'rxRenderPremiumEmojiPanel')) {
-                        \Faoxima\Admin\Telegram\PremiumEmoji::rxRenderPremiumEmojiPanel($from_id, $rxPemCancelPage);
+                    if (method_exists(\SenXify\Admin\Telegram\PremiumEmoji::class, 'rxRenderPremiumEmojiPanel')) {
+                        \SenXify\Admin\Telegram\PremiumEmoji::rxRenderPremiumEmojiPanel($from_id, $rxPemCancelPage);
                     }
                     return;
                 }
@@ -59,13 +59,13 @@ final class PreDispatch
         }
         unset($rx_pem_entry_step);
 
-        if (method_exists(\Faoxima\Admin\Telegram\StartMediaAdmin::class, 'rxStartMediaHandleAdminUpdate')
-            && \Faoxima\Admin\Telegram\StartMediaAdmin::rxStartMediaHandleAdminUpdate($from_id, $datain ?? '', $update ?? [], $user, ($adminrulecheck['rule'] ?? '') === "administrator")) {
+        if (method_exists(\SenXify\Admin\Telegram\StartMediaAdmin::class, 'rxStartMediaHandleAdminUpdate')
+            && \SenXify\Admin\Telegram\StartMediaAdmin::rxStartMediaHandleAdminUpdate($from_id, $datain ?? '', $update ?? [], $user, ($adminrulecheck['rule'] ?? '') === "administrator")) {
             return;
         }
 
-        if (method_exists(\Faoxima\Admin\Telegram\ReceiptVerificationAdmin::class, 'rx_sbv_admin_handle')
-            && \Faoxima\Admin\Telegram\ReceiptVerificationAdmin::rx_sbv_admin_handle([
+        if (method_exists(\SenXify\Admin\Telegram\ReceiptVerificationAdmin::class, 'rx_sbv_admin_handle')
+            && \SenXify\Admin\Telegram\ReceiptVerificationAdmin::rx_sbv_admin_handle([
                 'from_id' => $from_id,
                 'datain' => $datain ?? '',
                 'text' => $text ?? '',
@@ -80,7 +80,7 @@ final class PreDispatch
 
         if ((isset($datain) && is_string($datain) && ($datain === 'admin_readiness' || strpos($datain, 'srd_') === 0))
             || (is_string($text) && trim($text) === "🚦 آمادگی فروش")) {
-            if (\Faoxima\Admin\Telegram\SalesReadinessView::rx_sr_handle_admin_update()) {
+            if (\SenXify\Admin\Telegram\SalesReadinessView::rx_sr_handle_admin_update()) {
                 return;
             }
         }

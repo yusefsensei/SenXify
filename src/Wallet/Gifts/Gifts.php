@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Wallet\Gifts;
+namespace SenXify\Wallet\Gifts;
 
 use PDO;
 use Throwable;
@@ -79,8 +79,8 @@ final class Gifts
                 } catch (Throwable $e2) {
                 }
             }
-            if (is_callable([\Faoxima\Wallet\Ledger\Ledger::class, 'record'])) {
-                \Faoxima\Wallet\Ledger\Ledger::record($runtimePdo, $userId, 'credit', $amount, 'gift_code', 'استفاده از کد هدیه', null, 'Discount', $code);
+            if (is_callable([\SenXify\Wallet\Ledger\Ledger::class, 'record'])) {
+                \SenXify\Wallet\Ledger\Ledger::record($runtimePdo, $userId, 'credit', $amount, 'gift_code', 'استفاده از کد هدیه', null, 'Discount', $code);
             }
             $bal = $pdo->prepare("SELECT Balance FROM user WHERE id = :u");
             $bal->execute([':u' => $userId]);
@@ -90,11 +90,11 @@ final class Gifts
             } else {
                 $pdo->exec('RELEASE SAVEPOINT ' . $savepoint);
             }
-            if (method_exists(\Faoxima\Core\Database\SelectCache::class, 'clearSelectCacheRow')) {
-                \Faoxima\Core\Database\SelectCache::clearSelectCacheRow('user', 'id', $userId);
+            if (method_exists(\SenXify\Core\Database\SelectCache::class, 'clearSelectCacheRow')) {
+                \SenXify\Core\Database\SelectCache::clearSelectCacheRow('user', 'id', $userId);
             }
-            if (method_exists(\Faoxima\Core\Database\SelectCache::class, 'clearSelectCacheRow')) {
-                \Faoxima\Core\Database\SelectCache::clearSelectCacheRow('Discount', 'code', $code);
+            if (method_exists(\SenXify\Core\Database\SelectCache::class, 'clearSelectCacheRow')) {
+                \SenXify\Core\Database\SelectCache::clearSelectCacheRow('Discount', 'code', $code);
             }
             return ['ok' => true, 'amount' => $amount, 'new_balance' => $newBalance];
         } catch (Throwable $e) {
@@ -196,7 +196,7 @@ final class Gifts
                         $out['already']++;
                         continue;
                     }
-                    if (!\Faoxima\Wallet\Balance\Balances::credit($runtimePdo, $id, $amount)) {
+                    if (!\SenXify\Wallet\Balance\Balances::credit($runtimePdo, $id, $amount)) {
                         $pdo->rollBack();
                         $exists = $pdo->prepare("SELECT COUNT(*) FROM user WHERE id = ?");
                         $exists->execute([$id]);
@@ -207,7 +207,7 @@ final class Gifts
                         }
                         continue;
                     }
-                    if (!\Faoxima\Wallet\Ledger\Ledger::record($runtimePdo, $id, 'credit', $amount, 'admin_gift', $description, $batchId, 'bulk_gift', $batchId)) {
+                    if (!\SenXify\Wallet\Ledger\Ledger::record($runtimePdo, $id, 'credit', $amount, 'admin_gift', $description, $batchId, 'bulk_gift', $batchId)) {
                         throw new RuntimeException('ledger failed');
                     }
                     $pdo->commit();
@@ -220,8 +220,8 @@ final class Gifts
                 }
             }
         }
-        if (method_exists(\Faoxima\Core\Database\SelectCache::class, 'clearSelectCache')) {
-            \Faoxima\Core\Database\SelectCache::clearSelectCache('user');
+        if (method_exists(\SenXify\Core\Database\SelectCache::class, 'clearSelectCache')) {
+            \SenXify\Core\Database\SelectCache::clearSelectCache('user');
         }
         return $out;
     }

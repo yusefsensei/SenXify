@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Cron\Runtime;
+namespace SenXify\Cron\Runtime;
 
 use PDO;
 
@@ -35,9 +35,9 @@ final class TaskState
             if (isset($GLOBALS['pdo']) && $GLOBALS['pdo'] instanceof PDO) {
                 return $GLOBALS['pdo'];
             }
-            if (\Faoxima\Core\Database\Db::runtimeReady()) {
+            if (\SenXify\Core\Database\Db::runtimeReady()) {
                 try {
-                    $pdo = \Faoxima\Core\Database\Db::getDatabaseConnection();
+                    $pdo = \SenXify\Core\Database\Db::getDatabaseConnection();
                     return $pdo instanceof PDO ? $pdo : null;
                 } catch (\Throwable $e) {
                     return null;
@@ -89,7 +89,7 @@ final class TaskState
                 }
             };
 
-            $lockName = 'faoxima_cron_schema';
+            $lockName = 'senxify_cron_schema';
             try {
                 $dbName = $pdo->query('SELECT DATABASE()')->fetchColumn();
                 if (is_string($dbName) && $dbName !== '') {
@@ -492,7 +492,7 @@ final class TaskState
                 @fclose($live);
                 if ($done && $pdo instanceof PDO) {
                     try {
-                        \Faoxima\Cron\Dispatch\Wake::request($pdo);
+                        \SenXify\Cron\Dispatch\Wake::request($pdo);
                     } catch (\Throwable $e) {
                     }
                 }

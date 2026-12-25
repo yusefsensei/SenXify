@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Faoxima\Core\Logging;
+namespace SenXify\Core\Logging;
 
 /**
  * Runtime error logging and PHP error/exception/shutdown handling.
@@ -140,7 +140,7 @@ final class RuntimeLog
     /** True when this key has not been logged during the last six hours (and records it). */
     private static function claimWindow(string $key): bool
     {
-        $directory = sys_get_temp_dir() . '/faoxima_log_dedup';
+        $directory = sys_get_temp_dir() . '/senxify_log_dedup';
         if (!is_dir($directory)) {
             @mkdir($directory, 0700, true);
         }

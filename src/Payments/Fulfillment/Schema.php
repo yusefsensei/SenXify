@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Payments\Fulfillment;
+namespace SenXify\Payments\Fulfillment;
 
 use PDO;
 use Throwable;
@@ -49,7 +49,7 @@ final class Schema
             $ready = true;
             return true;
         } catch (Throwable $e) {
-            \Faoxima\Payments\Fulfillment\PaymentPolicy::log('PAYMENT_FULFILLMENT_SCHEMA_FAILED', $e->getMessage());
+            \SenXify\Payments\Fulfillment\PaymentPolicy::log('PAYMENT_FULFILLMENT_SCHEMA_FAILED', $e->getMessage());
             return false;
         }
     }

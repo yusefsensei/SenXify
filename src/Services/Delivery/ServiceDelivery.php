@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Services\Delivery;
+namespace SenXify\Services\Delivery;
 
 use CURLFile;
 use DateTime;
@@ -192,8 +192,8 @@ final class ServiceDelivery
         $text = str_replace('_', '-', (string) $text);
         $namecustome = str_replace('_', '-', (string) $namecustome);
         $usernamecustom = str_replace('_', '-', (string) $usernamecustom);
-        $setting = \Faoxima\Core\Database\Db::select("setting", "*", null, null, "select");
-        $user = \Faoxima\Core\Database\Db::select("user", "*", "id", $from_id, "select");
+        $setting = \SenXify\Core\Database\Db::select("setting", "*", null, null, "select");
+        $user = \SenXify\Core\Database\Db::select("user", "*", "id", $from_id, "select");
         if ($user == false) {
             $user = array();
             $user = array(
@@ -242,7 +242,7 @@ final class ServiceDelivery
         $ch = curl_init();
         curl_setopt($ch, CURLOPT_URL, $text);
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-        $timeoutInfo = method_exists(\Faoxima\Services\Panels\PanelHttp::class, 'faoxima_panel_timeout_info') ? \Faoxima\Services\Panels\PanelHttp::faoxima_panel_timeout_info() : ['timeout' => 20, 'connect_timeout' => 8];
+        $timeoutInfo = method_exists(\SenXify\Services\Panels\PanelHttp::class, 'senxify_panel_timeout_info') ? \SenXify\Services\Panels\PanelHttp::senxify_panel_timeout_info() : ['timeout' => 20, 'connect_timeout' => 8];
         curl_setopt($ch, CURLOPT_TIMEOUT, (int) $timeoutInfo['timeout']);
         curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, (int) $timeoutInfo['connect_timeout']);
         curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);
@@ -266,7 +266,7 @@ final class ServiceDelivery
         $ch = curl_init();
         curl_setopt($ch, CURLOPT_URL, "$url/info");
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
-        $timeoutInfo = method_exists(\Faoxima\Services\Panels\PanelHttp::class, 'faoxima_panel_timeout_info') ? \Faoxima\Services\Panels\PanelHttp::faoxima_panel_timeout_info() : ['timeout' => 20, 'connect_timeout' => 8];
+        $timeoutInfo = method_exists(\SenXify\Services\Panels\PanelHttp::class, 'senxify_panel_timeout_info') ? \SenXify\Services\Panels\PanelHttp::senxify_panel_timeout_info() : ['timeout' => 20, 'connect_timeout' => 8];
         curl_setopt($ch, CURLOPT_TIMEOUT, (int) $timeoutInfo['timeout']);
         curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, (int) $timeoutInfo['connect_timeout']);
         $userAgent = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36';
@@ -317,7 +317,7 @@ final class ServiceDelivery
             if (preg_match('/^https?:/i', $subscriptionUrl)) {
                 $fetched = self::outputlunk($subscriptionUrl);
                 if (is_string($fetched) && $fetched !== '') {
-                    if (\Faoxima\Core\Support\Formatting::isBase64($fetched)) {
+                    if (\SenXify\Core\Support\Formatting::isBase64($fetched)) {
                         $fetched = base64_decode($fetched);
                     }
                     $normalized = $normalizeEntries($fetched);
@@ -400,10 +400,10 @@ final class ServiceDelivery
         if (($panel_info['type'] ?? '') === 'Manualsale') {
             return true;
         }
-        if (method_exists(\Faoxima\Services\Fulfillment\StockPresentation::class, 'nmPanelNationalEnabled') && \Faoxima\Services\Fulfillment\Inventory::nmPanelNationalEnabled($panel_info)) {
+        if (method_exists(\SenXify\Services\Fulfillment\StockPresentation::class, 'nmPanelNationalEnabled') && \SenXify\Services\Fulfillment\Inventory::nmPanelNationalEnabled($panel_info)) {
             return true;
         }
-        return \Faoxima\Telegram\Support\Replies::rxSettingFlag('subscription_link_button', true);
+        return \SenXify\Telegram\Support\Replies::rxSettingFlag('subscription_link_button', true);
     }
 
     public static function rxAppendSubscriptionLinkLine($caption, $sub_link, $panel_info)
@@ -413,8 +413,8 @@ final class ServiceDelivery
         if ($subLink === '' || self::rxSubscriptionLinkButtonEnabled($panel_info)) {
             return $caption;
         }
-        $lineTemplate = \Faoxima\Telegram\Support\Texts::faoxima_textbot_get('dyn_purchase_subscription_link_line', '🔗 لینک اتصال: {link}');
-        $line = trim(\Faoxima\Telegram\Support\Texts::faoxima_render_text($lineTemplate, [
+        $lineTemplate = \SenXify\Telegram\Support\Texts::senxify_textbot_get('dyn_purchase_subscription_link_line', '🔗 لینک اتصال: {link}');
+        $line = trim(\SenXify\Telegram\Support\Texts::senxify_render_text($lineTemplate, [
             'link' => htmlspecialchars($subLink, ENT_QUOTES, 'UTF-8'),
         ]));
         if ($line === '') {
@@ -468,14 +468,14 @@ final class ServiceDelivery
             }
         }
         $attachments = [];
-        $keyCounts = method_exists(\Faoxima\Services\Delivery\FileNaming::class, 'rxFileNamingManualKeyCounts') ? \Faoxima\Services\Delivery\FileNaming::rxFileNamingManualKeyCounts($unique) : [];
+        $keyCounts = method_exists(\SenXify\Services\Delivery\FileNaming::class, 'rxFileNamingManualKeyCounts') ? \SenXify\Services\Delivery\FileNaming::rxFileNamingManualKeyCounts($unique) : [];
         foreach ($unique as $item) {
             $ext = trim((string) ($item['ext'] ?? '')) !== '' ? $item['ext'] : 'bin';
             $name = self::rxManualsalePublicName($item['name'] ?? '', $ext);
             $customCaption = '';
-            if (method_exists(\Faoxima\Services\Delivery\FileNaming::class, 'rxFileNamingResolveManualItem')) {
-                $key = \Faoxima\Services\Delivery\FileNaming::rxFileNamingManualItemKey($item);
-                $resolved = \Faoxima\Services\Delivery\FileNaming::rxFileNamingResolveManualItem($item, $name, '', $key !== '' && ($keyCounts[$key] ?? 0) > 1);
+            if (method_exists(\SenXify\Services\Delivery\FileNaming::class, 'rxFileNamingResolveManualItem')) {
+                $key = \SenXify\Services\Delivery\FileNaming::rxFileNamingManualItemKey($item);
+                $resolved = \SenXify\Services\Delivery\FileNaming::rxFileNamingResolveManualItem($item, $name, '', $key !== '' && ($keyCounts[$key] ?? 0) > 1);
                 $name = $resolved['filename'];
                 $customCaption = $resolved['caption'];
             }
@@ -546,19 +546,19 @@ final class ServiceDelivery
                 'caption_valid' => $detail['caption_valid'] ?? null,
                 'caption_complete' => !$required || $captionState === 'confirmed',
                 'caption_source' => $detail['caption_source'] ?? 'none',
-                'delivery_status' => \Faoxima\Services\Fulfillment\DeliveryState::deliveryAggregate(array_merge([['required' => true, 'state' => $state]], $itemText)),
+                'delivery_status' => \SenXify\Services\Fulfillment\DeliveryState::deliveryAggregate(array_merge([['required' => true, 'state' => $state]], $itemText)),
             ];
             array_push($text, ...$itemText);
         }
-        $filesStatus = $files ? \Faoxima\Services\Fulfillment\DeliveryState::deliveryAggregate($files) : 'not_attempted';
+        $filesStatus = $files ? \SenXify\Services\Fulfillment\DeliveryState::deliveryAggregate($files) : 'not_attempted';
         $deliveryResults = [
             'files' => $files,
             'text' => $text,
             'files_delivery_status' => $filesStatus,
             'files_state' => ['completed' => 'confirmed', 'unknown' => 'unknown', 'not_attempted' => 'not_attempted'][$filesStatus] ?? 'failed',
-            'text_delivery_status' => $text ? \Faoxima\Services\Fulfillment\DeliveryState::deliveryAggregate($text) : 'skipped',
+            'text_delivery_status' => $text ? \SenXify\Services\Fulfillment\DeliveryState::deliveryAggregate($text) : 'skipped',
             'keyboard_state' => $keyboardState,
-            'delivery_status' => $files ? \Faoxima\Services\Fulfillment\DeliveryState::deliveryAggregate(array_merge($files, $text)) : 'failed',
+            'delivery_status' => $files ? \SenXify\Services\Fulfillment\DeliveryState::deliveryAggregate(array_merge($files, $text)) : 'failed',
         ];
         return $sentAny;
     }
@@ -616,10 +616,10 @@ final class ServiceDelivery
             }
             $panel_name = trim((string) ($panel_info['name_panel'] ?? ''));
             $panel_code = trim((string) ($panel_info['code_panel'] ?? ''));
-            if (\Faoxima\Core\Database\Db::runtimeReady()) {
-                $fresh = $panel_name !== '' ? \Faoxima\Core\Database\Db::select('marzban_panel', '*', 'name_panel', $panel_name, 'select') : false;
+            if (\SenXify\Core\Database\Db::runtimeReady()) {
+                $fresh = $panel_name !== '' ? \SenXify\Core\Database\Db::select('marzban_panel', '*', 'name_panel', $panel_name, 'select') : false;
                 if (!is_array($fresh) && $panel_code !== '') {
-                    $fresh = \Faoxima\Core\Database\Db::select('marzban_panel', '*', 'code_panel', $panel_code, 'select');
+                    $fresh = \SenXify\Core\Database\Db::select('marzban_panel', '*', 'code_panel', $panel_code, 'select');
                 }
                 if (is_array($fresh)) {
                     return $fresh;
@@ -627,12 +627,12 @@ final class ServiceDelivery
             }
             return $panel_info;
         }
-        if (method_exists(\Faoxima\Services\Panels\PanelFeatures::class, 'panel_feature_resolve_row')) {
-            $row = \Faoxima\Services\Panels\PanelFeatures::panel_feature_resolve_row($panel_info);
+        if (method_exists(\SenXify\Services\Panels\PanelFeatures::class, 'panel_feature_resolve_row')) {
+            $row = \SenXify\Services\Panels\PanelFeatures::panel_feature_resolve_row($panel_info);
             return is_array($row) ? $row : null;
         }
-        if (\Faoxima\Core\Database\Db::runtimeReady()) {
-            $row = \Faoxima\Core\Database\Db::select('marzban_panel', '*', 'name_panel', (string) $panel_info, 'select');
+        if (\SenXify\Core\Database\Db::runtimeReady()) {
+            $row = \SenXify\Core\Database\Db::select('marzban_panel', '*', 'name_panel', (string) $panel_info, 'select');
             return is_array($row) ? $row : null;
         }
         return null;
@@ -658,8 +658,8 @@ final class ServiceDelivery
 
     public static function rxAutoFileResolveNaming($panel, $source, $key, $name, $caption, $ambiguous = false)
     {
-        if (method_exists(\Faoxima\Services\Delivery\FileNaming::class, 'rxFileNamingResolve')) {
-            return \Faoxima\Services\Delivery\FileNaming::rxFileNamingResolve($panel, $source, $key, $name, $caption, $ambiguous);
+        if (method_exists(\SenXify\Services\Delivery\FileNaming::class, 'rxFileNamingResolve')) {
+            return \SenXify\Services\Delivery\FileNaming::rxFileNamingResolve($panel, $source, $key, $name, $caption, $ambiguous);
         }
         return ['filename' => (string) $name, 'caption' => (string) $caption];
     }
@@ -686,7 +686,7 @@ final class ServiceDelivery
         if (!($pdo instanceof PDO)) {
             $pdo = $GLOBALS['pdo'] ?? null;
         }
-        return \Faoxima\Services\Fulfillment\DeliveryState::autoFileDeliveryMark($pdo, $invoiceId, $fileKey, $documentStatus, 'caption_v1 ' . $state . ' ' . $cursor . ' ' . hash('sha256', $caption));
+        return \SenXify\Services\Fulfillment\DeliveryState::autoFileDeliveryMark($pdo, $invoiceId, $fileKey, $documentStatus, 'caption_v1 ' . $state . ' ' . $cursor . ' ' . hash('sha256', $caption));
     }
 
     public static function rxAutoFileFinish($userId, $invoiceId, $fileKey, string $documentStatus, string $caption, string $captionState, int $cursor, ?bool $captionValid, string $source, $result, ?array &$detail, ?PDO $pdo = null): string
@@ -715,7 +715,7 @@ final class ServiceDelivery
         if ($captionState !== 'confirmed' && $cursor > 0) {
             $components['caption_chunks'] = ['required' => true, 'state' => 'confirmed'];
         }
-        $detail = \Faoxima\Services\Fulfillment\DeliveryState::deliveryComponentContext($components);
+        $detail = \SenXify\Services\Fulfillment\DeliveryState::deliveryComponentContext($components);
         $status = $detail['delivery_status'];
         $detail += [
             'state' => $status === 'completed' ? 'sent' : ($documentStatus === 'retry' ? 'retry' : ($status === 'unknown' ? 'unknown' : 'failed')),
@@ -772,15 +772,15 @@ final class ServiceDelivery
                 break;
             }
             try {
-                $result = method_exists(\Faoxima\Telegram\Rich\Dispatcher::class, 'rx_richUi_plainCall')
-                    ? \Faoxima\Telegram\Rich\Dispatcher::rx_richUi_plainCall('sendDocument', $payload, null)
+                $result = method_exists(\SenXify\Telegram\Rich\Dispatcher::class, 'rx_richUi_plainCall')
+                    ? \SenXify\Telegram\Rich\Dispatcher::rx_richUi_plainCall('sendDocument', $payload, null)
                     : telegram('sendDocument', $payload);
-                $documentState = \Faoxima\Services\Fulfillment\DeliveryState::deliveryResultState($result);
+                $documentState = \SenXify\Services\Fulfillment\DeliveryState::deliveryResultState($result);
             } catch (Throwable $e) {
                 $documentState = 'unknown';
                 $result = null;
             }
-            $failureKind = $documentState === 'confirmed' ? 'none' : \Faoxima\Services\Fulfillment\DeliveryState::deliveryFailureKind($result);
+            $failureKind = $documentState === 'confirmed' ? 'none' : \SenXify\Services\Fulfillment\DeliveryState::deliveryFailureKind($result);
             $documentStatus = $documentState === 'confirmed' ? 'sent' : ($failureKind === 'retry' ? 'retry' : ($failureKind === 'permanent' ? 'failed' : 'unknown'));
             if ($documentStatus !== 'sent') {
                 self::rxAutoFileLogFailure($invoice_id, $file_key, 'send_document', $documentStatus);
@@ -789,7 +789,7 @@ final class ServiceDelivery
                 $captionState = $documentState;
             }
             if (!self::rxAutoFileCaptionMark($invoice_id, $file_key, $documentStatus, $caption, $captionState, $cursor, $pdo)) {
-                $deliveryDetail = \Faoxima\Services\Fulfillment\DeliveryState::deliveryComponentContext([
+                $deliveryDetail = \SenXify\Services\Fulfillment\DeliveryState::deliveryComponentContext([
                     'document' => ['required' => true, 'state' => $documentState],
                     'caption' => ['required' => trim($caption) !== '', 'state' => $captionState],
                     'persistence' => ['required' => true, 'state' => 'unknown'],
@@ -921,9 +921,9 @@ final class ServiceDelivery
             return $result;
         }
         $autoManager = is_object($ManagePanel) ? $ManagePanel : (class_exists('ManagePanel') ? new ManagePanel() : null);
-        $state = \Faoxima\Services\Fulfillment\DeliveryState::autoFileDeliveryState($pdo, $invoice_id);
+        $state = \SenXify\Services\Fulfillment\DeliveryState::autoFileDeliveryState($pdo, $invoice_id);
         if ((string) ($panel['type'] ?? '') === 'jovadpanel') {
-            if (!method_exists(\Faoxima\Services\Panels\Drivers\JovadPanel::class, 'jovadpanelAutoDeliverFiles')) {
+            if (!method_exists(\SenXify\Services\Panels\Drivers\JovadPanel::class, 'jovadpanelAutoDeliverFiles')) {
                 return self::rxAutoFileIncludeUnresolved($result, $state, []);
             }
             $fileStates = [];
@@ -938,7 +938,7 @@ final class ServiceDelivery
                 $fileStates[] = $detail;
                 return $status;
             };
-            $result = \Faoxima\Services\Panels\Drivers\JovadPanel::jovadpanelAutoDeliverFiles($user_id, $panel, $username_service, ['deliver_file' => $deliver]);
+            $result = \SenXify\Services\Panels\Drivers\JovadPanel::jovadpanelAutoDeliverFiles($user_id, $panel, $username_service, ['deliver_file' => $deliver]);
             $result['file_states'] = $fileStates;
             return self::rxAutoFileIncludeUnresolved($result, $state, $handled);
         }
@@ -954,7 +954,7 @@ final class ServiceDelivery
                 return self::rxAutoFileIncludeUnresolved($result, $state, []);
             }
             $defaultName = normalizeConfigFilename("{$panel['inboundid']}-{$username_service}.conf", $panel['namecustom'] ?? '', true);
-            $key = method_exists(\Faoxima\Services\Delivery\FileNaming::class, 'rxFileNamingKeySubscription') ? \Faoxima\Services\Delivery\FileNaming::rxFileNamingKeySubscription($panel['inboundid'] ?? '') : '';
+            $key = method_exists(\SenXify\Services\Delivery\FileNaming::class, 'rxFileNamingKeySubscription') ? \SenXify\Services\Delivery\FileNaming::rxFileNamingKeySubscription($panel['inboundid'] ?? '') : '';
             $resolved = self::rxAutoFileResolveNaming($panel, 'wgdashboard', $key, $defaultName, '');
             $fileKey = self::rxAutoFileKey('wgdashboard', $content);
             $status = self::rxAutoFileSendContent($user_id, $invoice_id, $fileKey, $content, $resolved['filename'], $resolved['caption'], $detail, $state[$fileKey] ?? [], $pdo);
@@ -1006,12 +1006,12 @@ final class ServiceDelivery
                 && preg_match('/^\h*\[Peer\]\h*\r?$/mi', $namingLink)
                 ? 'vpn://' . base64_encode($namingLink) : $namingLink;
         }
-        $keyCounts = method_exists(\Faoxima\Services\Delivery\FileNaming::class, 'rxFileNamingLinkKeyCounts') ? \Faoxima\Services\Delivery\FileNaming::rxFileNamingLinkKeyCounts($namingLinks, $panel) : [];
+        $keyCounts = method_exists(\SenXify\Services\Delivery\FileNaming::class, 'rxFileNamingLinkKeyCounts') ? \SenXify\Services\Delivery\FileNaming::rxFileNamingLinkKeyCounts($namingLinks, $panel) : [];
         $deliveredKeys = [];
         foreach ($links as $index => $link) {
             $rawLink = (string) $link;
             $link = trim((string) $link);
-            if ($link === '' || (method_exists(\Faoxima\Services\Panels\Drivers\JovadPanel::class, 'jovadIsProtocolMarker') && \Faoxima\Services\Panels\Drivers\JovadPanel::jovadIsProtocolMarker($link))) {
+            if ($link === '' || (method_exists(\SenXify\Services\Panels\Drivers\JovadPanel::class, 'jovadIsProtocolMarker') && \SenXify\Services\Panels\Drivers\JovadPanel::jovadIsProtocolMarker($link))) {
                 continue;
             }
             $fileKey = '';
@@ -1020,20 +1020,20 @@ final class ServiceDelivery
             $caption = '';
             if (($panel['type'] ?? '') === 'x-ui_single' && preg_match('/^\h*\[Interface\]\h*\r?$/mi', $rawLink) && preg_match('/^\h*\[Peer\]\h*\r?$/mi', $rawLink)) {
                 $content = $rawLink;
-                $protocol = \Faoxima\Services\Panels\Drivers\XuiSingle::xui_wg_conf_protocol($content) ?? 'wireguard';
+                $protocol = \SenXify\Services\Panels\Drivers\XuiSingle::xui_wg_conf_protocol($content) ?? 'wireguard';
                 if ($lazyDataUser === null && is_object($autoManager)) {
                     $lazyDataUser = $autoManager->DataUser($panel['name_panel'], $username_service);
                 }
                 $singleFile = is_array($lazyDataUser) ? ($lazyDataUser['single_config_file'] ?? null) : null;
                 if (is_array($singleFile) && (string) ($singleFile['value'] ?? '') === $content) {
                     $defaultName = normalizeConfigFilename($singleFile['filename'] ?? 'wireguard.conf', '', true);
-                    $namingKey = \Faoxima\Services\Delivery\FileNaming::rxFileNamingScopedKey(\Faoxima\Services\Delivery\FileNaming::rxFileNamingKeyFile($singleFile['filename'] ?? ''), $protocol);
+                    $namingKey = \SenXify\Services\Delivery\FileNaming::rxFileNamingScopedKey(\SenXify\Services\Delivery\FileNaming::rxFileNamingKeyFile($singleFile['filename'] ?? ''), $protocol);
                     $resolved = self::rxAutoFileResolveNaming($panel, 'xui_file', $namingKey, $defaultName, '');
                 } else {
                     $encodedLink = 'vpn://' . base64_encode($content);
-                    $descriptor = \Faoxima\Services\Delivery\FileNaming::rxFileNamingDescriptorFromLink($encodedLink);
+                    $descriptor = \SenXify\Services\Delivery\FileNaming::rxFileNamingDescriptorFromLink($encodedLink);
                     $namingKey = is_array($descriptor) ? $descriptor['key'] : '';
-                    $defaultName = normalizeConfigFilename(\Faoxima\Services\Panels\Drivers\XuiSingle::xui_wg_conf_filename($encodedLink, $protocol, (int) $index), '', true);
+                    $defaultName = normalizeConfigFilename(\SenXify\Services\Panels\Drivers\XuiSingle::xui_wg_conf_filename($encodedLink, $protocol, (int) $index), '', true);
                     $resolved = self::rxAutoFileResolveNaming($panel, 'xui_wg', $namingKey, $defaultName, '', $namingKey !== '' && (($keyCounts[$namingKey] ?? 0) > 1));
                 }
                 $publicName = $resolved['filename'];
@@ -1050,20 +1050,20 @@ final class ServiceDelivery
                 $content = (string) $singleFile['value'];
                 $protocol = (string) ($singleFile['protocol'] ?? (strtolower($fileMatch[1]) === 'xuiawgfile' ? 'amneziawg' : 'wireguard'));
                 $defaultName = normalizeConfigFilename($singleFile['filename'] ?? 'config.conf', '', true);
-                $namingKey = method_exists(\Faoxima\Services\Delivery\FileNaming::class, 'rxFileNamingScopedKey') && method_exists(\Faoxima\Services\Delivery\FileNaming::class, 'rxFileNamingKeyFile')
-                    ? \Faoxima\Services\Delivery\FileNaming::rxFileNamingScopedKey(\Faoxima\Services\Delivery\FileNaming::rxFileNamingKeyFile($singleFile['filename'] ?? ''), $protocol)
+                $namingKey = method_exists(\SenXify\Services\Delivery\FileNaming::class, 'rxFileNamingScopedKey') && method_exists(\SenXify\Services\Delivery\FileNaming::class, 'rxFileNamingKeyFile')
+                    ? \SenXify\Services\Delivery\FileNaming::rxFileNamingScopedKey(\SenXify\Services\Delivery\FileNaming::rxFileNamingKeyFile($singleFile['filename'] ?? ''), $protocol)
                     : '';
                 $resolved = self::rxAutoFileResolveNaming($panel, 'xui_file', $namingKey, $defaultName, '');
                 $publicName = $resolved['filename'];
                 $caption = $resolved['caption'];
                 $fileKey = self::rxAutoFileKey('config_content', $protocol . '|' . $content);
-            } elseif (method_exists(\Faoxima\Services\Panels\Drivers\XuiSingle::class, 'xui_wg_conf_from_link')) {
-                $wg = \Faoxima\Services\Panels\Drivers\XuiSingle::xui_wg_conf_from_link($link);
+            } elseif (method_exists(\SenXify\Services\Panels\Drivers\XuiSingle::class, 'xui_wg_conf_from_link')) {
+                $wg = \SenXify\Services\Panels\Drivers\XuiSingle::xui_wg_conf_from_link($link);
                 if (is_array($wg) && isset($wg['conf']) && (string) $wg['conf'] !== '') {
                     $content = (string) $wg['conf'];
                     $protocol = (string) ($wg['protocol'] ?? 'wireguard');
-                    $defaultName = normalizeConfigFilename(\Faoxima\Services\Panels\Drivers\XuiSingle::xui_wg_conf_filename($link, $protocol, (int) $index), '', true);
-                    $descriptor = method_exists(\Faoxima\Services\Delivery\FileNaming::class, 'rxFileNamingDescriptorFromLink') ? \Faoxima\Services\Delivery\FileNaming::rxFileNamingDescriptorFromLink($link) : null;
+                    $defaultName = normalizeConfigFilename(\SenXify\Services\Panels\Drivers\XuiSingle::xui_wg_conf_filename($link, $protocol, (int) $index), '', true);
+                    $descriptor = method_exists(\SenXify\Services\Delivery\FileNaming::class, 'rxFileNamingDescriptorFromLink') ? \SenXify\Services\Delivery\FileNaming::rxFileNamingDescriptorFromLink($link) : null;
                     $namingKey = is_array($descriptor) ? (string) ($descriptor['key'] ?? '') : '';
                     $ambiguous = $namingKey !== '' && (($keyCounts[$namingKey] ?? 0) > 1);
                     $resolved = self::rxAutoFileResolveNaming($panel, 'xui_wg', $namingKey, $defaultName, '', $ambiguous);
@@ -1072,10 +1072,10 @@ final class ServiceDelivery
                     $fileKey = self::rxAutoFileKey('config_content', $protocol . '|' . $content);
                 }
             }
-            if ($fileKey === '' && method_exists(\Faoxima\Services\Panels\Drivers\Rebecca::class, 'rebeccaConfigDownloadInfo')) {
-                $rebeccaInfo = \Faoxima\Services\Panels\Drivers\Rebecca::rebeccaConfigDownloadInfo($link);
+            if ($fileKey === '' && method_exists(\SenXify\Services\Panels\Drivers\Rebecca::class, 'rebeccaConfigDownloadInfo')) {
+                $rebeccaInfo = \SenXify\Services\Panels\Drivers\Rebecca::rebeccaConfigDownloadInfo($link);
                 if (is_array($rebeccaInfo)) {
-                    $descriptor = method_exists(\Faoxima\Services\Delivery\FileNaming::class, 'rxFileNamingDescriptorFromLink') ? \Faoxima\Services\Delivery\FileNaming::rxFileNamingDescriptorFromLink($link) : null;
+                    $descriptor = method_exists(\SenXify\Services\Delivery\FileNaming::class, 'rxFileNamingDescriptorFromLink') ? \SenXify\Services\Delivery\FileNaming::rxFileNamingDescriptorFromLink($link) : null;
                     $namingKey = is_array($descriptor) ? (string) ($descriptor['key'] ?? '') : '';
                     $ambiguous = $namingKey !== '' && (($keyCounts[$namingKey] ?? 0) > 1);
                     $defaultName = normalizeConfigFilename($rebeccaInfo['filename'], '', ($rebeccaInfo['kind'] ?? '') === 'wireguard');
@@ -1094,7 +1094,7 @@ final class ServiceDelivery
                     }
                     $temp = self::rxAutoFileTempPath($resolved['filename']);
                     try {
-                        $downloaded = \Faoxima\Services\Panels\Drivers\Rebecca::rebeccaDownloadConfigFile($rebeccaInfo['url'], $temp);
+                        $downloaded = \SenXify\Services\Panels\Drivers\Rebecca::rebeccaDownloadConfigFile($rebeccaInfo['url'], $temp);
                         $status = self::rxAutoFileSendDocument($user_id, $invoice_id, $fileKey, $downloaded ? $temp : '', $resolved['filename'], $resolved['caption'], $detail, $row, $pdo);
                         self::rxAutoFileRecord($result, $status, $detail);
                     } finally {
@@ -1153,7 +1153,7 @@ final class ServiceDelivery
                 $rxNoticeKey = in_array((string) $summary['delivery_status'], ['failed', 'partial'], true)
                     ? 'service_files_incomplete_contact_support'
                     : 'service_files_pending_retry';
-                sendmessage($rxNotifyUser, \Faoxima\Telegram\Support\MessageTemplates::get($rxNoticeKey), null, 'HTML');
+                sendmessage($rxNotifyUser, \SenXify\Telegram\Support\MessageTemplates::get($rxNoticeKey), null, 'HTML');
             } catch (Throwable $e) {
             }
         }
@@ -1167,16 +1167,16 @@ final class ServiceDelivery
             return '';
         }
         if (preg_match('~<table\b~i', $caption) === 1) {
-            if (!method_exists(\Faoxima\Telegram\Rich\Markup::class, 'rx_richUi_replaceTablesWithText')) {
+            if (!method_exists(\SenXify\Telegram\Rich\Markup::class, 'rx_richUi_replaceTablesWithText')) {
                 return null;
             }
-            $caption = (string) \Faoxima\Telegram\Rich\Markup::rx_richUi_replaceTablesWithText($caption);
+            $caption = (string) \SenXify\Telegram\Rich\Markup::rx_richUi_replaceTablesWithText($caption);
             if (preg_match('~</?table\b~i', $caption) === 1) {
                 return null;
             }
         }
-        if (method_exists(\Faoxima\Telegram\Rich\Markup::class, 'rx_richUi_stripRtlMarker')) {
-            $caption = \Faoxima\Telegram\Rich\Markup::rx_richUi_stripRtlMarker($caption);
+        if (method_exists(\SenXify\Telegram\Rich\Markup::class, 'rx_richUi_stripRtlMarker')) {
+            $caption = \SenXify\Telegram\Rich\Markup::rx_richUi_stripRtlMarker($caption);
         }
         $caption = preg_replace('~<br\s*/?>~i', "\n", $caption);
         $caption = preg_replace('~</p\s*>~i', "\n", $caption);
@@ -1209,8 +1209,8 @@ final class ServiceDelivery
 
     public static function rxServiceDeliveryStatus(array $components): string
     {
-        $deliveryStatus = \Faoxima\Services\Fulfillment\DeliveryState::deliveryAggregate(array_values($components));
-        $summary = \Faoxima\Services\Fulfillment\DeliveryState::deliveryComponentContext($components);
+        $deliveryStatus = \SenXify\Services\Fulfillment\DeliveryState::deliveryAggregate(array_values($components));
+        $summary = \SenXify\Services\Fulfillment\DeliveryState::deliveryComponentContext($components);
         if ($deliveryStatus === 'completed' && empty($summary['required_components']) && empty($summary['confirmed_components'])) {
             $deliveryStatus = 'failed';
         }
@@ -1221,7 +1221,7 @@ final class ServiceDelivery
     {
         global $setting, $from_id;
         $config = self::normalizeServiceConfigs($config);
-        if (!\Faoxima\Telegram\Support\Transport::check_active_btn($setting['keyboardmain'], "text_help"))
+        if (!\SenXify\Telegram\Support\Transport::check_active_btn($setting['keyboardmain'], "text_help"))
             $reply_markup = null;
         $user_id = $user_id == null ? $from_id : $user_id;
 
@@ -1241,7 +1241,7 @@ final class ServiceDelivery
         };
         $rxSendServiceText = static function ($keyboard) use ($user_id, &$cleanCaption, $rxSetDelivery): array {
             $result = sendmessage($user_id, $cleanCaption, $keyboard, 'HTML');
-            $state = \Faoxima\Services\Fulfillment\DeliveryState::deliveryResultState($result);
+            $state = \SenXify\Services\Fulfillment\DeliveryState::deliveryResultState($result);
             $chunks = (int) ($result['_rx_confirmed_text_chunks'] ?? 0);
             if ($chunks === 0 && (rxMediaCaptionRejected($result) || !empty($result['_rx_validation_failed']) || ($result['error_code'] ?? null) === 'RICH_VALIDATION_FAILED')) {
                 $fallback = rxSendRequiredMediaText(['chat_id' => $user_id, 'reply_markup' => $keyboard], $cleanCaption);
@@ -1262,7 +1262,7 @@ final class ServiceDelivery
         };
         $rxAutoFilesAttempt = static function () use ($panel_info, $config, $sub_link, $username_service, $user_id, $invoice_id, &$rxSetDelivery, &$rxAutoFilesSummary): void {
             $rxAutoFilesSummary = ['ok' => false, 'sent' => 0, 'retry' => 0, 'failed' => 0, 'unknown' => 0, 'skipped' => 0, 'total' => 0, 'delivery_status' => 'unknown', 'state' => 'unknown', 'counts' => []];
-            if (!method_exists(\Faoxima\Services\Delivery\ServiceDelivery::class, 'rxAutoDeliverPurchaseFilesSafe')) {
+            if (!method_exists(\SenXify\Services\Delivery\ServiceDelivery::class, 'rxAutoDeliverPurchaseFilesSafe')) {
                 $rxAutoFilesSummary['delivery_status'] = 'skipped';
                 $rxAutoFilesSummary['state'] = 'skipped';
                 $rxSetDelivery('files', 'skipped', false);
@@ -1305,7 +1305,7 @@ final class ServiceDelivery
         };
 
         if (($panel_info['type'] ?? '') == "Manualsale") {
-            $manual = \Faoxima\Services\Fulfillment\DeliveryState::manualsaleDelivery($username_service);
+            $manual = \SenXify\Services\Fulfillment\DeliveryState::manualsaleDelivery($username_service);
             if ($manual['content'] === "" && is_string($sub_link) && trim($sub_link) !== '') {
                 $manual['configs'] = [$sub_link];
             }
@@ -1333,8 +1333,8 @@ final class ServiceDelivery
                     $rxSetDelivery('file_caption_' . $index, $item['state']);
                 }
                 if ($fileDelivery['keyboard_state'] === 'failed') {
-                    $keyboardResult = sendmessage($user_id, \Faoxima\Telegram\Support\MessageTemplates::get('service_files_incomplete_contact_support'), $fileKeyboard, 'HTML');
-                    $rxSetDelivery('file_keyboard_notice', \Faoxima\Services\Fulfillment\DeliveryState::deliveryResultState($keyboardResult), false);
+                    $keyboardResult = sendmessage($user_id, \SenXify\Telegram\Support\MessageTemplates::get('service_files_incomplete_contact_support'), $fileKeyboard, 'HTML');
+                    $rxSetDelivery('file_keyboard_notice', \SenXify\Services\Fulfillment\DeliveryState::deliveryResultState($keyboardResult), false);
                 }
                 $rxDeliveryDone();
                 return;
@@ -1344,12 +1344,12 @@ final class ServiceDelivery
             $offerKeyboard = self::rxBuildDeliveryOffer($panel_info, $invoice_id, $availability['config'], $availability['sub'], $reply_markup);
             if ($offerKeyboard === null) {
                 $rxManualPlainResult = sendmessage($user_id, $cleanCaption, $reply_markup, 'HTML');
-                $rxSetDelivery('text', \Faoxima\Services\Fulfillment\DeliveryState::deliveryResultState($rxManualPlainResult), true);
+                $rxSetDelivery('text', \SenXify\Services\Fulfillment\DeliveryState::deliveryResultState($rxManualPlainResult), true);
                 $rxDeliveryDone();
                 return;
             }
             $rxManualOfferResult = sendmessage($user_id, $cleanCaption, $offerKeyboard, 'HTML');
-            $rxSetDelivery('text', \Faoxima\Services\Fulfillment\DeliveryState::deliveryResultState($rxManualOfferResult), true);
+            $rxSetDelivery('text', \SenXify\Services\Fulfillment\DeliveryState::deliveryResultState($rxManualOfferResult), true);
             $rxDeliveryDone();
             return;
         }
@@ -1360,7 +1360,7 @@ final class ServiceDelivery
         $offerKeyboard = self::rxBuildDeliveryOffer($panel_info, $invoice_id, $availability['config'], $availability['sub'], $reply_markup);
         $finalKeyboard = $offerKeyboard === null ? $reply_markup : $offerKeyboard;
         $rxServiceCaptionHasTable = is_string($cleanCaption) && preg_match('~<table\b~i', $cleanCaption) === 1;
-        $rxSafeMediaCaption = method_exists(\Faoxima\Services\Delivery\ServiceDelivery::class, 'rxPrepareSafeMediaCaption') ? self::rxPrepareSafeMediaCaption($cleanCaption) : $cleanCaption;
+        $rxSafeMediaCaption = method_exists(\SenXify\Services\Delivery\ServiceDelivery::class, 'rxPrepareSafeMediaCaption') ? self::rxPrepareSafeMediaCaption($cleanCaption) : $cleanCaption;
         $rxServiceCaptionNeedsSplit = $rxSafeMediaCaption === null || $rxServiceCaptionHasTable;
         $rxTextRequired = trim((string) $cleanCaption) !== '';
         $rxServiceCaptionDelivered = false;
@@ -1369,15 +1369,15 @@ final class ServiceDelivery
             $rxSetDelivery('text', 'skipped', false);
         }
 
-        if (method_exists(\Faoxima\Telegram\Support\InfoCards::class, 'nm_renderInfoCardForInvoice')) {
-            $cardPath = \Faoxima\Telegram\Support\InfoCards::nm_renderInfoCardForInvoice($panel_info, $username_service, $invoice_id, $user_id);
+        if (method_exists(\SenXify\Telegram\Support\InfoCards::class, 'nm_renderInfoCardForInvoice')) {
+            $cardPath = \SenXify\Telegram\Support\InfoCards::nm_renderInfoCardForInvoice($panel_info, $username_service, $invoice_id, $user_id);
             if ($cardPath !== null) {
                 $kb = json_decode((string) $finalKeyboard, true);
                 if (!is_array($kb) || !isset($kb['inline_keyboard']) || !is_array($kb['inline_keyboard'])) {
                     $kb = ['inline_keyboard' => []];
                 }
-                if (!method_exists(\Faoxima\Telegram\Support\InfoCardRenderer::class, 'isQrDisabled') || !\Faoxima\Telegram\Support\InfoCardRenderer::isQrDisabled()) {
-                    array_unshift($kb['inline_keyboard'], [['text' => \Faoxima\Telegram\Support\Texts::faoxima_textbot_get('dyn_purchase_qr_code_btn', '📷 دریافت QR Code'), 'callback_data' => 'infocard_qr_' . $invoice_id]]);
+                if (!method_exists(\SenXify\Telegram\Support\InfoCardRenderer::class, 'isQrDisabled') || !\SenXify\Telegram\Support\InfoCardRenderer::isQrDisabled()) {
+                    array_unshift($kb['inline_keyboard'], [['text' => \SenXify\Telegram\Support\Texts::senxify_textbot_get('dyn_purchase_qr_code_btn', '📷 دریافت QR Code'), 'callback_data' => 'infocard_qr_' . $invoice_id]]);
                 }
                 $cardKeyboard = json_encode($kb, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
                 $rxCardPhotoResult = null;
@@ -1390,7 +1390,7 @@ final class ServiceDelivery
                             'chat_id' => $user_id,
                             'photo'   => new CURLFile($cardPath),
                         ]);
-                        $rxCardPhotoState = \Faoxima\Services\Fulfillment\DeliveryState::deliveryResultState($rxCardPhotoResult);
+                        $rxCardPhotoState = \SenXify\Services\Fulfillment\DeliveryState::deliveryResultState($rxCardPhotoResult);
                         $rxSetDelivery('card', $rxCardPhotoState, true);
                         @unlink($cardPath);
                         $rxCardTextAttempted = true;
@@ -1398,10 +1398,10 @@ final class ServiceDelivery
                         $rxSetDelivery('text', $rxCardTextState, true);
                         $rxServiceCaptionDelivered = $rxCardTextState === 'confirmed';
                         $rxCardQrState = 'not_attempted';
-                        if ($rxCardTextState === 'failed' && $rxCardTextChunks === 0 && method_exists(\Faoxima\Telegram\Support\InfoCards::class, 'nm_sendServiceQrFallback') && is_string($sub_link) && trim($sub_link) !== '') {
+                        if ($rxCardTextState === 'failed' && $rxCardTextChunks === 0 && method_exists(\SenXify\Telegram\Support\InfoCards::class, 'nm_sendServiceQrFallback') && is_string($sub_link) && trim($sub_link) !== '') {
                             $rxCardQrDetail = null;
-                            $rxCardQrFallback = \Faoxima\Telegram\Support\InfoCards::nm_sendServiceQrFallback($user_id, $sub_link, $image, '', $cardKeyboard, $rxCardQrDetail);
-                            $rxCardQrState = is_array($rxCardQrDetail) ? (string) ($rxCardQrDetail['state'] ?? \Faoxima\Services\Fulfillment\DeliveryState::deliveryResultState($rxCardQrFallback)) : \Faoxima\Services\Fulfillment\DeliveryState::deliveryResultState($rxCardQrFallback);
+                            $rxCardQrFallback = \SenXify\Telegram\Support\InfoCards::nm_sendServiceQrFallback($user_id, $sub_link, $image, '', $cardKeyboard, $rxCardQrDetail);
+                            $rxCardQrState = is_array($rxCardQrDetail) ? (string) ($rxCardQrDetail['state'] ?? \SenXify\Services\Fulfillment\DeliveryState::deliveryResultState($rxCardQrFallback)) : \SenXify\Services\Fulfillment\DeliveryState::deliveryResultState($rxCardQrFallback);
                             $rxSetDelivery('qr', $rxCardQrState, $rxCardQrState !== 'skipped');
                         }
                         if ($auto_files) {
@@ -1445,8 +1445,8 @@ final class ServiceDelivery
                         return;
                     }
                 } catch (Throwable $e) {
-                    $rxCatchCardState = isset($rxCardResult) ? \Faoxima\Services\Fulfillment\DeliveryState::deliveryResultState($rxCardResult) : (isset($rxCardPhotoResult) ? \Faoxima\Services\Fulfillment\DeliveryState::deliveryResultState($rxCardPhotoResult) : 'failed');
-                    $rxCatchTextState = isset($rxCardTextResult) ? \Faoxima\Services\Fulfillment\DeliveryState::deliveryResultState($rxCardTextResult) : 'not_attempted';
+                    $rxCatchCardState = isset($rxCardResult) ? \SenXify\Services\Fulfillment\DeliveryState::deliveryResultState($rxCardResult) : (isset($rxCardPhotoResult) ? \SenXify\Services\Fulfillment\DeliveryState::deliveryResultState($rxCardPhotoResult) : 'failed');
+                    $rxCatchTextState = isset($rxCardTextResult) ? \SenXify\Services\Fulfillment\DeliveryState::deliveryResultState($rxCardTextResult) : 'not_attempted';
                     if ($rxCatchTextState === 'not_attempted') {
                         $rxCatchTextState = $rxCatchCardState === 'failed' ? 'failed' : 'unknown';
                     }
@@ -1468,11 +1468,11 @@ final class ServiceDelivery
         } else {
             $rxSetDelivery('card', 'skipped', false);
         }
-        if (method_exists(\Faoxima\Telegram\Support\InfoCards::class, 'nm_sendServiceQrFallback') && is_string($sub_link) && trim($sub_link) !== '') {
+        if (method_exists(\SenXify\Telegram\Support\InfoCards::class, 'nm_sendServiceQrFallback') && is_string($sub_link) && trim($sub_link) !== '') {
                 if ($rxServiceCaptionNeedsSplit) {
                     $rxQrDetail = null;
-                    $rxQrDelivered = \Faoxima\Telegram\Support\InfoCards::nm_sendServiceQrFallback($user_id, $sub_link, $image, '', null, $rxQrDetail);
-                    $rxQrState = is_array($rxQrDetail) ? (string) ($rxQrDetail['state'] ?? \Faoxima\Services\Fulfillment\DeliveryState::deliveryResultState($rxQrDelivered)) : \Faoxima\Services\Fulfillment\DeliveryState::deliveryResultState($rxQrDelivered);
+                    $rxQrDelivered = \SenXify\Telegram\Support\InfoCards::nm_sendServiceQrFallback($user_id, $sub_link, $image, '', null, $rxQrDetail);
+                    $rxQrState = is_array($rxQrDetail) ? (string) ($rxQrDetail['state'] ?? \SenXify\Services\Fulfillment\DeliveryState::deliveryResultState($rxQrDelivered)) : \SenXify\Services\Fulfillment\DeliveryState::deliveryResultState($rxQrDelivered);
                     $rxSetDelivery('qr', $rxQrState, $rxQrState !== 'skipped');
                     try {
                         [$rxQrTextResult, $rxQrTextState, $rxQrTextChunks] = $rxSendServiceText($finalKeyboard);
@@ -1500,8 +1500,8 @@ final class ServiceDelivery
                 }
                 $rxQrDetail = null;
                 $rxQrCaption = $cleanCaption;
-                $rxQrDelivered = \Faoxima\Telegram\Support\InfoCards::nm_sendServiceQrFallback($user_id, $sub_link, $image, $rxQrCaption, $finalKeyboard, $rxQrDetail);
-                $rxQrState = is_array($rxQrDetail) ? (string) ($rxQrDetail['state'] ?? \Faoxima\Services\Fulfillment\DeliveryState::deliveryResultState($rxQrDelivered)) : \Faoxima\Services\Fulfillment\DeliveryState::deliveryResultState($rxQrDelivered);
+                $rxQrDelivered = \SenXify\Telegram\Support\InfoCards::nm_sendServiceQrFallback($user_id, $sub_link, $image, $rxQrCaption, $finalKeyboard, $rxQrDetail);
+                $rxQrState = is_array($rxQrDetail) ? (string) ($rxQrDetail['state'] ?? \SenXify\Services\Fulfillment\DeliveryState::deliveryResultState($rxQrDelivered)) : \SenXify\Services\Fulfillment\DeliveryState::deliveryResultState($rxQrDelivered);
                 $rxQrCaptionComplete = $rxTextRequired && ($rxQrDetail['caption_delivery_state'] ?? null) === 'confirmed';
                 $rxQrCaptionSeparate = ($rxQrDetail['caption_source'] ?? '') === 'separate_text';
                 if ($rxQrState === 'confirmed') {

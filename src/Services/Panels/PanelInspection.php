@@ -1,8 +1,8 @@
 <?php
 
-namespace Faoxima\Services\Panels;
+namespace SenXify\Services\Panels;
 
-use Faoxima\Services\Panels\Remnawave\RemnawaveManager;
+use SenXify\Services\Panels\Remnawave\RemnawaveManager;
 use PDO;
 
 /**
@@ -17,7 +17,7 @@ trait PanelInspection
         if (array_key_exists($cacheKey, self::$panelRowCache)) {
             return self::$panelRowCache[$cacheKey];
         }
-        $row = \Faoxima\Core\Database\Db::select('marzban_panel', '*', $column, $key, 'select');
+        $row = \SenXify\Core\Database\Db::select('marzban_panel', '*', $column, $key, 'select');
         $value = is_array($row) ? $row : null;
         self::$panelRowCache[$cacheKey] = $value;
         return $value;
@@ -84,12 +84,12 @@ trait PanelInspection
             );
         }
         if (isset($Get_Data_Panel['subvip']) && $Get_Data_Panel['subvip'] == "onsubvip") {
-            $inoice = \Faoxima\Core\Database\Db::select("invoice", "*", "username", $username, "select");
+            $inoice = \SenXify\Core\Database\Db::select("invoice", "*", "username", $username, "select");
         } else {
             $inoice = false;
         }
         if ($Get_Data_Panel['type'] == "marzban") {
-            $UsernameData = \Faoxima\Services\Panels\Drivers\Marzban::getuser($username, $Get_Data_Panel['name_panel']);
+            $UsernameData = \SenXify\Services\Panels\Drivers\Marzban::getuser($username, $Get_Data_Panel['name_panel']);
             if (!empty($UsernameData['error'])) {
                 $Output = array(
                     'status' => 'Unsuccessful',
@@ -113,9 +113,9 @@ trait PanelInspection
                 }
                 if ((string)($Get_Data_Panel['version_panel'] ?? '0') === '1') {
                     $UsernameData['expire'] = empty($UsernameData['expire']) ? 0 : strtotime((string) $UsernameData['expire']);
-                    $UsernameData['links'] = base64_decode(\Faoxima\Services\Delivery\ServiceDelivery::outputlunk($UsernameData['subscription_url']));
+                    $UsernameData['links'] = base64_decode(\SenXify\Services\Delivery\ServiceDelivery::outputlunk($UsernameData['subscription_url']));
                     $UsernameData['links'] = explode("\n", $UsernameData['links']);
-                    $sublist_update = \Faoxima\Services\Panels\Drivers\Marzban::get_list_update($name_panel, $username);
+                    $sublist_update = \SenXify\Services\Panels\Drivers\Marzban::get_list_update($name_panel, $username);
                     if (!empty($sublist_update['error'])) {
                         return array(
                             'status' => 'Unsuccessful',
@@ -164,7 +164,7 @@ trait PanelInspection
                 );
             }
         } elseif ($Get_Data_Panel['type'] == "pasarguard") {
-            $pasarguardUserRaw = \Faoxima\Services\Panels\Drivers\PasarGuard::pasarguardGetUser($username, $Get_Data_Panel['name_panel']);
+            $pasarguardUserRaw = \SenXify\Services\Panels\Drivers\PasarGuard::pasarguardGetUser($username, $Get_Data_Panel['name_panel']);
             $UsernameData = $pasarguardUserRaw;
             if (!empty($UsernameData['error'])) {
                 $Output = array(
@@ -196,7 +196,7 @@ trait PanelInspection
                 }
                 $pasarguardLinks = [];
                 $pasarguardClientType = 'links';
-                $pasarguardLinksResponse = \Faoxima\Services\Panels\Drivers\PasarGuard::pasarguardGetSubscriptionLinks($username, $Get_Data_Panel['name_panel'], $client_type, $pasarguardUserRaw);
+                $pasarguardLinksResponse = \SenXify\Services\Panels\Drivers\PasarGuard::pasarguardGetSubscriptionLinks($username, $Get_Data_Panel['name_panel'], $client_type, $pasarguardUserRaw);
                 if (empty($pasarguardLinksResponse['error']) && !empty($pasarguardLinksResponse['links'])) {
                     $pasarguardLinks = $pasarguardLinksResponse['links'];
                     $pasarguardClientType = (string) ($pasarguardLinksResponse['client_type'] ?? 'links');
@@ -232,7 +232,7 @@ trait PanelInspection
                 );
             }
         } elseif ($Get_Data_Panel['type'] == "guard") {
-            $subscription = \Faoxima\Services\Panels\Drivers\Guard::guardGetSubscription($Get_Data_Panel['name_panel'], $username);
+            $subscription = \SenXify\Services\Panels\Drivers\Guard::guardGetSubscription($Get_Data_Panel['name_panel'], $username);
             if ($subscription['status'] === false) {
                 return array(
                     'status' => 'Unsuccessful',
@@ -288,7 +288,7 @@ trait PanelInspection
             } elseif (isset($subscriptionData['used_traffic'])) {
                 $usage = intval($subscriptionData['used_traffic']);
             }
-            $usageResponse = \Faoxima\Services\Panels\Drivers\Guard::guardGetSubscriptionUsages($Get_Data_Panel['name_panel'], $username);
+            $usageResponse = \SenXify\Services\Panels\Drivers\Guard::guardGetSubscriptionUsages($Get_Data_Panel['name_panel'], $username);
             if ($usageResponse && $usageResponse['status'] !== false && isset($usageResponse['data'])) {
                 $usageData = $usageResponse['data'];
                 if (isset($usageData['total_usage'])) {
@@ -321,7 +321,7 @@ trait PanelInspection
                 $isOnline = filter_var($isOnline, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
             }
             $links = array();
-            $linksResponse = \Faoxima\Services\Panels\Drivers\Guard::guardGetSubscriptionLinks($Get_Data_Panel['name_panel'], $username);
+            $linksResponse = \SenXify\Services\Panels\Drivers\Guard::guardGetSubscriptionLinks($Get_Data_Panel['name_panel'], $username);
             if ($linksResponse && $linksResponse['status'] !== false && isset($linksResponse['data']['links']) && is_array($linksResponse['data']['links'])) {
                 foreach ($linksResponse['data']['links'] as $linkItem) {
                     if (is_array($linkItem) && !empty($linkItem['link'])) {
@@ -354,7 +354,7 @@ trait PanelInspection
                 'service_ids' => $serviceIds
             );
         } elseif ($Get_Data_Panel['type'] == "x-ui_single") {
-            $user_data = \Faoxima\Services\Panels\Drivers\XuiSingle::get_clinets($username, $Get_Data_Panel['name_panel']);
+            $user_data = \SenXify\Services\Panels\Drivers\XuiSingle::get_clinets($username, $Get_Data_Panel['name_panel']);
             if (!empty($user_data['error'])) {
                 return array(
                     'status' => 'Unsuccessful',
@@ -403,11 +403,11 @@ trait PanelInspection
             }
             $subscriptionUrl = rtrim($Get_Data_Panel['linksubx'], '/') . "/{$user_data['subId']}";
             $linksub = $subscriptionUrl;
-            $links_user_raw = \Faoxima\Services\Delivery\ServiceDelivery::outputlunk($subscriptionUrl);
+            $links_user_raw = \SenXify\Services\Delivery\ServiceDelivery::outputlunk($subscriptionUrl);
             if (!is_string($links_user_raw)) {
                 $links_user_raw = '';
             }
-            if (\Faoxima\Core\Support\Formatting::isBase64($links_user_raw)) {
+            if (\SenXify\Core\Support\Formatting::isBase64($links_user_raw)) {
                 $links_user_raw = base64_decode($links_user_raw);
             }
             $links_user = preg_split('/\R/', trim($links_user_raw));
@@ -420,11 +420,11 @@ trait PanelInspection
             $singleLink = $links_user[0] ?? null;
             $singleConfigFile = null;
             if (!$singleLink || !preg_match('/^(vless|vmess|trojan):\/\//i', $singleLink)) {
-                if (is_file(\Faoxima\Services\Panels\Drivers\XuiSingle::xuisingle_cookie_path())) {
-                    @unlink(\Faoxima\Services\Panels\Drivers\XuiSingle::xuisingle_cookie_path());
+                if (is_file(\SenXify\Services\Panels\Drivers\XuiSingle::xuisingle_cookie_path())) {
+                    @unlink(\SenXify\Services\Panels\Drivers\XuiSingle::xuisingle_cookie_path());
                 }
-                \Faoxima\Services\Panels\Drivers\XuiSingle::login($Get_Data_Panel['code_panel']);
-                $singleConfig = \Faoxima\Services\Panels\Drivers\XuiSingle::get_single_link_smart(
+                \SenXify\Services\Panels\Drivers\XuiSingle::login($Get_Data_Panel['code_panel']);
+                $singleConfig = \SenXify\Services\Panels\Drivers\XuiSingle::get_single_link_smart(
                     $Get_Data_Panel['url_panel'],
                     $Get_Data_Panel['inboundid'],
                     $subscriptionUrl,
@@ -432,8 +432,8 @@ trait PanelInspection
                     $Get_Data_Panel['name_panel'],
                     $Get_Data_Panel['code_panel'] ?? null
                 );
-                if (is_file(\Faoxima\Services\Panels\Drivers\XuiSingle::xuisingle_cookie_path())) {
-                    @unlink(\Faoxima\Services\Panels\Drivers\XuiSingle::xuisingle_cookie_path());
+                if (is_file(\SenXify\Services\Panels\Drivers\XuiSingle::xuisingle_cookie_path())) {
+                    @unlink(\SenXify\Services\Panels\Drivers\XuiSingle::xuisingle_cookie_path());
                 }
                 if (!$singleConfig) {
                     return array(
@@ -491,7 +491,7 @@ trait PanelInspection
                     }
                 }
             }
-            $service = \Faoxima\Core\Database\Db::select("invoice", "*", "username", $username, "select");
+            $service = \SenXify\Core\Database\Db::select("invoice", "*", "username", $username, "select");
             if (!is_array($service)) {
                 return array(
                     'status' => 'Unsuccessful',
@@ -499,8 +499,8 @@ trait PanelInspection
                 );
             }
             $volumeValue = (float) ($service['Volume'] ?? 0);
-            $volumeUnit = method_exists(\Faoxima\Core\Support\Formatting::class, 'rxInvoiceVolumeUnit') ? \Faoxima\Core\Support\Formatting::rxInvoiceVolumeUnit($service) : ((($service['name_product'] ?? '') === 'سرویس تست') ? 'MB' : 'GB');
-            $data_limit = $volumeValue == 0 ? null : (method_exists(\Faoxima\Core\Support\Formatting::class, 'rxVolumeToBytes') ? \Faoxima\Core\Support\Formatting::rxVolumeToBytes($volumeValue, $volumeUnit) : $volumeValue * ($volumeUnit === 'MB' ? pow(1024, 2) : pow(1024, 3)));
+            $volumeUnit = method_exists(\SenXify\Core\Support\Formatting::class, 'rxInvoiceVolumeUnit') ? \SenXify\Core\Support\Formatting::rxInvoiceVolumeUnit($service) : ((($service['name_product'] ?? '') === 'سرویس تست') ? 'MB' : 'GB');
+            $data_limit = $volumeValue == 0 ? null : (method_exists(\SenXify\Core\Support\Formatting::class, 'rxVolumeToBytes') ? \SenXify\Core\Support\Formatting::rxVolumeToBytes($volumeValue, $volumeUnit) : $volumeValue * ($volumeUnit === 'MB' ? pow(1024, 2) : pow(1024, 3)));
             $manualSellTs = is_numeric($service['time_sell'] ?? null) ? (int) $service['time_sell'] : strtotime((string) ($service['time_sell'] ?? ''));
             $manualServiceTime = (int) ($service['Service_time'] ?? 0);
             $manualIsTest = (($service['name_product'] ?? '') === 'سرویس تست');
@@ -524,14 +524,14 @@ trait PanelInspection
                 'uuid' => null
             );
         } elseif ($Get_Data_Panel['type'] == "WGDashboard") {
-            $UsernameData = \Faoxima\Services\Panels\Drivers\WgDashboard::get_userwg($username, $Get_Data_Panel['name_panel']);
+            $UsernameData = \SenXify\Services\Panels\Drivers\WgDashboard::get_userwg($username, $Get_Data_Panel['name_panel']);
             if (isset($UsernameData['status']) && $UsernameData['status'] === false && !isset($UsernameData['id'])) {
                 return array(
                     'status' => 'Unsuccessful',
                     'msg' => isset($UsernameData['msg']) ? $UsernameData['msg'] : ''
                 );
             }
-            $invoiceinfo = \Faoxima\Core\Database\Db::select("invoice", "*", "username", $username, "select");
+            $invoiceinfo = \SenXify\Core\Database\Db::select("invoice", "*", "username", $username, "select");
             $infoconfig = isset($invoiceinfo['user_info']) ? json_decode($invoiceinfo['user_info'], true) : json_encode(array());
             if (!isset($UsernameData['id'])) {
                 $Output = array(
@@ -563,7 +563,7 @@ trait PanelInspection
                 if (isset($jobvolume['Value']) && ($jobvolume['Value'] * pow(1024, 3)) < $data_useage) {
                     $status = "limited";
                 }
-                $download_config = \Faoxima\Services\Panels\Drivers\WgDashboard::downloadconfig($Get_Data_Panel['name_panel'], $UsernameData['id']);
+                $download_config = \SenXify\Services\Panels\Drivers\WgDashboard::downloadconfig($Get_Data_Panel['name_panel'], $UsernameData['id']);
                 if (isset($download_config['status']) && $download_config['status'] === false) {
                     return array(
                         'status' => 'Unsuccessful',
@@ -598,7 +598,7 @@ trait PanelInspection
             }
         } elseif ($Get_Data_Panel['type'] == "remnawave") {
             try {
-                $localUser = \Faoxima\Services\Panels\Drivers\Remnawave::remnawave_find_user($username);
+                $localUser = \SenXify\Services\Panels\Drivers\Remnawave::remnawave_find_user($username);
                 if (!$localUser) {
                     $Output = array('status' => 'Unsuccessful', 'msg' => 'remnawave user not found in db');
                 } else {
@@ -630,8 +630,8 @@ trait PanelInspection
                                 }
                             }
                             $rawConfigs = [];
-                            if (method_exists(\Faoxima\Services\Panels\Drivers\Remnawave::class, 'remnawave_get_configs')) {
-                                $cfgRes = \Faoxima\Services\Panels\Drivers\Remnawave::remnawave_get_configs($Get_Data_Panel['name_panel'], $username);
+                            if (method_exists(\SenXify\Services\Panels\Drivers\Remnawave::class, 'remnawave_get_configs')) {
+                                $cfgRes = \SenXify\Services\Panels\Drivers\Remnawave::remnawave_get_configs($Get_Data_Panel['name_panel'], $username);
                                 if (($cfgRes['status'] ?? '') === 'successful' && !empty($cfgRes['links']) && is_array($cfgRes['links'])) {
                                     $rawConfigs = array_values(array_filter($cfgRes['links'], function ($c) {
                                         return is_string($c) && trim($c) !== '';
@@ -645,7 +645,7 @@ trait PanelInspection
                             $rwOnlineTs = (!empty($rwOnlineAt) && !is_numeric($rwOnlineAt)) ? strtotime((string) $rwOnlineAt) : (int) $rwOnlineAt;
                             $rwIsOnline = ($rwOnlineTs > 0) && ((time() - $rwOnlineTs) <= 300);
                             $rwNodeUuid = (string) ($rwTraffic['lastConnectedNodeUuid'] ?? ($d['lastConnectedNodeUuid'] ?? ''));
-                            $rwNodeName = ($rwNodeUuid !== '' && method_exists(\Faoxima\Services\Panels\Drivers\Remnawave::class, 'remnawave_node_name')) ? \Faoxima\Services\Panels\Drivers\Remnawave::remnawave_node_name($Get_Data_Panel['name_panel'], $rwNodeUuid) : '';
+                            $rwNodeName = ($rwNodeUuid !== '' && method_exists(\SenXify\Services\Panels\Drivers\Remnawave::class, 'remnawave_node_name')) ? \SenXify\Services\Panels\Drivers\Remnawave::remnawave_node_name($Get_Data_Panel['name_panel'], $rwNodeUuid) : '';
                             $Output = array(
                                 'status' => $accountStatus,
                                 'username' => $username,
@@ -673,7 +673,7 @@ trait PanelInspection
                 $Output = array('status' => 'Unsuccessful', 'msg' => 'remnawave exception');
             }
         } elseif ($Get_Data_Panel['type'] == "rebecca") {
-            $userResponse = \Faoxima\Services\Panels\Drivers\Rebecca::rebeccaGetUser($Get_Data_Panel['name_panel'], $username);
+            $userResponse = \SenXify\Services\Panels\Drivers\Rebecca::rebeccaGetUser($Get_Data_Panel['name_panel'], $username);
             if ($userResponse['status'] === false) {
                 return array(
                     'status' => 'Unsuccessful',
@@ -695,8 +695,8 @@ trait PanelInspection
             if (!preg_match('/^(https?:\/\/)?([a-zA-Z0-9-]+\.)+[a-zA-Z]{2,}(:\d+)?((\/[^\s\/]+)+)?$/', $subscriptionUrl)) {
                 $subscriptionUrl = rtrim((string) ($Get_Data_Panel['url_panel'] ?? ''), '/') . "/" . ltrim($subscriptionUrl, "/");
             }
-            if (method_exists(\Faoxima\Services\Panels\Drivers\Rebecca::class, 'rebeccaBuildDisplayLinks')) {
-                $links = \Faoxima\Services\Panels\Drivers\Rebecca::rebeccaBuildDisplayLinks($Get_Data_Panel['name_panel'], $userData, $username);
+            if (method_exists(\SenXify\Services\Panels\Drivers\Rebecca::class, 'rebeccaBuildDisplayLinks')) {
+                $links = \SenXify\Services\Panels\Drivers\Rebecca::rebeccaBuildDisplayLinks($Get_Data_Panel['name_panel'], $userData, $username);
                 if (empty($links) && !empty($subscriptionUrl)) {
                     $links = [$subscriptionUrl];
                 }
@@ -724,7 +724,7 @@ trait PanelInspection
                 'on_hold_expire_duration' => $userData['on_hold_expire_duration'] ?? null,
             );
         } elseif ($Get_Data_Panel['type'] == "jovadpanel") {
-            $Output = \Faoxima\Services\Panels\Drivers\JovadPanel::jovadpanelDataUser($Get_Data_Panel, $username);
+            $Output = \SenXify\Services\Panels\Drivers\JovadPanel::jovadpanelDataUser($Get_Data_Panel, $username);
         } else {
             $Output = array(
                 'status' => 'Unsuccessful',

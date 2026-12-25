@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Orders\Checkout;
+namespace SenXify\Orders\Checkout;
 
 use PDO;
 use Throwable;
@@ -51,7 +51,7 @@ final class Settlement
 
     public static function resolveWalletShortfall(PDO $pdo, array $ck, string $orderId, string $userId, int $paid, int $now): array
     {
-        \Faoxima\Wallet\Balance\Balances::incrementLocked($pdo, $userId, $paid);
+        \SenXify\Wallet\Balance\Balances::incrementLocked($pdo, $userId, $paid);
         $after = $pdo->prepare("SELECT Balance FROM user WHERE id = ?");
         $after->execute([$userId]);
         $balanceAfter = (int) $after->fetchColumn();
@@ -93,19 +93,19 @@ final class Settlement
             if ($ck0 === null) {
                 return ['action' => 'legacy', 'checkout' => null, 'code' => 'legacy'];
             }
-            if (!$pdo->inTransaction() && !\Faoxima\Payments\Fulfillment\Schema::ensureSchema($pdo)) {
+            if (!$pdo->inTransaction() && !\SenXify\Payments\Fulfillment\Schema::ensureSchema($pdo)) {
                 return ['action' => 'error', 'checkout' => $ck0, 'code' => 'fulfillment_schema_unavailable'];
             }
-            $out = \Faoxima\Orders\Checkout\Checkout::tx($runtimePdo, function (PDO $pdo) use ($ck0, $orderId, $userId, $token) {
+            $out = \SenXify\Orders\Checkout\Checkout::tx($runtimePdo, function (PDO $pdo) use ($ck0, $orderId, $userId, $token) {
                 $now = time();
-                $payment = \Faoxima\Payments\Fulfillment\Store::lockPayment($pdo, $orderId);
+                $payment = \SenXify\Payments\Fulfillment\Store::lockPayment($pdo, $orderId);
                 if ($payment === null) {
                     return ['action' => 'error', 'checkout' => $ck0, 'code' => 'payment_missing'];
                 }
                 if ((int) ($payment['direct_payment_done'] ?? 0) === 1) {
                     return ['action' => 'deny', 'checkout' => $ck0, 'code' => 'already_done', 'terminal' => true];
                 }
-                $record = \Faoxima\Payments\Fulfillment\Store::lockRecord($pdo, $orderId);
+                $record = \SenXify\Payments\Fulfillment\Store::lockRecord($pdo, $orderId);
                 if ($record === null || !hash_equals((string) ($record['processing_token'] ?? ''), $token)
                     || !in_array((string) $record['state'], ['claimed', 'applying', 'reconciling'], true)) {
                     return ['action' => 'error', 'checkout' => $ck0, 'code' => 'not_owner'];
@@ -160,11 +160,11 @@ final class Settlement
                 return ['action' => 'proceed', 'checkout' => $ck, 'code' => 'settled'];
             });
         } catch (Throwable $e) {
-            \Faoxima\Orders\Checkout\Checkout::log('CHECKOUT_GATE_FAILED', $e->getMessage(), ['id_order' => $orderId]);
+            \SenXify\Orders\Checkout\Checkout::log('CHECKOUT_GATE_FAILED', $e->getMessage(), ['id_order' => $orderId]);
             return ['action' => 'error', 'checkout' => $ck0, 'code' => 'error'];
         }
-        \Faoxima\Orders\Checkout\Checkout::clearUserCache($userId);
-        \Faoxima\Payments\Fulfillment\Store::clearCache(['Payment_report', 'user']);
+        \SenXify\Orders\Checkout\Checkout::clearUserCache($userId);
+        \SenXify\Payments\Fulfillment\Store::clearCache(['Payment_report', 'user']);
         return $out;
     }
 
@@ -197,13 +197,13 @@ final class Settlement
             return 'noop';
         }
         try {
-            return \Faoxima\Orders\Checkout\Checkout::tx($runtimePdo, function (PDO $pdo) use ($ck, $report, $newStatus, $reason) {
-                $ck = \Faoxima\Orders\Checkout\Checkout::lock($pdo, (string) $ck['checkout_id'], null);
+            return \SenXify\Orders\Checkout\Checkout::tx($runtimePdo, function (PDO $pdo) use ($ck, $report, $newStatus, $reason) {
+                $ck = \SenXify\Orders\Checkout\Checkout::lock($pdo, (string) $ck['checkout_id'], null);
                 if ($ck === null || in_array((string) $ck['status'], ['completed', 'cancelled', 'expired', 'failed', 'resolved_credit'], true) || (string) ($ck['settle_order_id'] ?? '') !== '') {
                     return 'noop';
                 }
                 $orderId = (string) ($report['id_order'] ?? '');
-                $live = "'" . implode("','", \Faoxima\Orders\Checkout\Checkout::livePaymentStatuses()) . "'";
+                $live = "'" . implode("','", \SenXify\Orders\Checkout\Checkout::livePaymentStatuses()) . "'";
                 $others = $pdo->prepare("SELECT COUNT(*) FROM Payment_report WHERE id_user = ? AND id_invoice = ? AND id_order <> ? AND payment_Status IN ($live)");
                 $others->execute([(string) $ck['id_user'], (string) $ck['op_key'], $orderId]);
                 if ((int) $others->fetchColumn() > 0) {
@@ -211,7 +211,7 @@ final class Settlement
                 }
                 $own = $pdo->prepare("SELECT payment_Status FROM Payment_report WHERE id_order = ? LIMIT 1");
                 $own->execute([$orderId]);
-                if (in_array((string) $own->fetchColumn(), array_merge(\Faoxima\Orders\Checkout\Checkout::fulfillingPaymentStatuses(), ['paid']), true)) {
+                if (in_array((string) $own->fetchColumn(), array_merge(\SenXify\Orders\Checkout\Checkout::fulfillingPaymentStatuses(), ['paid']), true)) {
                     return 'in_fulfillment';
                 }
                 $pdo->prepare("UPDATE checkout_order SET status = ?, fulfillment_state = ?, updated_at = ? WHERE checkout_id = ?")
@@ -219,7 +219,7 @@ final class Settlement
                 return 'released';
             });
         } catch (Throwable $e) {
-            \Faoxima\Orders\Checkout\Checkout::log('CHECKOUT_RELEASE_FAILED', $e->getMessage(), ['id_order' => $report['id_order'] ?? '']);
+            \SenXify\Orders\Checkout\Checkout::log('CHECKOUT_RELEASE_FAILED', $e->getMessage(), ['id_order' => $report['id_order'] ?? '']);
             return 'error';
         }
     }
@@ -243,11 +243,11 @@ final class Settlement
     public static function releaseFailedFulfillment($runtimePdo, string $orderId, string $reason): string
     {
         $pdo = $runtimePdo;
-        if ($orderId === '' || !($pdo instanceof PDO) || !\Faoxima\Orders\Checkout\Schema::ensureSchema($runtimePdo)) {
+        if ($orderId === '' || !($pdo instanceof PDO) || !\SenXify\Orders\Checkout\Schema::ensureSchema($runtimePdo)) {
             return 'noop';
         }
         try {
-            $out = \Faoxima\Orders\Checkout\Checkout::tx($runtimePdo, function (PDO $pdo) use ($orderId, $reason) {
+            $out = \SenXify\Orders\Checkout\Checkout::tx($runtimePdo, function (PDO $pdo) use ($orderId, $reason) {
                 $stmt = $pdo->prepare("SELECT * FROM checkout_order WHERE settle_order_id = ? ORDER BY id DESC LIMIT 1 FOR UPDATE");
                 $stmt->execute([$orderId]);
                 $ck = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -259,7 +259,7 @@ final class Settlement
                 if ((string) $ck['wallet_state'] === 'debited' && $wallet > 0) {
                     $userId = (string) $ck['id_user'];
                     $pdo->prepare("SELECT Balance FROM user WHERE id = ? FOR UPDATE")->execute([$userId]);
-                    \Faoxima\Wallet\Balance\Balances::incrementLocked($pdo, $userId, $wallet);
+                    \SenXify\Wallet\Balance\Balances::incrementLocked($pdo, $userId, $wallet);
                     $after = $pdo->prepare("SELECT Balance FROM user WHERE id = ?");
                     $after->execute([$userId]);
                     $pdo->prepare(
@@ -272,20 +272,20 @@ final class Settlement
                 return $restored ? 'wallet_restored' : 'failed';
             });
         } catch (Throwable $e) {
-            \Faoxima\Orders\Checkout\Checkout::log('CHECKOUT_FAILURE_RELEASE_FAILED', $e->getMessage(), ['id_order' => $orderId]);
+            \SenXify\Orders\Checkout\Checkout::log('CHECKOUT_FAILURE_RELEASE_FAILED', $e->getMessage(), ['id_order' => $orderId]);
             return 'error';
         }
-        if (is_callable([\Faoxima\Payments\Fulfillment\Store::class, 'clearCache'])) {
-            \Faoxima\Payments\Fulfillment\Store::clearCache(['user']);
+        if (is_callable([\SenXify\Payments\Fulfillment\Store::class, 'clearCache'])) {
+            \SenXify\Payments\Fulfillment\Store::clearCache(['user']);
         }
         return $out;
     }
 
     public static function refundUnsecured($runtimePdo, array $report, string $description): string
     {
-        if (!is_callable([\Faoxima\Payments\Settlement\Refunds::class, 'paymentOnce'])) {
+        if (!is_callable([\SenXify\Payments\Settlement\Refunds::class, 'paymentOnce'])) {
             return 'failed';
         }
-        return \Faoxima\Payments\Settlement\Refunds::paymentOnce($runtimePdo, (string) $report['id_order'], (string) $report['id_user'], $report['price'], $description, null);
+        return \SenXify\Payments\Settlement\Refunds::paymentOnce($runtimePdo, (string) $report['id_order'], (string) $report['id_user'], $report['price'], $description, null);
     }
 }

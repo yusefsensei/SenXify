@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Faoxima\Api\Handlers;
+namespace SenXify\Api\Handlers;
 
-final class ConfigFileHandler extends \Faoxima\Api\Handlers\BaseHandler
+final class ConfigFileHandler extends \SenXify\Api\Handlers\BaseHandler
 {
     public $mode = null;
 
@@ -44,49 +44,49 @@ final class ConfigFileHandler extends \Faoxima\Api\Handlers\BaseHandler
         if (($this->mode ?? '') === 'token') {
             $uid = (int)($this->user['id'] ?? 0);
             if ($uid <= 0) {
-                \Faoxima\Api\Runtime\Response::forbidden('Invalid user');
+                \SenXify\Api\Runtime\Response::forbidden('Invalid user');
             }
-            \Faoxima\Api\Runtime\Response::ok(['dl_token' => self::signDownloadToken($uid), 'ttl' => 300]);
+            \SenXify\Api\Runtime\Response::ok(['dl_token' => self::signDownloadToken($uid), 'ttl' => 300]);
             return;
         }
 
-        $username = \Faoxima\Api\Runtime\Input::nullableString($this->data, 'username');
+        $username = \SenXify\Api\Runtime\Input::nullableString($this->data, 'username');
         if ($username === null || $username === '') {
-            \Faoxima\Api\Runtime\Response::badRequest('username is required');
+            \SenXify\Api\Runtime\Response::badRequest('username is required');
         }
 
-        $index = (int)(\Faoxima\Api\Runtime\Input::nullableString($this->data, 'i') ?? '0');
+        $index = (int)(\SenXify\Api\Runtime\Input::nullableString($this->data, 'i') ?? '0');
         if ($index < 0) {
             $index = 0;
         }
 
-        $svcHandler = new \Faoxima\Api\Handlers\ServiceHandler($this->user, $this->data);
+        $svcHandler = new \SenXify\Api\Handlers\ServiceHandler($this->user, $this->data);
         $invoice = $svcHandler->lookupInvoice($username);
         if ($invoice === null) {
-            \Faoxima\Api\Runtime\Response::notFound('Service not found');
+            \SenXify\Api\Runtime\Response::notFound('Service not found');
         }
 
-        $requestedType = \Faoxima\Api\Handlers\ServiceHandler::normalizeClientType(\Faoxima\Api\Runtime\Input::nullableString($this->data, 'client_type') ?? 'links');
+        $requestedType = \SenXify\Api\Handlers\ServiceHandler::normalizeClientType(\SenXify\Api\Runtime\Input::nullableString($this->data, 'client_type') ?? 'links');
         $payload = $svcHandler->buildPayloadFromInvoice($invoice, $requestedType);
         if ($payload === null) {
-            \Faoxima\Api\Runtime\Response::fail(502, 'Service data unavailable');
+            \SenXify\Api\Runtime\Response::fail(502, 'Service data unavailable');
         }
 
         $content = null;
         $filename = null;
         $customFilename = false;
-        $downloadType = \Faoxima\Api\Runtime\Input::nullableString($this->data, 'download_type') ?? '';
+        $downloadType = \SenXify\Api\Runtime\Input::nullableString($this->data, 'download_type') ?? '';
         if (!in_array($downloadType, ['', 'file', 'config'], true)) {
-            \Faoxima\Api\Runtime\Response::badRequest('Invalid download type');
+            \SenXify\Api\Runtime\Response::badRequest('Invalid download type');
         }
 
         if ($requestedType !== 'links') {
-            $documents = \Faoxima\Api\Handlers\ServiceHandler::clientDocumentsFromPayload($payload, $requestedType);
+            $documents = \SenXify\Api\Handlers\ServiceHandler::clientDocumentsFromPayload($payload, $requestedType);
             $document = $documents[$index] ?? null;
-            if (!is_string($document) || !\Faoxima\Api\Handlers\ServiceHandler::isValidClientDocument($requestedType, $document)) {
-                \Faoxima\Api\Runtime\Response::notFound('Requested client configuration is not available');
+            if (!is_string($document) || !\SenXify\Api\Handlers\ServiceHandler::isValidClientDocument($requestedType, $document)) {
+                \SenXify\Api\Runtime\Response::notFound('Requested client configuration is not available');
             }
-            $this->sendDownload($document, \Faoxima\Api\Handlers\ServiceHandler::clientDocumentFilename($requestedType, $index, count($documents)), (string)($payload['file_prefix'] ?? ''), false);
+            $this->sendDownload($document, \SenXify\Api\Handlers\ServiceHandler::clientDocumentFilename($requestedType, $index, count($documents)), (string)($payload['file_prefix'] ?? ''), false);
         }
 
         $fileIndex = 0;
@@ -131,22 +131,22 @@ final class ConfigFileHandler extends \Faoxima\Api\Handlers\BaseHandler
                 }
             }
             $link = $links[$index] ?? null;
-            if ($link !== null && method_exists(\Faoxima\Services\Panels\Drivers\XuiSingle::class, 'xui_wg_conf_from_link')) {
-                $wg = \Faoxima\Services\Panels\Drivers\XuiSingle::xui_wg_conf_from_link($link);
+            if ($link !== null && method_exists(\SenXify\Services\Panels\Drivers\XuiSingle::class, 'xui_wg_conf_from_link')) {
+                $wg = \SenXify\Services\Panels\Drivers\XuiSingle::xui_wg_conf_from_link($link);
                 if (is_array($wg)) {
                     $content = $wg['conf'];
-                    $filename = \Faoxima\Services\Panels\Drivers\XuiSingle::xui_wg_conf_filename($link, $wg['protocol'], $index);
+                    $filename = \SenXify\Services\Panels\Drivers\XuiSingle::xui_wg_conf_filename($link, $wg['protocol'], $index);
                 }
             }
-            if ($content === null && is_string($link) && method_exists(\Faoxima\Services\Panels\Drivers\Rebecca::class, 'rebeccaConfigDownloadInfo')) {
-                $downloadInfo = \Faoxima\Services\Panels\Drivers\Rebecca::rebeccaConfigDownloadInfo($link);
+            if ($content === null && is_string($link) && method_exists(\SenXify\Services\Panels\Drivers\Rebecca::class, 'rebeccaConfigDownloadInfo')) {
+                $downloadInfo = \SenXify\Services\Panels\Drivers\Rebecca::rebeccaConfigDownloadInfo($link);
                 if (is_array($downloadInfo)) {
                     $downloadTemp = tempnam(sys_get_temp_dir(), 'rxmini-');
                     if ($downloadTemp === false) {
-                        \Faoxima\Api\Runtime\Response::fail(500, 'Unable to prepare download');
+                        \SenXify\Api\Runtime\Response::fail(500, 'Unable to prepare download');
                     }
                     try {
-                        if (\Faoxima\Services\Panels\Drivers\Rebecca::rebeccaDownloadConfigFile($downloadInfo['url'], $downloadTemp)) {
+                        if (\SenXify\Services\Panels\Drivers\Rebecca::rebeccaDownloadConfigFile($downloadInfo['url'], $downloadTemp)) {
                             $downloadContent = file_get_contents($downloadTemp);
                             $content = is_string($downloadContent) ? $downloadContent : null;
                             $filename = $downloadInfo['filename'];
@@ -163,7 +163,7 @@ final class ConfigFileHandler extends \Faoxima\Api\Handlers\BaseHandler
         }
 
         if ($content === null || $content === '') {
-            \Faoxima\Api\Runtime\Response::notFound('Config file not available');
+            \SenXify\Api\Runtime\Response::notFound('Config file not available');
         }
 
         $wireguard = strtolower((string)pathinfo((string)$filename, PATHINFO_EXTENSION)) === 'conf'

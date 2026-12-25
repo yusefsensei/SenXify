@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Telegram\Handlers\Gateways;
+namespace SenXify\Telegram\Handlers\Gateways;
 
 /**
  * Handler stage. Inherited by value: $connect, $datatextbot, $errorreport, $from_id, $keyboard, $setting, $textbotlang, $user, $username.
@@ -26,17 +26,17 @@ final class Abangateway
         $user,
         $username
     ) {
-        $mainbalanceabangateway = \Faoxima\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "minbalanceabangateway", "select")['ValuePay'];
-                $maxbalanceabangateway = \Faoxima\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "maxbalanceabangateway", "select")['ValuePay'];
+        $mainbalanceabangateway = \SenXify\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "minbalanceabangateway", "select")['ValuePay'];
+                $maxbalanceabangateway = \SenXify\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "maxbalanceabangateway", "select")['ValuePay'];
                 if ($user['Processing_value'] < $mainbalanceabangateway || $user['Processing_value'] > $maxbalanceabangateway) {
                     $mainbalanceabangateway = number_format($mainbalanceabangateway);
                     $maxbalanceabangateway = number_format($maxbalanceabangateway);
                     sendmessage($from_id, sprintf($datatextbot['dyn_errors_min_max_deposit_amount'] ?? "❌ حداقل مبلغ واریزی این روش پرداخت باید %s و حداکثر %s تومان باشد", $mainbalanceabangateway, $maxbalanceabangateway), null, 'HTML');
                     return;
                 }
-                $rxPendingGw = \Faoxima\Payments\Settlement\PendingInvoices::findPendingGatewayInvoice($from_id, 'abangateway');
+                $rxPendingGw = \SenXify\Payments\Settlement\PendingInvoices::findPendingGatewayInvoice($from_id, 'abangateway');
                 if ($rxPendingGw !== null) {
-                    \Faoxima\Payments\Settlement\PendingInvoices::rx_send_pending_gateway_invoice_notice($from_id, $message_id, $rxPendingGw, 'abangateway');
+                    \SenXify\Payments\Settlement\PendingInvoices::rx_send_pending_gateway_invoice_notice($from_id, $message_id, $rxPendingGw, 'abangateway');
                     return;
                 }
                 deletemessage($from_id, $message_id);
@@ -49,17 +49,17 @@ final class Abangateway
                 $Payment_Method = "abangateway";
                 $stmt->bind_param("sssssss", $from_id, $randomString, $dateacc, $user['Processing_value'], $payment_Status, $Payment_Method, $invoice);
                 $stmt->execute();
-                $payment = \Faoxima\Payments\Gateways\GatewayRuntime::abangatewayCreatePayment($randomString, (int) $user['Processing_value'], $from_id);
+                $payment = \SenXify\Payments\Gateways\GatewayRuntime::abangatewayCreatePayment($randomString, (int) $user['Processing_value'], $from_id);
 
                 // abangatewayCreatePayment() only reports success with an authority and
                 // an https link in hand, so one refusal path covers every failure.
                 if (!is_array($payment) || empty($payment['success'])) {
                     $text_error = "پیام خطا: " . (is_array($payment) && !empty($payment['message']) ? $payment['message'] : 'پاسخ نامعتبر از آبان گیت وی');
-                    \Faoxima\Core\Database\Db::update("Payment_report", "payment_Status", "reject", "id_order", $randomString);
-                    \Faoxima\Core\Database\Db::update("Payment_report", "dec_not_confirmed", $text_error, "id_order", $randomString);
+                    \SenXify\Core\Database\Db::update("Payment_report", "payment_Status", "reject", "id_order", $randomString);
+                    \SenXify\Core\Database\Db::update("Payment_report", "dec_not_confirmed", $text_error, "id_order", $randomString);
                     $safeErrorText = htmlspecialchars($text_error, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
                     sendmessage($from_id, $textbotlang['users']['Balance']['errorLinkPayment'], $keyboard, 'HTML');
-                    \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+                    \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
                     $ErrorsLinkPayment = "
                         ⭕️ یک کاربر قصد پرداخت داشت که ساخت لینک پرداخت  با خطا مواجه شده و به کاربر لینک داده نشد
 <blockquote>✍️ دلیل خطا : <pre>$safeErrorText</pre></blockquote>
@@ -80,7 +80,7 @@ final class Abangateway
 
                 // The callback looks the order up by id and reads the authority from
                 // here, the way the other gateways keep their invoice handle.
-                \Faoxima\Core\Database\Db::update("Payment_report", "dec_not_confirmed", $payment['authority'], "id_order", $randomString);
+                \SenXify\Core\Database\Db::update("Payment_report", "dec_not_confirmed", $payment['authority'], "id_order", $randomString);
                 $paymentkeyboard = json_encode([
                     'inline_keyboard' => [
                         [
@@ -101,7 +101,7 @@ final class Abangateway
 🔹 بعد از واریز لازم نیست رسید بفرستید؛ تایید خودکار است و نتیجه همین جا به شما اطلاع داده میشود.
 
 ✅ در صورت مشکل میتوانید با پشتیبانی در ارتباط باشید";
-                $gethelp = \Faoxima\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "helpabangateway", "select")['ValuePay'];
+                $gethelp = \SenXify\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "helpabangateway", "select")['ValuePay'];
                 if ($gethelp != 2) {
                     $data = json_decode((string) $gethelp, true);
                     if (is_array($data)) {
@@ -114,7 +114,7 @@ final class Abangateway
                         }
                     }
                 }
-                $cardInvoice = \Faoxima\Payments\Gateways\GatewayRuntime::abangatewayCardInvoice(
+                $cardInvoice = \SenXify\Payments\Gateways\GatewayRuntime::abangatewayCardInvoice(
                     $payment,
                     $randomString
                 );
@@ -144,7 +144,7 @@ final class Abangateway
                     !empty($message_id['ok']) &&
                     !empty($message_id['result']['message_id'])
                 ) {
-                    \Faoxima\Payments\Settlement\PendingInvoices::updatePaymentMessageId(
+                    \SenXify\Payments\Settlement\PendingInvoices::updatePaymentMessageId(
                         $message_id,
                         $randomString
                     );

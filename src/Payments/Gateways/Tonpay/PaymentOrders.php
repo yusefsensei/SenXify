@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Payments\Gateways\Tonpay;
+namespace SenXify\Payments\Gateways\Tonpay;
 
 use PDO;
 use Throwable;
@@ -114,8 +114,8 @@ final class PaymentOrders
         if ($invoiceId === '') {
             return ['confirmed' => false, 'verified' => false, 'status' => ''];
         }
-        $check = \Faoxima\Payments\Gateways\Tonpay\CustomClient::checkInvoice($invoiceId);
-        if (!is_array($check) || \Faoxima\Payments\Gateways\Tonpay\RateLimit::isRateLimited($check)) {
+        $check = \SenXify\Payments\Gateways\Tonpay\CustomClient::checkInvoice($invoiceId);
+        if (!is_array($check) || \SenXify\Payments\Gateways\Tonpay\RateLimit::isRateLimited($check)) {
             return ['confirmed' => false, 'verified' => false, 'status' => ''];
         }
         $statusCode = (int) ($check['status_code'] ?? 0);
@@ -132,9 +132,9 @@ final class PaymentOrders
         if ($status !== 'pending') {
             return ['confirmed' => false, 'verified' => true, 'status' => $status];
         }
-        \Faoxima\Payments\Gateways\Tonpay\CustomClient::cancelRequest($invoiceId);
-        $verify = \Faoxima\Payments\Gateways\Tonpay\CustomClient::checkInvoice($invoiceId);
-        if (!is_array($verify) || \Faoxima\Payments\Gateways\Tonpay\RateLimit::isRateLimited($verify)) {
+        \SenXify\Payments\Gateways\Tonpay\CustomClient::cancelRequest($invoiceId);
+        $verify = \SenXify\Payments\Gateways\Tonpay\CustomClient::checkInvoice($invoiceId);
+        if (!is_array($verify) || \SenXify\Payments\Gateways\Tonpay\RateLimit::isRateLimited($verify)) {
             return ['confirmed' => false, 'verified' => false, 'status' => 'pending'];
         }
         $verifyCode = (int) ($verify['status_code'] ?? 0);
@@ -163,8 +163,8 @@ final class PaymentOrders
         if ($report !== null && (string) ($report['tonpay_invoice_id'] ?? '') === $invoiceId) {
             return ['saved' => true, 'remote_state' => 'stored', 'invoice_id' => $invoiceId];
         }
-        $check = \Faoxima\Payments\Gateways\Tonpay\CustomClient::checkInvoice($invoiceId);
-        if (!is_array($check) || \Faoxima\Payments\Gateways\Tonpay\RateLimit::isRateLimited($check)) {
+        $check = \SenXify\Payments\Gateways\Tonpay\CustomClient::checkInvoice($invoiceId);
+        if (!is_array($check) || \SenXify\Payments\Gateways\Tonpay\RateLimit::isRateLimited($check)) {
             error_log('TonPay custom unstored invoice check ambiguous: ' . json_encode([
                 'order_id' => (string) $orderId,
                 'invoice_id' => $invoiceId,
@@ -309,7 +309,7 @@ final class PaymentOrders
             'tracking_code' => (string) ($report['id_order'] ?? ''),
             'purchase_kind' => self::purchaseKind((string) ($report['id_invoice'] ?? '')),
             'phase' => $phase,
-            'phase_label' => \Faoxima\Payments\Gateways\Tonpay\BotRuntime::tonpayCustomPhaseLabel($phase),
+            'phase_label' => \SenXify\Payments\Gateways\Tonpay\BotRuntime::tonpayCustomPhaseLabel($phase),
             'follow_up' => in_array($phase, ['receipt_rejected', 'review_timeout', 'rejected', 'expired', 'local_timeout', 'action_required_less', 'action_required_more', 'unknown'], true),
             'remote_status' => $remote,
             'now' => $now,

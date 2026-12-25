@@ -1,8 +1,8 @@
 <?php
 
-namespace Faoxima\Admin\Keyboard;
+namespace SenXify\Admin\Keyboard;
 
-use Faoxima\Telegram\Keyboard\LayoutFunctions;
+use SenXify\Telegram\Keyboard\LayoutFunctions;
 
 final class ShopMenus
 {

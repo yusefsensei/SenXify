@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Telegram\Handlers;
+namespace SenXify\Telegram\Handlers;
 
 /**
  * Handler stage. Inherited by value: $datatextbot, $from_id, $message_id, $numberphone, $pdo, $setting, $telegramRoute, $text, $textscore, $usernamebot.
@@ -28,22 +28,22 @@ final class Wallet
     ) {
         switch ($telegramRoute) {
         case 'wallet':
-            \Faoxima\Telegram\Media\SectionMedia::rx_section_media_enter('wallet', $from_id, $datain, $message_id, ['accountbtn'], ['accountbtn']);
+            \SenXify\Telegram\Media\SectionMedia::rx_section_media_enter('wallet', $from_id, $datain, $message_id, ['accountbtn'], ['accountbtn']);
             $dateacc = jdate('Y/m/d');
             $current_time = time();
             $timeacc = jdate('H:i:s', $current_time);
             if (!is_string($user['codeInvitation']) || trim($user['codeInvitation']) === '') {
-                $user['codeInvitation'] = \Faoxima\Services\Referrals\Referrals::ensureUserInvitationCode($from_id, $user['codeInvitation'] ?? null);
+                $user['codeInvitation'] = \SenXify\Services\Referrals\Referrals::ensureUserInvitationCode($from_id, $user['codeInvitation'] ?? null);
             }
             $first_name = htmlspecialchars($first_name);
             $Balanceuser = number_format($user['Balance'], 0);
             if ($user['number'] == "none") {
-                $numberphone = \Faoxima\Telegram\Support\MessageTemplates::get('account_phone_missing');
+                $numberphone = \SenXify\Telegram\Support\MessageTemplates::get('account_phone_missing');
             } else {
                 $numberphone = $user['number'];
             }
             if ($user['number'] == "confrim number by admin") {
-                $numberphone = \Faoxima\Telegram\Support\MessageTemplates::get('account_phone_admin_confirmed');
+                $numberphone = \SenXify\Telegram\Support\MessageTemplates::get('account_phone_admin_confirmed');
             } else {
                 $numberphone = $numberphone;
             }
@@ -58,19 +58,19 @@ final class Wallet
             ]);
             $countpayment = $stmt->rowCount();
             $groupuser = [
-                'f' => \Faoxima\Telegram\Support\MessageTemplates::plain('account_group_normal'),
-                'n' => \Faoxima\Telegram\Support\MessageTemplates::plain('account_group_agent'),
-                'n2' => \Faoxima\Telegram\Support\MessageTemplates::plain('account_group_agent_advanced'),
+                'f' => \SenXify\Telegram\Support\MessageTemplates::plain('account_group_normal'),
+                'n' => \SenXify\Telegram\Support\MessageTemplates::plain('account_group_agent'),
+                'n2' => \SenXify\Telegram\Support\MessageTemplates::plain('account_group_agent_advanced'),
             ][$user['agent']];
             $userjoin = jdate('Y/m/d H:i:s', $user['register']);
             if (intval($setting['scorestatus']) == 1) {
-                $textscore = \Faoxima\Telegram\Support\MessageTemplates::get('account_score_line', ['score' => $user['score']]);
+                $textscore = \SenXify\Telegram\Support\MessageTemplates::get('account_score_line', ['score' => $user['score']]);
             } else {
                 $textscore = "";
             }
             $textinvite = "";
             if ($setting['verifybucodeuser'] == "onverify" and $setting['verifystart'] == "onverify") {
-                $textscore = \Faoxima\Telegram\Support\MessageTemplates::get('account_referral_verify_line', ['bot' => $usernamebot, 'code' => $user['codeInvitation']]);
+                $textscore = \SenXify\Telegram\Support\MessageTemplates::get('account_referral_verify_line', ['bot' => $usernamebot, 'code' => $user['codeInvitation']]);
             }
             $text_account_tpl = $datatextbot['text_account_info'] ?? "
 🗂 اطلاعات حساب کاربری شما :
@@ -104,13 +104,13 @@ final class Wallet
             ];
             $text_account = strtr($text_account_tpl, $text_account_replacements) . "\n$textscore\n$textinvite";
             $rxWalletIsEdit = ($datain == "account" || $datain == "accountbtn");
-            $activeKeyboard = \Faoxima\Telegram\Presentation\AccountLayout::rx_account_keyboard_json($from_id);
+            $activeKeyboard = \SenXify\Telegram\Presentation\AccountLayout::rx_account_keyboard_json($from_id);
             if ($rxWalletIsEdit) {
                 Editmessagetext($from_id, $message_id, $text_account, $activeKeyboard);
             } else {
                 sendmessage($from_id, $text_account, $activeKeyboard, 'HTML');
             }
-            \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+            \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
             return;
         }
 

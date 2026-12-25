@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Web\Pages;
+namespace SenXify\Admin\Web\Pages;
 
 use PDO;
 
@@ -40,7 +40,7 @@ final class KeyboardRequest
 
         $action = filter_input(INPUT_GET, 'action');
         if ($action === 'reaset' || $action === 'reset') {
-            \Faoxima\Core\Database\Db::update("setting", "keyboardmain", $DEFAULT_KEYBOARD_JSON, null, null);
+            \SenXify\Core\Database\Db::update("setting", "keyboardmain", $DEFAULT_KEYBOARD_JSON, null, null);
             header('Location: keyboard.php');
             exit;
         }
@@ -71,7 +71,7 @@ final class KeyboardRequest
                     $clean[] = $cleanRow;
                 }
                 $payload = ['keyboard' => $clean];
-                \Faoxima\Core\Database\Db::update("setting", "keyboardmain", json_encode($payload, JSON_UNESCAPED_UNICODE), null, null);
+                \SenXify\Core\Database\Db::update("setting", "keyboardmain", json_encode($payload, JSON_UNESCAPED_UNICODE), null, null);
                 header('Content-Type: application/json; charset=utf-8');
                 echo json_encode(['ok' => true]);
                 exit;
@@ -82,7 +82,7 @@ final class KeyboardRequest
         }
 
 
-        $settingRow = \Faoxima\Core\Database\Db::select("setting", "keyboardmain", null, null, "select");
+        $settingRow = \SenXify\Core\Database\Db::select("setting", "keyboardmain", null, null, "select");
         $currentJson = $DEFAULT_KEYBOARD_JSON;
         if (is_array($settingRow) && !empty($settingRow['keyboardmain'])) {
             $decoded = json_decode($settingRow['keyboardmain'], true);
@@ -94,7 +94,7 @@ final class KeyboardRequest
 
         $textbotMap = [];
         try {
-            $textbotRows = \Faoxima\Core\Database\Db::select("textbot", "*", null, null, "fetchAll");
+            $textbotRows = \SenXify\Core\Database\Db::select("textbot", "*", null, null, "fetchAll");
             if (is_array($textbotRows)) {
                 foreach ($textbotRows as $row) {
                     if (isset($row['id_text']) && isset($row['text']) && $row['text'] !== '') {

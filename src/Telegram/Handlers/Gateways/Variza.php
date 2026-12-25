@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Telegram\Handlers\Gateways;
+namespace SenXify\Telegram\Handlers\Gateways;
 
 /**
  * Handler stage. Inherited by value: $connect, $datatextbot, $errorreport, $from_id, $keyboard, $setting, $textbotlang, $user, $username.
@@ -26,17 +26,17 @@ final class Variza
         $user,
         $username
     ) {
-        $mainbalancevariza = \Faoxima\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "minbalancevariza", "select")['ValuePay'];
-                $maxbalancevariza = \Faoxima\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "maxbalancevariza", "select")['ValuePay'];
+        $mainbalancevariza = \SenXify\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "minbalancevariza", "select")['ValuePay'];
+                $maxbalancevariza = \SenXify\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "maxbalancevariza", "select")['ValuePay'];
                 if ($user['Processing_value'] < $mainbalancevariza || $user['Processing_value'] > $maxbalancevariza) {
                     $mainbalancevariza = number_format($mainbalancevariza);
                     $maxbalancevariza = number_format($maxbalancevariza);
                     sendmessage($from_id, sprintf($datatextbot['dyn_errors_min_max_deposit_amount'] ?? "❌ حداقل مبلغ واریزی این روش پرداخت باید %s و حداکثر %s تومان باشد", $mainbalancevariza, $maxbalancevariza), null, 'HTML');
                     return;
                 }
-                $rxPendingGw = \Faoxima\Payments\Settlement\PendingInvoices::findPendingGatewayInvoice($from_id, 'variza');
+                $rxPendingGw = \SenXify\Payments\Settlement\PendingInvoices::findPendingGatewayInvoice($from_id, 'variza');
                 if ($rxPendingGw !== null) {
-                    \Faoxima\Payments\Settlement\PendingInvoices::rx_send_pending_gateway_invoice_notice($from_id, $message_id, $rxPendingGw, 'variza');
+                    \SenXify\Payments\Settlement\PendingInvoices::rx_send_pending_gateway_invoice_notice($from_id, $message_id, $rxPendingGw, 'variza');
                     return;
                 }
                 deletemessage($from_id, $message_id);
@@ -49,7 +49,7 @@ final class Variza
                 $Payment_Method = "variza";
                 $stmt->bind_param("sssssss", $from_id, $randomString, $dateacc, $user['Processing_value'], $payment_Status, $Payment_Method, $invoice);
                 $stmt->execute();
-                $payment = \Faoxima\Payments\Gateways\GatewayRuntime::varizaCreatePayment($randomString, (int) $user['Processing_value']);
+                $payment = \SenXify\Payments\Gateways\GatewayRuntime::varizaCreatePayment($randomString, (int) $user['Processing_value']);
 
                 $paymentErrorData = null;
                 if (!is_array($payment)) {
@@ -68,11 +68,11 @@ final class Variza
                     }
 
                     $text_error = implode("\n", $errorLines);
-                    \Faoxima\Core\Database\Db::update("Payment_report", "payment_Status", "reject", "id_order", $randomString);
-                    \Faoxima\Core\Database\Db::update("Payment_report", "dec_not_confirmed", $text_error, "id_order", $randomString);
+                    \SenXify\Core\Database\Db::update("Payment_report", "payment_Status", "reject", "id_order", $randomString);
+                    \SenXify\Core\Database\Db::update("Payment_report", "dec_not_confirmed", $text_error, "id_order", $randomString);
                     $safeErrorText = htmlspecialchars($text_error, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
                     sendmessage($from_id, $textbotlang['users']['Balance']['errorLinkPayment'], $keyboard, 'HTML');
-                    \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+                    \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
                     $ErrorsLinkPayment = "
                         ⭕️ یک کاربر قصد پرداخت داشت که ساخت لینک پرداخت  با خطا مواجه شده و به کاربر لینک داده نشد
 <blockquote>✍️ دلیل خطا : <pre>$safeErrorText</pre></blockquote>
@@ -95,11 +95,11 @@ final class Variza
                 $paymentLink = trim((string) ($payment['pay_url'] ?? ''));
                 if ($paymentLink === '') {
                     $text_error = json_encode($payment, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-                    \Faoxima\Core\Database\Db::update("Payment_report", "payment_Status", "reject", "id_order", $randomString);
-                    \Faoxima\Core\Database\Db::update("Payment_report", "dec_not_confirmed", $text_error, "id_order", $randomString);
+                    \SenXify\Core\Database\Db::update("Payment_report", "payment_Status", "reject", "id_order", $randomString);
+                    \SenXify\Core\Database\Db::update("Payment_report", "dec_not_confirmed", $text_error, "id_order", $randomString);
                     $safeErrorText = htmlspecialchars($text_error, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
                     sendmessage($from_id, $textbotlang['users']['Balance']['errorLinkPayment'], $keyboard, 'HTML');
-                    \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+                    \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
                     $ErrorsLinkPayment = "
                         ⭕️ یک کاربر قصد پرداخت داشت که ساخت لینک پرداخت  با خطا مواجه شده و به کاربر لینک داده نشد
 <blockquote>✍️ دلیل خطا : <pre>$safeErrorText</pre></blockquote>
@@ -117,7 +117,7 @@ final class Variza
                     }
                     return;
                 }
-                \Faoxima\Core\Database\Db::update("Payment_report", "dec_not_confirmed", $slug, "id_order", $randomString);
+                \SenXify\Core\Database\Db::update("Payment_report", "dec_not_confirmed", $slug, "id_order", $randomString);
                 $paymentkeyboard = json_encode([
                     'inline_keyboard' => [
                         [
@@ -126,14 +126,14 @@ final class Variza
                     ]
                 ]);
                 $pricetoman = number_format($user['Processing_value'], 0);
-                $textnowpayments = \Faoxima\Telegram\Support\MessageTemplates::get('payment_invoice_created_variza', ['tracking_code' => $randomString, 'amount' => $pricetoman]);
-                $gethelp = \Faoxima\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "helpvariza", "select")['ValuePay'];
+                $textnowpayments = \SenXify\Telegram\Support\MessageTemplates::get('payment_invoice_created_variza', ['tracking_code' => $randomString, 'amount' => $pricetoman]);
+                $gethelp = \SenXify\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "helpvariza", "select")['ValuePay'];
                 if ($gethelp != 2) {
                     $data = json_decode($gethelp, true);
-                    \Faoxima\Telegram\Support\FeatureFunctionsHelpers::rxSendPaymentGuide($from_id, $data);
+                    \SenXify\Telegram\Support\FeatureFunctionsHelpers::rxSendPaymentGuide($from_id, $data);
                 }
                 $message_id = sendmessage($from_id, $textnowpayments, $paymentkeyboard, 'HTML');
-                \Faoxima\Payments\Settlement\PendingInvoices::updatePaymentMessageId($message_id, $randomString);
+                \SenXify\Payments\Settlement\PendingInvoices::updatePaymentMessageId($message_id, $randomString);
 
         return true;
     }

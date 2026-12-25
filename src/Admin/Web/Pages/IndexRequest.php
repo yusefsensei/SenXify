@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Web\Pages;
+namespace SenXify\Admin\Web\Pages;
 
 /**
  * Handler stage. Inherited by value: $pdo.
@@ -22,7 +22,7 @@ final class IndexRequest
             exit;
         }
 
-        $result = \Faoxima\Admin\Web\Support\Csrf::fx_admin_find_by_username($pdo, $sessionUser);
+        $result = \SenXify\Admin\Web\Support\Csrf::fx_admin_find_by_username($pdo, $sessionUser);
 
         if (!$result) {
             $_SESSION = [];

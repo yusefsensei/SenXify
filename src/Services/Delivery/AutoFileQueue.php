@@ -1,9 +1,9 @@
 <?php
 
-namespace Faoxima\Services\Delivery;
+namespace SenXify\Services\Delivery;
 
-use Faoxima\Cron\Runtime\CronRuntime;
-use Faoxima\Telegram\Support\MessageTemplates;
+use SenXify\Cron\Runtime\CronRuntime;
+use SenXify\Telegram\Support\MessageTemplates;
 use ManagePanel;
 use PDO;
 use RuntimeException;

@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Core\Database;
+namespace SenXify\Core\Database;
 
 use Redis;
 
@@ -40,13 +40,13 @@ final class SelectCache
             $store['results'] = [];
             $store['tableIndex'] = [];
             $store['rowIndex'] = [];
-            if (method_exists(\Faoxima\Core\Cache\RedisCache::class, 'rx_redis_is_active') && \Faoxima\Core\Cache\RedisCache::rx_redis_is_active()) {
+            if (method_exists(\SenXify\Core\Cache\RedisCache::class, 'rx_redis_is_active') && \SenXify\Core\Cache\RedisCache::rx_redis_is_active()) {
                 self::rx_redis_clear_selectcache_table(null);
             }
             return;
         }
 
-        if (method_exists(\Faoxima\Core\Cache\RedisCache::class, 'rx_redis_is_active') && \Faoxima\Core\Cache\RedisCache::rx_redis_is_active()) {
+        if (method_exists(\SenXify\Core\Cache\RedisCache::class, 'rx_redis_is_active') && \SenXify\Core\Cache\RedisCache::rx_redis_is_active()) {
             self::rx_redis_clear_selectcache_table($table);
         }
 
@@ -73,46 +73,46 @@ final class SelectCache
     public static function rx_redis_clear_selectcache_table($table)
     {
         if ($table === null) {
-            if (method_exists(\Faoxima\Core\Cache\RedisCache::class, 'rx_redis_scan_delete')) {
-                \Faoxima\Core\Cache\RedisCache::rx_redis_scan_delete('faoxima:selectcache:*');
+            if (method_exists(\SenXify\Core\Cache\RedisCache::class, 'rx_redis_scan_delete')) {
+                \SenXify\Core\Cache\RedisCache::rx_redis_scan_delete('senxify:selectcache:*');
             }
             return;
         }
 
-        $indexKey = 'faoxima:selectcache:tableindex:' . $table;
-        $client = \Faoxima\Core\Cache\RedisCache::getRedisConnection();
+        $indexKey = 'senxify:selectcache:tableindex:' . $table;
+        $client = \SenXify\Core\Cache\RedisCache::getRedisConnection();
         if ($client === null) {
             return;
         }
         try {
-            $members = $client->sMembers(\Faoxima\Core\Cache\RedisCache::rx_redis_key($indexKey));
+            $members = $client->sMembers(\SenXify\Core\Cache\RedisCache::rx_redis_key($indexKey));
             if (is_array($members) && !empty($members)) {
-                \Faoxima\Core\Cache\RedisCache::rx_redis_del($members);
+                \SenXify\Core\Cache\RedisCache::rx_redis_del($members);
             }
-            \Faoxima\Core\Cache\RedisCache::rx_redis_del($indexKey);
+            \SenXify\Core\Cache\RedisCache::rx_redis_del($indexKey);
         } catch (\Throwable $e) {
-            \Faoxima\Core\Cache\RedisCache::rx_redis_mark_unavailable('exception');
+            \SenXify\Core\Cache\RedisCache::rx_redis_mark_unavailable('exception');
         }
     }
 
     public static function rx_redis_clear_selectcache_row($table, $whereField, $whereValue)
     {
-        $client = \Faoxima\Core\Cache\RedisCache::getRedisConnection();
+        $client = \SenXify\Core\Cache\RedisCache::getRedisConnection();
         if ($client === null) {
             return;
         }
         $rowIdx = $table . '|' . (string) $whereField . '|' . (string) $whereValue;
         $allRowsIdx = $table . '||';
         foreach ([$rowIdx, $allRowsIdx] as $idx) {
-            $indexKey = 'faoxima:selectcache:rowindex:' . $idx;
+            $indexKey = 'senxify:selectcache:rowindex:' . $idx;
             try {
-                $members = $client->sMembers(\Faoxima\Core\Cache\RedisCache::rx_redis_key($indexKey));
+                $members = $client->sMembers(\SenXify\Core\Cache\RedisCache::rx_redis_key($indexKey));
                 if (is_array($members) && !empty($members)) {
-                    \Faoxima\Core\Cache\RedisCache::rx_redis_del($members);
+                    \SenXify\Core\Cache\RedisCache::rx_redis_del($members);
                 }
-                \Faoxima\Core\Cache\RedisCache::rx_redis_del($indexKey);
+                \SenXify\Core\Cache\RedisCache::rx_redis_del($indexKey);
             } catch (\Throwable $e) {
-                \Faoxima\Core\Cache\RedisCache::rx_redis_mark_unavailable('exception');
+                \SenXify\Core\Cache\RedisCache::rx_redis_mark_unavailable('exception');
             }
         }
     }
@@ -147,7 +147,7 @@ final class SelectCache
 
     public static function clearSelectCacheRow($table, $whereField, $whereValue)
     {
-        if (method_exists(\Faoxima\Core\Cache\RedisCache::class, 'rx_redis_is_active') && \Faoxima\Core\Cache\RedisCache::rx_redis_is_active()) {
+        if (method_exists(\SenXify\Core\Cache\RedisCache::class, 'rx_redis_is_active') && \SenXify\Core\Cache\RedisCache::rx_redis_is_active()) {
             self::rx_redis_clear_selectcache_row($table, $whereField, $whereValue);
         }
 
@@ -177,7 +177,7 @@ final class SelectCache
         }
     }
 
-    public static function faoxima_bust_bot_selectcache($table)
+    public static function senxify_bust_bot_selectcache($table)
     {
         $host = (string) ($GLOBALS['redis_host'] ?? '');
         if ($host === '' || !class_exists('Redis')) return;
@@ -187,8 +187,8 @@ final class SelectCache
             $password = (string) ($GLOBALS['redis_password'] ?? '');
             if ($password !== '') $client->auth($password);
             $client->select((int) ($GLOBALS['redis_database'] ?? 0));
-            $rxKey = method_exists(\Faoxima\Core\Cache\RedisCache::class, 'rx_redis_key') ? [\Faoxima\Core\Cache\RedisCache::class, 'rx_redis_key'] : 'strval';
-            $indexKey = $rxKey('faoxima:selectcache:tableindex:' . $table);
+            $rxKey = method_exists(\SenXify\Core\Cache\RedisCache::class, 'rx_redis_key') ? [\SenXify\Core\Cache\RedisCache::class, 'rx_redis_key'] : 'strval';
+            $indexKey = $rxKey('senxify:selectcache:tableindex:' . $table);
             $members = $client->sMembers($indexKey);
             if (is_array($members) && !empty($members)) {
                 $client->del(array_map($rxKey, $members));

@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Orders\Checkout;
+namespace SenXify\Orders\Checkout;
 
 use PDO;
 use Throwable;
@@ -75,13 +75,13 @@ final class Schema
                 }
             }
             $pdo->exec("UPDATE checkout_order SET reservation_state = 'released', reservation_expires_at = NULL WHERE reservation_state = 'reserved'");
-            if (method_exists(\Faoxima\Payments\Fulfillment\FulfillmentRuntime::class, 'rx_pf_wallet_ready')) {
-                \Faoxima\Payments\Fulfillment\WalletSchema::walletReady($runtimePdo);
+            if (method_exists(\SenXify\Payments\Fulfillment\FulfillmentRuntime::class, 'rx_pf_wallet_ready')) {
+                \SenXify\Payments\Fulfillment\WalletSchema::walletReady($runtimePdo);
             }
             $ready = true;
             return true;
         } catch (Throwable $e) {
-            \Faoxima\Orders\Checkout\Checkout::log('CHECKOUT_SCHEMA_FAILED', $e->getMessage());
+            \SenXify\Orders\Checkout\Checkout::log('CHECKOUT_SCHEMA_FAILED', $e->getMessage());
             return false;
         }
     }

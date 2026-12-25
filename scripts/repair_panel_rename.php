@@ -55,7 +55,7 @@ $before = $snapshot();
 $invoiceBefore = $countWhere("SELECT COUNT(*) FROM invoice WHERE Service_location = ?", [$oldName]);
 
 $pdo->beginTransaction();
-$ok = \Faoxima\Orders\Catalog\NameCascades::rxPanelNameCascade($pdo, $oldName, $newName);
+$ok = \SenXify\Orders\Catalog\NameCascades::rxPanelNameCascade($pdo, $oldName, $newName);
 if (!$ok) {
     $pdo->rollBack();
     fwrite(STDERR, "Repair failed, nothing changed (see error_log)\n");
@@ -99,8 +99,8 @@ if ($deletePhantoms && count($phantoms)) {
     echo "  deleted empty product rows: " . implode(', ', $phantoms) . "\n";
 }
 $pdo->commit();
-\Faoxima\Core\Database\SelectCache::clearSelectCache('product');
-\Faoxima\Core\Database\SelectCache::clearSelectCache('invoice');
-\Faoxima\Core\Database\SelectCache::faoxima_bust_bot_selectcache('product');
-\Faoxima\Core\Database\SelectCache::faoxima_bust_bot_selectcache('invoice');
+\SenXify\Core\Database\SelectCache::clearSelectCache('product');
+\SenXify\Core\Database\SelectCache::clearSelectCache('invoice');
+\SenXify\Core\Database\SelectCache::senxify_bust_bot_selectcache('product');
+\SenXify\Core\Database\SelectCache::senxify_bust_bot_selectcache('invoice');
 echo "Committed.\n";

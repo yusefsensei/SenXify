@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Telegram\Routing;
+namespace SenXify\Admin\Telegram\Routing;
 
 /**
  * Handler stage. Inherited by value: $CartManage, $NowPaymentsManage, $Startelegram, $abangateway, $adminExecution, $adminrulecheck, $atlaspay, $backadmin, $blupal, $callback_query_id, $cubepay, $datain, $doneTxt, $from_id, $iranpaykeyboard, $keyboardadmin, $keyboardzarinpal, $message_id, $nowpayment_setting_keyboard, $setting, $text, $textbotlang, $tonpay, $trnado, $tronnowpayments, $user, $variza.
@@ -49,7 +49,7 @@ final class CardAndCryptoSettings
         $user,
         $variza
     ) {
-        if (!isset($adminExecution) || !$adminExecution instanceof \Faoxima\Admin\Security\TelegramAccess) {
+        if (!isset($adminExecution) || !$adminExecution instanceof \SenXify\Admin\Security\TelegramAccess) {
             return;
         }
 
@@ -70,7 +70,7 @@ final class CardAndCryptoSettings
             $adminAction = 5;
         } elseif ($user['step'] == "getmaxcart") {
             $adminAction = 6;
-        } elseif (($rxGatewayLimitRoute = \Faoxima\Admin\Telegram\Support\SettingsFunctionsHelpers::rxAdminGatewayLimitRoute($text, $user['step'] ?? null)) !== null) {
+        } elseif (($rxGatewayLimitRoute = \SenXify\Admin\Telegram\Support\SettingsFunctionsHelpers::rxAdminGatewayLimitRoute($text, $user['step'] ?? null)) !== null) {
             $adminAction = 7;
         } elseif ($datain == "walletaddress" && $adminrulecheck['rule'] == "administrator") {
             $adminAction = 8;
@@ -91,7 +91,7 @@ final class CardAndCryptoSettings
         }
         $adminRouteMatched = true;
 
-        return \Faoxima\Admin\Telegram\Handlers\CardAndCryptoSettings::handle(
+        return \SenXify\Admin\Telegram\Handlers\CardAndCryptoSettings::handle(
             CartManage: $CartManage ?? null,
             NowPaymentsManage: $NowPaymentsManage ?? null,
             Startelegram: $Startelegram ?? null,

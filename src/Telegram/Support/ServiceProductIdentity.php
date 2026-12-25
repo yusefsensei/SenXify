@@ -1,10 +1,10 @@
 <?php
 
-namespace Faoxima\Telegram\Support;
+namespace SenXify\Telegram\Support;
 
-use Faoxima\Core\Database\Db;
-use Faoxima\Orders\Pricing\ExchangePricing;
-use Faoxima\Services\Renewal\Plans;
+use SenXify\Core\Database\Db;
+use SenXify\Orders\Pricing\ExchangePricing;
+use SenXify\Services\Renewal\Plans;
 use PDO;
 
 final class ServiceProductIdentity

@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Payments\Receipts;
+namespace SenXify\Payments\Receipts;
 
 use Throwable;
 
@@ -9,13 +9,13 @@ final class ReceiptActions
     public static function rxReceiptListScopeSql(): string
     {
         global $pdo;
-        return \Faoxima\Payments\Receipts\ManualReview::receiptListScopeSql($pdo);
+        return \SenXify\Payments\Receipts\ManualReview::receiptListScopeSql($pdo);
     }
 
     public static function rxReceiptGet(string $orderId, bool $useCache = true)
     {
         global $pdo;
-        return \Faoxima\Payments\Receipts\ManualReview::receiptGet($pdo, $orderId, $useCache);
+        return \SenXify\Payments\Receipts\ManualReview::receiptGet($pdo, $orderId, $useCache);
     }
 
     public static function rxReceiptSyncTelegram(array $report, string $text, $keyboard = null): void
@@ -80,7 +80,7 @@ final class ReceiptActions
                 . "اطلاعات :\n"
                 . "<blockquote>💸 روش پرداخت : " . (string) ($finalReport['Payment_Method'] ?? '') . "</blockquote>\n"
                 . "<blockquote>👤آیدی عددی  ادمین رد کننده : " . htmlspecialchars($actorLabel, ENT_QUOTES, 'UTF-8') . "</blockquote>\n"
-                . "<blockquote>💰 مبلغ پرداخت : " . (method_exists(\Faoxima\Core\Support\Formatting::class, 'rxFormatToman') ? \Faoxima\Core\Support\Formatting::rxFormatToman($finalReport['price'] ?? 0) : number_format((int) ($finalReport['price'] ?? 0))) . "</blockquote>\n"
+                . "<blockquote>💰 مبلغ پرداخت : " . (method_exists(\SenXify\Core\Support\Formatting::class, 'rxFormatToman') ? \SenXify\Core\Support\Formatting::rxFormatToman($finalReport['price'] ?? 0) : number_format((int) ($finalReport['price'] ?? 0))) . "</blockquote>\n"
                 . "<blockquote>دلیل رد کردن : {$reasonEsc}</blockquote>\n"
                 . "<blockquote>👤 ایدی عددی کاربر: " . (string) ($finalReport['id_user'] ?? '') . "</blockquote>";
             self::rxReceiptSyncTelegram($finalReport, $textConfirmed, null);
@@ -111,30 +111,30 @@ final class ReceiptActions
     public static function rxReceiptConfirm(string $orderId, array $ctx = []): array
     {
         global $pdo, $setting;
-        return \Faoxima\Payments\Receipts\ManualReview::receiptConfirm($pdo, $setting, $orderId, $ctx);
+        return \SenXify\Payments\Receipts\ManualReview::receiptConfirm($pdo, $setting, $orderId, $ctx);
     }
 
     public static function rxReceiptReject(string $orderId, string $reason, array $ctx = []): array
     {
         global $pdo;
-        return \Faoxima\Payments\Receipts\ManualReview::receiptReject($pdo, $orderId, $reason, $ctx);
+        return \SenXify\Payments\Receipts\ManualReview::receiptReject($pdo, $orderId, $reason, $ctx);
     }
 
     public static function rxReceiptReopen(string $orderId, array $ctx = []): array
     {
         global $pdo;
-        return \Faoxima\Payments\Receipts\ManualReview::receiptReopen($pdo, $orderId, $ctx);
+        return \SenXify\Payments\Receipts\ManualReview::receiptReopen($pdo, $orderId, $ctx);
     }
 
     public static function rxCancelAbandonedCardPayment(string $orderId, $userId, string $reason, array $opts = []): array
     {
         global $pdo;
-        return \Faoxima\Payments\Receipts\Cancellation::cancelAbandonedCardPayment($pdo, $orderId, $userId, $reason, $opts);
+        return \SenXify\Payments\Receipts\Cancellation::cancelAbandonedCardPayment($pdo, $orderId, $userId, $reason, $opts);
     }
 
     public static function rxReceiptHardDelete(string $orderId): bool
     {
         global $pdo;
-        return \Faoxima\Payments\Receipts\Cancellation::receiptHardDelete($pdo, $orderId);
+        return \SenXify\Payments\Receipts\Cancellation::receiptHardDelete($pdo, $orderId);
     }
 }

@@ -1,8 +1,8 @@
 <?php
 
-namespace Faoxima\Api\Endpoints;
+namespace SenXify\Api\Endpoints;
 
-use FaoximaApiCredential;
+use SenXifyApiCredential;
 
 /**
  * Handler stage. Inherited by value: $APIKEY, $headrs, $pdo.
@@ -20,7 +20,7 @@ final class Service
         &$stmt
     ) {
         $headrs = array_change_key_case($headrs, CASE_LOWER);
-        $tokenOk = FaoximaApiCredential::valid($headrs['token'] ?? null, (string) ($APIKEY ?? ''));
+        $tokenOk = SenXifyApiCredential::valid($headrs['token'] ?? null, (string) ($APIKEY ?? ''));
         if (!$tokenOk){
             http_response_code(403);
             echo json_encode(array(
@@ -40,16 +40,16 @@ final class Service
                 ));
                 return;
         }
-        $data = \Faoxima\Core\Support\Formatting::sanitize_recursive($data);
+        $data = \SenXify\Core\Support\Formatting::sanitize_recursive($data);
         $stmt = $pdo->prepare("INSERT IGNORE INTO logs_api (header,data,time,ip,actions) VALUES (:header,:data,:time,:ip,:actions)");
         $stmt->execute([
-            ':header' => json_encode(FaoximaApiCredential::redactHeaders($headrs)),
-            ':data' => json_encode(FaoximaApiCredential::redactAuditFields($data)),
+            ':header' => json_encode(SenXifyApiCredential::redactHeaders($headrs)),
+            ':data' => json_encode(SenXifyApiCredential::redactAuditFields($data)),
             ':time' => date('Y/m/d H:i:s'),
             ':ip' => $_SERVER['REMOTE_ADDR'] ?? null,
             ':actions' => $data['actions'] ?? null,
         ]);
-        \Faoxima\Api\Management\ServiceManagement::dispatch($pdo, $method, $data);
+        \SenXify\Api\Management\ServiceManagement::dispatch($pdo, $method, $data);
 
         return 1;
     }

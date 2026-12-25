@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Api\Endpoints;
+namespace SenXify\Api\Endpoints;
 
 use ManagePanel;
 
@@ -31,22 +31,22 @@ final class Payment
         ini_set('error_log', 'error_log');
         $ManagePanel = new ManagePanel();
 
-        $otherservice = \Faoxima\Core\Database\Db::select("topicid", "idreport", "report", "otherservice", "select")['idreport'];
-        $paymentreports = \Faoxima\Core\Database\Db::select("topicid", "idreport", "report", "paymentreport", "select")['idreport'];
-        $reportnight = \Faoxima\Core\Database\Db::select("topicid", "idreport", "report", "reportnight", "select")['idreport'];
-        $reporttest = \Faoxima\Core\Database\Db::select("topicid", "idreport", "report", "reporttest", "select")['idreport'];
-        $errorreport = \Faoxima\Core\Database\Db::select("topicid", "idreport", "report", "errorreport", "select")['idreport'];
-        $porsantreport = \Faoxima\Core\Database\Db::select("topicid", "idreport", "report", "porsantreport", "select")['idreport'];
-        $reportcron = \Faoxima\Core\Database\Db::select("topicid", "idreport", "report", "reportcron", "select")['idreport'];
-        $reportbackup = \Faoxima\Core\Database\Db::select("topicid", "idreport", "report", "backupfile", "select")['idreport'];
-        $setting = \Faoxima\Core\Database\Db::select("setting", "*");
+        $otherservice = \SenXify\Core\Database\Db::select("topicid", "idreport", "report", "otherservice", "select")['idreport'];
+        $paymentreports = \SenXify\Core\Database\Db::select("topicid", "idreport", "report", "paymentreport", "select")['idreport'];
+        $reportnight = \SenXify\Core\Database\Db::select("topicid", "idreport", "report", "reportnight", "select")['idreport'];
+        $reporttest = \SenXify\Core\Database\Db::select("topicid", "idreport", "report", "reporttest", "select")['idreport'];
+        $errorreport = \SenXify\Core\Database\Db::select("topicid", "idreport", "report", "errorreport", "select")['idreport'];
+        $porsantreport = \SenXify\Core\Database\Db::select("topicid", "idreport", "report", "porsantreport", "select")['idreport'];
+        $reportcron = \SenXify\Core\Database\Db::select("topicid", "idreport", "report", "reportcron", "select")['idreport'];
+        $reportbackup = \SenXify\Core\Database\Db::select("topicid", "idreport", "report", "backupfile", "select")['idreport'];
+        $setting = \SenXify\Core\Database\Db::select("setting", "*");
 
-        $request = \Faoxima\Api\Management\ManagementRequest::accept(
+        $request = \SenXify\Api\Management\ManagementRequest::accept(
             $pdo, getallheaders(), $_SERVER['REQUEST_METHOD'], (string) ($APIKEY ?? ''), $_SERVER['REMOTE_ADDR'] ?? null,
             static fn () => file_get_contents('php://input'),
-            [\Faoxima\Core\Support\Formatting::class, "sanitize_recursive"], strictAudit: true,
+            [\SenXify\Core\Support\Formatting::class, "sanitize_recursive"], strictAudit: true,
         );
-        \Faoxima\Api\Management\PaymentManagement::dispatch($pdo, $request->method, $request->data);
+        \SenXify\Api\Management\PaymentManagement::dispatch($pdo, $request->method, $request->data);
 
         return 1;
     }

@@ -67,8 +67,11 @@ export function applyBrand(brand) {
 
     try {
         const cfg = (typeof window !== 'undefined' && window.__APP_CONFIG__) || {};
+        const existingBrand = (cfg && cfg.brand && typeof cfg.brand === 'object') ? cfg.brand : {};
         const persistMode = cfg.forceDark ? 'dark' : (brand.mode || '');
-        localStorage.setItem('faoxima.brand', JSON.stringify({
+        const hasChannelName = Object.prototype.hasOwnProperty.call(brand, 'channel_name');
+        const hasChannelLink = Object.prototype.hasOwnProperty.call(brand, 'channel_link');
+        const brandSnapshot = {
             name: brand.name || '',
             mark: brand.mark || '',
             title: brand.title || '',
@@ -77,7 +80,20 @@ export function applyBrand(brand) {
             is_default_logo: !!brand.is_default_logo,
             accent: brand.accent || '',
             mode: persistMode,
-        }));
+            channel_name: hasChannelName
+                ? String(brand.channel_name || '').trim()
+                : String(existingBrand.channel_name || '').trim(),
+            channel_link: hasChannelLink
+                ? String(brand.channel_link || '').trim()
+                : String(existingBrand.channel_link || '').trim(),
+        };
+        if (cfg && typeof cfg === 'object') {
+            cfg.brand = Object.assign({}, existingBrand, brandSnapshot);
+        }
+        localStorage.setItem('senxify.brand', JSON.stringify(brandSnapshot));
+        if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function' && typeof CustomEvent === 'function') {
+            window.dispatchEvent(new CustomEvent('senxify:brand-updated', { detail: brandSnapshot }));
+        }
     } catch (_) {  }
 }
 
@@ -89,7 +105,7 @@ export async function loadBrandFromServer() {
         if (cfg.brand && (cfg.brand.name || cfg.brand.mark || cfg.brand.logo_url)) {
             applyBrand(cfg.brand);
         } else {
-            const cachedRaw = localStorage.getItem('faoxima.brand');
+            const cachedRaw = localStorage.getItem('senxify.brand');
             if (cachedRaw) {
                 try { applyBrand(JSON.parse(cachedRaw)); } catch (_) {  }
             }

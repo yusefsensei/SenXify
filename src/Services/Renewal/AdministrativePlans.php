@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Services\Renewal;
+namespace SenXify\Services\Renewal;
 
 use PDO;
 
@@ -45,7 +45,7 @@ final class AdministrativePlans
         if (($d['mode'] ?? '') !== 'product' || (int) ($d['pid'] ?? 0) <= 0) {
             return null;
         }
-        $row = \Faoxima\Core\Database\Db::select("product", "*", "id", (int) $d['pid'], "select");
+        $row = \SenXify\Core\Database\Db::select("product", "*", "id", (int) $d['pid'], "select");
         return self::arProductEligible($row, (string) $d['pn']) ? $row : null;
     }
 
@@ -82,28 +82,28 @@ final class AdministrativePlans
         $now = time();
         $q = self::arQuantities($d);
         if (empty($q['ok'])) {
-            return ['ok' => false, 'reason' => (string) $q['reason'], 'text' => \Faoxima\Services\Renewal\AdminRenewalFlow::rxArReasonText((string) $q['reason'])];
+            return ['ok' => false, 'reason' => (string) $q['reason'], 'text' => \SenXify\Services\Renewal\AdminRenewalFlow::rxArReasonText((string) $q['reason'])];
         }
-        $policy = \Faoxima\Services\Renewal\Plans::renewalAdminPolicy((string) ($d['m'] ?? ''), $q['keep_traffic'], $q['keep_time']);
-        $label = \Faoxima\Services\Renewal\RenewalText::rxRenewalAdminMethodLabel((string) ($d['m'] ?? ''));
+        $policy = \SenXify\Services\Renewal\Plans::renewalAdminPolicy((string) ($d['m'] ?? ''), $q['keep_traffic'], $q['keep_time']);
+        $label = \SenXify\Services\Renewal\RenewalText::rxRenewalAdminMethodLabel((string) ($d['m'] ?? ''));
         if ($policy === null || $label === null) {
-            return ['ok' => false, 'reason' => 'policy_invalid', 'text' => \Faoxima\Services\Renewal\RenewalText::rxRenewalReasonText('policy_invalid')];
+            return ['ok' => false, 'reason' => 'policy_invalid', 'text' => \SenXify\Services\Renewal\RenewalText::rxRenewalReasonText('policy_invalid')];
         }
         $username = (string) $d['u'];
         if ($snapshot === null) {
-            $snapshot = \Faoxima\Services\Fulfillment\ProviderState::panelSnapshot($managePanel, (string) $panel['name_panel'], $username, (string) $panel['type']);
+            $snapshot = \SenXify\Services\Fulfillment\ProviderState::panelSnapshot($managePanel, (string) $panel['name_panel'], $username, (string) $panel['type']);
         }
         if (empty($snapshot['ok'])) {
-            return ['ok' => false, 'reason' => 'panel_unreachable', 'text' => \Faoxima\Services\Renewal\AdminRenewalFlow::rxArReasonText('panel_unreachable'), 'snapshot' => $snapshot];
+            return ['ok' => false, 'reason' => 'panel_unreachable', 'text' => \SenXify\Services\Renewal\AdminRenewalFlow::rxArReasonText('panel_unreachable'), 'snapshot' => $snapshot];
         }
         if (empty($snapshot['exists'])) {
-            return ['ok' => false, 'reason' => 'user_missing', 'text' => \Faoxima\Services\Renewal\AdminRenewalFlow::rxArReasonText('user_missing'), 'snapshot' => $snapshot];
+            return ['ok' => false, 'reason' => 'user_missing', 'text' => \SenXify\Services\Renewal\AdminRenewalFlow::rxArReasonText('user_missing'), 'snapshot' => $snapshot];
         }
-        $logCtx = ['stage' => 'admin_preview', 'invoice_id' => (string) $d['inv'], 'ref' => \Faoxima\Services\Renewal\AdminRenewalFlow::rxArRef($d)];
+        $logCtx = ['stage' => 'admin_preview', 'invoice_id' => (string) $d['inv'], 'ref' => \SenXify\Services\Renewal\AdminRenewalFlow::rxArRef($d)];
         $base = ['q' => $q, 'policy' => $policy, 'method_label' => $label, 'snapshot' => $snapshot, 'now' => $now];
-        $plan = \Faoxima\Services\Renewal\ProviderRenewal::renewalPlanForSnapshot($runtimePdo, $snapshot, $panel, $username, $policy, false, $q['gb'], $q['days'], $label, $now, $logCtx);
+        $plan = \SenXify\Services\Renewal\ProviderRenewal::renewalPlanForSnapshot($runtimePdo, $snapshot, $panel, $username, $policy, false, $q['gb'], $q['days'], $label, $now, $logCtx);
         if (empty($plan['ok'])) {
-            return $base + ['ok' => false, 'reason' => (string) ($plan['reason'] ?? ''), 'text' => \Faoxima\Services\Renewal\AdminRenewalFlow::rxArReasonText((string) ($plan['reason'] ?? ''), $plan), 'plan' => $plan, 'mode' => 'immediate'];
+            return $base + ['ok' => false, 'reason' => (string) ($plan['reason'] ?? ''), 'text' => \SenXify\Services\Renewal\AdminRenewalFlow::rxArReasonText((string) ($plan['reason'] ?? ''), $plan), 'plan' => $plan, 'mode' => 'immediate'];
         }
         return $base + ['ok' => true, 'reason' => '', 'text' => '', 'plan' => $plan, 'mode' => 'immediate'];
     }

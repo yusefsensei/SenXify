@@ -41,21 +41,31 @@ $brandLogoUrl = '';
 $brandLogoState = 'default';
 $brandAccent = '';
 $brandMode = 'dark';
+$brandChannelName = '';
+$brandChannelLink = '';
 
 
 
 if (is_file(__DIR__ . '/../config.php') && is_file(__DIR__ . '/../function.php')) {
     @require_once __DIR__ . '/../config.php';
     @require_once __DIR__ . '/../function.php';
-    if (isset($GLOBALS['pdo']) && $GLOBALS['pdo'] instanceof PDO && \Faoxima\Core\Database\Db::runtimeReady()) {
+    if (isset($GLOBALS['pdo']) && $GLOBALS['pdo'] instanceof PDO && \SenXify\Core\Database\Db::runtimeReady()) {
         try {
-            $nameRow = \Faoxima\Core\Database\Db::select('shopSetting', '*', 'Namevalue', 'brand_name', 'select');
-            $markRow = \Faoxima\Core\Database\Db::select('shopSetting', '*', 'Namevalue', 'brand_mark', 'select');
-            $titleRow = \Faoxima\Core\Database\Db::select('shopSetting', '*', 'Namevalue', 'brand_title', 'select');
-            $logoRow = \Faoxima\Core\Database\Db::select('shopSetting', '*', 'Namevalue', 'brand_logo', 'select');
-            $logoStateRow = \Faoxima\Core\Database\Db::select('shopSetting', '*', 'Namevalue', 'brand_logo_state', 'select');
-            $accentRow = \Faoxima\Core\Database\Db::select('shopSetting', '*', 'Namevalue', 'brand_accent', 'select');
-            $qrDisabledRow = \Faoxima\Core\Database\Db::select('shopSetting', '*', 'Namevalue', 'qr_disabled', 'select');
+            $nameRow = \SenXify\Core\Database\Db::select('shopSetting', '*', 'Namevalue', 'brand_name', 'select');
+            $markRow = \SenXify\Core\Database\Db::select('shopSetting', '*', 'Namevalue', 'brand_mark', 'select');
+            $titleRow = \SenXify\Core\Database\Db::select('shopSetting', '*', 'Namevalue', 'brand_title', 'select');
+            $logoRow = \SenXify\Core\Database\Db::select('shopSetting', '*', 'Namevalue', 'brand_logo', 'select');
+            $logoStateRow = \SenXify\Core\Database\Db::select('shopSetting', '*', 'Namevalue', 'brand_logo_state', 'select');
+            $accentRow = \SenXify\Core\Database\Db::select('shopSetting', '*', 'Namevalue', 'brand_accent', 'select');
+            $channelNameRow = \SenXify\Core\Database\Db::select('shopSetting', '*', 'Namevalue', 'brand_channel_name', 'select');
+            $channelLinkRow = \SenXify\Core\Database\Db::select('shopSetting', '*', 'Namevalue', 'brand_channel_link', 'select');
+            $qrDisabledRow = \SenXify\Core\Database\Db::select('shopSetting', '*', 'Namevalue', 'qr_disabled', 'select');
+            if (is_array($channelNameRow) && isset($channelNameRow['value'])) {
+                $brandChannelName = trim((string)$channelNameRow['value']);
+            }
+            if (is_array($channelLinkRow) && isset($channelLinkRow['value'])) {
+                $brandChannelLink = \SenXify\Api\Handlers\BrandHandler::normalizeChannelLink((string)$channelLinkRow['value']);
+            }
             if (is_array($accentRow) && isset($accentRow['value']) && preg_match('/^#[0-9a-fA-F]{6}$/', (string)$accentRow['value'])) {
                 $brandAccent = strtolower((string)$accentRow['value']);
             }
@@ -140,17 +150,19 @@ $config = [
         'is_default_logo' => $brandIsDefaultLogo,
         'accent'          => $brandAccent,
         'mode'            => $brandMode,
+        'channel_name'    => $brandChannelName,
+        'channel_link'    => $brandChannelLink,
     ],
 ];
 
-$sdkLocal    = htmlspecialchars($assetPrefix . 'js/telegram-web-app.js?v=' . \Faoxima\Api\Runtime\AppShell::fx_asset_v(__DIR__ . '/js/telegram-web-app.js', $versionSafe, $hardR), ENT_QUOTES);
+$sdkLocal    = htmlspecialchars($assetPrefix . 'js/telegram-web-app.js?v=' . \SenXify\Api\Runtime\AppShell::fx_asset_v(__DIR__ . '/js/telegram-web-app.js', $versionSafe, $hardR), ENT_QUOTES);
 $sdkFallback = 'https://telegram.org/js/telegram-web-app.js';
-$cssUrl      = htmlspecialchars($assetPrefix . 'assets/css/app.css?v=' . \Faoxima\Api\Runtime\AppShell::fx_asset_v(__DIR__ . '/assets/css/app.css', $versionSafe, $hardR), ENT_QUOTES);
-$v2CssUrl    = htmlspecialchars($assetPrefix . 'assets/v2/app.css?v=' . \Faoxima\Api\Runtime\AppShell::fx_asset_v(__DIR__ . '/assets/v2/app.css', $versionSafe, $hardR), ENT_QUOTES);
-$stitchCssUrl = htmlspecialchars($assetPrefix . 'assets/v2/stitch.css?v=' . \Faoxima\Api\Runtime\AppShell::fx_asset_v(__DIR__ . '/assets/v2/stitch.css', $versionSafe, $hardR), ENT_QUOTES);
+$cssUrl      = htmlspecialchars($assetPrefix . 'assets/css/app.css?v=' . \SenXify\Api\Runtime\AppShell::fx_asset_v(__DIR__ . '/assets/css/app.css', $versionSafe, $hardR), ENT_QUOTES);
+$v2CssUrl    = htmlspecialchars($assetPrefix . 'assets/v2/app.css?v=' . \SenXify\Api\Runtime\AppShell::fx_asset_v(__DIR__ . '/assets/v2/app.css', $versionSafe, $hardR), ENT_QUOTES);
+$stitchCssUrl = htmlspecialchars($assetPrefix . 'assets/v2/stitch.css?v=' . \SenXify\Api\Runtime\AppShell::fx_asset_v(__DIR__ . '/assets/v2/stitch.css', $versionSafe, $hardR), ENT_QUOTES);
 
 
-$jsUrl       = htmlspecialchars($assetPrefix . 'assets/v1.1.0/app.js?v=' . \Faoxima\Api\Runtime\AppShell::fx_asset_v(__DIR__ . '/assets/v1.1.0/app.js', $versionSafe, $hardR), ENT_QUOTES);
+$jsUrl       = htmlspecialchars($assetPrefix . 'assets/v1.1.0/app.js?v=' . \SenXify\Api\Runtime\AppShell::fx_asset_v(__DIR__ . '/assets/v1.1.0/app.js', $versionSafe, $hardR), ENT_QUOTES);
 ?>
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
@@ -213,7 +225,7 @@ $jsUrl       = htmlspecialchars($assetPrefix . 'assets/v1.1.0/app.js?v=' . \Faox
 
             var mode = 'dark';
             document.documentElement.dataset.theme = mode;
-            window.__FAOXIMA_MODE__ = mode;
+            window.__SENXIFY_MODE__ = mode;
             var mc = document.querySelector('meta[name="theme-color"]');
             if (mc) mc.setAttribute('content', '#09080f');
         } catch (e) {
@@ -284,7 +296,7 @@ $jsUrl       = htmlspecialchars($assetPrefix . 'assets/v1.1.0/app.js?v=' . \Faox
             var where = (e.filename || '') + ':' + (e.lineno || '?');
             var msg = (e.error && e.error.message) || e.message || 'Script error';
             var stack = (e.error && e.error.stack) || '';
-            if (!window.__FAOXIMA_APP_STARTED__) {
+            if (!window.__SENXIFY_APP_STARTED__) {
                 showFallback('خطا در بارگذاری برنامه', msg + ' (' + where + ')', stack);
             }
         }, true);
@@ -293,14 +305,14 @@ $jsUrl       = htmlspecialchars($assetPrefix . 'assets/v1.1.0/app.js?v=' . \Faox
             var r = e.reason;
             var msg = (r && r.message) || String(r || 'Unhandled rejection');
             var stack = (r && r.stack) || '';
-            if (!window.__FAOXIMA_APP_STARTED__) {
+            if (!window.__SENXIFY_APP_STARTED__) {
                 showFallback('خطا در بارگذاری برنامه', msg, stack);
             }
         });
 
 
         setTimeout(function () {
-            if (!window.__FAOXIMA_APP_STARTED__) {
+            if (!window.__SENXIFY_APP_STARTED__) {
                 showFallback('بارگذاری برنامه ناموفق بود',
                     'یکی از فایل‌های JS بارگذاری نشد یا خطای پیوند ماژول داشت.', '');
             }
@@ -358,7 +370,7 @@ $jsUrl       = htmlspecialchars($assetPrefix . 'assets/v1.1.0/app.js?v=' . \Faox
 
         // پاکسازی localStorage با حفظ لاگین و تم
         try {
-            var preserveKeys = ['faoxima.theme.accent', 'faoxima.theme.mode', 'faoxima.card.finish', 'faoxima.initData', 'faoxima.initDataUnsafe'];
+            var preserveKeys = ['senxify.theme.accent', 'senxify.theme.mode', 'senxify.card.finish', 'senxify.initData', 'senxify.initDataUnsafe'];
             var keep = {};
             for (var i = 0; i < preserveKeys.length; i++) {
                 try { keep[preserveKeys[i]] = localStorage.getItem(preserveKeys[i]); } catch (e) {}

@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-$faoximaAutoloaderPath = __DIR__ . '/Core/Bootstrap/Autoloader.php';
+$senxifyAutoloaderPath = __DIR__ . '/Core/Bootstrap/Autoloader.php';
 if (function_exists('opcache_invalidate') && !ini_get('opcache.validate_timestamps')) {
-    @opcache_invalidate($faoximaAutoloaderPath, false);
+    @opcache_invalidate($senxifyAutoloaderPath, false);
 }
-require_once $faoximaAutoloaderPath;
-unset($faoximaAutoloaderPath);
+require_once $senxifyAutoloaderPath;
+unset($senxifyAutoloaderPath);
 
-\Faoxima\Core\Bootstrap\Autoloader::register();
+\SenXify\Core\Bootstrap\Autoloader::register();
 
 require_once __DIR__ . '/Core/Bootstrap/constants.php';

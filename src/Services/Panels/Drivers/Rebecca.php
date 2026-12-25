@@ -1,8 +1,8 @@
 <?php
 
-namespace Faoxima\Services\Panels\Drivers;
+namespace SenXify\Services\Panels\Drivers;
 
-use Faoxima\Core\Http\CurlRequest;
+use SenXify\Core\Http\CurlRequest;
 
 final class Rebecca
 {
@@ -13,7 +13,7 @@ final class Rebecca
 
     public static function getRebeccaPanelConfig($namePanel)
 {
-    $panel = \Faoxima\Core\Database\Db::select("marzban_panel", "*", "name_panel", $namePanel, "select");
+    $panel = \SenXify\Core\Database\Db::select("marzban_panel", "*", "name_panel", $namePanel, "select");
     if (!$panel || !is_array($panel) || ($panel['type'] ?? null) !== "rebecca") {
         return [
             'status' => false,
@@ -34,7 +34,7 @@ final class Rebecca
         ];
     }
     if (($panel['url_panel'] ?? '') !== $baseUrl) {
-        \Faoxima\Core\Database\Db::update("marzban_panel", "url_panel", $baseUrl, "id", $panel['id']);
+        \SenXify\Core\Database\Db::update("marzban_panel", "url_panel", $baseUrl, "id", $panel['id']);
     }
     return [
         'status' => true,
@@ -663,7 +663,7 @@ final class Rebecca
         curl_close($ch);
         return false;
     }
-    $timeoutInfo = \Faoxima\Services\Panels\PanelHttp::faoxima_panel_timeout_info();
+    $timeoutInfo = \SenXify\Services\Panels\PanelHttp::senxify_panel_timeout_info();
     curl_setopt_array($ch, [
         CURLOPT_FILE => $fp,
         CURLOPT_FOLLOWLOCATION => true,
@@ -761,21 +761,21 @@ final class Rebecca
     $apiKey = trim((string) ($panel['api_key'] ?? ''));
     $baseUrl = self::rebeccaGetBaseUrl($panel['url_panel'] ?? null);
     if ($apiKey === '' || $baseUrl === '') {
-        \Faoxima\Services\Panels\PanelCapability::rx_cap_set($report, 'connection', 'failed', $apiKey === '' ? 'کلید API برای این پنل تنظیم نشده است.' : 'آدرس پنل تنظیم نشده است.');
-        \Faoxima\Services\Panels\PanelCapability::rx_cap_mark_untested_after_connection_failure($report);
+        \SenXify\Services\Panels\PanelCapability::rx_cap_set($report, 'connection', 'failed', $apiKey === '' ? 'کلید API برای این پنل تنظیم نشده است.' : 'آدرس پنل تنظیم نشده است.');
+        \SenXify\Services\Panels\PanelCapability::rx_cap_mark_untested_after_connection_failure($report);
         return;
     }
     $config = ['status' => true, 'panel' => array_merge($panel, ['url_panel' => $baseUrl]), 'api_key' => $apiKey];
     $adminResponse = self::rebeccaApiRequest($config, 'GET', '/api/admin');
     $adminStatus = (int) ($adminResponse['status'] ?? 0);
-    $admin = \Faoxima\Services\Panels\PanelCapability::rx_cap_json($adminResponse);
+    $admin = \SenXify\Services\Panels\PanelCapability::rx_cap_json($adminResponse);
     $adminAvailable = empty($adminResponse['error']) && $adminStatus >= 200 && $adminStatus < 300 && $admin !== null;
     if (!$adminAvailable && empty($adminResponse['error']) && in_array($adminStatus, [404, 405], true)) {
         $systemResponse = self::rebeccaApiRequest($config, 'GET', '/api/system');
         $systemStatus = (int) ($systemResponse['status'] ?? 0);
         if (empty($systemResponse['error']) && $systemStatus >= 200 && $systemStatus < 300) {
-            \Faoxima\Services\Panels\PanelCapability::rx_cap_set($report, 'connection', 'verified', 'GET /api/system موفق بود؛ /api/admin در این نسخه در دسترس نیست.');
-            \Faoxima\Services\Panels\PanelCapability::rx_cap_set_writes($report, 'unknown', 'این نسخه اطلاعات نقش و مجوز ادمین را ارائه نمی‌دهد.');
+            \SenXify\Services\Panels\PanelCapability::rx_cap_set($report, 'connection', 'verified', 'GET /api/system موفق بود؛ /api/admin در این نسخه در دسترس نیست.');
+            \SenXify\Services\Panels\PanelCapability::rx_cap_set_writes($report, 'unknown', 'این نسخه اطلاعات نقش و مجوز ادمین را ارائه نمی‌دهد.');
             $admin = [];
         } else {
             $adminResponse = $systemResponse;
@@ -784,64 +784,64 @@ final class Rebecca
     }
     if (!$adminAvailable && $admin !== []) {
         $note = !empty($adminResponse['error'])
-            ? \Faoxima\Services\Panels\PanelCapability::rx_cap_clean_text((string) $adminResponse['error'], 160)
-            : ($admin === null && $adminStatus >= 200 && $adminStatus < 300 ? 'پاسخ /api/admin JSON معتبر نبود.' : \Faoxima\Services\Panels\PanelCapability::rx_cap_http_read($adminResponse)[1]);
-        \Faoxima\Services\Panels\PanelCapability::rx_cap_set($report, 'connection', 'failed', $note);
-        \Faoxima\Services\Panels\PanelCapability::rx_cap_mark_untested_after_connection_failure($report);
+            ? \SenXify\Services\Panels\PanelCapability::rx_cap_clean_text((string) $adminResponse['error'], 160)
+            : ($admin === null && $adminStatus >= 200 && $adminStatus < 300 ? 'پاسخ /api/admin JSON معتبر نبود.' : \SenXify\Services\Panels\PanelCapability::rx_cap_http_read($adminResponse)[1]);
+        \SenXify\Services\Panels\PanelCapability::rx_cap_set($report, 'connection', 'failed', $note);
+        \SenXify\Services\Panels\PanelCapability::rx_cap_mark_untested_after_connection_failure($report);
         return;
     }
     if ($adminAvailable) {
-        \Faoxima\Services\Panels\PanelCapability::rx_cap_set($report, 'connection', 'verified', 'GET /api/admin موفق بود.');
-        \Faoxima\Services\Panels\PanelCapability::rx_cap_info($report, 'ادمین متصل', (string) ($admin['username'] ?? ''));
+        \SenXify\Services\Panels\PanelCapability::rx_cap_set($report, 'connection', 'verified', 'GET /api/admin موفق بود.');
+        \SenXify\Services\Panels\PanelCapability::rx_cap_info($report, 'ادمین متصل', (string) ($admin['username'] ?? ''));
         $perm = self::rebeccaCapabilityPermissions($admin);
-        \Faoxima\Services\Panels\PanelCapability::rx_cap_info($report, 'نقش ادمین', $perm['role']);
+        \SenXify\Services\Panels\PanelCapability::rx_cap_info($report, 'نقش ادمین', $perm['role']);
         if ($perm['source'] === 'legacy') {
-            \Faoxima\Services\Panels\PanelCapability::rx_cap_apply_marzban_family($report, $admin);
+            \SenXify\Services\Panels\PanelCapability::rx_cap_apply_marzban_family($report, $admin);
         } elseif ($perm['users'] === null) {
-            \Faoxima\Services\Panels\PanelCapability::rx_cap_set_writes($report, 'unknown', 'پاسخ /api/admin شامل اطلاعات نقش یا مجوز نیست.');
+            \SenXify\Services\Panels\PanelCapability::rx_cap_set_writes($report, 'unknown', 'پاسخ /api/admin شامل اطلاعات نقش یا مجوز نیست.');
         } else {
             $source = $perm['source'] === 'role_default' ? 'بر اساس پیش‌فرض نقش ' . $perm['role'] : 'بر اساس permissions.users';
             $map = ['create' => 'create', 'delete' => 'delete', 'reset' => 'reset_usage', 'revoke' => 'revoke'];
             foreach ($map as $key => $field) {
                 $value = $perm['users'][$field] ?? null;
                 if ($value === true) {
-                    \Faoxima\Services\Panels\PanelCapability::rx_cap_set($report, $key, 'allowed', $source . '.');
+                    \SenXify\Services\Panels\PanelCapability::rx_cap_set($report, $key, 'allowed', $source . '.');
                 } elseif ($value === false) {
-                    \Faoxima\Services\Panels\PanelCapability::rx_cap_set($report, $key, 'denied', $source . '.');
+                    \SenXify\Services\Panels\PanelCapability::rx_cap_set($report, $key, 'denied', $source . '.');
                 } else {
-                    \Faoxima\Services\Panels\PanelCapability::rx_cap_set($report, $key, 'unknown', 'فیلد users.' . $field . ' در پاسخ پنل نیست.');
+                    \SenXify\Services\Panels\PanelCapability::rx_cap_set($report, $key, 'unknown', 'فیلد users.' . $field . ' در پاسخ پنل نیست.');
                 }
             }
-            \Faoxima\Services\Panels\PanelCapability::rx_cap_set($report, 'update', 'unknown', 'Rebecca مجوز جداگانه‌ای برای ویرایش/تمدید کاربر اعلام نمی‌کند.');
+            \SenXify\Services\Panels\PanelCapability::rx_cap_set($report, 'update', 'unknown', 'Rebecca مجوز جداگانه‌ای برای ویرایش/تمدید کاربر اعلام نمی‌کند.');
         }
     }
     $usersLimit = $admin['users_limit'] ?? null;
     if ($usersLimit !== null) {
-        \Faoxima\Services\Panels\PanelCapability::rx_cap_info($report, 'سقف تعداد کاربر', (int) $usersLimit);
+        \SenXify\Services\Panels\PanelCapability::rx_cap_info($report, 'سقف تعداد کاربر', (int) $usersLimit);
     }
     $status = $admin['status'] ?? null;
     if (is_string($status) && $status !== '' && $status !== 'active') {
-        \Faoxima\Services\Panels\PanelCapability::rx_cap_info($report, 'وضعیت ادمین', $status);
+        \SenXify\Services\Panels\PanelCapability::rx_cap_info($report, 'وضعیت ادمین', $status);
         if ($report['checks']['create']['status'] === 'allowed') {
-            \Faoxima\Services\Panels\PanelCapability::rx_cap_set($report, 'create', 'unknown', 'مجوز ساخت اعلام شده، اما وضعیت ادمین «' . $status . '» است و ممکن است ساخت کاربر مسدود باشد.');
+            \SenXify\Services\Panels\PanelCapability::rx_cap_set($report, 'create', 'unknown', 'مجوز ساخت اعلام شده، اما وضعیت ادمین «' . $status . '» است و ممکن است ساخت کاربر مسدود باشد.');
         }
     }
 
     $listResponse = self::rebeccaApiRequest($config, 'GET', '/api/users?limit=1');
-    $list = \Faoxima\Services\Panels\PanelCapability::rx_cap_http_read($listResponse);
+    $list = \SenXify\Services\Panels\PanelCapability::rx_cap_http_read($listResponse);
     if ($list[0] === 'verified') {
-        $listData = \Faoxima\Services\Panels\PanelCapability::rx_cap_json($listResponse);
+        $listData = \SenXify\Services\Panels\PanelCapability::rx_cap_json($listResponse);
         $total = is_array($listData) && isset($listData['total']) ? (int) $listData['total'] : null;
         $list[1] = 'GET /api/users موفق بود' . ($total !== null ? '؛ تعداد قابل مشاهده: ' . $total : '') . '.';
     }
-    \Faoxima\Services\Panels\PanelCapability::rx_cap_set($report, 'list_users', $list[0], $list[1]);
+    \SenXify\Services\Panels\PanelCapability::rx_cap_set($report, 'list_users', $list[0], $list[1]);
 
-    \Faoxima\Services\Panels\PanelCapability::rx_cap_probe_sample_user_via_manager($panel, $report);
+    \SenXify\Services\Panels\PanelCapability::rx_cap_probe_sample_user_via_manager($panel, $report);
 
     $services = self::rebeccaGetServices($config);
     if (($services['status'] ?? false) === false) {
-        $message = \Faoxima\Services\Panels\PanelCapability::rx_cap_clean_text((string) ($services['msg'] ?? ''), 120);
-        \Faoxima\Services\Panels\PanelCapability::rx_cap_set($report, 'resources', preg_match('/\b403\b|not allowed/i', $message) ? 'denied' : 'failed', 'GET /api/v2/services: ' . $message);
+        $message = \SenXify\Services\Panels\PanelCapability::rx_cap_clean_text((string) ($services['msg'] ?? ''), 120);
+        \SenXify\Services\Panels\PanelCapability::rx_cap_set($report, 'resources', preg_match('/\b403\b|not allowed/i', $message) ? 'denied' : 'failed', 'GET /api/v2/services: ' . $message);
     } else {
         $ids = [];
         foreach ($services['services'] as $service) {
@@ -856,7 +856,7 @@ final class Rebecca
             $ok = in_array($configured, $ids, true);
             $note .= $ok ? ' سرویس پیش‌فرض تنظیم‌شده موجود است.' : ' سرویس پیش‌فرض تنظیم‌شده (' . $configured . ') در دسترس نیست.';
         }
-        \Faoxima\Services\Panels\PanelCapability::rx_cap_set($report, 'resources', $ok ? 'verified' : 'failed', $note);
+        \SenXify\Services\Panels\PanelCapability::rx_cap_set($report, 'resources', $ok ? 'verified' : 'failed', $note);
     }
 }
 }

@@ -1,8 +1,8 @@
 <?php
 
-namespace Faoxima\Admin\Telegram\Handlers;
+namespace SenXify\Admin\Telegram\Handlers;
 
-use Faoxima\Admin\Security\TelegramAccess;
+use SenXify\Admin\Security\TelegramAccess;
 
 final class AntiSpamActions
 {
@@ -35,8 +35,8 @@ final class AntiSpamActions
 
                 $rxAsCurrent = (string)($setting['antispam_status'] ?? '0');
                 $rxAsNew = ($rxAsCurrent === '1') ? '0' : '1';
-                \Faoxima\Core\Database\Db::update("setting", "antispam_status", $rxAsNew);
-                if (method_exists(\Faoxima\Core\Database\SelectCache::class, 'clearSelectCache')) { \Faoxima\Core\Database\SelectCache::clearSelectCache('setting'); }
+                \SenXify\Core\Database\Db::update("setting", "antispam_status", $rxAsNew);
+                if (method_exists(\SenXify\Core\Database\SelectCache::class, 'clearSelectCache')) { \SenXify\Core\Database\SelectCache::clearSelectCache('setting'); }
                 if (!empty($callback_query_id)) {
                     try {
                         telegram('answerCallbackQuery', [
@@ -48,7 +48,7 @@ final class AntiSpamActions
                     } catch (\Throwable $rxAsTogErr) {  }
                 }
 
-                $setting = \Faoxima\Core\Database\Db::select("setting", "*", null, null, "select", ['cache' => false]);
+                $setting = \SenXify\Core\Database\Db::select("setting", "*", null, null, "select", ['cache' => false]);
                 $rxAsRefreshedStatusValue = (string)($setting['antispam_status'] ?? '0');
                 $rxAsRefreshedStatusText  = ($rxAsRefreshedStatusValue === '1')
                     ? $textbotlang['Admin']['Status']['statuson']
@@ -76,13 +76,13 @@ final class AntiSpamActions
                 if (isset($message_id)) {
                     Editmessagetext($from_id, $message_id, $rxAsRefreshedTitle, json_encode(['inline_keyboard' => $rxAsRefreshedKb]), 'HTML');
                 } else {
-                    \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $rxAsRefreshedTitle, json_encode(['inline_keyboard' => $rxAsRefreshedKb]), 'HTML');
+                    \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $rxAsRefreshedTitle, json_encode(['inline_keyboard' => $rxAsRefreshedKb]), 'HTML');
                 }
                 break;
             case 3:
 
                 $rxAsCur = (int)($setting['antispam_msg_count'] ?? 5);
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply(
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply(
                     $from_id,
                     "📌 <b>تنظیم تعداد پیام مجاز آنتی اسپم</b>\n\n"
                     . "مقدار فعلی: <b>{$rxAsCur}</b>\n\n"
@@ -91,12 +91,12 @@ final class AntiSpamActions
                     $backadmin,
                     'HTML'
                 );
-                \Faoxima\Telegram\Navigation\Steps::step('antispam_get_count', $from_id);
+                \SenXify\Telegram\Navigation\Steps::step('antispam_get_count', $from_id);
                 break;
             case 4:
 
                 $rxAsCur = (int)($setting['antispam_seconds'] ?? 3);
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply(
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply(
                     $from_id,
                     "📌 <b>تنظیم بازه زمانی آنتی اسپم</b>\n\n"
                     . "مقدار فعلی: <b>{$rxAsCur}</b> ثانیه\n\n"
@@ -105,12 +105,12 @@ final class AntiSpamActions
                     $backadmin,
                     'HTML'
                 );
-                \Faoxima\Telegram\Navigation\Steps::step('antispam_get_seconds', $from_id);
+                \SenXify\Telegram\Navigation\Steps::step('antispam_get_seconds', $from_id);
                 break;
             case 5:
 
                 $rxAsCur = (int)($setting['antispam_mute_seconds'] ?? 5);
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply(
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply(
                     $from_id,
                     "📌 <b>تنظیم مدت آف بودن ربات</b>\n\n"
                     . "مقدار فعلی: <b>{$rxAsCur}</b> ثانیه\n\n"
@@ -120,13 +120,13 @@ final class AntiSpamActions
                     $backadmin,
                     'HTML'
                 );
-                \Faoxima\Telegram\Navigation\Steps::step('antispam_get_mute', $from_id);
+                \SenXify\Telegram\Navigation\Steps::step('antispam_get_mute', $from_id);
                 break;
             case 6:
                 if (!isset($update['message']) && empty($text)) { return null; }
                 $rxAsTrim = is_string($text) ? trim($text) : '';
                 if (!ctype_digit($rxAsTrim)) {
-                    \Faoxima\Telegram\Support\Replies::nm_adminInstantReply(
+                    \SenXify\Telegram\Support\Replies::nm_adminInstantReply(
                         $from_id,
                         "❌ مقدار وارد شده نامعتبر است. لطفاً فقط <b>عدد صحیح مثبت</b> ارسال کنید.",
                         $backadmin,
@@ -136,7 +136,7 @@ final class AntiSpamActions
                 }
                 $rxAsNum = (int)$rxAsTrim;
                 if ($rxAsNum < 1 || $rxAsNum > 1000) {
-                    \Faoxima\Telegram\Support\Replies::nm_adminInstantReply(
+                    \SenXify\Telegram\Support\Replies::nm_adminInstantReply(
                         $from_id,
                         "❌ عدد خارج از محدوده مجاز است. لطفاً عددی بین <b>1</b> تا <b>1000</b> ارسال کنید.",
                         $backadmin,
@@ -144,21 +144,21 @@ final class AntiSpamActions
                     );
                     return null;
                 }
-                \Faoxima\Core\Database\Db::update("setting", "antispam_msg_count", (string)$rxAsNum);
-                if (method_exists(\Faoxima\Core\Database\SelectCache::class, 'clearSelectCache')) { \Faoxima\Core\Database\SelectCache::clearSelectCache('setting'); }
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply(
+                \SenXify\Core\Database\Db::update("setting", "antispam_msg_count", (string)$rxAsNum);
+                if (method_exists(\SenXify\Core\Database\SelectCache::class, 'clearSelectCache')) { \SenXify\Core\Database\SelectCache::clearSelectCache('setting'); }
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply(
                     $from_id,
                     "✅ تعداد پیام مجاز آنتی اسپم روی <b>{$rxAsNum}</b> تنظیم شد.",
                     $keyboardadmin,
                     'HTML'
                 );
-                \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+                \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
                 break;
             case 7:
                 if (!isset($update['message']) && empty($text)) { return null; }
                 $rxAsTrim = is_string($text) ? trim($text) : '';
                 if (!ctype_digit($rxAsTrim)) {
-                    \Faoxima\Telegram\Support\Replies::nm_adminInstantReply(
+                    \SenXify\Telegram\Support\Replies::nm_adminInstantReply(
                         $from_id,
                         "❌ مقدار وارد شده نامعتبر است. لطفاً فقط <b>عدد صحیح مثبت</b> ارسال کنید.",
                         $backadmin,
@@ -168,7 +168,7 @@ final class AntiSpamActions
                 }
                 $rxAsNum = (int)$rxAsTrim;
                 if ($rxAsNum < 1 || $rxAsNum > 3600) {
-                    \Faoxima\Telegram\Support\Replies::nm_adminInstantReply(
+                    \SenXify\Telegram\Support\Replies::nm_adminInstantReply(
                         $from_id,
                         "❌ عدد خارج از محدوده مجاز است. لطفاً عددی بین <b>1</b> تا <b>3600</b> ارسال کنید.",
                         $backadmin,
@@ -176,21 +176,21 @@ final class AntiSpamActions
                     );
                     return null;
                 }
-                \Faoxima\Core\Database\Db::update("setting", "antispam_seconds", (string)$rxAsNum);
-                if (method_exists(\Faoxima\Core\Database\SelectCache::class, 'clearSelectCache')) { \Faoxima\Core\Database\SelectCache::clearSelectCache('setting'); }
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply(
+                \SenXify\Core\Database\Db::update("setting", "antispam_seconds", (string)$rxAsNum);
+                if (method_exists(\SenXify\Core\Database\SelectCache::class, 'clearSelectCache')) { \SenXify\Core\Database\SelectCache::clearSelectCache('setting'); }
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply(
                     $from_id,
                     "✅ بازه زمانی آنتی اسپم روی <b>{$rxAsNum}</b> ثانیه تنظیم شد.",
                     $keyboardadmin,
                     'HTML'
                 );
-                \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+                \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
                 break;
             case 8:
                 if (!isset($update['message']) && empty($text)) { return null; }
                 $rxAsTrim = is_string($text) ? trim($text) : '';
                 if (!ctype_digit($rxAsTrim)) {
-                    \Faoxima\Telegram\Support\Replies::nm_adminInstantReply(
+                    \SenXify\Telegram\Support\Replies::nm_adminInstantReply(
                         $from_id,
                         "❌ مقدار وارد شده نامعتبر است. لطفاً فقط <b>عدد صحیح مثبت</b> ارسال کنید.",
                         $backadmin,
@@ -200,7 +200,7 @@ final class AntiSpamActions
                 }
                 $rxAsNum = (int)$rxAsTrim;
                 if ($rxAsNum < 1 || $rxAsNum > 86400) {
-                    \Faoxima\Telegram\Support\Replies::nm_adminInstantReply(
+                    \SenXify\Telegram\Support\Replies::nm_adminInstantReply(
                         $from_id,
                         "❌ عدد خارج از محدوده مجاز است. لطفاً عددی بین <b>1</b> تا <b>86400</b> ارسال کنید.",
                         $backadmin,
@@ -208,15 +208,15 @@ final class AntiSpamActions
                     );
                     return null;
                 }
-                \Faoxima\Core\Database\Db::update("setting", "antispam_mute_seconds", (string)$rxAsNum);
-                if (method_exists(\Faoxima\Core\Database\SelectCache::class, 'clearSelectCache')) { \Faoxima\Core\Database\SelectCache::clearSelectCache('setting'); }
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply(
+                \SenXify\Core\Database\Db::update("setting", "antispam_mute_seconds", (string)$rxAsNum);
+                if (method_exists(\SenXify\Core\Database\SelectCache::class, 'clearSelectCache')) { \SenXify\Core\Database\SelectCache::clearSelectCache('setting'); }
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply(
                     $from_id,
                     "✅ مدت آف بودن ربات روی <b>{$rxAsNum}</b> ثانیه تنظیم شد.",
                     $keyboardadmin,
                     'HTML'
                 );
-                \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+                \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
                 break;
         }
         return true;

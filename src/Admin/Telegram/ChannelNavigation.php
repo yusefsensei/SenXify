@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Telegram;
+namespace SenXify\Admin\Telegram;
 
 use PDO;
 use Throwable;
@@ -331,21 +331,21 @@ final class ChannelNavigation
         global $textbotlang, $user, $channelkeyboard;
         $chanId = (int)$chanId;
         $chan = null;
-        if ($chanId > 0 && \Faoxima\Core\Database\Db::runtimeReady()) {
-            $chan = \Faoxima\Core\Database\Db::select("channels", "*", "id", $chanId, "select", ['cache' => false]);
+        if ($chanId > 0 && \SenXify\Core\Database\Db::runtimeReady()) {
+            $chan = \SenXify\Core\Database\Db::select("channels", "*", "id", $chanId, "select", ['cache' => false]);
         }
         if ($chan && !empty($chan['id'])) {
-            if (\Faoxima\Core\Database\Db::runtimeReady()) {
-                \Faoxima\Core\Database\Db::update("user", "Processing_value", (string)$chanId, "id", $from_id);
+            if (\SenXify\Core\Database\Db::runtimeReady()) {
+                \SenXify\Core\Database\Db::update("user", "Processing_value", (string)$chanId, "id", $from_id);
             }
             if (isset($user) && is_array($user)) {
                 $user['Processing_value'] = (string)$chanId;
             }
-            if (method_exists(\Faoxima\Telegram\Navigation\Steps::class, 'step')) {
-                \Faoxima\Telegram\Navigation\Steps::step('channel_manage', $from_id);
+            if (method_exists(\SenXify\Telegram\Navigation\Steps::class, 'step')) {
+                \SenXify\Telegram\Navigation\Steps::step('channel_manage', $from_id);
             }
-            if (method_exists(\Faoxima\Telegram\Navigation\NavParents::class, 'rxNavSetState')) {
-                \Faoxima\Telegram\Navigation\NavParents::rxNavSetState($from_id, 'channel_manage');
+            if (method_exists(\SenXify\Telegram\Navigation\NavParents::class, 'rxNavSetState')) {
+                \SenXify\Telegram\Navigation\NavParents::rxNavSetState($from_id, 'channel_manage');
             }
             $msg = "📋 <b>مدیریت کانال:</b> " . htmlspecialchars($chan['remark'] ?? '') . "\n\n"
                 . "🏷 <b>عنوان دکمه:</b> <code>" . htmlspecialchars($chan['remark'] ?? '') . "</code>\n"
@@ -355,23 +355,23 @@ final class ChannelNavigation
             if ($prefixMsg !== '') {
                 $msg = $prefixMsg . "\n\n" . $msg;
             }
-            $kb = method_exists(\Faoxima\Admin\Keyboard\ChannelAndFeatureMenusHelpers::class, 'rx_get_channel_manage_keyboard')
-                ? \Faoxima\Admin\Keyboard\ChannelAndFeatureMenusHelpers::rx_get_channel_manage_keyboard($chan['id'], true)
-                : (method_exists(\Faoxima\Admin\Keyboard\ChannelAndFeatureMenusHelpers::class, 'rx_get_channel_keyboard') ? \Faoxima\Admin\Keyboard\ChannelAndFeatureMenusHelpers::rx_get_channel_keyboard() : $channelkeyboard);
-            if (method_exists(\Faoxima\Telegram\Support\Replies::class, 'nm_adminInstantReply')) {
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $msg, $kb, 'HTML');
+            $kb = method_exists(\SenXify\Admin\Keyboard\ChannelAndFeatureMenusHelpers::class, 'rx_get_channel_manage_keyboard')
+                ? \SenXify\Admin\Keyboard\ChannelAndFeatureMenusHelpers::rx_get_channel_manage_keyboard($chan['id'], true)
+                : (method_exists(\SenXify\Admin\Keyboard\ChannelAndFeatureMenusHelpers::class, 'rx_get_channel_keyboard') ? \SenXify\Admin\Keyboard\ChannelAndFeatureMenusHelpers::rx_get_channel_keyboard() : $channelkeyboard);
+            if (method_exists(\SenXify\Telegram\Support\Replies::class, 'nm_adminInstantReply')) {
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $msg, $kb, 'HTML');
             }
             return true;
         }
-        $channelkeyboard = method_exists(\Faoxima\Admin\Keyboard\ChannelAndFeatureMenusHelpers::class, 'rx_get_channel_keyboard') ? \Faoxima\Admin\Keyboard\ChannelAndFeatureMenusHelpers::rx_get_channel_keyboard() : $channelkeyboard;
-        if (method_exists(\Faoxima\Telegram\Navigation\Steps::class, 'step')) {
-            \Faoxima\Telegram\Navigation\Steps::step('channel', $from_id);
+        $channelkeyboard = method_exists(\SenXify\Admin\Keyboard\ChannelAndFeatureMenusHelpers::class, 'rx_get_channel_keyboard') ? \SenXify\Admin\Keyboard\ChannelAndFeatureMenusHelpers::rx_get_channel_keyboard() : $channelkeyboard;
+        if (method_exists(\SenXify\Telegram\Navigation\Steps::class, 'step')) {
+            \SenXify\Telegram\Navigation\Steps::step('channel', $from_id);
         }
-        if (method_exists(\Faoxima\Telegram\Navigation\NavParents::class, 'rxNavSetState')) {
-            \Faoxima\Telegram\Navigation\NavParents::rxNavSetState($from_id, 'channel');
+        if (method_exists(\SenXify\Telegram\Navigation\NavParents::class, 'rxNavSetState')) {
+            \SenXify\Telegram\Navigation\NavParents::rxNavSetState($from_id, 'channel');
         }
-        if (method_exists(\Faoxima\Telegram\Support\Replies::class, 'nm_adminInstantReply')) {
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "❌ کانال مورد نظر یافت نشد.", $channelkeyboard, 'HTML');
+        if (method_exists(\SenXify\Telegram\Support\Replies::class, 'nm_adminInstantReply')) {
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "❌ کانال مورد نظر یافت نشد.", $channelkeyboard, 'HTML');
         }
         return false;
     }
@@ -399,11 +399,11 @@ final class ChannelNavigation
 ⛔️ برای ورود به پنل مدیریت، ابتدا باید گروه گزارشات ربات را تنظیم نمایید.
 
 آیدی عددی فعلی شما: {$setting['Channel_Report']}";
-        \Faoxima\Telegram\Navigation\Steps::step('addchannelid', $from_id);
-        if (method_exists(\Faoxima\Telegram\Navigation\NavParents::class, 'rxNavSetState')) {
-            \Faoxima\Telegram\Navigation\NavParents::rxNavSetState($from_id, 'addchannelid');
+        \SenXify\Telegram\Navigation\Steps::step('addchannelid', $from_id);
+        if (method_exists(\SenXify\Telegram\Navigation\NavParents::class, 'rxNavSetState')) {
+            \SenXify\Telegram\Navigation\NavParents::rxNavSetState($from_id, 'addchannelid');
         }
-        \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textreports, $backadmin, 'HTML');
+        \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textreports, $backadmin, 'HTML');
     }
 
     public static function rxAdminNavRequiresChannelReport()

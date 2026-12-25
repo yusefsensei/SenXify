@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Telegram\Keyboard;
+namespace SenXify\Telegram\Keyboard;
 
 final class CheckoutKeyboard
 {

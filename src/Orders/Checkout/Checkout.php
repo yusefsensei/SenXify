@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Orders\Checkout;
+namespace SenXify\Orders\Checkout;
 
 use PDO;
 use Throwable;
@@ -44,7 +44,7 @@ final class Checkout
         if ($pdo->inTransaction()) {
             return $fn($pdo);
         }
-        \Faoxima\Orders\Checkout\Schema::ensureSchema($runtimePdo);
+        \SenXify\Orders\Checkout\Schema::ensureSchema($runtimePdo);
         $pdo->beginTransaction();
         try {
             $out = $fn($pdo);
@@ -76,9 +76,9 @@ final class Checkout
 
     public static function clearUserCache($userId): void
     {
-        if (method_exists(\Faoxima\Core\Database\SelectCache::class, 'clearSelectCacheRow')) {
+        if (method_exists(\SenXify\Core\Database\SelectCache::class, 'clearSelectCacheRow')) {
             try {
-                \Faoxima\Core\Database\SelectCache::clearSelectCacheRow('user', 'id', $userId);
+                \SenXify\Core\Database\SelectCache::clearSelectCacheRow('user', 'id', $userId);
             } catch (Throwable $e) {
             }
         }
@@ -126,7 +126,7 @@ final class Checkout
     public static function fetch($runtimePdo, string $checkoutId, $userId = null): ?array
     {
         $pdo = $runtimePdo;
-        if ($checkoutId === '' || !($pdo instanceof PDO) || !\Faoxima\Orders\Checkout\Schema::ensureSchema($runtimePdo)) {
+        if ($checkoutId === '' || !($pdo instanceof PDO) || !\SenXify\Orders\Checkout\Schema::ensureSchema($runtimePdo)) {
             return null;
         }
         $sql = "SELECT * FROM checkout_order WHERE checkout_id = ?";
@@ -164,7 +164,7 @@ final class Checkout
             return 0;
         }
         $lastRun = $now;
-        if (!($pdo instanceof PDO) || !\Faoxima\Orders\Checkout\Schema::ensureSchema($runtimePdo)) {
+        if (!($pdo instanceof PDO) || !\SenXify\Orders\Checkout\Schema::ensureSchema($runtimePdo)) {
             return 0;
         }
         try {
@@ -184,7 +184,7 @@ final class Checkout
     public static function open($runtimePdo, array $p): ?array
     {
         $pdo = $runtimePdo;
-        if (!($pdo instanceof PDO) || !\Faoxima\Orders\Checkout\Schema::ensureSchema($runtimePdo)) {
+        if (!($pdo instanceof PDO) || !\SenXify\Orders\Checkout\Schema::ensureSchema($runtimePdo)) {
             return null;
         }
         $userId = (string) ($p['id_user'] ?? '');
@@ -451,7 +451,7 @@ final class Checkout
     public static function findForKey($runtimePdo, $userId, string $opKey, array $statuses = ['confirmed', 'awaiting_payment']): ?array
     {
         $pdo = $runtimePdo;
-        if (!($pdo instanceof PDO) || $opKey === '' || !\Faoxima\Orders\Checkout\Schema::ensureSchema($runtimePdo)) {
+        if (!($pdo instanceof PDO) || $opKey === '' || !\SenXify\Orders\Checkout\Schema::ensureSchema($runtimePdo)) {
             return null;
         }
         $in = "'" . implode("','", array_map(static function ($s) {

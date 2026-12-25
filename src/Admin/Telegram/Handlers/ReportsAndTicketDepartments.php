@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Telegram\Handlers;
+namespace SenXify\Admin\Telegram\Handlers;
 
 use DateTime;
 use PDO;
@@ -27,19 +27,19 @@ final class ReportsAndTicketDepartments
         $update,
         $user
     ) {
-        if (!isset($adminExecution) || !$adminExecution instanceof \Faoxima\Admin\Security\TelegramAccess) {
+        if (!isset($adminExecution) || !$adminExecution instanceof \SenXify\Admin\Security\TelegramAccess) {
             return;
         }
 
         switch ($adminAction) {
         case 1:
             deletemessage($from_id, $message_id);
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['users']['selectoption'], $keyboardadmin, 'HTML');
-            \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['users']['selectoption'], $keyboardadmin, 'HTML');
+            \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
             break;
         case 2:
             $desired_date_time_start = time() - 3600;
-            $sql = "SELECT COUNT(*) AS count,SUM(price_product) as sum FROM " . \Faoxima\Admin\Reporting\Statistics::rx_stats_sales_source($pdo) . " sales WHERE (time_sell BETWEEN :requestedDate AND :requestedDateend) AND " . \Faoxima\Admin\Reporting\Statistics::rx_stats_historical_sale_predicate();
+            $sql = "SELECT COUNT(*) AS count,SUM(price_product) as sum FROM " . \SenXify\Admin\Reporting\Statistics::rx_stats_sales_source($pdo) . " sales WHERE (time_sell BETWEEN :requestedDate AND :requestedDateend) AND " . \SenXify\Admin\Reporting\Statistics::rx_stats_historical_sale_predicate();
             $stmt = $pdo->prepare($sql);
             $time_current = time();
             $stmt->bindParam(':requestedDate', $desired_date_time_start);
@@ -109,7 +109,7 @@ final class ReportsAndTicketDepartments
         case 3:
             $start_time = date('Y/m/d', strtotime("-1 days")) . " 00:00:00";
             $end_time = date('Y/m/d', strtotime("-1 days")) . " 23:59:59";
-            $rxPeriodStats = \Faoxima\Admin\Telegram\Support\CoreFunctionsHelpers::rxAdminPeriodStatistics($pdo, $start_time, $end_time);
+            $rxPeriodStats = \SenXify\Admin\Telegram\Support\CoreFunctionsHelpers::rxAdminPeriodStatistics($pdo, $start_time, $end_time);
             $statisticsall = "
 🕐 <b>آمار روز گذشته</b>
 
@@ -138,7 +138,7 @@ final class ReportsAndTicketDepartments
         case 4:
             $start_time = date('Y/m/d') . " 00:00:00";
             $end_time = date('Y/m/d H:i:s');
-            $rxPeriodStats = \Faoxima\Admin\Telegram\Support\CoreFunctionsHelpers::rxAdminPeriodStatistics($pdo, $start_time, $end_time);
+            $rxPeriodStats = \SenXify\Admin\Telegram\Support\CoreFunctionsHelpers::rxAdminPeriodStatistics($pdo, $start_time, $end_time);
             $statisticsall = "
 🕐 <b>آمار روز فعلی</b>
 
@@ -169,7 +169,7 @@ final class ReportsAndTicketDepartments
             $lastDayLastMonth = new DateTime('last day of last month');
             $start_time = $firstDayLastMonth->format('Y/m/d');
             $end_time = $lastDayLastMonth->format('Y/m/d');
-            $rxPeriodStats = \Faoxima\Admin\Telegram\Support\CoreFunctionsHelpers::rxAdminPeriodStatistics($pdo, $start_time, $end_time);
+            $rxPeriodStats = \SenXify\Admin\Telegram\Support\CoreFunctionsHelpers::rxAdminPeriodStatistics($pdo, $start_time, $end_time);
             $statisticsall = "
 🕐 <b>آمار ماه گذشته</b>
 
@@ -200,7 +200,7 @@ final class ReportsAndTicketDepartments
             $lastDayLastMonth = new DateTime('last day of this month');
             $start_time = $firstDayLastMonth->format('Y/m/d');
             $end_time = $lastDayLastMonth->format('Y/m/d');
-            $rxPeriodStats = \Faoxima\Admin\Telegram\Support\CoreFunctionsHelpers::rxAdminPeriodStatistics($pdo, $start_time, $end_time);
+            $rxPeriodStats = \SenXify\Admin\Telegram\Support\CoreFunctionsHelpers::rxAdminPeriodStatistics($pdo, $start_time, $end_time);
             $statisticsall = "
 🕐 <b>آمار ماه فعلی</b>
 
@@ -227,23 +227,23 @@ final class ReportsAndTicketDepartments
             Editmessagetext($from_id, $message_id, $statisticsall, $keyboard_stat, 'HTML');
             break;
         case 7:
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, sprintf($textbotlang['Admin']['getstats'], date('Y/m/d')), $backadmin, 'HTML');
-            \Faoxima\Telegram\Navigation\Steps::step("get_time_start", $from_id);
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, sprintf($textbotlang['Admin']['getstats'], date('Y/m/d')), $backadmin, 'HTML');
+            \SenXify\Telegram\Navigation\Steps::step("get_time_start", $from_id);
             break;
         case 8:
             if (!isset($update['message']) && empty($text)) { return; }
-            if (!\Faoxima\Core\Support\Formatting::isValidDate($text)) {
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "تاریخ باید معتبر باشد", null, 'HTML');
+            if (!\SenXify\Core\Support\Formatting::isValidDate($text)) {
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "تاریخ باید معتبر باشد", null, 'HTML');
                 return;
             }
-            \Faoxima\Telegram\Conversation\ConversationData::savedata("clear", "start_time", $text);
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "تاریخ پایان را ارسال کنید بطور مثال :  \n<code>2025/09/08</code>", $backadmin, 'HTML');
-            \Faoxima\Telegram\Navigation\Steps::step("get_time_end", $from_id);
+            \SenXify\Telegram\Conversation\ConversationData::savedata("clear", "start_time", $text);
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "تاریخ پایان را ارسال کنید بطور مثال :  \n<code>2025/09/08</code>", $backadmin, 'HTML');
+            \SenXify\Telegram\Navigation\Steps::step("get_time_end", $from_id);
             break;
         case 9:
             if (!isset($update['message']) && empty($text)) { return; }
-            if (!\Faoxima\Core\Support\Formatting::isValidDate($text)) {
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "تاریخ باید معتبر باشد", null, 'HTML');
+            if (!\SenXify\Core\Support\Formatting::isValidDate($text)) {
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "تاریخ باید معتبر باشد", null, 'HTML');
                 return;
             }
             $userdata = json_decode($user['Processing_value'], true);
@@ -251,7 +251,7 @@ final class ReportsAndTicketDepartments
             $end_time = $text . "23:59:00";
             $start_time_timestamp = strtotime($start_time);
             $end_time_timestamp = strtotime($end_time);
-            $sql = "SELECT COUNT(*) AS count,SUM(price_product) as sum FROM " . \Faoxima\Admin\Reporting\Statistics::rx_stats_sales_source($pdo) . " sales WHERE (time_sell BETWEEN :requestedDate AND :requestedDateend) AND " . \Faoxima\Admin\Reporting\Statistics::rx_stats_historical_sale_predicate();
+            $sql = "SELECT COUNT(*) AS count,SUM(price_product) as sum FROM " . \SenXify\Admin\Reporting\Statistics::rx_stats_sales_source($pdo) . " sales WHERE (time_sell BETWEEN :requestedDate AND :requestedDateend) AND " . \SenXify\Admin\Reporting\Statistics::rx_stats_historical_sale_predicate();
             $stmt = $pdo->prepare($sql);
             $stmt->bindParam(':requestedDate', $start_time_timestamp);
             $stmt->bindParam(':requestedDateend', $end_time_timestamp);
@@ -325,8 +325,8 @@ final class ReportsAndTicketDepartments
 🔑 اکانت‌های تست  : $count_test عدد
 👤 تعداد کاربران  : $countuser_new نفر
 ";
-            \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $statisticsall, $keyboardadmin, 'HTML');
+            \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $statisticsall, $keyboardadmin, 'HTML');
             break;
         }
 

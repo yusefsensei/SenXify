@@ -1,12 +1,12 @@
 <?php
 
-namespace Faoxima\Admin\Web\Pages;
+namespace SenXify\Admin\Web\Pages;
 
 use PDO;
 
 final class ManualServiceRequestHelpers
 {
-    public static function faoxima_read_uploaded_file(string $tmpPath): string
+    public static function senxify_read_uploaded_file(string $tmpPath): string
 {
     if ($tmpPath === '' || !is_uploaded_file($tmpPath)) {
         return '';
@@ -50,7 +50,7 @@ final class ManualServiceRequestHelpers
     return is_string($data) ? $data : '';
 }
 
-    public static function faoxima_ms_normalize_ext(string $ext): string
+    public static function senxify_ms_normalize_ext(string $ext): string
 {
     return strtolower(ltrim(trim($ext), '.'));
 }
@@ -71,9 +71,9 @@ final class ManualServiceRequestHelpers
                     $fname = (string)($singleFile['name'] ?? '');
                     $isUploaded = ($tmp !== '' && is_uploaded_file($tmp));
                     if ($isUploaded) {
-                        $ext = self::faoxima_ms_normalize_ext((string)pathinfo($fname, PATHINFO_EXTENSION));
+                        $ext = self::senxify_ms_normalize_ext((string)pathinfo($fname, PATHINFO_EXTENSION));
                         if ($ext === '') $ext = 'bin';
-                        $raw = self::faoxima_read_uploaded_file($tmp);
+                        $raw = self::senxify_read_uploaded_file($tmp);
                         $hasSub = (($post['file_has_sub_link'] ?? $post['has_sub_link'] ?? '') === '1');
                         $sub    = trim((string)($post['file_single_sub_link'] ?? $post['single_sub_link'] ?? ''));
                         $content = $raw;
@@ -102,9 +102,9 @@ final class ManualServiceRequestHelpers
                         continue;
                     }
 
-                    $ext = self::faoxima_ms_normalize_ext((string)pathinfo((string)$fname, PATHINFO_EXTENSION));
+                    $ext = self::senxify_ms_normalize_ext((string)pathinfo((string)$fname, PATHINFO_EXTENSION));
                     if ($ext === '') $ext = 'bin';
-                    $raw = self::faoxima_read_uploaded_file($tmp);
+                    $raw = self::senxify_read_uploaded_file($tmp);
                     $hasSub = (isset($bulkHasSubs[$i]) && (string)$bulkHasSubs[$i] === '1');
                     $sub    = trim((string)($bulkSubs[$i] ?? ''));
                     $content = $raw;
@@ -119,7 +119,7 @@ final class ManualServiceRequestHelpers
             }
         }
     } elseif (trim($payload) !== '') {
-        $items = \Faoxima\Admin\Web\Support\ItemParser::faoxima_pair_manual_service_items($payload, $nonLinkExt, $pasteExt);
+        $items = \SenXify\Admin\Web\Support\ItemParser::senxify_pair_manual_service_items($payload, $nonLinkExt, $pasteExt);
         if (empty($items)) {
             $flash['err'] = 'هیچ کانفیگ معتبری یافت نشد.';
         } elseif ($entryMode === 'single' && count($items) > 1) {
@@ -155,7 +155,7 @@ final class ManualServiceRequestHelpers
     $groupId = null;
     $groupSize = null;
     if ($isMultiItem) {
-        $groupId = method_exists(\Faoxima\Admin\Web\Support\ItemParser::class, 'faoxima_generate_group_id') ? \Faoxima\Admin\Web\Support\ItemParser::faoxima_generate_group_id() : ('mg_' . bin2hex(random_bytes(8)));
+        $groupId = method_exists(\SenXify\Admin\Web\Support\ItemParser::class, 'senxify_generate_group_id') ? \SenXify\Admin\Web\Support\ItemParser::senxify_generate_group_id() : ('mg_' . bin2hex(random_bytes(8)));
         $groupSize = count($items);
     }
     $ok = 0;
@@ -196,7 +196,7 @@ final class ManualServiceRequestHelpers
         $id = (int)($post['config_id'] ?? 0);
         if ($id > 0) {
             try {
-                $configDeleted = \Faoxima\Admin\Web\Support\BulkDelete::fx_admin_delete_configs($pdo, 'manualsell', 'id = ?', [$id]) > 0;
+                $configDeleted = \SenXify\Admin\Web\Support\BulkDelete::fx_admin_delete_configs($pdo, 'manualsell', 'id = ?', [$id]) > 0;
                 $flash['ok'] = $configDeleted ? 'کانفیگ برای همیشه از دیتابیس حذف شد.' : 'کانفیگ پیدا نشد.';
                 $msBulkClear = $configDeleted;
             } catch (\Throwable $e) {
@@ -207,7 +207,7 @@ final class ManualServiceRequestHelpers
         $groupId = trim((string)($post['group_id'] ?? ''));
         if ($groupId !== '') {
             try {
-                $n = \Faoxima\Admin\Web\Support\BulkDelete::fx_admin_delete_configs($pdo, 'manualsell', 'group_id = ?', [$groupId]);
+                $n = \SenXify\Admin\Web\Support\BulkDelete::fx_admin_delete_configs($pdo, 'manualsell', 'group_id = ?', [$groupId]);
                 $flash['ok'] = $n > 0 ? ($n . ' کانفیگ این بستهٔ چندموردی برای همیشه حذف شد.') : 'بستهٔ چندموردی پیدا نشد.';
                 $msBulkClear = $n > 0;
             } catch (\Throwable $e) {
@@ -230,12 +230,12 @@ final class ManualServiceRequestHelpers
         $ids = $post['ids'] ?? [];
         $deleted = 0;
         if (is_array($ids) && count($ids) > 0) {
-            $ids = \Faoxima\Admin\Web\Support\BulkDelete::fx_bulk_positive_ids($ids);
+            $ids = \SenXify\Admin\Web\Support\BulkDelete::fx_bulk_positive_ids($ids);
             if (count($ids) > 0) {
                 $ids = array_slice($ids, 0, 500);
                 $placeholders = implode(',', array_fill(0, count($ids), '?'));
                 try {
-                    $deleted = \Faoxima\Admin\Web\Support\BulkDelete::fx_admin_delete_configs($pdo, 'manualsell', "id IN ($placeholders)", $ids);
+                    $deleted = \SenXify\Admin\Web\Support\BulkDelete::fx_admin_delete_configs($pdo, 'manualsell', "id IN ($placeholders)", $ids);
                 } catch (\Throwable $e) {
                     $flash['err'] = 'حذف انجام نشد. جزئیات در لاگ سرور ثبت شد.';
                 }
@@ -251,7 +251,7 @@ final class ManualServiceRequestHelpers
     return [$flash, $msBulkClear];
 }
 
-    public static function faoxima_ms_qs(array $over = []): string
+    public static function senxify_ms_qs(array $over = []): string
 {
     global $statusFilter, $panelFilter, $daysFilter, $daysMode, $msQ;
     $qp = ['cstatus' => $statusFilter];
@@ -268,7 +268,7 @@ final class ManualServiceRequestHelpers
     return http_build_query($qp);
 }
 
-    public static function faoxima_ms_resolve_remaining(PDO $pdo, array $rows, bool $invoiceMissing): array
+    public static function senxify_ms_resolve_remaining(PDO $pdo, array $rows, bool $invoiceMissing): array
 {
     $out = [];
     if ($invoiceMissing) {
@@ -280,7 +280,7 @@ final class ManualServiceRequestHelpers
         $u = trim((string)($r['username'] ?? ''));
         if ($u !== '' && (string)($r['status'] ?? '') === 'selled') $names[] = $u;
     }
-    $inv = $names ? \Faoxima\Admin\Web\Support\Remaining::faoxima_remaining_fetch_by_username($pdo, $names) : [];
+    $inv = $names ? \SenXify\Admin\Web\Support\Remaining::senxify_remaining_fetch_by_username($pdo, $names) : [];
     foreach ($rows as $r) {
         $id = (int)$r['id'];
         $u  = trim((string)($r['username'] ?? ''));
@@ -291,30 +291,30 @@ final class ManualServiceRequestHelpers
         $invRow = $inv[$u];
         $prodName = $invRow['name_product'] ?? '';
         $uname    = $invRow['username'] ?? $u;
-        $out[$id] = \Faoxima\Admin\Web\Support\Remaining::faoxima_remaining_days($invRow['time_sell'], $invRow['Service_time'], $uname, $prodName);
+        $out[$id] = \SenXify\Admin\Web\Support\Remaining::senxify_remaining_days($invRow['time_sell'], $invRow['Service_time'], $uname, $prodName);
     }
     return $out;
 }
 
-    public static function faoxima_ms_status_label(string $s): array
+    public static function senxify_ms_status_label(string $s): array
 {
     switch ($s) {
         case 'active':
-            return [\Faoxima\Admin\Web\Support\Icons::icon('circle-check', 'svg-icon svg-sm') . ' موجود', 'badge-active'];
+            return [\SenXify\Admin\Web\Support\Icons::icon('circle-check', 'svg-icon svg-sm') . ' موجود', 'badge-active'];
         case 'selled':
-            return [\Faoxima\Admin\Web\Support\Icons::icon('cart-check', 'svg-icon svg-sm') . ' فروخته شده', 'badge-info'];
+            return [\SenXify\Admin\Web\Support\Icons::icon('cart-check', 'svg-icon svg-sm') . ' فروخته شده', 'badge-info'];
             // panels.php stamps status='delete' when a manual-sale service is removed or
             // renewed onto another config. The row is a spent leftover, not a live item.
         case 'delete':
-            return [\Faoxima\Admin\Web\Support\Icons::icon('trash', 'svg-icon svg-sm') . ' حذف‌شده', 'badge-block'];
+            return [\SenXify\Admin\Web\Support\Icons::icon('trash', 'svg-icon svg-sm') . ' حذف‌شده', 'badge-block'];
         case 'disabled':
-            return [\Faoxima\Admin\Web\Support\Icons::icon('xmark', 'svg-icon svg-sm') . ' غیرفعال', 'badge-block'];
+            return [\SenXify\Admin\Web\Support\Icons::icon('xmark', 'svg-icon svg-sm') . ' غیرفعال', 'badge-block'];
         default:
             return [htmlspecialchars($s, ENT_QUOTES), 'badge-gray'];
     }
 }
 
-    public static function faoxima_get_ms_setting(\PDO $pdo, string $key, string $default = ''): string
+    public static function senxify_get_ms_setting(\PDO $pdo, string $key, string $default = ''): string
     {
         try {
             $stmt = $pdo->prepare("SELECT setting_value FROM manual_sales_settings WHERE setting_key = :k LIMIT 1");
@@ -326,7 +326,7 @@ final class ManualServiceRequestHelpers
         }
     }
 
-    public static function faoxima_set_ms_setting(\PDO $pdo, string $key, string $value): bool
+    public static function senxify_set_ms_setting(\PDO $pdo, string $key, string $value): bool
     {
         try {
             $stmt = $pdo->prepare("INSERT INTO manual_sales_settings (setting_key, setting_value) VALUES (:k, :v)
@@ -337,7 +337,7 @@ final class ManualServiceRequestHelpers
         }
     }
 
-    public static function faoxima_get_total_storage_used_bytes(\PDO $pdo): int
+    public static function senxify_get_total_storage_used_bytes(\PDO $pdo): int
     {
         try {
             $stmt = $pdo->query("SELECT COALESCE(SUM(OCTET_LENGTH(contentrecord)), 0) FROM manualsell");

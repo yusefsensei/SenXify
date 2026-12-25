@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Web\Support;
+namespace SenXify\Admin\Web\Support;
 
 final class SearchFilter
 {
@@ -20,7 +20,7 @@ final class SearchFilter
         $html .= '<input type="search" name="' . htmlspecialchars($param, ENT_QUOTES, 'UTF-8') . '" class="fx-search-filter__input" placeholder="' . htmlspecialchars($placeholder, ENT_QUOTES, 'UTF-8') . '" value="' . htmlspecialchars($current, ENT_QUOTES, 'UTF-8') . '">';
         $html .= '<button type="submit" class="btn btn-primary fx-search-filter__btn">جستجو</button>';
         if ($current !== '') {
-            $qs = \Faoxima\Admin\Web\Support\Pagination::fx_qs($keepParams, [$param => null]);
+            $qs = \SenXify\Admin\Web\Support\Pagination::fx_qs($keepParams, [$param => null]);
             $html .= '<a class="btn btn-outline fx-search-filter__btn" href="' . htmlspecialchars($baseUrl . '?' . $qs, ENT_QUOTES, 'UTF-8') . '">حذف فیلتر</a>';
         }
         $html .= '</form>';

@@ -1,9 +1,9 @@
 <?php
 
-namespace Faoxima\Services\Panels\Drivers;
+namespace SenXify\Services\Panels\Drivers;
 
 use PDO;
-use Faoxima\Core\Http\CurlRequest;
+use SenXify\Core\Http\CurlRequest;
 use Throwable;
 
 final class Marzban
@@ -15,7 +15,7 @@ final class Marzban
             return $cachedSession;
         }
     }
-    $panel = \Faoxima\Core\Database\Db::select("marzban_panel","*","code_panel",$code_panel,"select");
+    $panel = \SenXify\Core\Database\Db::select("marzban_panel","*","code_panel",$code_panel,"select");
     if (!is_array($panel) || empty($panel)) {
         return ["error" => "Panel configuration not found for the provided code."];
     }
@@ -47,7 +47,7 @@ final class Marzban
     if ($notBefore !== null && $issuedAt < $notBefore) {
         return null;
     }
-    $exp = method_exists(\Faoxima\Services\Panels\PanelSetup::class, 'rx_panel_token_jwt_exp') ? \Faoxima\Services\Panels\PanelSetup::rx_panel_token_jwt_exp($date['access_token']) : null;
+    $exp = method_exists(\SenXify\Services\Panels\PanelSetup::class, 'rx_panel_token_jwt_exp') ? \SenXify\Services\Panels\PanelSetup::rx_panel_token_jwt_exp($date['access_token']) : null;
     if ($exp !== null && $exp - 60 <= time()) {
         return null;
     }
@@ -56,20 +56,20 @@ final class Marzban
 
     public static function marzbanCachedSession($code_panel)
 {
-    $cached = $GLOBALS['__faoxima_panel_token_cache']['marzban'][$code_panel] ?? null;
+    $cached = $GLOBALS['__senxify_panel_token_cache']['marzban'][$code_panel] ?? null;
     if (is_array($cached) && isset($cached['__cached_at']) && (time() - $cached['__cached_at']) < 300) {
         $session = self::marzbanReusableSession($cached['payload'] ?? null, 3600);
         if ($session !== null) {
             return $session;
         }
     }
-    unset($GLOBALS['__faoxima_panel_token_cache']['marzban'][$code_panel]);
+    unset($GLOBALS['__senxify_panel_token_cache']['marzban'][$code_panel]);
     return null;
 }
 
     public static function marzbanRememberSession($code_panel, array $session)
 {
-    $GLOBALS['__faoxima_panel_token_cache']['marzban'][$code_panel] = [
+    $GLOBALS['__senxify_panel_token_cache']['marzban'][$code_panel] = [
         '__cached_at' => time(),
         'payload'     => $session,
     ];
@@ -77,7 +77,7 @@ final class Marzban
 
     public static function marzbanPdo()
 {
-    $pdo = \Faoxima\Core\Database\Db::runtimeReady() ? \Faoxima\Core\Database\Db::getDatabaseConnection() : ($GLOBALS['pdo'] ?? null);
+    $pdo = \SenXify\Core\Database\Db::runtimeReady() ? \SenXify\Core\Database\Db::getDatabaseConnection() : ($GLOBALS['pdo'] ?? null);
     return $pdo instanceof PDO ? $pdo : null;
 }
 
@@ -100,9 +100,9 @@ final class Marzban
 
     public static function marzbanForgetSession($code_panel, $rejectedToken)
 {
-    $cached = $GLOBALS['__faoxima_panel_token_cache']['marzban'][$code_panel]['payload']['access_token'] ?? null;
+    $cached = $GLOBALS['__senxify_panel_token_cache']['marzban'][$code_panel]['payload']['access_token'] ?? null;
     if ($cached === $rejectedToken) {
-        unset($GLOBALS['__faoxima_panel_token_cache']['marzban'][$code_panel]);
+        unset($GLOBALS['__senxify_panel_token_cache']['marzban'][$code_panel]);
     }
     $raw = self::marzbanFreshDatelogin($code_panel);
     $stored = $raw !== null ? json_decode($raw, true) : null;
@@ -118,19 +118,19 @@ final class Marzban
         return;
     }
     if ($cleared) {
-        if (method_exists(\Faoxima\Core\Database\SelectCache::class, 'clearSelectCache')) {
-            \Faoxima\Core\Database\SelectCache::clearSelectCache('marzban_panel');
+        if (method_exists(\SenXify\Core\Database\SelectCache::class, 'clearSelectCache')) {
+            \SenXify\Core\Database\SelectCache::clearSelectCache('marzban_panel');
         }
-        if (method_exists(\Faoxima\Core\Database\SelectCache::class, 'faoxima_bust_bot_selectcache')) {
-            \Faoxima\Core\Database\SelectCache::faoxima_bust_bot_selectcache('marzban_panel');
+        if (method_exists(\SenXify\Core\Database\SelectCache::class, 'senxify_bust_bot_selectcache')) {
+            \SenXify\Core\Database\SelectCache::senxify_bust_bot_selectcache('marzban_panel');
         }
     }
 }
 
     public static function marzbanAcquireToken($panel, $code_panel, $notBefore = null, $rejectedToken = null)
 {
-    $canLock = method_exists(\Faoxima\Services\Panels\PanelSetup::class, 'rx_panel_token_lock_acquire');
-    $lock = $canLock ? \Faoxima\Services\Panels\PanelSetup::rx_panel_token_lock_acquire('marzban', $panel['url_panel'] . '|' . $panel['username_panel']) : null;
+    $canLock = method_exists(\SenXify\Services\Panels\PanelSetup::class, 'rx_panel_token_lock_acquire');
+    $lock = $canLock ? \SenXify\Services\Panels\PanelSetup::rx_panel_token_lock_acquire('marzban', $panel['url_panel'] . '|' . $panel['username_panel']) : null;
     try {
         $fresh = self::marzbanReusableSession(self::marzbanFreshDatelogin($code_panel), 3600, $notBefore, $rejectedToken);
         if ($fresh !== null) {
@@ -142,8 +142,8 @@ final class Marzban
         }
         return self::marzbanLoginLocked($panel, $code_panel);
     } finally {
-        if ($lock !== null && method_exists(\Faoxima\Services\Panels\PanelSetup::class, 'rx_panel_token_lock_release')) {
-            \Faoxima\Services\Panels\PanelSetup::rx_panel_token_lock_release($lock);
+        if ($lock !== null && method_exists(\SenXify\Services\Panels\PanelSetup::class, 'rx_panel_token_lock_release')) {
+            \SenXify\Services\Panels\PanelSetup::rx_panel_token_lock_release($lock);
         }
     }
 }
@@ -151,7 +151,7 @@ final class Marzban
     public static function marzbanRefreshRejectedToken($code_panel, $rejectedToken)
 {
     self::marzbanForgetSession($code_panel, $rejectedToken);
-    $panel = \Faoxima\Core\Database\Db::select("marzban_panel","*","code_panel",$code_panel,"select");
+    $panel = \SenXify\Core\Database\Db::select("marzban_panel","*","code_panel",$code_panel,"select");
     if (!is_array($panel) || empty($panel)) {
         return ["error" => "Panel configuration not found for the provided code."];
     }
@@ -216,9 +216,9 @@ final class Marzban
             'access_token' => $body['access_token']
             ));
         if (isset($panel['name_panel'])) {
-            \Faoxima\Core\Database\Db::update("marzban_panel","datelogin",$data,'name_panel',$panel['name_panel']);
+            \SenXify\Core\Database\Db::update("marzban_panel","datelogin",$data,'name_panel',$panel['name_panel']);
         }
-        $GLOBALS['__faoxima_panel_token_cache']['marzban'][$code_panel] = [
+        $GLOBALS['__senxify_panel_token_cache']['marzban'][$code_panel] = [
             '__cached_at' => time(),
             'payload'     => ['time' => $time, 'access_token' => $body['access_token']],
         ];
@@ -228,7 +228,7 @@ final class Marzban
 
     public static function findMarzbanPanelByName($location)
 {
-    $panel = \Faoxima\Core\Database\Db::select("marzban_panel", "*", "name_panel", $location, "select");
+    $panel = \SenXify\Core\Database\Db::select("marzban_panel", "*", "name_panel", $location, "select");
     if (!is_array($panel) || empty($panel)) {
         return null;
     }
@@ -349,7 +349,7 @@ final class Marzban
 
     $output = self::marzbanSendAuthorized($marzban_list_get['code_panel'], $Check_token['access_token'], function ($token) use ($url, $header_value) {
         $ch = curl_init();
-        if (function_exists('faoxima_apply_curl_proxy')) faoxima_apply_curl_proxy($ch, 'panel');
+        if (function_exists('senxify_apply_curl_proxy')) senxify_apply_curl_proxy($ch, 'panel');
         curl_setopt($ch, CURLOPT_URL, $url);
         curl_setopt($ch, CURLOPT_HTTPGET, true);
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
@@ -396,7 +396,7 @@ final class Marzban
 
     $output = self::marzbanSendAuthorized($marzban_list_get['code_panel'], $Check_token['access_token'] ?? null, function ($token) use ($url, $header_value) {
         $ch = curl_init();
-        if (function_exists('faoxima_apply_curl_proxy')) faoxima_apply_curl_proxy($ch, 'panel');
+        if (function_exists('senxify_apply_curl_proxy')) senxify_apply_curl_proxy($ch, 'panel');
         curl_setopt($ch, CURLOPT_URL, $url);
         curl_setopt($ch, CURLOPT_HTTPGET, true);
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
@@ -478,7 +478,7 @@ final class Marzban
     $url = $marzban_list_get['url_panel']."/api/user";
     if($marzban_list_get['inbounds'] != null and $marzban_list_get['inbounds'] != "null"){
             if($name_product != false and $name_product != "usertest"){
-             $product = \Faoxima\Core\Database\Db::select("product","*","name_product",$name_product,"select");
+             $product = \SenXify\Core\Database\Db::select("product","*","name_product",$name_product,"select");
              if($product == false || $product['inbounds'] == false){
                  $inbounds = json_decode($marzban_list_get['inbounds'],true);
              }else{
@@ -617,7 +617,7 @@ final class Marzban
 
     $output = self::marzbanSendAuthorized($marzban_list_get['code_panel'], $Check_token['access_token'] ?? null, function ($token) use ($url, $header_value) {
         $ch = curl_init();
-        if (function_exists('faoxima_apply_curl_proxy')) faoxima_apply_curl_proxy($ch, 'panel');
+        if (function_exists('senxify_apply_curl_proxy')) senxify_apply_curl_proxy($ch, 'panel');
         curl_setopt($ch, CURLOPT_URL, $url);
         curl_setopt($ch, CURLOPT_HTTPGET, true);
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
@@ -723,7 +723,7 @@ final class Marzban
     $payload = json_encode($data);
     $result = self::marzbanSendAuthorized($marzban_list_get['code_panel'], $Check_token['access_token'] ?? null, function ($token) use ($url, $payload) {
         $ch = curl_init();
-        if (function_exists('faoxima_apply_curl_proxy')) faoxima_apply_curl_proxy($ch, 'panel');
+        if (function_exists('senxify_apply_curl_proxy')) senxify_apply_curl_proxy($ch, 'panel');
         curl_setopt($ch, CURLOPT_URL, $url);
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
         curl_setopt($ch, CURLOPT_CUSTOMREQUEST, 'PUT');
@@ -757,7 +757,7 @@ final class Marzban
     $url =  $marzban_list_get['url_panel'].'/api/hosts';
     $result = self::marzbanSendAuthorized($marzban_list_get['code_panel'], $Check_token['access_token'] ?? null, function ($token) use ($url) {
         $ch = curl_init();
-        if (function_exists('faoxima_apply_curl_proxy')) faoxima_apply_curl_proxy($ch, 'panel');
+        if (function_exists('senxify_apply_curl_proxy')) senxify_apply_curl_proxy($ch, 'panel');
         curl_setopt($ch, CURLOPT_URL, $url);
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
         curl_setopt($ch, CURLOPT_CUSTOMREQUEST, 'GET');
@@ -843,46 +843,46 @@ final class Marzban
     public static function marzbanCapabilityReport(array $panel, array &$report)
 {
     $isV1 = (string) ($panel['version_panel'] ?? '0') === '1';
-    \Faoxima\Services\Panels\PanelCapability::rx_cap_info($report, 'نسخه API', $isV1 ? 'v1 (گروه‌محور)' : 'کلاسیک');
+    \SenXify\Services\Panels\PanelCapability::rx_cap_info($report, 'نسخه API', $isV1 ? 'v1 (گروه‌محور)' : 'کلاسیک');
     $username = trim((string) ($panel['username_panel'] ?? ''));
     $password = trim((string) ($panel['password_panel'] ?? ''));
     if ($username === '' || $password === '') {
-        \Faoxima\Services\Panels\PanelCapability::rx_cap_set($report, 'connection', 'failed', 'نام کاربری یا رمز عبور برای این پنل تنظیم نشده است.');
-        \Faoxima\Services\Panels\PanelCapability::rx_cap_mark_untested_after_connection_failure($report);
+        \SenXify\Services\Panels\PanelCapability::rx_cap_set($report, 'connection', 'failed', 'نام کاربری یا رمز عبور برای این پنل تنظیم نشده است.');
+        \SenXify\Services\Panels\PanelCapability::rx_cap_mark_untested_after_connection_failure($report);
         return;
     }
     $adminResponse = self::marzbanCapabilityGet($panel, '/api/admin');
     $adminStatus = (int) ($adminResponse['status'] ?? 0);
-    $admin = \Faoxima\Services\Panels\PanelCapability::rx_cap_json($adminResponse);
+    $admin = \SenXify\Services\Panels\PanelCapability::rx_cap_json($adminResponse);
     if (!empty($adminResponse['error']) || $adminStatus < 200 || $adminStatus >= 300 || $admin === null) {
         $note = !empty($adminResponse['error'])
-            ? \Faoxima\Services\Panels\PanelCapability::rx_cap_clean_text((string) $adminResponse['error'], 160)
-            : ($admin === null && $adminStatus >= 200 && $adminStatus < 300 ? 'پاسخ /api/admin JSON معتبر نبود.' : \Faoxima\Services\Panels\PanelCapability::rx_cap_http_read($adminResponse)[1]);
-        \Faoxima\Services\Panels\PanelCapability::rx_cap_set($report, 'connection', 'failed', $note);
-        \Faoxima\Services\Panels\PanelCapability::rx_cap_mark_untested_after_connection_failure($report);
+            ? \SenXify\Services\Panels\PanelCapability::rx_cap_clean_text((string) $adminResponse['error'], 160)
+            : ($admin === null && $adminStatus >= 200 && $adminStatus < 300 ? 'پاسخ /api/admin JSON معتبر نبود.' : \SenXify\Services\Panels\PanelCapability::rx_cap_http_read($adminResponse)[1]);
+        \SenXify\Services\Panels\PanelCapability::rx_cap_set($report, 'connection', 'failed', $note);
+        \SenXify\Services\Panels\PanelCapability::rx_cap_mark_untested_after_connection_failure($report);
         return;
     }
-    \Faoxima\Services\Panels\PanelCapability::rx_cap_set($report, 'connection', 'verified', 'ورود و GET /api/admin موفق بود.');
-    \Faoxima\Services\Panels\PanelCapability::rx_cap_info($report, 'ادمین متصل', (string) ($admin['username'] ?? ''));
-    $perm = \Faoxima\Services\Panels\PanelCapability::rx_cap_apply_marzban_family($report, $admin);
+    \SenXify\Services\Panels\PanelCapability::rx_cap_set($report, 'connection', 'verified', 'ورود و GET /api/admin موفق بود.');
+    \SenXify\Services\Panels\PanelCapability::rx_cap_info($report, 'ادمین متصل', (string) ($admin['username'] ?? ''));
+    $perm = \SenXify\Services\Panels\PanelCapability::rx_cap_apply_marzban_family($report, $admin);
 
     $listResponse = self::marzbanCapabilityGet($panel, '/api/users?limit=1');
-    $list = \Faoxima\Services\Panels\PanelCapability::rx_cap_http_read($listResponse);
+    $list = \SenXify\Services\Panels\PanelCapability::rx_cap_http_read($listResponse);
     if ($list[0] === 'verified') {
-        $listData = \Faoxima\Services\Panels\PanelCapability::rx_cap_json($listResponse);
+        $listData = \SenXify\Services\Panels\PanelCapability::rx_cap_json($listResponse);
         $total = is_array($listData) && isset($listData['total']) ? (int) $listData['total'] : null;
         $scope = $perm['actions']['list_users'][1] ?? null;
         $list[1] = 'GET /api/users موفق بود' . ($total !== null ? '؛ تعداد قابل مشاهده: ' . $total : '') . ($scope === 'own' ? '؛ فقط کاربران متعلق به این ادمین.' : '.');
     }
-    \Faoxima\Services\Panels\PanelCapability::rx_cap_set($report, 'list_users', $list[0], $list[1]);
+    \SenXify\Services\Panels\PanelCapability::rx_cap_set($report, 'list_users', $list[0], $list[1]);
 
-    \Faoxima\Services\Panels\PanelCapability::rx_cap_probe_sample_user_via_manager($panel, $report);
+    \SenXify\Services\Panels\PanelCapability::rx_cap_probe_sample_user_via_manager($panel, $report);
 
     $resourcePath = $isV1 ? '/api/groups' : '/api/inbounds';
     $resourceResponse = self::marzbanCapabilityGet($panel, $resourcePath);
-    $resource = \Faoxima\Services\Panels\PanelCapability::rx_cap_http_read($resourceResponse);
+    $resource = \SenXify\Services\Panels\PanelCapability::rx_cap_http_read($resourceResponse);
     if ($resource[0] === 'verified') {
-        $data = \Faoxima\Services\Panels\PanelCapability::rx_cap_json($resourceResponse);
+        $data = \SenXify\Services\Panels\PanelCapability::rx_cap_json($resourceResponse);
         if ($isV1) {
             $groups = is_array($data['groups'] ?? null) ? $data['groups'] : [];
             $resource[1] = 'GET /api/groups موفق بود؛ ' . count($groups) . ' گروه قابل مشاهده.';
@@ -896,6 +896,6 @@ final class Marzban
     } else {
         $resource[1] = 'GET ' . $resourcePath . ': ' . $resource[1];
     }
-    \Faoxima\Services\Panels\PanelCapability::rx_cap_set($report, 'resources', $resource[0], $resource[1]);
+    \SenXify\Services\Panels\PanelCapability::rx_cap_set($report, 'resources', $resource[0], $resource[1]);
 }
 }

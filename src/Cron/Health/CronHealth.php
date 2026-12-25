@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Cron\Health;
+namespace SenXify\Cron\Health;
 
 use PDO;
 use PDOException;
@@ -16,7 +16,7 @@ final class CronHealth
                 return "❌ <b>تست کرون ناموفق بود.</b>\n\nدر بازهٔ بررسی، هیچ فراخوانی از کرون اصلی مشاهده نشد.";
             case 'failed':
                 $lines = array_map(static function ($f) {
-                    return '• ' . \Faoxima\Cron\Health\HealthStorage::rx_cron_health_h($f);
+                    return '• ' . \SenXify\Cron\Health\HealthStorage::rx_cron_health_h($f);
                 }, $eval['failed']);
                 return "❌ <b>تست کرون ناموفق بود.</b>\n\nبررسی‌های ناموفق:\n" . implode("\n", $lines);
         }
@@ -80,7 +80,7 @@ final class CronHealth
 
     public static function rx_cron_health_claim(PDO $pdo, string $testId, int $lease): ?string
     {
-        $token = \Faoxima\Cron\Health\HealthStorage::rx_cron_health_new_id(8);
+        $token = \SenXify\Cron\Health\HealthStorage::rx_cron_health_new_id(8);
         try {
             $stmt = $pdo->prepare("UPDATE cron_health_test SET claim_token = ?, claim_until = ? WHERE test_id = ? AND status IN ('waiting', 'observed') AND claim_until < ?");
             $stmt->execute([$token, time() + $lease, $testId, time()]);
@@ -100,25 +100,25 @@ final class CronHealth
 
     public static function rx_cron_health_finalize(PDO $pdo, string $testId): string
     {
-        $test = \Faoxima\Cron\Health\HealthRun::rx_cron_health_load_test($pdo, $testId);
+        $test = \SenXify\Cron\Health\HealthRun::rx_cron_health_load_test($pdo, $testId);
         if ($test === null) {
             return 'missing';
         }
         if (!in_array((string) $test['status'], ['waiting', 'observed'], true)) {
             return (string) $test['status'];
         }
-        if (\Faoxima\Cron\Health\HealthRun::rx_cron_health_evaluate($test, \Faoxima\Cron\Health\HealthRun::rx_cron_health_collect($pdo, $test), time())['verdict'] === 'pending') {
+        if (\SenXify\Cron\Health\HealthRun::rx_cron_health_evaluate($test, \SenXify\Cron\Health\HealthRun::rx_cron_health_collect($pdo, $test), time())['verdict'] === 'pending') {
             return 'pending';
         }
         $token = self::rx_cron_health_claim($pdo, $testId, 45);
         if ($token === null) {
             return 'busy';
         }
-        $test = \Faoxima\Cron\Health\HealthRun::rx_cron_health_load_test($pdo, $testId);
+        $test = \SenXify\Cron\Health\HealthRun::rx_cron_health_load_test($pdo, $testId);
         if ($test === null) {
             return 'missing';
         }
-        $eval = \Faoxima\Cron\Health\HealthRun::rx_cron_health_evaluate($test, \Faoxima\Cron\Health\HealthRun::rx_cron_health_collect($pdo, $test), time());
+        $eval = \SenXify\Cron\Health\HealthRun::rx_cron_health_evaluate($test, \SenXify\Cron\Health\HealthRun::rx_cron_health_collect($pdo, $test), time());
         if ($eval['verdict'] === 'pending') {
             self::rx_cron_health_release($pdo, $testId, $token);
             return 'pending';
@@ -162,7 +162,7 @@ final class CronHealth
     public static function rx_cron_health_webhook_tick(): void
     {
         try {
-            $marker = \Faoxima\Cron\Health\HealthStorage::rx_cron_health_marker_read();
+            $marker = \SenXify\Cron\Health\HealthStorage::rx_cron_health_marker_read();
             if (empty($marker)) {
                 return;
             }
@@ -177,21 +177,21 @@ final class CronHealth
             if (!$due) {
                 return;
             }
-            $dir = \Faoxima\Cron\Health\HealthStorage::rx_cron_health_journal_dir(true) ?? \Faoxima\Cron\Health\HealthStorage::rx_cron_health_runtime_dir();
+            $dir = \SenXify\Cron\Health\HealthStorage::rx_cron_health_journal_dir(true) ?? \SenXify\Cron\Health\HealthStorage::rx_cron_health_runtime_dir();
             $stamp = $dir . DIRECTORY_SEPARATOR . 'tick.stamp';
             if (@is_file($stamp) && ($now - (int) @filemtime($stamp)) < 5) {
                 return;
             }
             @touch($stamp);
-            if (!function_exists('telegram') || !\Faoxima\Core\Database\Db::runtimeReady()) {
+            if (!function_exists('telegram') || !\SenXify\Core\Database\Db::runtimeReady()) {
                 return;
             }
-            $pdo = \Faoxima\Core\Database\Db::getDatabaseConnection();
+            $pdo = \SenXify\Core\Database\Db::getDatabaseConnection();
             if (!($pdo instanceof PDO)) {
                 return;
             }
             self::rx_cron_health_finalize_due($pdo, 3);
-            \Faoxima\Cron\Health\HealthStorage::rx_cron_health_marker_sync($pdo, false);
+            \SenXify\Cron\Health\HealthStorage::rx_cron_health_marker_sync($pdo, false);
         } catch (\Throwable $e) {
         }
     }
@@ -214,7 +214,7 @@ final class CronHealth
 
     public static function rx_cron_health_admin_action($pdo, string $data, $adminId, $callbackId, $messageId): void
     {
-        if (!($pdo instanceof PDO) || !\Faoxima\Cron\Health\HealthStorage::rx_cron_health_ensure_tables($pdo)) {
+        if (!($pdo instanceof PDO) || !\SenXify\Cron\Health\HealthStorage::rx_cron_health_ensure_tables($pdo)) {
             self::rx_cron_health_answer($callbackId, '❌ دیتابیس در دسترس نیست؛ تست کرون قابل ثبت نیست.', true);
             return;
         }
@@ -242,28 +242,28 @@ final class CronHealth
         }
         if (is_string($existing) && $existing !== '') {
             self::rx_cron_health_finalize($pdo, $existing);
-            $still = \Faoxima\Cron\Health\HealthRun::rx_cron_health_load_test($pdo, $existing);
+            $still = \SenXify\Cron\Health\HealthRun::rx_cron_health_load_test($pdo, $existing);
             if (is_array($still) && in_array((string) $still['status'], ['waiting', 'observed'], true)) {
                 self::rx_cron_health_answer($callbackId, '⏳ یک تست کرون در جریان است؛ نتیجه در همان پیام اعلام می‌شود.', true);
                 return;
             }
         }
         $now = time();
-        $window = \Faoxima\Cron\Health\HealthStorage::rx_cron_health_window();
-        $testId = \Faoxima\Cron\Health\HealthStorage::rx_cron_health_new_id(8);
-        $marker = \Faoxima\Cron\Health\HealthStorage::rx_cron_health_marker_read();
+        $window = \SenXify\Cron\Health\HealthStorage::rx_cron_health_window();
+        $testId = \SenXify\Cron\Health\HealthStorage::rx_cron_health_new_id(8);
+        $marker = \SenXify\Cron\Health\HealthStorage::rx_cron_health_marker_read();
         $marker[$testId] = $now + $window;
         foreach ($marker as $id => $deadline) {
             if ($deadline < $now - 3600) {
                 unset($marker[$id]);
             }
         }
-        $markerOk = \Faoxima\Cron\Health\HealthStorage::rx_cron_health_marker_write($marker, true);
+        $markerOk = \SenXify\Cron\Health\HealthStorage::rx_cron_health_marker_write($marker, true);
         try {
             $stmt = $pdo->prepare("INSERT INTO cron_health_test (test_id, admin_id, chat_id, message_id, active_key, created_at, deadline, status, meta) VALUES (?, ?, ?, 0, ?, ?, ?, 'waiting', ?)");
             $stmt->execute([$testId, $adminId, $adminId, $activeKey, $now, $now + $window, json_encode(['window' => $window, 'marker' => $markerOk])]);
         } catch (\Throwable $e) {
-            \Faoxima\Cron\Health\HealthStorage::rx_cron_health_marker_sync($pdo, false);
+            \SenXify\Cron\Health\HealthStorage::rx_cron_health_marker_sync($pdo, false);
             if ($e instanceof PDOException && (string) $e->getCode() === '23000') {
                 self::rx_cron_health_answer($callbackId, '⏳ یک تست کرون در جریان است؛ نتیجه در همان پیام اعلام می‌شود.', true);
             } else {
@@ -272,7 +272,7 @@ final class CronHealth
             return;
         }
         self::rx_cron_health_answer($callbackId, '⏳ تست کرون ثبت شد.');
-        $test = \Faoxima\Cron\Health\HealthRun::rx_cron_health_load_test($pdo, $testId);
+        $test = \SenXify\Cron\Health\HealthRun::rx_cron_health_load_test($pdo, $testId);
         if ($test === null) {
             return;
         }
@@ -288,7 +288,7 @@ final class CronHealth
 
     public static function rx_cron_health_check(PDO $pdo, string $testId, int $adminId, $callbackId, int $messageId): void
     {
-        $test = \Faoxima\Cron\Health\HealthRun::rx_cron_health_load_test($pdo, $testId);
+        $test = \SenXify\Cron\Health\HealthRun::rx_cron_health_load_test($pdo, $testId);
         if ($test === null) {
             self::rx_cron_health_answer($callbackId, '❔ این تست پیدا نشد؛ یک تست جدید شروع کنید.', true);
             return;
@@ -300,14 +300,14 @@ final class CronHealth
             }
         }
         $state = self::rx_cron_health_finalize($pdo, $testId);
-        $test = \Faoxima\Cron\Health\HealthRun::rx_cron_health_load_test($pdo, $testId);
+        $test = \SenXify\Cron\Health\HealthRun::rx_cron_health_load_test($pdo, $testId);
         if ($test === null) {
             self::rx_cron_health_answer($callbackId, '❔ این تست پیدا نشد.', true);
             return;
         }
         if ($state === 'reported') {
             self::rx_cron_health_answer($callbackId, 'نتیجه ثبت شد.');
-            \Faoxima\Cron\Health\HealthStorage::rx_cron_health_marker_sync($pdo, false);
+            \SenXify\Cron\Health\HealthStorage::rx_cron_health_marker_sync($pdo, false);
             return;
         }
         $view = $test;
@@ -321,7 +321,7 @@ final class CronHealth
                 self::rx_cron_health_deliver($view, (string) $stored['text'], self::rx_cron_health_keyboard($testId, true));
             }
             self::rx_cron_health_answer($callbackId, 'نتیجه نهایی نمایش داده شد.');
-            \Faoxima\Cron\Health\HealthStorage::rx_cron_health_marker_sync($pdo, false);
+            \SenXify\Cron\Health\HealthStorage::rx_cron_health_marker_sync($pdo, false);
             return;
         }
         if ($state === 'busy') {
@@ -337,9 +337,9 @@ final class CronHealth
             self::rx_cron_health_answer($callbackId, '⏳ نتیجه در حال به‌روزرسانی است؛ چند لحظه دیگر دوباره بررسی کنید.');
             return;
         }
-        $test = \Faoxima\Cron\Health\HealthRun::rx_cron_health_load_test($pdo, $testId);
+        $test = \SenXify\Cron\Health\HealthRun::rx_cron_health_load_test($pdo, $testId);
         if (is_array($test)) {
-            $eval = \Faoxima\Cron\Health\HealthRun::rx_cron_health_evaluate($test, \Faoxima\Cron\Health\HealthRun::rx_cron_health_collect($pdo, $test), time());
+            $eval = \SenXify\Cron\Health\HealthRun::rx_cron_health_evaluate($test, \SenXify\Cron\Health\HealthRun::rx_cron_health_collect($pdo, $test), time());
             if ($eval['verdict'] !== 'pending') {
                 $eval = ['verdict' => 'pending', 'observed' => !empty($test['invocation_id']), 'failed' => []];
             }

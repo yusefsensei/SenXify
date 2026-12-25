@@ -1,9 +1,9 @@
 <?php
 
-namespace Faoxima\Api\Management;
+namespace SenXify\Api\Management;
 
 use Exception;
-use Faoxima\Api\Runtime\EndpointSupport;
+use SenXify\Api\Runtime\EndpointSupport;
 
 final class SettingsManagement
 {
@@ -33,7 +33,7 @@ final class SettingsManagement
             $keyboard = $data['keyboard'];
             if ($data['keyboard_reset']) {
                 $keyboardmain = '{"keyboard":[[{"text":"text_sell"},{"text":"text_extend"}],[{"text":"text_usertest"},{"text":"text_wheel_luck"}],[{"text":"text_Purchased_services"},{"text":"accountwallet"}],[{"text":"text_affiliates"},{"text":"text_Tariff_list"}],[{"text":"text_support"},{"text":"text_help"}]]}';
-                \Faoxima\Core\Database\Db::update("setting", "keyboardmain", $keyboardmain, null, null);
+                \SenXify\Core\Database\Db::update("setting", "keyboardmain", $keyboardmain, null, null);
                 EndpointSupport::sendJsonResponse(true, "Successful", [], 200);
             }
             if (!is_array($keyboard)) {
@@ -41,7 +41,7 @@ final class SettingsManagement
             }
             $keyboardmain = ['keyboard' => []];
             $keyboardmain['keyboard'] = $keyboard;
-            \Faoxima\Core\Database\Db::update("setting", "keyboardmain", json_encode($keyboardmain), null, null);
+            \SenXify\Core\Database\Db::update("setting", "keyboardmain", json_encode($keyboardmain), null, null);
             EndpointSupport::sendJsonResponse(true, "Successful", [], 200);
         } catch (Exception $e) {
             error_log("Database error in keyboard: " . $e->getMessage());
@@ -53,12 +53,12 @@ final class SettingsManagement
     {
         EndpointSupport::validateMethod('GET', $method);
         try {
-            $shopsetting = \Faoxima\Core\Database\Db::select("shopSetting", "*", null, null, "fetchAll");
+            $shopsetting = \SenXify\Core\Database\Db::select("shopSetting", "*", null, null, "fetchAll");
             $shop_setting = [];
             foreach ($shopsetting as $setting) {
                 $shop_setting[$setting['Namevalue']] = $setting['value'];
             }
-            $setting = \Faoxima\Core\Database\Db::select("setting", "*", null, null, "select");
+            $setting = \SenXify\Core\Database\Db::select("setting", "*", null, null, "select");
             EndpointSupport::sendJsonResponse(true, "Successful", [
                 'setting_shop' => $shop_setting,
                 'setting_General' => $setting
@@ -74,19 +74,19 @@ final class SettingsManagement
     {
         EndpointSupport::validateMethod('POST', $method);
         try {
-            $shopsetting = \Faoxima\Core\Database\Db::select("shopSetting", "*", null, null, "fetchAll");
+            $shopsetting = \SenXify\Core\Database\Db::select("shopSetting", "*", null, null, "fetchAll");
             if (empty($data['data']))
                 EndpointSupport::sendJsonResponse(false, "data empty ", [], 200);
             foreach ($data['data'] as $setting) {
                 if (!empty(($setting['json'])) && $setting['json'])
                     $setting['value'] = json_encode($setting['value']);
                 if ($setting['type'] == "shop") {
-                    \Faoxima\Core\Database\Db::update("shopSetting", "value", $setting['value'], "Namevalue", $setting['name_value']);
+                    \SenXify\Core\Database\Db::update("shopSetting", "value", $setting['value'], "Namevalue", $setting['name_value']);
                 } else {
-                    \Faoxima\Core\Database\Db::update("setting", $setting['name_value'], $setting['value'], null, null);
+                    \SenXify\Core\Database\Db::update("setting", $setting['name_value'], $setting['value'], null, null);
                 }
             }
-            $setting = \Faoxima\Core\Database\Db::select("setting", "*", null, null, "select");
+            $setting = \SenXify\Core\Database\Db::select("setting", "*", null, null, "select");
             EndpointSupport::sendJsonResponse(true, "setting updated successfully", [], 200);
         } catch (Exception $e) {
             error_log("Database error in setting: " . $e->getMessage());

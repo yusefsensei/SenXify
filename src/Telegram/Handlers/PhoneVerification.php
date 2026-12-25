@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Telegram\Handlers;
+namespace SenXify\Telegram\Handlers;
 
 use PDO;
 
@@ -30,12 +30,12 @@ final class PhoneVerification
             return null;
         }
         sendmessage($from_id, $labels['active'], json_encode(['inline_keyboard' => [], 'remove_keyboard' => true]), 'html');
-        \Faoxima\Telegram\Media\SectionMedia::rx_send_banner_message($from_id, 'start', $welcomeText, $keyboard, 'html');
-        \Faoxima\Core\Database\Db::update("user", "number", $user_phone, "id", $from_id);
+        \SenXify\Telegram\Media\SectionMedia::rx_send_banner_message($from_id, 'start', $welcomeText, $keyboard, 'html');
+        \SenXify\Core\Database\Db::update("user", "number", $user_phone, "id", $from_id);
         if ($setting['verifystart'] == "onverify") {
-            \Faoxima\Core\Database\Db::update("user", "verify", "1", "id", $from_id);
+            \SenXify\Core\Database\Db::update("user", "verify", "1", "id", $from_id);
         }
-        \Faoxima\Telegram\Navigation\Steps::step('home', $from_id, $pdo);
+        \SenXify\Telegram\Navigation\Steps::step('home', $from_id, $pdo);
         return true;
     }
 }

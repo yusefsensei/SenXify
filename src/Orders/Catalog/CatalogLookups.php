@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Orders\Catalog;
+namespace SenXify\Orders\Catalog;
 
 final class CatalogLookups
 {
@@ -13,21 +13,21 @@ final class CatalogLookups
 
     public static function nmProductButtonName($text)
     {
-        $text = \Faoxima\Telegram\Support\AdminInput::nmNormalizeText($text);
+        $text = \SenXify\Telegram\Support\AdminInput::nmNormalizeText($text);
         $text = preg_replace('/\s*-\s*[0-9۰-۹,،.]+\s*(?:تومان|ریال)?\s*$/u', '', $text);
-        return \Faoxima\Telegram\Support\AdminInput::nmNormalizeText($text);
+        return \SenXify\Telegram\Support\AdminInput::nmNormalizeText($text);
     }
 
     public static function nmProductByCodeForPanel($codeProduct, $panelName, $agent = null)
     {
         global $pdo;
-        return \Faoxima\Orders\Catalog\Products::nmProductByCodeForPanel($pdo, $codeProduct, $panelName, $agent);
+        return \SenXify\Orders\Catalog\Products::nmProductByCodeForPanel($pdo, $codeProduct, $panelName, $agent);
     }
 
     public static function nmProductByNameForPanel($productName, $panelName, $agent = null, $category = null)
     {
         global $pdo;
-        return \Faoxima\Orders\Catalog\Products::nmProductByNameForPanel($pdo, $productName, $panelName, $agent, $category);
+        return \SenXify\Orders\Catalog\Products::nmProductByNameForPanel($pdo, $productName, $panelName, $agent, $category);
     }
 
     public static function nmMatchingPanelRow(array $panels, string $cleanInput): ?array
@@ -36,7 +36,7 @@ final class CatalogLookups
             return null;
         }
         foreach ($panels as $panel) {
-            if (isset($panel['name_panel']) && \Faoxima\Telegram\Support\AdminInput::rx_cleanEmojiAndSymbols($panel['name_panel']) === $cleanInput) {
+            if (isset($panel['name_panel']) && \SenXify\Telegram\Support\AdminInput::rx_cleanEmojiAndSymbols($panel['name_panel']) === $cleanInput) {
                 return $panel;
             }
         }
@@ -44,7 +44,7 @@ final class CatalogLookups
             if (!isset($panel['name_panel'])) {
                 continue;
             }
-            $cleanPanel = \Faoxima\Telegram\Support\AdminInput::rx_cleanEmojiAndSymbols($panel['name_panel']);
+            $cleanPanel = \SenXify\Telegram\Support\AdminInput::rx_cleanEmojiAndSymbols($panel['name_panel']);
             if ($cleanPanel !== '' && ($cleanPanel === $cleanInput || strpos($cleanPanel, $cleanInput) !== false || strpos($cleanInput, $cleanPanel) !== false)) {
                 return $panel;
             }
@@ -55,6 +55,6 @@ final class CatalogLookups
     public static function nmSellableCategoryRows($location, $agent)
     {
         global $pdo;
-        return \Faoxima\Orders\Catalog\Categories::nmSellableCategoryRows($pdo, $location, $agent);
+        return \SenXify\Orders\Catalog\Categories::nmSellableCategoryRows($pdo, $location, $agent);
     }
 }

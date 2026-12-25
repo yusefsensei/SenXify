@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Faoxima\Orders\Discounts;
+namespace SenXify\Orders\Discounts;
 
-use Faoxima\Core\Database\PdoQueries;
+use SenXify\Core\Database\PdoQueries;
 use PDO;
 use Throwable;
 
@@ -67,10 +67,10 @@ final class DiscountRules
             return ['ok' => false, 'reason' => '❌ کد هدیه را وارد کنید.'];
         }
 
-        if (!is_callable([\Faoxima\Wallet\Gifts\Gifts::class, 'giftRedeemAtomic'])) {
+        if (!is_callable([\SenXify\Wallet\Gifts\Gifts::class, 'giftRedeemAtomic'])) {
             return ['ok' => false, 'reason' => '❌ خطا در واریز هدیه. لطفاً دوباره تلاش کنید.'];
         }
-        $result = \Faoxima\Wallet\Gifts\Gifts::giftRedeemAtomic($pdo, $code, (string)$user['id']);
+        $result = \SenXify\Wallet\Gifts\Gifts::giftRedeemAtomic($pdo, $code, (string)$user['id']);
         if (empty($result['ok'])) {
             $reason = (string)($result['reason'] ?? '');
             if ($reason === 'expired') {
@@ -162,7 +162,7 @@ final class DiscountRules
     {
         $expiry = (int)($row['time'] ?? 0);
         if ($expiry !== 0 && time() >= $expiry) {
-            return ['ok' => false, 'reason' => \Faoxima\Telegram\Support\Texts::faoxima_textbot_get('dyn_errors_discount_expired', '❌ زمان کد تخفیف به پایان رسیده است.')];
+            return ['ok' => false, 'reason' => \SenXify\Telegram\Support\Texts::senxify_textbot_get('dyn_errors_discount_expired', '❌ زمان کد تخفیف به پایان رسیده است.')];
         }
 
         $limitTotal = (int)($row['limitDiscount'] ?? 0);
@@ -451,7 +451,7 @@ final class DiscountRules
     {
         $code = trim($code);
         if ($code === '') return false;
-        $result = \Faoxima\Orders\Discounts\SellDiscounts::discountMarkUsedAtomic($pdo, $code, (string)$user['id'], 'sell');
+        $result = \SenXify\Orders\Discounts\SellDiscounts::discountMarkUsedAtomic($pdo, $code, (string)$user['id'], 'sell');
         return !empty($result['ok']);
     }
 }

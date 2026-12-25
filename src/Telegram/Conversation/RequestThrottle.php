@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Telegram\Conversation;
+namespace SenXify\Telegram\Conversation;
 
 use PDO;
 
@@ -37,7 +37,7 @@ final class RequestThrottle
             $rxAsShouldDrop = false;
             $rxAsHandledByRedis = false;
 
-            if (method_exists(\Faoxima\Core\Cache\RedisCache::class, 'rx_redis_is_active') && \Faoxima\Core\Cache\RedisCache::rx_redis_is_active()) {
+            if (method_exists(\SenXify\Core\Cache\RedisCache::class, 'rx_redis_is_active') && \SenXify\Core\Cache\RedisCache::rx_redis_is_active()) {
                 try {
                     $rxAsLuaScript = "local key = KEYS[1] "
                         . "local now = tonumber(ARGV[1]) "
@@ -67,8 +67,8 @@ final class RequestThrottle
                         . "redis.call('EXPIRE', key, ttl + 5) "
                         . "return {win_start, win_count, muted_until, should_drop, sync_needed}";
 
-                    $rxAsRedisKey = \Faoxima\Core\Cache\RedisCache::rx_redis_key('faoxima:antispam:' . $from_id);
-                    $rxAsRedisClient = \Faoxima\Core\Cache\RedisCache::getRedisConnection();
+                    $rxAsRedisKey = \SenXify\Core\Cache\RedisCache::rx_redis_key('senxify:antispam:' . $from_id);
+                    $rxAsRedisClient = \SenXify\Core\Cache\RedisCache::getRedisConnection();
                     if ($rxAsRedisClient instanceof \Redis) {
                         $rxAsLuaResult = $rxAsRedisClient->eval($rxAsLuaScript, [$rxAsRedisKey, $timebot, $rxAsSeconds, $rxAsMsgCount, $rxAsMuteSeconds], 1);
                     } else {
@@ -100,8 +100,8 @@ final class RequestThrottle
                                 $rxAsSyncStmt->bindValue(':mu', (string) $rxAsNewMutedUntil, PDO::PARAM_STR);
                                 $rxAsSyncStmt->bindValue(':id', (string) $from_id,          PDO::PARAM_STR);
                                 $rxAsSyncStmt->execute();
-                                if (method_exists(\Faoxima\Core\Database\SelectCache::class, 'clearSelectCacheRow')) {
-                                    \Faoxima\Core\Database\SelectCache::clearSelectCacheRow('user', 'id', (string) $from_id);
+                                if (method_exists(\SenXify\Core\Database\SelectCache::class, 'clearSelectCacheRow')) {
+                                    \SenXify\Core\Database\SelectCache::clearSelectCacheRow('user', 'id', (string) $from_id);
                                 }
                             } catch (\Throwable $rxAsSyncErr) {
                                 error_log('antispam Redis->MySQL sync failed: ' . $rxAsSyncErr->getMessage());
@@ -186,10 +186,10 @@ final class RequestThrottle
                         $user['antispam_window_count'] = (string)$rxAsNewWinCount;
                         $user['antispam_muted_until']  = (string)$rxAsNewMutedUntil;
 
-                        if (method_exists(\Faoxima\Core\Database\SelectCache::class, 'clearSelectCacheRow')) {
-                            \Faoxima\Core\Database\SelectCache::clearSelectCacheRow('user', 'id', (string)$from_id);
-                        } elseif (method_exists(\Faoxima\Core\Database\SelectCache::class, 'clearSelectCache')) {
-                            \Faoxima\Core\Database\SelectCache::clearSelectCache('user');
+                        if (method_exists(\SenXify\Core\Database\SelectCache::class, 'clearSelectCacheRow')) {
+                            \SenXify\Core\Database\SelectCache::clearSelectCacheRow('user', 'id', (string)$from_id);
+                        } elseif (method_exists(\SenXify\Core\Database\SelectCache::class, 'clearSelectCache')) {
+                            \SenXify\Core\Database\SelectCache::clearSelectCache('user');
                         }
 
                         $rxAsAtomicOk = true;

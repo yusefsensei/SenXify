@@ -33,29 +33,29 @@ require_once __DIR__ . '/lib/csrf.php';
 
 
 
-\Faoxima\Admin\Web\Support\Csrf::fx_admin_require_access($pdo);
-\Faoxima\Admin\Web\Support\Csrf::fx_csrf_guard();
+\SenXify\Admin\Web\Support\Csrf::fx_admin_require_access($pdo);
+\SenXify\Admin\Web\Support\Csrf::fx_csrf_guard();
 
 if (isset($_GET['media']) && $_GET['media'] !== '') {
-    \Faoxima\Admin\Web\Pages\ReceiptsRequestHelpers::fx_receipts_send_media((string) $_GET['media'], $APIKEY);
+    \SenXify\Admin\Web\Pages\ReceiptsRequestHelpers::fx_receipts_send_media((string) $_GET['media'], $APIKEY);
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_POST['_rx_action'])) {
-    [$_SESSION['_rx_flash'], $redirect] = \Faoxima\Admin\Web\Pages\ReceiptsPage::submit($_POST, (string) ($_SESSION['user'] ?? ''));
+    [$_SESSION['_rx_flash'], $redirect] = \SenXify\Admin\Web\Pages\ReceiptsPage::submit($_POST, (string) ($_SESSION['user'] ?? ''));
     header('Location: ' . $redirect);
     exit;
 }
 $rxFlash = $_SESSION['_rx_flash'] ?? null;
 unset($_SESSION['_rx_flash']);
 
-$receiptDates = \Faoxima\Admin\Web\Support\DateFilter::fx_date_filter_resolve();
-[$rxQ, $rxStatusOptions, $rxExtraKeep, $rxStatus, $rxFilterActive, $rxFilterParams, $rxDateKeep, $rxFilterCriteria, $rxPg, $rxRows, $rxPendingCount, $rxConfirmedTodayCount, $rxConfirmedTodayAmount, $rxRejectedTodayCount, $rxStatusMeta, $rxKeepQsArr, $rxKeepQsString] = \Faoxima\Admin\Web\Pages\ReceiptsPage::view(
+$receiptDates = \SenXify\Admin\Web\Support\DateFilter::fx_date_filter_resolve();
+[$rxQ, $rxStatusOptions, $rxExtraKeep, $rxStatus, $rxFilterActive, $rxFilterParams, $rxDateKeep, $rxFilterCriteria, $rxPg, $rxRows, $rxPendingCount, $rxConfirmedTodayCount, $rxConfirmedTodayAmount, $rxRejectedTodayCount, $rxStatusMeta, $rxKeepQsArr, $rxKeepQsString] = \SenXify\Admin\Web\Pages\ReceiptsPage::view(
     $pdo, $_GET, $receiptDates,
-    \Faoxima\Admin\Web\Support\StatusFilter::fx_status_filter_current(),
-    \Faoxima\Admin\Web\Support\ExtraFilter::fx_amount_filter_resolve(),
-    \Faoxima\Admin\Web\Support\ExtraFilter::fx_extra_text_param('otype', 40),
-    \Faoxima\Admin\Web\Support\BulkDelete::fx_filter_delete_date_params('', $receiptDates['active']),
-    \Faoxima\Admin\Web\Support\BulkDelete::fx_filter_delete_requested(),
+    \SenXify\Admin\Web\Support\StatusFilter::fx_status_filter_current(),
+    \SenXify\Admin\Web\Support\ExtraFilter::fx_amount_filter_resolve(),
+    \SenXify\Admin\Web\Support\ExtraFilter::fx_extra_text_param('otype', 40),
+    \SenXify\Admin\Web\Support\BulkDelete::fx_filter_delete_date_params('', $receiptDates['active']),
+    \SenXify\Admin\Web\Support\BulkDelete::fx_filter_delete_requested(),
 );
 ?>
 <!DOCTYPE html>
@@ -79,7 +79,7 @@ $receiptDates = \Faoxima\Admin\Web\Support\DateFilter::fx_date_filter_resolve();
             <div class="page-head">
                 <div>
                     <div class="page-head__title">
-                        <?php echo \Faoxima\Admin\Web\Support\Icons::icon('receipt', 'svg-icon svg-lg'); ?>
+                        <?php echo \SenXify\Admin\Web\Support\Icons::icon('receipt', 'svg-icon svg-lg'); ?>
                         رسیدهای پرداخت کارت به کارت
                     </div>
                     <div class="page-head__sub">مدیریت و بررسی رسیدهای پرداخت کارت به کارت</div>
@@ -92,46 +92,46 @@ $receiptDates = \Faoxima\Admin\Web\Support\DateFilter::fx_date_filter_resolve();
                 </div>
             <?php endif; ?>
 
-            <?php echo \Faoxima\Admin\Web\Support\BulkDelete::fx_filter_delete_flash_html(); ?>
+            <?php echo \SenXify\Admin\Web\Support\BulkDelete::fx_filter_delete_flash_html(); ?>
 
             <div class="receipt-summary-grid">
                 <div class="card receipt-summary-card">
-                    <div class="receipt-summary-card__label"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('hourglass', 'svg-icon svg-sm'); ?> در انتظار بررسی</div>
+                    <div class="receipt-summary-card__label"><?php echo \SenXify\Admin\Web\Support\Icons::icon('hourglass', 'svg-icon svg-sm'); ?> در انتظار بررسی</div>
                     <div class="receipt-summary-card__value"><?php echo number_format($rxPendingCount); ?></div>
                 </div>
                 <div class="card receipt-summary-card">
-                    <div class="receipt-summary-card__label"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('check', 'svg-icon svg-sm'); ?> تایید شده امروز</div>
+                    <div class="receipt-summary-card__label"><?php echo \SenXify\Admin\Web\Support\Icons::icon('check', 'svg-icon svg-sm'); ?> تایید شده امروز</div>
                     <div class="receipt-summary-card__value"><?php echo number_format($rxConfirmedTodayCount); ?></div>
                 </div>
                 <div class="card receipt-summary-card">
-                    <div class="receipt-summary-card__label"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('xmark', 'svg-icon svg-sm'); ?> رد شده امروز</div>
+                    <div class="receipt-summary-card__label"><?php echo \SenXify\Admin\Web\Support\Icons::icon('xmark', 'svg-icon svg-sm'); ?> رد شده امروز</div>
                     <div class="receipt-summary-card__value"><?php echo number_format($rxRejectedTodayCount); ?></div>
                 </div>
                 <div class="card receipt-summary-card">
-                    <div class="receipt-summary-card__label"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('coins', 'svg-icon svg-sm'); ?> مبلغ تایید شده امروز</div>
+                    <div class="receipt-summary-card__label"><?php echo \SenXify\Admin\Web\Support\Icons::icon('coins', 'svg-icon svg-sm'); ?> مبلغ تایید شده امروز</div>
                     <div class="receipt-summary-card__value"><?php echo number_format($rxConfirmedTodayAmount); ?> <small class="currency-unit">تومان</small></div>
                 </div>
             </div>
 
             <details class="wrapper fx-page-list fx-filter-drawer fx-page-receipts">
                 <summary class="fx-filter-drawer__summary">
-                    <span class="fx-filter-drawer__icon" aria-hidden="true"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('filter', 'svg-icon'); ?></span>
+                    <span class="fx-filter-drawer__icon" aria-hidden="true"><?php echo \SenXify\Admin\Web\Support\Icons::icon('filter', 'svg-icon'); ?></span>
                     <span class="fx-filter-drawer__text"><strong>جستجو و فیلترها</strong><small>جستجو، وضعیت و بازهٔ زمانی</small></span>
                     <span class="fx-filter-drawer__action"><span class="fx-filter-drawer__show">نمایش فیلترها</span><span class="fx-filter-drawer__hide">بستن فیلترها</span></span>
-                    <span class="fx-filter-drawer__chevron" aria-hidden="true"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('chevron-down', 'svg-icon'); ?></span>
+                    <span class="fx-filter-drawer__chevron" aria-hidden="true"><?php echo \SenXify\Admin\Web\Support\Icons::icon('chevron-down', 'svg-icon'); ?></span>
                 </summary>
-            <?php echo \Faoxima\Admin\Web\Support\SearchFilter::fx_search_ui('receipts.php', $rxQ, array_merge(['status' => $rxStatus !== '' ? $rxStatus : null], $rxDateKeep, $rxExtraKeep), 'جستجو در کد پیگیری، آیدی کاربر یا ۴ رقم آخر کارت…'); ?>
+            <?php echo \SenXify\Admin\Web\Support\SearchFilter::fx_search_ui('receipts.php', $rxQ, array_merge(['status' => $rxStatus !== '' ? $rxStatus : null], $rxDateKeep, $rxExtraKeep), 'جستجو در کد پیگیری، آیدی کاربر یا ۴ رقم آخر کارت…'); ?>
 
-            <?php echo \Faoxima\Admin\Web\Support\StatusFilter::fx_status_filter_ui('receipts.php', $rxStatusOptions, $rxStatus, array_merge(['q' => $rxQ !== '' ? $rxQ : null], $rxDateKeep, $rxExtraKeep)); ?>
+            <?php echo \SenXify\Admin\Web\Support\StatusFilter::fx_status_filter_ui('receipts.php', $rxStatusOptions, $rxStatus, array_merge(['q' => $rxQ !== '' ? $rxQ : null], $rxDateKeep, $rxExtraKeep)); ?>
 
-            <?php $fxFd = \Faoxima\Admin\Web\Support\BulkDelete::fx_filter_delete_parts('receipts.php', $rxFilterParams, $rxFilterActive ? (int)$rxPg['total'] : 0, $rxFilterCriteria); ?>
-            <?php echo \Faoxima\Admin\Web\Support\DateFilter::fx_date_filter_ui('receipts.php', '', array_merge(['q' => $rxQ !== '' ? $rxQ : null, 'status' => $rxStatus !== '' ? $rxStatus : null], $rxExtraKeep), '', $fxFd['button'], $fxFd['form'], true); ?>
+            <?php $fxFd = \SenXify\Admin\Web\Support\BulkDelete::fx_filter_delete_parts('receipts.php', $rxFilterParams, $rxFilterActive ? (int)$rxPg['total'] : 0, $rxFilterCriteria); ?>
+            <?php echo \SenXify\Admin\Web\Support\DateFilter::fx_date_filter_ui('receipts.php', '', array_merge(['q' => $rxQ !== '' ? $rxQ : null, 'status' => $rxStatus !== '' ? $rxStatus : null], $rxExtraKeep), '', $fxFd['button'], $fxFd['form'], true); ?>
             </details>
 
             <div class="card invoice-results">
                 <div class="invoice-results__head"><div><h2>آرشیو رسیدهای پرداخت</h2><p>بررسی رسیدها، وضعیت تأیید و جزئیات پرداخت کارت به کارت</p></div><span class="invoice-page-count"><?php echo strtr(number_format((int)$rxPg['total']), ['0'=>'۰','1'=>'۱','2'=>'۲','3'=>'۳','4'=>'۴','5'=>'۵','6'=>'۶','7'=>'۷','8'=>'۸','9'=>'۹']); ?> رسید<?php echo $rxFilterActive ? ' مطابق فیلتر' : ' ثبت‌شده'; ?></span></div>
                 <form method="POST" action="receipts.php" id="rx-bulk-form">
-                <?php echo \Faoxima\Admin\Web\Support\Csrf::fx_csrf_field(); ?>
+                <?php echo \SenXify\Admin\Web\Support\Csrf::fx_csrf_field(); ?>
                 <input type="hidden" name="_rx_action" value="bulk_delete">
                 <input type="hidden" name="_keep_qs" value="<?php echo htmlspecialchars($rxKeepQsString, ENT_QUOTES, 'UTF-8'); ?>">
                 <div class="table-wrap">
@@ -177,27 +177,27 @@ $receiptDates = \Faoxima\Admin\Web\Support\DateFilter::fx_date_filter_resolve();
                                 <td data-label="مبلغ (تومان)" data-summary="1"><span class="invoice-amount"><bdi><?php echo number_format((int) $row['price']); ?></bdi><small class="currency-unit">تومان</small></span></td>
                                 <td data-label="نوع سفارش"><span class="receipt-order-type"><?php echo htmlspecialchars($typeLabel, ENT_QUOTES, 'UTF-8'); ?></span></td>
                                 <td data-label="۴ رقم آخر کارت" style="direction:ltr; text-align:right;"><?php echo $row['card_last4'] !== null && $row['card_last4'] !== '' ? htmlspecialchars((string) $row['card_last4'], ENT_QUOTES, 'UTF-8') : '—'; ?></td>
-                                <td data-label="تاریخ" style="direction:ltr; text-align:right;"><span class="invoice-date"><?php echo htmlspecialchars(\Faoxima\Admin\Web\Pages\ReceiptsRequestHelpers::rxReceiptJdate($row['time']), ENT_QUOTES, 'UTF-8'); ?></span></td>
+                                <td data-label="تاریخ" style="direction:ltr; text-align:right;"><span class="invoice-date"><?php echo htmlspecialchars(\SenXify\Admin\Web\Pages\ReceiptsRequestHelpers::rxReceiptJdate($row['time']), ENT_QUOTES, 'UTF-8'); ?></span></td>
                                 <td data-label="عملیات" class="cell-actions">
                                     <?php
                                     $rxViewRow = $row;
                                     unset($rxViewRow['card_photo_file_id']);
-                                    $rxViewRow['time'] = \Faoxima\Admin\Web\Pages\ReceiptsRequestHelpers::rxReceiptJdate($row['time'] ?? '');
-                                    $rxViewRow['at_updated'] = \Faoxima\Admin\Web\Pages\ReceiptsRequestHelpers::rxReceiptJdate($row['at_updated'] ?? '');
+                                    $rxViewRow['time'] = \SenXify\Admin\Web\Pages\ReceiptsRequestHelpers::rxReceiptJdate($row['time'] ?? '');
+                                    $rxViewRow['at_updated'] = \SenXify\Admin\Web\Pages\ReceiptsRequestHelpers::rxReceiptJdate($row['at_updated'] ?? '');
                                     ?>
                                     <button type="button" class="btn btn-outline btn-sm" onclick="rxOpenView(<?php echo htmlspecialchars(json_encode($rxViewRow, JSON_UNESCAPED_UNICODE | JSON_HEX_APOS | JSON_HEX_QUOT), ENT_QUOTES, 'UTF-8'); ?>, '<?php echo htmlspecialchars($meta['label'], ENT_QUOTES, 'UTF-8'); ?>')">
-                                        <?php echo \Faoxima\Admin\Web\Support\Icons::icon('eye', 'svg-icon svg-sm'); ?>
+                                        <?php echo \SenXify\Admin\Web\Support\Icons::icon('eye', 'svg-icon svg-sm'); ?>
                                     </button>
                                     <?php if ($isWaiting): ?>
                                         <button type="button" class="btn btn-soft-success btn-sm" onclick="rxOpenConfirm('<?php echo htmlspecialchars(addslashes((string) $row['id_order']), ENT_QUOTES, 'UTF-8'); ?>', '<?php echo number_format((int) $row['price']); ?>', '<?php echo htmlspecialchars(addslashes((string) $row['id_user']), ENT_QUOTES, 'UTF-8'); ?>', '<?php echo htmlspecialchars($rowKeepQs, ENT_QUOTES, 'UTF-8'); ?>')">
-                                            <?php echo \Faoxima\Admin\Web\Support\Icons::icon('circle-check', 'svg-icon svg-sm'); ?>
+                                            <?php echo \SenXify\Admin\Web\Support\Icons::icon('circle-check', 'svg-icon svg-sm'); ?>
                                         </button>
                                         <button type="button" class="btn btn-soft-danger btn-sm" onclick="rxOpenReject('<?php echo htmlspecialchars(addslashes((string) $row['id_order']), ENT_QUOTES, 'UTF-8'); ?>', '<?php echo htmlspecialchars($rowKeepQs, ENT_QUOTES, 'UTF-8'); ?>')">
-                                            <?php echo \Faoxima\Admin\Web\Support\Icons::icon('xmark', 'svg-icon svg-sm'); ?>
+                                            <?php echo \SenXify\Admin\Web\Support\Icons::icon('xmark', 'svg-icon svg-sm'); ?>
                                         </button>
                                     <?php elseif ($isReject): ?>
                                         <button type="button" class="btn btn-outline btn-sm" onclick="rxOpenReopen('<?php echo htmlspecialchars(addslashes((string) $row['id_order']), ENT_QUOTES, 'UTF-8'); ?>', '<?php echo htmlspecialchars($rowKeepQs, ENT_QUOTES, 'UTF-8'); ?>')">
-                                            <?php echo \Faoxima\Admin\Web\Support\Icons::icon('arrow-right-arrow-left', 'svg-icon svg-sm'); ?>
+                                            <?php echo \SenXify\Admin\Web\Support\Icons::icon('arrow-right-arrow-left', 'svg-icon svg-sm'); ?>
                                         </button>
                                     <?php endif; ?>
                                 </td>
@@ -211,12 +211,12 @@ $receiptDates = \Faoxima\Admin\Web\Support\DateFilter::fx_date_filter_resolve();
                     <?php
                     $rxPagerKeep = $rxKeepQsArr;
                     unset($rxPagerKeep['p']);
-                    echo \Faoxima\Admin\Web\Support\Pagination::fx_pager_html($rxPg['page'], $rxPg['pages'], $rxPg['total'], count($rxRows), 'receipts.php', $rxPagerKeep);
+                    echo \SenXify\Admin\Web\Support\Pagination::fx_pager_html($rxPg['page'], $rxPg['pages'], $rxPg['total'], count($rxRows), 'receipts.php', $rxPagerKeep);
                     ?>
                 </div>
                 <div style="padding:12px 0;">
                     <button type="submit" class="btn btn-soft-danger btn-sm js-rx-bulk-delete-btn" style="display:none;" onclick="return confirm('آیا از حذف رسیدهای انتخاب‌شده مطمئن هستید؟')">
-                        <?php echo \Faoxima\Admin\Web\Support\Icons::icon('trash', 'svg-icon svg-sm'); ?> حذف انتخاب‌شده‌ها
+                        <?php echo \SenXify\Admin\Web\Support\Icons::icon('trash', 'svg-icon svg-sm'); ?> حذف انتخاب‌شده‌ها
                     </button>
                 </div>
                 </form>
@@ -229,7 +229,7 @@ $receiptDates = \Faoxima\Admin\Web\Support\DateFilter::fx_date_filter_resolve();
 <div id="modal-rx-view" class="modal-overlay">
     <div class="modal-box" style="max-width: 560px;">
         <div class="modal-head">
-            <span class="modal-head__title"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('receipt', 'svg-icon svg-sm'); ?> جزئیات رسید</span>
+            <span class="modal-head__title"><?php echo \SenXify\Admin\Web\Support\Icons::icon('receipt', 'svg-icon svg-sm'); ?> جزئیات رسید</span>
             <button type="button" class="modal-close" onclick="closeModal('modal-rx-view')">&times;</button>
         </div>
         <div class="modal-body receipt-detail-body" id="rx-view-body"></div>
@@ -239,7 +239,7 @@ $receiptDates = \Faoxima\Admin\Web\Support\DateFilter::fx_date_filter_resolve();
 <div id="modal-rx-photo-preview" class="modal-overlay receipt-photo-preview-overlay">
     <div class="modal-box receipt-photo-preview-box">
         <div class="modal-head">
-            <span class="modal-head__title"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('receipt', 'svg-icon svg-sm'); ?> تصویر رسید</span>
+            <span class="modal-head__title"><?php echo \SenXify\Admin\Web\Support\Icons::icon('receipt', 'svg-icon svg-sm'); ?> تصویر رسید</span>
             <button type="button" class="modal-close" onclick="closeModal('modal-rx-photo-preview')">&times;</button>
         </div>
         <div class="modal-body receipt-photo-preview-body">
@@ -251,11 +251,11 @@ $receiptDates = \Faoxima\Admin\Web\Support\DateFilter::fx_date_filter_resolve();
 <div id="modal-rx-confirm" class="modal-overlay">
     <div class="modal-box" style="max-width: 460px;">
         <div class="modal-head">
-            <span class="modal-head__title"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('circle-check', 'svg-icon svg-sm'); ?> تایید رسید پرداخت</span>
+            <span class="modal-head__title"><?php echo \SenXify\Admin\Web\Support\Icons::icon('circle-check', 'svg-icon svg-sm'); ?> تایید رسید پرداخت</span>
             <button type="button" class="modal-close" onclick="closeModal('modal-rx-confirm')">&times;</button>
         </div>
         <form method="POST" action="receipts.php" id="rx-confirm-form">
-            <?php echo \Faoxima\Admin\Web\Support\Csrf::fx_csrf_field(); ?>
+            <?php echo \SenXify\Admin\Web\Support\Csrf::fx_csrf_field(); ?>
             <input type="hidden" name="_rx_action" value="confirm">
             <input type="hidden" name="id_order" id="rx-confirm-order-id" value="">
             <input type="hidden" name="_keep_qs" id="rx-confirm-keep-qs" value="">
@@ -270,7 +270,7 @@ $receiptDates = \Faoxima\Admin\Web\Support\DateFilter::fx_date_filter_resolve();
             <div class="modal-foot">
                 <button type="button" class="btn btn-outline" onclick="closeModal('modal-rx-confirm')">انصراف</button>
                 <button type="submit" class="btn btn-primary" id="rx-confirm-submit">
-                    <?php echo \Faoxima\Admin\Web\Support\Icons::icon('circle-check', 'svg-icon svg-sm'); ?>
+                    <?php echo \SenXify\Admin\Web\Support\Icons::icon('circle-check', 'svg-icon svg-sm'); ?>
                     <span>تایید نهایی</span>
                 </button>
             </div>
@@ -281,11 +281,11 @@ $receiptDates = \Faoxima\Admin\Web\Support\DateFilter::fx_date_filter_resolve();
 <div id="modal-rx-reject" class="modal-overlay">
     <div class="modal-box" style="max-width: 460px;">
         <div class="modal-head">
-            <span class="modal-head__title"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('xmark', 'svg-icon svg-sm'); ?> رد رسید پرداخت</span>
+            <span class="modal-head__title"><?php echo \SenXify\Admin\Web\Support\Icons::icon('xmark', 'svg-icon svg-sm'); ?> رد رسید پرداخت</span>
             <button type="button" class="modal-close" onclick="closeModal('modal-rx-reject')">&times;</button>
         </div>
         <form method="POST" action="receipts.php" id="rx-reject-form">
-            <?php echo \Faoxima\Admin\Web\Support\Csrf::fx_csrf_field(); ?>
+            <?php echo \SenXify\Admin\Web\Support\Csrf::fx_csrf_field(); ?>
             <input type="hidden" name="_rx_action" value="reject">
             <input type="hidden" name="id_order" id="rx-reject-order-id" value="">
             <input type="hidden" name="_keep_qs" id="rx-reject-keep-qs" value="">
@@ -296,7 +296,7 @@ $receiptDates = \Faoxima\Admin\Web\Support\DateFilter::fx_date_filter_resolve();
             <div class="modal-foot">
                 <button type="button" class="btn btn-outline" onclick="closeModal('modal-rx-reject')">انصراف</button>
                 <button type="submit" class="btn btn-soft-danger" id="rx-reject-submit">
-                    <?php echo \Faoxima\Admin\Web\Support\Icons::icon('xmark', 'svg-icon svg-sm'); ?>
+                    <?php echo \SenXify\Admin\Web\Support\Icons::icon('xmark', 'svg-icon svg-sm'); ?>
                     <span>رد رسید</span>
                 </button>
             </div>
@@ -307,11 +307,11 @@ $receiptDates = \Faoxima\Admin\Web\Support\DateFilter::fx_date_filter_resolve();
 <div id="modal-rx-reopen" class="modal-overlay">
     <div class="modal-box" style="max-width: 420px;">
         <div class="modal-head">
-            <span class="modal-head__title"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('arrow-right-arrow-left', 'svg-icon svg-sm'); ?> بازگردانی رسید</span>
+            <span class="modal-head__title"><?php echo \SenXify\Admin\Web\Support\Icons::icon('arrow-right-arrow-left', 'svg-icon svg-sm'); ?> بازگردانی رسید</span>
             <button type="button" class="modal-close" onclick="closeModal('modal-rx-reopen')">&times;</button>
         </div>
         <form method="POST" action="receipts.php" id="rx-reopen-form">
-            <?php echo \Faoxima\Admin\Web\Support\Csrf::fx_csrf_field(); ?>
+            <?php echo \SenXify\Admin\Web\Support\Csrf::fx_csrf_field(); ?>
             <input type="hidden" name="_rx_action" value="reopen">
             <input type="hidden" name="id_order" id="rx-reopen-order-id" value="">
             <input type="hidden" name="_keep_qs" id="rx-reopen-keep-qs" value="">

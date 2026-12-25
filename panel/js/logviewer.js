@@ -814,7 +814,7 @@
 
     function setView(v) {
         state.view = v;
-        store('faoxima_lv_view', v);
+        store('senxify_lv_view', v);
         Array.prototype.forEach.call(document.querySelectorAll('.lv-tab'), function (b) {
             var on = b.getAttribute('data-view') === v;
             b.classList.toggle('is-active', on);
@@ -1157,7 +1157,7 @@
         var n = parseInt(v, 10) || 0;
         if (n === state.auto) return;
         state.auto = n;
-        store('faoxima_lv_auto', String(n));
+        store('senxify_lv_auto', String(n));
         paintAuto();
         schedule();
     }
@@ -1308,10 +1308,10 @@
     }
 
     function init() {
-        var a = store('faoxima_lv_auto');
+        var a = store('senxify_lv_auto');
         if (a !== null && ['0', '5', '10', '30', '60'].indexOf(a) !== -1) state.auto = parseInt(a, 10);
         paintAuto();
-        var v = store('faoxima_lv_view');
+        var v = store('senxify_lv_view');
         if (v === 'all') state.view = 'all';
         Array.prototype.forEach.call(document.querySelectorAll('.lv-tab'), function (b) {
             var on = b.getAttribute('data-view') === state.view;

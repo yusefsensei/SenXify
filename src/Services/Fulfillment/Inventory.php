@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Services\Fulfillment;
+namespace SenXify\Services\Fulfillment;
 
 use PDO;
 use Throwable;
@@ -189,7 +189,7 @@ final class Inventory
             $upd = $pdo->prepare("UPDATE nm_config_stock SET status='active', assigned_user='', assigned_invoice='', assigned_mode='', reserved_at=NULL WHERE id=:id AND status='reserved'");
             $upd->execute([':id' => $id]);
             $released = $upd->rowCount() > 0;
-            if ($released && method_exists(\Faoxima\Services\Fulfillment\StockPresentation::class, 'nmStockLog')) {
+            if ($released && method_exists(\SenXify\Services\Fulfillment\StockPresentation::class, 'nmStockLog')) {
                 self::nmStockLog($runtimePdo, $id, '', '', 'released', ['reason' => 'reservation_rolled_back']);
             }
             return $released;
@@ -200,13 +200,13 @@ final class Inventory
     {
         $pdo = $runtimePdo;
         if (!self::nmStockEnsureSchema($runtimePdo)) return false;
-        $stockPanel = is_callable([\Faoxima\Services\Fulfillment\Inventory::class, 'nmPanelResolveStockCode']) ? self::nmPanelResolveStockCode($panel) : (trim((string)($panel['code_panel'] ?? '')) ?: 'auto');
+        $stockPanel = is_callable([\SenXify\Services\Fulfillment\Inventory::class, 'nmPanelResolveStockCode']) ? self::nmPanelResolveStockCode($panel) : (trim((string)($panel['code_panel'] ?? '')) ?: 'auto');
         $sourcePanel = trim((string)($panel['code_panel'] ?? '')) ?: $stockPanel;
         $panelCandidates = array_values(array_unique(array_filter([$stockPanel, $sourcePanel, 'auto'], static function ($v) {
             return trim((string)$v) !== '';
         })));
         $productCode = trim((string)($product['code_product'] ?? 'auto')) ?: 'auto';
-        $productName = \Faoxima\Telegram\Support\AdminInput::nmNormalizeText($product['name_product'] ?? '');
+        $productName = \SenXify\Telegram\Support\AdminInput::nmNormalizeText($product['name_product'] ?? '');
         $volume = (float)($product['Volume_constraint'] ?? 0);
         $days = (int)($product['Service_time'] ?? 0);
         $tier = self::nmStockTierFromVolume($volume);
@@ -298,12 +298,12 @@ final class Inventory
     {
         $sourceCode = trim((string)($invoice['source_panel_code'] ?? ''));
         if ($sourceCode !== '') {
-            try { $panel = \Faoxima\Core\Database\Db::select('marzban_panel', '*', 'code_panel', $sourceCode, 'select'); if (is_array($panel)) return $panel; } catch (Throwable $e) { error_log('nmStockPanelForInvoice source lookup failed: ' . $e->getMessage()); }
+            try { $panel = \SenXify\Core\Database\Db::select('marzban_panel', '*', 'code_panel', $sourceCode, 'select'); if (is_array($panel)) return $panel; } catch (Throwable $e) { error_log('nmStockPanelForInvoice source lookup failed: ' . $e->getMessage()); }
         }
         $location = trim((string)($invoice['Service_location'] ?? ''));
         if ($location !== '') {
-            try { $panel = \Faoxima\Core\Database\Db::select('marzban_panel', '*', 'name_panel', $location, 'select'); if (is_array($panel)) return $panel; } catch (Throwable $e) { error_log('nmStockPanelForInvoice name lookup failed: ' . $e->getMessage()); }
-            try { $panel = \Faoxima\Core\Database\Db::select('marzban_panel', '*', 'code_panel', $location, 'select'); if (is_array($panel)) return $panel; } catch (Throwable $e) { }
+            try { $panel = \SenXify\Core\Database\Db::select('marzban_panel', '*', 'name_panel', $location, 'select'); if (is_array($panel)) return $panel; } catch (Throwable $e) { error_log('nmStockPanelForInvoice name lookup failed: ' . $e->getMessage()); }
+            try { $panel = \SenXify\Core\Database\Db::select('marzban_panel', '*', 'code_panel', $location, 'select'); if (is_array($panel)) return $panel; } catch (Throwable $e) { }
         }
         return false;
         }
@@ -315,7 +315,7 @@ final class Inventory
         $stockPanel = self::nmPanelResolveStockCode($panel);
         $sourcePanel = trim((string)($panel['code_panel'] ?? '')) ?: $stockPanel;
         $productCode = trim((string)($product['code_product'] ?? 'auto')) ?: 'auto';
-        $productName = method_exists(\Faoxima\Telegram\Support\AdminInput::class, 'nmNormalizeText') ? \Faoxima\Telegram\Support\AdminInput::nmNormalizeText($product['name_product'] ?? '') : (string)($product['name_product'] ?? '');
+        $productName = method_exists(\SenXify\Telegram\Support\AdminInput::class, 'nmNormalizeText') ? \SenXify\Telegram\Support\AdminInput::nmNormalizeText($product['name_product'] ?? '') : (string)($product['name_product'] ?? '');
         $volume = (float)($product['Volume_constraint'] ?? 0);
         $days = (int)($product['Service_time'] ?? 0);
         $panelCandidates = array_values(array_unique(array_filter([$stockPanel, $sourcePanel, 'auto'], static function($v){ return trim((string)$v) !== ''; })));
@@ -386,13 +386,13 @@ final class Inventory
     {
         $pdo = $runtimePdo;
         if (!self::nmStockEnsureSchema($runtimePdo)) return false;
-        $stockPanel = is_callable([\Faoxima\Services\Fulfillment\Inventory::class, 'nmPanelResolveStockCode']) ? self::nmPanelResolveStockCode($panel) : (trim((string)($panel['code_panel'] ?? '')) ?: 'auto');
+        $stockPanel = is_callable([\SenXify\Services\Fulfillment\Inventory::class, 'nmPanelResolveStockCode']) ? self::nmPanelResolveStockCode($panel) : (trim((string)($panel['code_panel'] ?? '')) ?: 'auto');
         $sourcePanel = trim((string)($panel['code_panel'] ?? '')) ?: $stockPanel;
         $panelCandidates = array_values(array_unique(array_filter([$stockPanel, $sourcePanel, 'auto'], static function ($v) {
             return trim((string)$v) !== '';
         })));
         $productCode = trim((string)($product['code_product'] ?? 'auto')) ?: 'auto';
-        $productName = method_exists(\Faoxima\Telegram\Support\AdminInput::class, 'nmNormalizeText') ? \Faoxima\Telegram\Support\AdminInput::nmNormalizeText($product['name_product'] ?? '') : (string)($product['name_product'] ?? '');
+        $productName = method_exists(\SenXify\Telegram\Support\AdminInput::class, 'nmNormalizeText') ? \SenXify\Telegram\Support\AdminInput::nmNormalizeText($product['name_product'] ?? '') : (string)($product['name_product'] ?? '');
         $volume = (float)($product['Volume_constraint'] ?? 0);
         $days = (int)($product['Service_time'] ?? 0);
         $panelWhereSqlS = [];
@@ -425,7 +425,7 @@ final class Inventory
             $upd = $pdo->prepare("UPDATE nm_config_stock SET status='reserved', assigned_user=:user, assigned_invoice=:invoice, assigned_mode=:mode, reserved_at=:reserved_at WHERE id=:id AND status='active'");
             $upd->execute([':user' => (string)$userId, ':invoice' => (string)$invoiceId, ':mode' => (string)$mode, ':reserved_at' => time(), ':id' => $row['id']]);
             if ($upd->rowCount() < 1) return false;
-            if (method_exists(\Faoxima\Services\Fulfillment\StockPresentation::class, 'nmStockLog')) self::nmStockLog($runtimePdo, $row['id'], $userId, $invoiceId, 'reserved', ['mode' => $mode, 'product' => $productCode, 'shelf_loose' => true]);
+            if (method_exists(\SenXify\Services\Fulfillment\StockPresentation::class, 'nmStockLog')) self::nmStockLog($runtimePdo, $row['id'], $userId, $invoiceId, 'reserved', ['mode' => $mode, 'product' => $productCode, 'shelf_loose' => true]);
             return $row;
         } catch (Throwable $e) { error_log('nmStockReserveByShelfLoose failed: ' . $e->getMessage()); return false; }
         }
@@ -467,8 +467,8 @@ final class Inventory
         $serviceLocation = trim((string)($invoice['Service_location'] ?? ''));
         if ($serviceLocation === '') return false;
         try {
-            $panel = \Faoxima\Core\Database\Db::select('marzban_panel', '*', 'name_panel', $serviceLocation, 'select');
-            if (!$panel && !empty($invoice['source_panel_code'])) $panel = \Faoxima\Core\Database\Db::select('marzban_panel', '*', 'code_panel', $invoice['source_panel_code'], 'select');
+            $panel = \SenXify\Core\Database\Db::select('marzban_panel', '*', 'name_panel', $serviceLocation, 'select');
+            if (!$panel && !empty($invoice['source_panel_code'])) $panel = \SenXify\Core\Database\Db::select('marzban_panel', '*', 'code_panel', $invoice['source_panel_code'], 'select');
             if (!$panel) return false;
             return self::nmPanelNationalEnabled($panel);
         } catch (Throwable $e) {

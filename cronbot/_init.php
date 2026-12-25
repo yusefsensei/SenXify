@@ -13,8 +13,8 @@ if (!defined('RX_CRON_INIT_LOADED')) {
     @ini_set('memory_limit', '256M');
     @ini_set('display_errors', 0);
     @ini_set('display_startup_errors', 0);
-    if (!defined('FAOXIMA_LAZY_MYSQLI')) {
-        define('FAOXIMA_LAZY_MYSQLI', true);
+    if (!defined('SENXIFY_LAZY_MYSQLI')) {
+        define('SENXIFY_LAZY_MYSQLI', true);
     }
 }
 

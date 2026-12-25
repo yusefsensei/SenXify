@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Payments\Gateways\Atlaspay;
+namespace SenXify\Payments\Gateways\Atlaspay;
 
 use ManagePanel;
 use Throwable;
@@ -31,7 +31,7 @@ final class Callbacks
 
     $rawBody = (string) file_get_contents('php://input');
     $signature = isset($_SERVER['HTTP_X_WEBHOOK_SIGNATURE']) ? (string) $_SERVER['HTTP_X_WEBHOOK_SIGNATURE'] : '';
-    if (!is_callable([\Faoxima\Payments\Gateways\Atlaspay\CustomClient::class, 'verifyWebhookSignature']) || !\Faoxima\Payments\Gateways\Atlaspay\CustomClient::verifyWebhookSignature($rawBody, $signature)) {
+    if (!is_callable([\SenXify\Payments\Gateways\Atlaspay\CustomClient::class, 'verifyWebhookSignature']) || !\SenXify\Payments\Gateways\Atlaspay\CustomClient::verifyWebhookSignature($rawBody, $signature)) {
         self::atlaspay_log_event('ATLASPAY_BAD_SIGNATURE', 'Webhook signature verification failed', [
             'remote_ip' => $_SERVER['REMOTE_ADDR'] ?? 'unknown',
         ]);
@@ -52,7 +52,7 @@ final class Callbacks
         exit('Invalid order reference');
     }
 
-    $report = \Faoxima\Payments\Gateways\Atlaspay\PaymentOrders::fetchReport($pdo, $orderRef);
+    $report = \SenXify\Payments\Gateways\Atlaspay\PaymentOrders::fetchReport($pdo, $orderRef);
     if ($report === null || (string) ($report['atlaspay_order_id'] ?? '') !== $remoteId) {
         http_response_code(200);
         exit('Ignored');
@@ -69,8 +69,8 @@ final class Callbacks
     }
 
     $ManagePanel = new ManagePanel();
-    $setting = \Faoxima\Core\Database\Db::select("setting", "*");
-    $datatextbotget = \Faoxima\Core\Database\Db::select("textbot", "*", null, null, "fetchAll");
+    $setting = \SenXify\Core\Database\Db::select("setting", "*");
+    $datatextbotget = \SenXify\Core\Database\Db::select("textbot", "*", null, null, "fetchAll");
     $datatextbot = [
         'textafterpay' => '',
         'textaftertext' => '',
@@ -85,10 +85,10 @@ final class Callbacks
             }
         }
     }
-    $textbotlang = \Faoxima\Telegram\Conversation\ConversationData::languagechange((dirname(__DIR__, 4) . '/payment') . '/../text.json');
+    $textbotlang = \SenXify\Telegram\Conversation\ConversationData::languagechange((dirname(__DIR__, 4) . '/payment') . '/../text.json');
 
     try {
-        \Faoxima\Payments\Gateways\Atlaspay\Settlement::pollOrder($pdo, $setting, $report, true, false);
+        \SenXify\Payments\Gateways\Atlaspay\Settlement::pollOrder($pdo, $setting, $report, true, false);
     } catch (Throwable $e) {
         self::atlaspay_log_event('ATLASPAY_WEBHOOK_POLL_FAILED', $e->getMessage(), ['order_id' => $orderRef]);
     }

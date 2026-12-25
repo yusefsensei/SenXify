@@ -1,12 +1,12 @@
 <?php
 
-namespace Faoxima\Payments\Gateways\Variza;
+namespace SenXify\Payments\Gateways\Variza;
 
 final class Client
 {
     public static function apiToken()
     {
-        return trim((string) \Faoxima\Core\Database\Db::select("PaySetting", "*", "NamePay", "apivariza", "select")['ValuePay']);
+        return trim((string) \SenXify\Core\Database\Db::select("PaySetting", "*", "NamePay", "apivariza", "select")['ValuePay']);
         }
 
     public static function createPayment($runtimeDomainhosts, $order_id, $amount_toman)

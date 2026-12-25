@@ -1,8 +1,8 @@
 <?php
 
-namespace Faoxima\Admin\Telegram\Handlers;
+namespace SenXify\Admin\Telegram\Handlers;
 
-use Faoxima\Admin\Security\TelegramAccess;
+use SenXify\Admin\Security\TelegramAccess;
 use PDO;
 
 final class SettingsAndReports
@@ -11,10 +11,10 @@ final class SettingsAndReports
     {
         $from_id = $access->senderId;
         $chanId = isset($editLinkMatches[1]) ? (int)$editLinkMatches[1] : (int)$user['Processing_value'];
-        \Faoxima\Core\Database\Db::update("user", "Processing_value", $chanId, "id", $from_id);
-        \Faoxima\Telegram\Navigation\Steps::step('ch_edit_link', $from_id);
-        $editBackKb = method_exists(\Faoxima\Admin\Keyboard\ChannelAndFeatureMenusHelpers::class, 'rx_get_channel_edit_back_keyboard') ? \Faoxima\Admin\Keyboard\ChannelAndFeatureMenusHelpers::rx_get_channel_edit_back_keyboard($chanId) : $backadmin;
-        \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📌 یوزرنیم کانال (با @) یا آیدی عددی کانال (که با -100 شروع می‌شود) را ارسال کنید:", $editBackKb, 'HTML');
+        \SenXify\Core\Database\Db::update("user", "Processing_value", $chanId, "id", $from_id);
+        \SenXify\Telegram\Navigation\Steps::step('ch_edit_link', $from_id);
+        $editBackKb = method_exists(\SenXify\Admin\Keyboard\ChannelAndFeatureMenusHelpers::class, 'rx_get_channel_edit_back_keyboard') ? \SenXify\Admin\Keyboard\ChannelAndFeatureMenusHelpers::rx_get_channel_edit_back_keyboard($chanId) : $backadmin;
+        \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📌 یوزرنیم کانال (با @) یا آیدی عددی کانال (که با -100 شروع می‌شود) را ارسال کنید:", $editBackKb, 'HTML');
         return true;
     }
 
@@ -27,15 +27,15 @@ final class SettingsAndReports
             $stmt = $pdo->prepare("UPDATE channels SET link = :lnk WHERE id = :id");
             $stmt->execute([':lnk' => trim($text), ':id' => $chanId]);
         }
-        if ($chanId > 0 && method_exists(\Faoxima\Admin\Telegram\ChannelNavigation::class, 'rx_render_channel_manage')) {
-            \Faoxima\Admin\Telegram\ChannelNavigation::rx_render_channel_manage($chanId, $from_id, "✅ آیدی کانال با موفقیت ویرایش شد.");
+        if ($chanId > 0 && method_exists(\SenXify\Admin\Telegram\ChannelNavigation::class, 'rx_render_channel_manage')) {
+            \SenXify\Admin\Telegram\ChannelNavigation::rx_render_channel_manage($chanId, $from_id, "✅ آیدی کانال با موفقیت ویرایش شد.");
         } else {
-            $channelkeyboard = method_exists(\Faoxima\Admin\Keyboard\ChannelAndFeatureMenusHelpers::class, 'rx_get_channel_keyboard') ? \Faoxima\Admin\Keyboard\ChannelAndFeatureMenusHelpers::rx_get_channel_keyboard() : $channelkeyboard;
-            \Faoxima\Telegram\Navigation\Steps::step('channel', $from_id);
-            if (method_exists(\Faoxima\Telegram\Navigation\NavParents::class, 'rxNavSetState')) {
-                \Faoxima\Telegram\Navigation\NavParents::rxNavSetState($from_id, 'channel');
+            $channelkeyboard = method_exists(\SenXify\Admin\Keyboard\ChannelAndFeatureMenusHelpers::class, 'rx_get_channel_keyboard') ? \SenXify\Admin\Keyboard\ChannelAndFeatureMenusHelpers::rx_get_channel_keyboard() : $channelkeyboard;
+            \SenXify\Telegram\Navigation\Steps::step('channel', $from_id);
+            if (method_exists(\SenXify\Telegram\Navigation\NavParents::class, 'rxNavSetState')) {
+                \SenXify\Telegram\Navigation\NavParents::rxNavSetState($from_id, 'channel');
             }
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "✅ آیدی کانال با موفقیت ویرایش شد.", $channelkeyboard, 'HTML');
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "✅ آیدی کانال با موفقیت ویرایش شد.", $channelkeyboard, 'HTML');
         }
         return true;
     }
@@ -43,12 +43,12 @@ final class SettingsAndReports
     public static function promptChannelRemoval(TelegramAccess $access, mixed &$channelkeyboard, array $textbotlang): ?bool
     {
         $from_id = $access->senderId;
-        $channelkeyboard = method_exists(\Faoxima\Admin\Keyboard\ChannelAndFeatureMenusHelpers::class, 'rx_get_channel_keyboard') ? \Faoxima\Admin\Keyboard\ChannelAndFeatureMenusHelpers::rx_get_channel_keyboard() : $channelkeyboard;
-        \Faoxima\Telegram\Navigation\Steps::step('channel', $from_id);
-        if (method_exists(\Faoxima\Telegram\Navigation\NavParents::class, 'rxNavSetState')) {
-            \Faoxima\Telegram\Navigation\NavParents::rxNavSetState($from_id, 'channel');
+        $channelkeyboard = method_exists(\SenXify\Admin\Keyboard\ChannelAndFeatureMenusHelpers::class, 'rx_get_channel_keyboard') ? \SenXify\Admin\Keyboard\ChannelAndFeatureMenusHelpers::rx_get_channel_keyboard() : $channelkeyboard;
+        \SenXify\Telegram\Navigation\Steps::step('channel', $from_id);
+        if (method_exists(\SenXify\Telegram\Navigation\NavParents::class, 'rxNavSetState')) {
+            \SenXify\Telegram\Navigation\NavParents::rxNavSetState($from_id, 'channel');
         }
-        \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['channel']['removechannel'], $channelkeyboard, 'HTML');
+        \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['channel']['removechannel'], $channelkeyboard, 'HTML');
         return true;
     }
 
@@ -60,20 +60,20 @@ final class SettingsAndReports
         $stmt->bindValue(':link', $text, PDO::PARAM_STR);
         $stmt->bindValue(':id', is_numeric($text) ? (int)$text : 0, PDO::PARAM_INT);
         $stmt->execute();
-        $channelkeyboard = method_exists(\Faoxima\Admin\Keyboard\ChannelAndFeatureMenusHelpers::class, 'rx_get_channel_keyboard') ? \Faoxima\Admin\Keyboard\ChannelAndFeatureMenusHelpers::rx_get_channel_keyboard() : $channelkeyboard;
-        \Faoxima\Telegram\Navigation\Steps::step('channel', $from_id);
-        if (method_exists(\Faoxima\Telegram\Navigation\NavParents::class, 'rxNavSetState')) {
-            \Faoxima\Telegram\Navigation\NavParents::rxNavSetState($from_id, 'channel');
+        $channelkeyboard = method_exists(\SenXify\Admin\Keyboard\ChannelAndFeatureMenusHelpers::class, 'rx_get_channel_keyboard') ? \SenXify\Admin\Keyboard\ChannelAndFeatureMenusHelpers::rx_get_channel_keyboard() : $channelkeyboard;
+        \SenXify\Telegram\Navigation\Steps::step('channel', $from_id);
+        if (method_exists(\SenXify\Telegram\Navigation\NavParents::class, 'rxNavSetState')) {
+            \SenXify\Telegram\Navigation\NavParents::rxNavSetState($from_id, 'channel');
         }
-        \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['channel']['removedchannel'], $channelkeyboard, 'HTML');
+        \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['channel']['removedchannel'], $channelkeyboard, 'HTML');
         return true;
     }
 
     public static function promptAdminId(TelegramAccess $access, array $textbotlang, mixed $backadmin): ?bool
     {
         $from_id = $access->senderId;
-        \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['manageadmin']['getid'], $backadmin, 'HTML');
-        \Faoxima\Telegram\Navigation\Steps::step('addadmin', $from_id);
+        \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['manageadmin']['getid'], $backadmin, 'HTML');
+        \SenXify\Telegram\Navigation\Steps::step('addadmin', $from_id);
         return true;
     }
 
@@ -83,12 +83,12 @@ final class SettingsAndReports
         if (!isset($update['message']) && empty($text)) { return null; }
         $adminId = trim($text);
         if ($adminId === '') {
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['manageadmin']['getid'], $backadmin, 'HTML');
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['manageadmin']['getid'], $backadmin, 'HTML');
             return null;
         }
-        \Faoxima\Core\Database\Db::update("user", "Processing_value", $adminId, "id", $from_id);
-        \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['manageadmin']['setrule'], $adminrule, 'HTML');
-        \Faoxima\Telegram\Navigation\Steps::step('getrule', $from_id);
+        \SenXify\Core\Database\Db::update("user", "Processing_value", $adminId, "id", $from_id);
+        \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['manageadmin']['setrule'], $adminrule, 'HTML');
+        \SenXify\Telegram\Navigation\Steps::step('getrule', $from_id);
         return true;
     }
 
@@ -98,12 +98,12 @@ final class SettingsAndReports
         if (!isset($update['message']) && empty($text)) { return null; }
         $rule = ['administrator', 'Seller', 'support'];
         if (!in_array($text, $rule)) {
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['manageadmin']['invalidrule'], $backadmin, 'HTML');
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['manageadmin']['invalidrule'], $backadmin, 'HTML');
             return null;
         }
-        \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['manageadmin']['addadminset'], $keyboardadmin, 'HTML');
+        \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['manageadmin']['addadminset'], $keyboardadmin, 'HTML');
         sendmessage($user['Processing_value'], $textbotlang['Admin']['manageadmin']['adminedsenduser'], null, 'HTML');
-        \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+        \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
         $usernamepanel = "root";
         $randomString = bin2hex(random_bytes(5));
         $randomStringHash = password_hash($randomString, PASSWORD_DEFAULT);
@@ -130,9 +130,9 @@ final class SettingsAndReports
     {
         $from_id = $access->senderId;
         $iduser = $dataget[1];
-        \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['getlimitusertest']['getid'], $backadmin, 'HTML');
-        \Faoxima\Core\Database\Db::update("user", "Processing_value", $iduser, "id", $from_id);
-        \Faoxima\Telegram\Navigation\Steps::step('get_number_limit', $from_id);
+        \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['getlimitusertest']['getid'], $backadmin, 'HTML');
+        \SenXify\Core\Database\Db::update("user", "Processing_value", $iduser, "id", $from_id);
+        \SenXify\Telegram\Navigation\Steps::step('get_number_limit', $from_id);
         return true;
     }
 
@@ -140,17 +140,17 @@ final class SettingsAndReports
     {
         $from_id = $access->senderId;
         if (!isset($update['message']) && empty($text)) { return null; }
-        $text = method_exists(\Faoxima\Services\TestAccounts\TestAccountPolicy::class, 'rx_test_normalize_digits') ? \Faoxima\Services\TestAccounts\TestAccountPolicy::rx_test_normalize_digits($text) : trim((string) $text);
+        $text = method_exists(\SenXify\Services\TestAccounts\TestAccountPolicy::class, 'rx_test_normalize_digits') ? \SenXify\Services\TestAccounts\TestAccountPolicy::rx_test_normalize_digits($text) : trim((string) $text);
         if (!ctype_digit((string) $text) || strlen((string) $text) > 7) {
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, '❌ مقدار نامعتبر است. یک عدد صحیح ارسال کنید.', $backadmin, 'HTML');
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, '❌ مقدار نامعتبر است. یک عدد صحیح ارسال کنید.', $backadmin, 'HTML');
             return null;
         }
-        \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['getlimitusertest']['setlimit'], $keyboardadmin, 'HTML');
+        \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['getlimitusertest']['setlimit'], $keyboardadmin, 'HTML');
         $id_user_set = $text;
-        \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
-        \Faoxima\Core\Database\Db::update("user", "limit_usertest", $text, "id", $user['Processing_value']);
-        if (method_exists(\Faoxima\Services\TestAccounts\TestAccountPolicy::class, 'rx_test_override_set')) {
-            \Faoxima\Services\TestAccounts\TestAccountPolicy::rx_test_override_set($user['Processing_value'], $text, $from_id);
+        \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
+        \SenXify\Core\Database\Db::update("user", "limit_usertest", $text, "id", $user['Processing_value']);
+        if (method_exists(\SenXify\Services\TestAccounts\TestAccountPolicy::class, 'rx_test_override_set')) {
+            \SenXify\Services\TestAccounts\TestAccountPolicy::rx_test_override_set($user['Processing_value'], $text, $from_id);
         }
         return true;
     }
@@ -158,8 +158,8 @@ final class SettingsAndReports
     public static function promptGlobalTestLimit(TelegramAccess $access, array $textbotlang, mixed $backadmin): ?bool
     {
         $from_id = $access->senderId;
-        \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['getlimitusertest']['limitall'], $backadmin, 'HTML');
-        \Faoxima\Telegram\Navigation\Steps::step('limit_usertest_allusers', $from_id);
+        \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['getlimitusertest']['limitall'], $backadmin, 'HTML');
+        \SenXify\Telegram\Navigation\Steps::step('limit_usertest_allusers', $from_id);
         return true;
     }
 
@@ -167,61 +167,61 @@ final class SettingsAndReports
     {
         $from_id = $access->senderId;
         if (!isset($update['message']) || !ctype_digit((string) $text) || strlen((string) $text) > 7) {
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, '❌ مقدار نامعتبر است. یک عدد صحیح ارسال کنید.', $backadmin, 'HTML');
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, '❌ مقدار نامعتبر است. یک عدد صحیح ارسال کنید.', $backadmin, 'HTML');
             return null;
         }
-        \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['getlimitusertest']['setlimitall'], $keyboardadmin, 'HTML');
-        \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
-        \Faoxima\Core\Database\Db::update("user", "limit_usertest", $text);
-        \Faoxima\Core\Database\Db::update("setting", "limit_usertest_all", $text);
+        \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['getlimitusertest']['setlimitall'], $keyboardadmin, 'HTML');
+        \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
+        \SenXify\Core\Database\Db::update("user", "limit_usertest", $text);
+        \SenXify\Core\Database\Db::update("setting", "limit_usertest_all", $text);
         return true;
     }
 
     public static function showChannels(TelegramAccess $access, array &$user, mixed &$channelkeyboard, array $textbotlang): ?bool
     {
         $from_id = $access->senderId;
-        $channelkeyboard = method_exists(\Faoxima\Admin\Keyboard\ChannelAndFeatureMenusHelpers::class, 'rx_get_channel_keyboard') ? \Faoxima\Admin\Keyboard\ChannelAndFeatureMenusHelpers::rx_get_channel_keyboard() : $channelkeyboard;
-        \Faoxima\Telegram\Navigation\Steps::step('channel', $from_id);
+        $channelkeyboard = method_exists(\SenXify\Admin\Keyboard\ChannelAndFeatureMenusHelpers::class, 'rx_get_channel_keyboard') ? \SenXify\Admin\Keyboard\ChannelAndFeatureMenusHelpers::rx_get_channel_keyboard() : $channelkeyboard;
+        \SenXify\Telegram\Navigation\Steps::step('channel', $from_id);
         if (isset($user) && is_array($user)) {
             $user['step'] = 'channel';
         }
-        if (method_exists(\Faoxima\Telegram\Navigation\NavParents::class, 'rxNavSetState')) {
-            \Faoxima\Telegram\Navigation\NavParents::rxNavSetState($from_id, 'channel');
+        if (method_exists(\SenXify\Telegram\Navigation\NavParents::class, 'rxNavSetState')) {
+            \SenXify\Telegram\Navigation\NavParents::rxNavSetState($from_id, 'channel');
         }
-        \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['channel']['description'], $channelkeyboard, 'HTML');
+        \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['channel']['description'], $channelkeyboard, 'HTML');
         return true;
     }
 
     public static function reportStatistics(TelegramAccess $access, PDO $pdo, array $datatextbot, mixed $datain, mixed $message_id, mixed $keyboard_stat): ?bool
     {
         $from_id = $access->senderId;
-        $Balanceall = \Faoxima\Core\Database\Db::select("user", "SUM(Balance)", null, null, "select")['SUM(Balance)'];
-        $statistics = \Faoxima\Admin\Reporting\Statistics::rx_stats_total_users($pdo);
-        $sumpanel = \Faoxima\Core\Database\Db::select("marzban_panel", "*", null, null, "count");
+        $Balanceall = \SenXify\Core\Database\Db::select("user", "SUM(Balance)", null, null, "select")['SUM(Balance)'];
+        $statistics = \SenXify\Admin\Reporting\Statistics::rx_stats_total_users($pdo);
+        $sumpanel = \SenXify\Core\Database\Db::select("marzban_panel", "*", null, null, "count");
         $sql1 = "SELECT COUNT(id) AS count FROM user WHERE agent != 'f'";
         $stmt1 = $pdo->query($sql1);
         $agentsum = $stmt1->fetch(PDO::FETCH_ASSOC)['count'];
-        $agentsumn = \Faoxima\Core\Database\Db::select("user", "COUNT(id)", "agent", "n", "select")['COUNT(id)'];
-        $agentsumn2 = \Faoxima\Core\Database\Db::select("user", "COUNT(id)", "agent", "n2", "select")['COUNT(id)'];
-        $rxOperationalSummary = \Faoxima\Admin\Reporting\Statistics::rx_stats_operational_summary($pdo);
-        $rxSalesSummary = \Faoxima\Admin\Reporting\Statistics::rx_stats_sales_summary($pdo);
+        $agentsumn = \SenXify\Core\Database\Db::select("user", "COUNT(id)", "agent", "n", "select")['COUNT(id)'];
+        $agentsumn2 = \SenXify\Core\Database\Db::select("user", "COUNT(id)", "agent", "n2", "select")['COUNT(id)'];
+        $rxOperationalSummary = \SenXify\Admin\Reporting\Statistics::rx_stats_operational_summary($pdo);
+        $rxSalesSummary = \SenXify\Admin\Reporting\Statistics::rx_stats_sales_summary($pdo);
         $invoiceactive = $rxOperationalSummary['count'];
         $invoice = $rxSalesSummary['count'];
         $invoicesum = $rxOperationalSummary['amount'];
         $invoiceTotal = $rxSalesSummary['amount'];
         $invoicesumall = number_format($invoiceTotal, 0);
-        $extendsum = \Faoxima\Admin\Reporting\Statistics::rx_stats_extend_paid_sum($pdo);
-        $count_usertest = \Faoxima\Core\Database\Db::select("invoice", "*", "name_product", "سرویس تست", "count");
+        $extendsum = \SenXify\Admin\Reporting\Statistics::rx_stats_extend_paid_sum($pdo);
+        $count_usertest = \SenXify\Core\Database\Db::select("invoice", "*", "name_product", "سرویس تست", "count");
         $timeacc = jdate('H:i:s', time());
         $statisticsorder = $rxSalesSummary['paying_users'];
-        $statispay = \Faoxima\Admin\Reporting\Statistics::rx_stats_real_payment_totals($pdo);
+        $statispay = \SenXify\Admin\Reporting\Statistics::rx_stats_real_payment_totals($pdo);
         $date = date("Y-m-d");
         $timeacc = jdate('H:i:s', time());
         $start_time = date('d.m.Y', strtotime("-1 days")) . " 00:00:00";
         $end_time = date('d.m.Y', strtotime("-1 days")) . " 23:59:59";
         $start_time_timestamp = strtotime($start_time);
         $end_time_timestamp = strtotime($end_time);
-        $sql = "SELECT SUM(price_product) FROM invoice WHERE (time_sell BETWEEN :requestedDate AND :requestedDateend) AND " . \Faoxima\Admin\Reporting\Statistics::rx_stats_operational_service_predicate();
+        $sql = "SELECT SUM(price_product) FROM invoice WHERE (time_sell BETWEEN :requestedDate AND :requestedDateend) AND " . \SenXify\Admin\Reporting\Statistics::rx_stats_operational_service_predicate();
         $stmt = $pdo->prepare($sql);
         $stmt->bindParam(':requestedDate', $start_time_timestamp);
         $stmt->bindParam(':requestedDateend', $end_time_timestamp);
@@ -233,11 +233,11 @@ final class SettingsAndReports
         $statistics = (int) ($statistics ?? 0);
         $statisticsorder = (int) ($statisticsorder ?? 0);
         $paycount = "";
-        $ratecustomer = round(\Faoxima\Core\Support\Formatting::safe_divide($statisticsorder * 100, $statistics, 0), 2);
-        $averagePurchase = \Faoxima\Core\Support\Formatting::safe_divide($invoiceTotal, $statisticsorder, 0);
+        $ratecustomer = round(\SenXify\Core\Support\Formatting::safe_divide($statisticsorder * 100, $statistics, 0), 2);
+        $averagePurchase = \SenXify\Core\Support\Formatting::safe_divide($invoiceTotal, $statisticsorder, 0);
         $avgbuy_customer = $averagePurchase > 0 ? number_format($averagePurchase) : '0';
         $monthe_buy = number_format($suminvoiceday * 30);
-        $percent_of_extend = round(\Faoxima\Core\Support\Formatting::safe_divide($extendsum * 100, $invoicesum, 0), 2);
+        $percent_of_extend = round(\SenXify\Core\Support\Formatting::safe_divide($extendsum * 100, $invoicesum, 0), 2);
         $percent_of_extend = $percent_of_extend > 100 ? 100 : $percent_of_extend;
         $extendsum = number_format($extendsum, 0);
         if (!empty($statispay)) {
@@ -308,7 +308,7 @@ $paycount
         if ($datain == "stat_all_bot") {
             Editmessagetext($from_id, $message_id, $statisticsall, $keyboard_stat, 'HTML');
         } else {
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $statisticsall, $keyboard_stat, 'HTML');
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $statisticsall, $keyboard_stat, 'HTML');
         }
         return true;
     }

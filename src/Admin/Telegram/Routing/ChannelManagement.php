@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Telegram\Routing;
+namespace SenXify\Admin\Telegram\Routing;
 
 use PDO;
 
@@ -28,7 +28,7 @@ final class ChannelManagement
         $update,
         &$user
     ) {
-        if (!isset($adminExecution) || !$adminExecution instanceof \Faoxima\Admin\Security\TelegramAccess) {
+        if (!isset($adminExecution) || !$adminExecution instanceof \SenXify\Admin\Security\TelegramAccess) {
             return;
         }
 
@@ -56,8 +56,8 @@ final class ChannelManagement
                 && $text !== "📯 تنظیمات کانال"
                 && $text !== "🔙 بازگشت به لیست کانال‌ها"
                 && ($pdo instanceof PDO)
-                && method_exists(\Faoxima\Admin\Telegram\ChannelNavigation::class, 'rx_find_channel_from_input')
-                && ($rxPreMatched = \Faoxima\Admin\Telegram\ChannelNavigation::rx_find_channel_from_input($text, $datain ?? '', $pdo))
+                && method_exists(\SenXify\Admin\Telegram\ChannelNavigation::class, 'rx_find_channel_from_input')
+                && ($rxPreMatched = \SenXify\Admin\Telegram\ChannelNavigation::rx_find_channel_from_input($text, $datain ?? '', $pdo))
             ) ||
             (
                 isset($user['step'])
@@ -115,7 +115,7 @@ final class ChannelManagement
         }
         $adminRouteMatched = true;
 
-        return \Faoxima\Admin\Telegram\Handlers\ChannelManagement::handle(
+        return \SenXify\Admin\Telegram\Handlers\ChannelManagement::handle(
             adminAction: $adminAction ?? null,
             adminExecution: $adminExecution ?? null,
             backadmin: $backadmin ?? null,

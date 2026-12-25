@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Telegram\Routing;
+namespace SenXify\Admin\Telegram\Routing;
 
 /**
  * Handler stage. Inherited by value: $adminExecution, $adminnumber, $adminrulecheck, $backadmin, $datain, $from_id, $hideuserid, $keyboardadmin, $lottery, $message_id, $pdo, $setting, $text, $textbotlang, $update, $user, $wheelkeyboard.
@@ -35,7 +35,7 @@ final class RenewalAndPanelVisibility
         $user,
         $wheelkeyboard
     ) {
-        if (!isset($adminExecution) || !$adminExecution instanceof \Faoxima\Admin\Security\TelegramAccess) {
+        if (!isset($adminExecution) || !$adminExecution instanceof \SenXify\Admin\Security\TelegramAccess) {
             return;
         }
 
@@ -93,7 +93,7 @@ final class RenewalAndPanelVisibility
         }
         $adminRouteMatched = true;
 
-        return \Faoxima\Admin\Telegram\Handlers\RenewalAndPanelVisibility::handle(
+        return \SenXify\Admin\Telegram\Handlers\RenewalAndPanelVisibility::handle(
             adminAction: $adminAction ?? null,
             adminExecution: $adminExecution ?? null,
             adminnumber: $adminnumber ?? null,

@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Payments\Gateways\Tronado;
+namespace SenXify\Payments\Gateways\Tronado;
 
 use PDO;
 use Throwable;
@@ -19,7 +19,7 @@ final class Settlement
 
     public static function claimLegacyPaid(\mysqli $connect, string $paymentId, string $dedupeKey): bool
     {
-        if (\Faoxima\Payments\Settlement\CallbackClaims::claimTronado($connect, $paymentId, $dedupeKey) > 0) {
+        if (\SenXify\Payments\Settlement\CallbackClaims::claimTronado($connect, $paymentId, $dedupeKey) > 0) {
             return true;
         }
         $stmt = $connect->prepare('SELECT direct_payment_done FROM Payment_report WHERE id_order = ? LIMIT 1');
@@ -57,11 +57,11 @@ final class Settlement
 
     public static function store($runtimePdo, $orderId, array $payment)
     {
-        $token = is_callable([\Faoxima\Payments\Gateways\Tronado\Client::class, 'extractPaymentToken']) ? \Faoxima\Payments\Gateways\Tronado\Client::extractPaymentToken($payment) : trim((string) ($payment['Token'] ?? ''));
+        $token = is_callable([\SenXify\Payments\Gateways\Tronado\Client::class, 'extractPaymentToken']) ? \SenXify\Payments\Gateways\Tronado\Client::extractPaymentToken($payment) : trim((string) ($payment['Token'] ?? ''));
         $estimated = $payment['EstimatedTomanAmount'] ?? ($payment['Data']['EstimatedTomanAmount'] ?? null);
         $tron = isset($payment['rx_tron_amount']) && is_numeric($payment['rx_tron_amount']) ? (float) $payment['rx_tron_amount'] : 0.0;
         $wage = isset($payment['rx_wage']) && is_numeric($payment['rx_wage']) ? (int) $payment['rx_wage'] : null;
-        return \Faoxima\Payments\Settlement\GatewayFlows::paymentV2Mark($runtimePdo, $orderId, [
+        return \SenXify\Payments\Settlement\GatewayFlows::paymentV2Mark($runtimePdo, $orderId, [
             'tronado_tron_amount' => $tron,
             'tronado_wage_pct' => $wage,
             'tronado_estimated_toman' => self::parseToman($estimated),
@@ -76,12 +76,12 @@ final class Settlement
         $config = defined('TRONADO_API_CONFIGURATION') ? TRONADO_API_CONFIGURATION : [];
         $base = rtrim((string) ($config['base_url'] ?? 'https://bot.tronado.cloud'), '/');
         $path = '/' . ltrim((string) ($config['get_status_by_payment_id_path'] ?? '/Order/GetStatusByPaymentID'), '/');
-        $row = \Faoxima\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "apiternado", "select");
+        $row = \SenXify\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "apiternado", "select");
         $apiKey = is_array($row) ? trim((string) ($row['ValuePay'] ?? '')) : '';
-        if ($apiKey === '' || !is_callable([\Faoxima\Payments\Gateways\Tronado\Client::class, 'curlJson'])) {
+        if ($apiKey === '' || !is_callable([\SenXify\Payments\Gateways\Tronado\Client::class, 'curlJson'])) {
             return null;
         }
-        return \Faoxima\Payments\Gateways\Tronado\Client::curlJson($base . $path, ['Id' => (string) $paymentId], $apiKey);
+        return \SenXify\Payments\Gateways\Tronado\Client::curlJson($base . $path, ['Id' => (string) $paymentId], $apiKey);
         }
 
     public static function evaluate(array $report, array $data, $source)
@@ -152,8 +152,8 @@ final class Settlement
         try {
             $stmt = $pdo->prepare("UPDATE Payment_report SET " . implode(', ', $sets) . " WHERE id_order = ? AND payment_processing_version >= " . RX_PAYMENT_PROCESSING_VERSION);
             $stmt->execute($params);
-            if (method_exists(\Faoxima\Core\Database\SelectCache::class, 'clearSelectCacheRow')) {
-                \Faoxima\Core\Database\SelectCache::clearSelectCacheRow('Payment_report', 'id_order', (string) $orderId);
+            if (method_exists(\SenXify\Core\Database\SelectCache::class, 'clearSelectCacheRow')) {
+                \SenXify\Core\Database\SelectCache::clearSelectCacheRow('Payment_report', 'id_order', (string) $orderId);
             }
             return $stmt->rowCount();
         } catch (Throwable $e) {
@@ -185,20 +185,20 @@ final class Settlement
             error_log('tronadoV2Hold failed: ' . $e->getMessage());
             return ['state' => 'error'];
         }
-        if (method_exists(\Faoxima\Core\Database\SelectCache::class, 'clearSelectCacheRow')) {
-            \Faoxima\Core\Database\SelectCache::clearSelectCacheRow('Payment_report', 'id_order', $orderId);
+        if (method_exists(\SenXify\Core\Database\SelectCache::class, 'clearSelectCacheRow')) {
+            \SenXify\Core\Database\SelectCache::clearSelectCacheRow('Payment_report', 'id_order', $orderId);
         }
         if ($claimed) {
-            \Faoxima\Payments\Gateways\Tronado\Runtime::rxPaymentV2ReportToAdmin(
+            \SenXify\Payments\Gateways\Tronado\Runtime::rxPaymentV2ReportToAdmin(
                 "⚠️ پرداخت ترونادو نیازمند بررسی دستی است و سرویس/شارژ خودکار انجام نشد.\n"
-                . "🛒 کد فاکتور: <code>" . \Faoxima\Payments\Settlement\GatewayFlows::paymentV2Escape($orderId) . "</code>\n"
-                . "👤 آیدی کاربر: <code>" . \Faoxima\Payments\Settlement\GatewayFlows::paymentV2Escape($report['id_user'] ?? '') . "</code>\n"
+                . "🛒 کد فاکتور: <code>" . \SenXify\Payments\Settlement\GatewayFlows::paymentV2Escape($orderId) . "</code>\n"
+                . "👤 آیدی کاربر: <code>" . \SenXify\Payments\Settlement\GatewayFlows::paymentV2Escape($report['id_user'] ?? '') . "</code>\n"
                 . "💰 مبلغ فاکتور: " . number_format((int) ($report['price'] ?? 0)) . " تومان\n"
                 . ($paidToman !== null ? "💸 مبلغ پرداختی کاربر: " . number_format($paidToman) . " تومان\n" : '')
-                . "📝 دلیل: " . \Faoxima\Payments\Settlement\GatewayFlows::paymentV2Escape($reason)
+                . "📝 دلیل: " . \SenXify\Payments\Settlement\GatewayFlows::paymentV2Escape($reason)
             );
             if (function_exists('sendmessage')) {
-                sendmessage($report['id_user'], \Faoxima\Telegram\Support\MessageTemplates::get('payment_tronado_manual_review', [], ['order_id' => \Faoxima\Payments\Settlement\GatewayFlows::paymentV2Escape($orderId)]), null, 'HTML');
+                sendmessage($report['id_user'], \SenXify\Telegram\Support\MessageTemplates::get('payment_tronado_manual_review', [], ['order_id' => \SenXify\Payments\Settlement\GatewayFlows::paymentV2Escape($orderId)]), null, 'HTML');
             }
         }
         return ['state' => 'held', 'claimed' => $claimed];
@@ -225,11 +225,11 @@ final class Settlement
         if ($localStatus === 'cancelled') {
             return self::hold($runtimePdo, $report, 'فاکتور به‌صورت محلی لغو شده اما پرداخت در ترونادو تأیید شده است', $evaluation);
         }
-        $preparedSetting = \Faoxima\Payments\Gateways\Tronado\Runtime::rxPaymentV2PrepareContext();
+        $preparedSetting = \SenXify\Payments\Gateways\Tronado\Runtime::rxPaymentV2PrepareContext();
         if (!is_array($runtimeSetting)) {
             $runtimeSetting = $preparedSetting;
         }
-        $threadRow = \Faoxima\Core\Database\Db::select("topicid", "idreport", "report", "paymentreport", "select");
+        $threadRow = \SenXify\Core\Database\Db::select("topicid", "idreport", "report", "paymentreport", "select");
         $lines = ['🧾 روش: ترونادو'];
         if (!empty($evaluation['paid_toman'])) {
             $lines[] = '💸 مبلغ پرداختی کاربر: ' . number_format((int) $evaluation['paid_toman']) . ' تومان';
@@ -237,7 +237,7 @@ final class Settlement
         if (in_array($localStatus, ['expire', 'reject'], true)) {
             $lines[] = '⏰ تأیید دیرهنگام پس از ' . ($localStatus === 'reject' ? 'رد اولیه' : 'پایان مهلت محلی');
         }
-        $result = \Faoxima\Payments\Settlement\Confirmation::confirmPaid($runtimePdo, $runtimeSetting, $orderId, 'chashbackiranpay2', [
+        $result = \SenXify\Payments\Settlement\Confirmation::confirmPaid($runtimePdo, $runtimeSetting, $orderId, 'chashbackiranpay2', [
             'method' => 'ترونادو',
             'thread_id' => is_array($threadRow) ? ($threadRow['idreport'] ?? null) : null,
             'extra_lines' => $lines,
@@ -257,13 +257,13 @@ final class Settlement
         $orderId = (string) $report['id_order'];
         $status = isset($data['OrderStatusID']) && is_numeric($data['OrderStatusID']) ? (int) $data['OrderStatusID'] : null;
         $isPaid = $status === 30 || ($data['IsPaid'] ?? false) === true;
-        \Faoxima\Payments\Gateways\Tronado\Runtime::rxPaymentV2PrepareContext();
+        \SenXify\Payments\Gateways\Tronado\Runtime::rxPaymentV2PrepareContext();
 
         if (!$isPaid) {
-            if ($status === 40 && method_exists(\Faoxima\Payments\Settlement\ConfirmationFunctions::class, 'payment_notify_user_failed')) {
-                \Faoxima\Payments\Settlement\ConfirmationFunctions::payment_notify_user_failed($orderId, 'رسید پرداخت شما توسط ترونادو رد شد');
-            } elseif ($status === 200 && method_exists(\Faoxima\Payments\Settlement\ConfirmationFunctions::class, 'payment_mark_expired')) {
-                \Faoxima\Payments\Settlement\Confirmation::markExpired($runtimePdo, $orderId);
+            if ($status === 40 && method_exists(\SenXify\Payments\Settlement\ConfirmationFunctions::class, 'payment_notify_user_failed')) {
+                \SenXify\Payments\Settlement\ConfirmationFunctions::payment_notify_user_failed($orderId, 'رسید پرداخت شما توسط ترونادو رد شد');
+            } elseif ($status === 200 && method_exists(\SenXify\Payments\Settlement\ConfirmationFunctions::class, 'payment_mark_expired')) {
+                \SenXify\Payments\Settlement\Confirmation::markExpired($runtimePdo, $orderId);
             }
             return [200, 'OK'];
         }
@@ -294,7 +294,7 @@ final class Settlement
         if (!($pdo instanceof PDO)) {
             return;
         }
-        $rxPaymentWindow = \Faoxima\Payments\Fulfillment\PaymentPolicy::cronWindowSql();
+        $rxPaymentWindow = \SenXify\Payments\Fulfillment\PaymentPolicy::cronWindowSql();
         $now = time();
         try {
             $stmt = $pdo->prepare(
@@ -327,12 +327,12 @@ final class Settlement
         if (empty($rows)) {
             return;
         }
-        \Faoxima\Payments\Gateways\Tronado\Runtime::rxPaymentV2PrepareContext();
+        \SenXify\Payments\Gateways\Tronado\Runtime::rxPaymentV2PrepareContext();
         foreach ($rows as $row) {
-            if (method_exists(\Faoxima\Cron\Runtime\CronRuntime::class, 'rx_cron_time_up') && \Faoxima\Cron\Runtime\CronRuntime::rx_cron_time_up()) {
+            if (method_exists(\SenXify\Cron\Runtime\CronRuntime::class, 'rx_cron_time_up') && \SenXify\Cron\Runtime\CronRuntime::rx_cron_time_up()) {
                 return;
             }
-            if (!\Faoxima\Payments\Fulfillment\PaymentPolicy::cronPaymentAllowed($row)) {
+            if (!\SenXify\Payments\Fulfillment\PaymentPolicy::cronPaymentAllowed($row)) {
                 continue;
             }
             self::updateColumns($runtimePdo, $row['id_order'], ['tronado_last_checked_at' => time()]);
@@ -355,10 +355,10 @@ final class Settlement
                 } catch (Throwable $e) {
                     error_log('[tronadocheck] fulfil threw for ' . $row['id_order'] . ': ' . $e->getMessage());
                 }
-            } elseif ($status === 40 && (string) $row['payment_Status'] !== 'reject' && method_exists(\Faoxima\Payments\Settlement\ConfirmationFunctions::class, 'payment_notify_user_failed')) {
-                \Faoxima\Payments\Settlement\ConfirmationFunctions::payment_notify_user_failed((string) $row['id_order'], 'رسید پرداخت شما توسط ترونادو رد شد');
-            } elseif ($status === 200 && (string) $row['payment_Status'] !== 'expire' && method_exists(\Faoxima\Payments\Settlement\ConfirmationFunctions::class, 'payment_mark_expired')) {
-                \Faoxima\Payments\Settlement\Confirmation::markExpired($runtimePdo, (string) $row['id_order']);
+            } elseif ($status === 40 && (string) $row['payment_Status'] !== 'reject' && method_exists(\SenXify\Payments\Settlement\ConfirmationFunctions::class, 'payment_notify_user_failed')) {
+                \SenXify\Payments\Settlement\ConfirmationFunctions::payment_notify_user_failed((string) $row['id_order'], 'رسید پرداخت شما توسط ترونادو رد شد');
+            } elseif ($status === 200 && (string) $row['payment_Status'] !== 'expire' && method_exists(\SenXify\Payments\Settlement\ConfirmationFunctions::class, 'payment_mark_expired')) {
+                \SenXify\Payments\Settlement\Confirmation::markExpired($runtimePdo, (string) $row['id_order']);
             }
         }
         }
@@ -379,9 +379,9 @@ final class Settlement
         if ($disputeId <= 0 || $eventId === '' || !preg_match('/^[A-Za-z0-9_\-]{1,128}$/', $paymentId)) {
             return [400, 'Invalid dispute payload'];
         }
-        $report = \Faoxima\Core\Database\Db::select("Payment_report", "*", "id_order", $paymentId, "select", ['cache' => false]);
+        $report = \SenXify\Core\Database\Db::select("Payment_report", "*", "id_order", $paymentId, "select", ['cache' => false]);
         if (!is_array($report) || ($report['Payment_Method'] ?? '') !== 'iranpay2'
-            || !\Faoxima\Payments\Settlement\GatewayFlows::paymentV2Is($report)) {
+            || !\SenXify\Payments\Settlement\GatewayFlows::paymentV2Is($report)) {
             return [200, 'Ignored'];
         }
         $outcome = isset($data['Outcome']) && is_scalar($data['Outcome']) ? substr((string) $data['Outcome'], 0, 32) : '';
@@ -401,17 +401,17 @@ final class Settlement
             'tronado_review_reason' => mb_substr('dispute:' . $outcome . ':' . (string) ($data['DisputeType'] ?? ''), 0, 250),
         ]);
         $alreadyPaid = (string) ($report['payment_Status'] ?? '') === 'paid';
-        \Faoxima\Payments\Gateways\Tronado\Runtime::rxPaymentV2PrepareContext();
-        \Faoxima\Payments\Gateways\Tronado\Runtime::rxPaymentV2ReportToAdmin(
+        \SenXify\Payments\Gateways\Tronado\Runtime::rxPaymentV2PrepareContext();
+        \SenXify\Payments\Gateways\Tronado\Runtime::rxPaymentV2ReportToAdmin(
             "⚠️ اعتراض پذیرفته‌شده ترونادو — نیاز به بررسی دستی (هیچ برگشت مالی خودکار انجام نشد)\n"
-            . "🛒 کد فاکتور: <code>" . \Faoxima\Payments\Settlement\GatewayFlows::paymentV2Escape($paymentId) . "</code>\n"
-            . "👤 آیدی کاربر: <code>" . \Faoxima\Payments\Settlement\GatewayFlows::paymentV2Escape($report['id_user'] ?? '') . "</code>\n"
+            . "🛒 کد فاکتور: <code>" . \SenXify\Payments\Settlement\GatewayFlows::paymentV2Escape($paymentId) . "</code>\n"
+            . "👤 آیدی کاربر: <code>" . \SenXify\Payments\Settlement\GatewayFlows::paymentV2Escape($report['id_user'] ?? '') . "</code>\n"
             . "🆔 شناسه اعتراض: <code>" . $disputeId . "</code>\n"
-            . "📌 نوع: " . \Faoxima\Payments\Settlement\GatewayFlows::paymentV2Escape($data['DisputeTypeTitle'] ?? ($data['DisputeType'] ?? '')) . "\n"
-            . "🔁 نتیجه: <b>" . \Faoxima\Payments\Settlement\GatewayFlows::paymentV2Escape($outcome) . "</b>\n"
+            . "📌 نوع: " . \SenXify\Payments\Settlement\GatewayFlows::paymentV2Escape($data['DisputeTypeTitle'] ?? ($data['DisputeType'] ?? '')) . "\n"
+            . "🔁 نتیجه: <b>" . \SenXify\Payments\Settlement\GatewayFlows::paymentV2Escape($outcome) . "</b>\n"
             . "💰 مبلغ فاکتور ما: " . number_format((int) ($report['price'] ?? 0)) . " تومان\n"
             . "💳 مبلغ تومانی قبل: " . number_format((int) ($data['OriginalUserMustPayToman'] ?? 0)) . " ← بعد: " . number_format((int) ($data['UserMustPayToman'] ?? 0)) . " (تفاوت: " . number_format((int) ($data['UserMustPayTomanDelta'] ?? 0)) . ")\n"
-            . "🪙 ترون قبل: " . \Faoxima\Payments\Settlement\GatewayFlows::paymentV2Escape($data['OriginalTronAmount'] ?? '') . " ← بعد: " . \Faoxima\Payments\Settlement\GatewayFlows::paymentV2Escape($data['TronAmount'] ?? '') . "\n"
+            . "🪙 ترون قبل: " . \SenXify\Payments\Settlement\GatewayFlows::paymentV2Escape($data['OriginalTronAmount'] ?? '') . " ← بعد: " . \SenXify\Payments\Settlement\GatewayFlows::paymentV2Escape($data['TronAmount'] ?? '') . "\n"
             . "📦 وضعیت فاکتور در ربات: " . ($alreadyPaid ? 'پرداخت‌شده و تحویل‌شده' : 'هنوز تحویل نشده')
         );
         return [200, 'OK'];

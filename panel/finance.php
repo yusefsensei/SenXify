@@ -2,8 +2,8 @@
 
 require_once __DIR__ . '/../src/bootstrap.php';
 
-if (!defined('FAOXIMA_SKIP_BOTAPI_ROUTER')) {
-    define('FAOXIMA_SKIP_BOTAPI_ROUTER', true);
+if (!defined('SENXIFY_SKIP_BOTAPI_ROUTER')) {
+    define('SENXIFY_SKIP_BOTAPI_ROUTER', true);
 }
 
 
@@ -17,13 +17,13 @@ require_once __DIR__ . '/../config.php';
 if (!@include_once __DIR__ . '/lib/ad_boot.php') { http_response_code(503); header('Retry-After: 3600'); exit; }
 require_once __DIR__ . '/lib/csrf.php';
 
-\Faoxima\Admin\Web\Support\Csrf::fx_admin_require_access($pdo);
-\Faoxima\Admin\Web\Support\Csrf::fx_csrf_guard();
+\SenXify\Admin\Web\Support\Csrf::fx_admin_require_access($pdo);
+\SenXify\Admin\Web\Support\Csrf::fx_csrf_guard();
 
-[$FIN_GROUPS, $paySettings, $textbotRows] = \Faoxima\Admin\Web\Pages\FinancePage::load($pdo);
+[$FIN_GROUPS, $paySettings, $textbotRows] = \SenXify\Admin\Web\Pages\FinancePage::load($pdo);
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_POST['_save'])) {
-    \Faoxima\Admin\Web\Support\Csrf::fx_admin_require_access($pdo, ['administrator'], $adminnumber ?? null);
-    header('Location: ' . \Faoxima\Admin\Web\Pages\FinancePage::save($pdo, $_POST, $paySettings, $textbotRows));
+    \SenXify\Admin\Web\Support\Csrf::fx_admin_require_access($pdo, ['administrator'], $adminnumber ?? null);
+    header('Location: ' . \SenXify\Admin\Web\Pages\FinancePage::save($pdo, $_POST, $paySettings, $textbotRows));
     exit;
 }
 $showEdgeRejected = isset($_GET['edge_rejected']) && (int) $_GET['edge_rejected'] > 0;
@@ -54,7 +54,7 @@ $savedNum = (int) ($_GET['saved'] ?? 0);
             <div class="page-head">
                 <div>
                     <div class="page-head__title">
-                        <?php echo \Faoxima\Admin\Web\Support\Icons::icon('money-bill', 'svg-icon svg-lg'); ?>
+                        <?php echo \SenXify\Admin\Web\Support\Icons::icon('money-bill', 'svg-icon svg-lg'); ?>
                         تنظیمات مالی
                     </div>
                     <div class="page-head__sub">شماره کارت، والت ترون، درگاه‌های پرداخت، کش‌بک و حدود مبلغ</div>
@@ -63,7 +63,7 @@ $savedNum = (int) ($_GET['saved'] ?? 0);
 
             <?php if ($showSaved): ?>
                 <div class="alert <?php echo $savedNum > 0 ? 'alert-success' : 'alert-warning'; ?>">
-                    <?php echo \Faoxima\Admin\Web\Support\Icons::icon($savedNum > 0 ? 'circle-check' : 'circle-exclamation', 'svg-icon'); ?>
+                    <?php echo \SenXify\Admin\Web\Support\Icons::icon($savedNum > 0 ? 'circle-check' : 'circle-exclamation', 'svg-icon'); ?>
                     <span>
                         <?php echo $savedNum > 0 ? ($savedNum . ' فیلد ذخیره شد.') : 'هیچ تغییری انجام نشد.'; ?>
                     </span>
@@ -72,13 +72,13 @@ $savedNum = (int) ($_GET['saved'] ?? 0);
 
             <?php if ($showEdgeRejected): ?>
                 <div class="alert alert-danger">
-                    <?php echo \Faoxima\Admin\Web\Support\Icons::icon('circle-exclamation', 'svg-icon'); ?>
-                    <span><?php echo htmlspecialchars(\Faoxima\Admin\Web\Support\TextbotEdge::fx_textbot_edge_error_message(), ENT_QUOTES, 'UTF-8'); ?></span>
+                    <?php echo \SenXify\Admin\Web\Support\Icons::icon('circle-exclamation', 'svg-icon'); ?>
+                    <span><?php echo htmlspecialchars(\SenXify\Admin\Web\Support\TextbotEdge::fx_textbot_edge_error_message(), ENT_QUOTES, 'UTF-8'); ?></span>
                 </div>
             <?php endif; ?>
 
             <form method="POST" action="finance.php" autocomplete="off">
-                <?php echo \Faoxima\Admin\Web\Support\Csrf::fx_csrf_field(); ?>
+                <?php echo \SenXify\Admin\Web\Support\Csrf::fx_csrf_field(); ?>
                 <input type="hidden" name="_save" value="1">
 
                 <div class="setting-grid">
@@ -86,7 +86,7 @@ $savedNum = (int) ($_GET['saved'] ?? 0);
                         <div class="card">
                             <div class="card__head">
                                 <div class="card__title">
-                                    <?php echo \Faoxima\Admin\Web\Support\Icons::icon($group['icon'], 'svg-icon svg-md'); ?>
+                                    <?php echo \SenXify\Admin\Web\Support\Icons::icon($group['icon'], 'svg-icon svg-md'); ?>
                                     <span><?php echo htmlspecialchars($group['title'], ENT_QUOTES, 'UTF-8'); ?></span>
                                 </div>
                             </div>
@@ -108,7 +108,7 @@ $savedNum = (int) ($_GET['saved'] ?? 0);
                                         <?php if ($f['type'] === 'toggle'): ?>
                                             <label class="switch" title="<?php echo htmlspecialchars($key); ?>">
                                                 <input type="checkbox" id="<?php echo $idAttr; ?>" name="<?php echo $idAttr; ?>"
-                                                    <?php echo \Faoxima\Admin\Web\Pages\FinanceRequestHelpers::faoxima_fin_is_on($cur, $f['on'], $f['off']) ? 'checked' : ''; ?>>
+                                                    <?php echo \SenXify\Admin\Web\Pages\FinanceRequestHelpers::senxify_fin_is_on($cur, $f['on'], $f['off']) ? 'checked' : ''; ?>>
                                                 <span class="switch__slot"></span>
                                             </label>
                                         <?php elseif ($f['type'] === 'number' && !empty($f['money'])): ?>
@@ -125,7 +125,7 @@ $savedNum = (int) ($_GET['saved'] ?? 0);
                                         <?php elseif ($f['type'] === 'secret'): ?>
                                             <input type="text" id="<?php echo $idAttr; ?>" name="<?php echo $idAttr; ?>"
                                                 value=""
-                                                placeholder="<?php echo htmlspecialchars(\Faoxima\Admin\Web\Pages\FinanceRequestHelpers::faoxima_fin_mask_secret($cur) ?: ($f['placeholder'] ?? ''), ENT_QUOTES); ?>"
+                                                placeholder="<?php echo htmlspecialchars(\SenXify\Admin\Web\Pages\FinanceRequestHelpers::senxify_fin_mask_secret($cur) ?: ($f['placeholder'] ?? ''), ENT_QUOTES); ?>"
                                                 style="direction:ltr; text-align:left; min-width: 180px;"
                                                 autocomplete="off">
                                         <?php elseif ($f['type'] === 'textbot'): ?>
@@ -148,17 +148,17 @@ $savedNum = (int) ($_GET['saved'] ?? 0);
                 </div>
 
                 <div class="alert alert-info">
-                    <?php echo \Faoxima\Admin\Web\Support\Icons::icon('circle-info', 'svg-icon'); ?>
+                    <?php echo \SenXify\Admin\Web\Support\Icons::icon('circle-info', 'svg-icon'); ?>
                     <span>فیلدهای مرچنت/کلید API به‌صورت <code>••••XXXX</code> نمایش داده می‌شوند. برای تغییر، مقدار جدید را تایپ کنید — اگر خالی بماند، تغییری اعمال نمی‌شود.</span>
                 </div>
 
                 <div class="save-bar">
                     <button type="reset" class="btn btn-outline">
-                        <?php echo \Faoxima\Admin\Web\Support\Icons::icon('rotate-left', 'svg-icon svg-sm'); ?>
+                        <?php echo \SenXify\Admin\Web\Support\Icons::icon('rotate-left', 'svg-icon svg-sm'); ?>
                         <span>بازنشانی</span>
                     </button>
                     <button type="submit" class="btn btn-primary">
-                        <?php echo \Faoxima\Admin\Web\Support\Icons::icon('check', 'svg-icon svg-sm'); ?>
+                        <?php echo \SenXify\Admin\Web\Support\Icons::icon('check', 'svg-icon svg-sm'); ?>
                         <span>ذخیره تغییرات</span>
                     </button>
                 </div>

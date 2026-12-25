@@ -1,10 +1,10 @@
 <?php
 
-namespace Faoxima\Admin\Web\Support;
+namespace SenXify\Admin\Web\Support;
 
 final class ItemParser
 {
-    public static function faoxima_generate_group_id(): string {
+    public static function senxify_generate_group_id(): string {
         try {
             return 'mg_' . bin2hex(random_bytes(12));
         } catch (\Throwable $e) {
@@ -12,11 +12,11 @@ final class ItemParser
         }
     }
 
-    public static function faoxima_is_sub_link(string $line): bool {
+    public static function senxify_is_sub_link(string $line): bool {
     return (bool)preg_match('#^https?://\S+$#i', trim($line));
 }
 
-    public static function faoxima_parse_raw_lines(string $rawText): array {
+    public static function senxify_parse_raw_lines(string $rawText): array {
     $lines = array_map('trim', preg_split('/\r\n|\r|\n/', $rawText) ?: []);
     $clean = [];
     foreach ($lines as $line) {
@@ -27,7 +27,7 @@ final class ItemParser
     return $clean;
 }
 
-    public static function faoxima_parse_payload_items($input): array {
+    public static function senxify_parse_payload_items($input): array {
     if (is_string($input) && trim($input) !== '') {
         $decoded = json_decode($input, true);
         if (is_array($decoded)) {
@@ -45,7 +45,7 @@ final class ItemParser
             if ($sub !== '') {
                 $items[] = ['cfg' => $cfg, 'sub' => $sub];
             } else {
-                $subEntries = self::faoxima_pair_configs_and_links($cfg);
+                $subEntries = self::senxify_pair_configs_and_links($cfg);
                 if (!empty($subEntries)) {
                     foreach ($subEntries as $se) {
                         $items[] = $se;
@@ -60,24 +60,24 @@ final class ItemParser
     return [];
 }
 
-    public static function faoxima_pair_configs_and_links($input): array {
-    $explicit = self::faoxima_parse_payload_items($input);
+    public static function senxify_pair_configs_and_links($input): array {
+    $explicit = self::senxify_parse_payload_items($input);
     if (!empty($explicit)) {
         return $explicit;
     }
 
     $rawText = is_string($input) ? $input : '';
-    $clean = self::faoxima_parse_raw_lines($rawText);
+    $clean = self::senxify_parse_raw_lines($rawText);
     $entries = [];
     $i = 0;
     $n = count($clean);
     while ($i < $n) {
         $line1 = $clean[$i];
-        $isLink1 = self::faoxima_is_sub_link($line1);
-        if (!$isLink1 && $i + 1 < $n && self::faoxima_is_sub_link($clean[$i + 1])) {
+        $isLink1 = self::senxify_is_sub_link($line1);
+        if (!$isLink1 && $i + 1 < $n && self::senxify_is_sub_link($clean[$i + 1])) {
             $entries[] = ['cfg' => $line1, 'sub' => $clean[$i + 1]];
             $i += 2;
-        } elseif ($isLink1 && $i + 1 < $n && !self::faoxima_is_sub_link($clean[$i + 1])) {
+        } elseif ($isLink1 && $i + 1 < $n && !self::senxify_is_sub_link($clean[$i + 1])) {
             $entries[] = ['cfg' => $clean[$i + 1], 'sub' => $line1];
             $i += 2;
         } else {
@@ -92,8 +92,8 @@ final class ItemParser
     return $entries;
 }
 
-    public static function faoxima_pair_manual_service_items($input, string $nonLinkExt, string $pasteExt): array {
-    $explicit = self::faoxima_parse_payload_items($input);
+    public static function senxify_pair_manual_service_items($input, string $nonLinkExt, string $pasteExt): array {
+    $explicit = self::senxify_parse_payload_items($input);
     if (!empty($explicit)) {
         $items = [];
         foreach ($explicit as $exp) {
@@ -111,17 +111,17 @@ final class ItemParser
     }
 
     $rawText = is_string($input) ? $input : '';
-    $clean = self::faoxima_parse_raw_lines($rawText);
+    $clean = self::senxify_parse_raw_lines($rawText);
     $items = [];
     $i = 0;
     $n = count($clean);
     while ($i < $n) {
         $line1 = $clean[$i];
-        $isLink1 = self::faoxima_is_sub_link($line1);
-        if (!$isLink1 && $i + 1 < $n && self::faoxima_is_sub_link($clean[$i + 1])) {
+        $isLink1 = self::senxify_is_sub_link($line1);
+        if (!$isLink1 && $i + 1 < $n && self::senxify_is_sub_link($clean[$i + 1])) {
             $items[] = ['content' => $line1, 'ext' => $nonLinkExt, 'sub' => $clean[$i + 1]];
             $i += 2;
-        } elseif ($isLink1 && $i + 1 < $n && !self::faoxima_is_sub_link($clean[$i + 1])) {
+        } elseif ($isLink1 && $i + 1 < $n && !self::senxify_is_sub_link($clean[$i + 1])) {
             $items[] = ['content' => $clean[$i + 1], 'ext' => $nonLinkExt, 'sub' => $line1];
             $i += 2;
         } elseif ($isLink1) {

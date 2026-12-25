@@ -1,9 +1,9 @@
 <?php
 
-namespace Faoxima\Api\Management;
+namespace SenXify\Api\Management;
 
 use Exception;
-use Faoxima\Api\Runtime\EndpointSupport;
+use SenXify\Api\Runtime\EndpointSupport;
 use PDO;
 
 final class CategoryManagement
@@ -86,7 +86,7 @@ final class CategoryManagement
         }
 
         try {
-            $prodcut = \Faoxima\Core\Database\Db::select("category", "*", "id", $data['id'], "select");
+            $prodcut = \SenXify\Core\Database\Db::select("category", "*", "id", $data['id'], "select");
             if (!$categorys) {
                 EndpointSupport::sendJsonResponse(true, "Successful", [
                     'category' => [],
@@ -145,13 +145,13 @@ final class CategoryManagement
         if (!empty($missing_fields)) {
             EndpointSupport::sendJsonResponse(false, "Missing required fields: " . implode(', ', $missing_fields), []);
         }
-        $category = \Faoxima\Core\Database\Db::select("category", "*", "id", $data['id'], "select");
+        $category = \SenXify\Core\Database\Db::select("category", "*", "id", $data['id'], "select");
         if (!$category) {
             EndpointSupport::sendJsonResponse(false, "category not found", [], 200);
         }
 
         if (isset($data['remark']) && (string) $data['remark'] !== (string) $category['remark']) {
-            if (!\Faoxima\Orders\Catalog\NameCascades::rxCategoryRenameCascade($pdo, (string) $category['remark'], (string) $data['remark'])) {
+            if (!\SenXify\Orders\Catalog\NameCascades::rxCategoryRenameCascade($pdo, (string) $category['remark'], (string) $data['remark'])) {
                 EndpointSupport::sendJsonResponse(false, "An error occurred while adding category");
             }
             EndpointSupport::sendJsonResponse(true, "category updated successfully", [], 200);
@@ -192,12 +192,12 @@ final class CategoryManagement
         if (!empty($missing_fields)) {
             EndpointSupport::sendJsonResponse(false, "Missing required fields: " . implode(', ', $missing_fields), []);
         }
-        $category = \Faoxima\Core\Database\Db::select("category", "*", "id", $data['id'], "select");
+        $category = \SenXify\Core\Database\Db::select("category", "*", "id", $data['id'], "select");
         if (!$category) {
             EndpointSupport::sendJsonResponse(false, "category not found", [], 200);
         }
         try {
-            if (!\Faoxima\Orders\Catalog\NameCascades::rxCategoryDeleteGuarded($pdo, (string) $category['remark'], (int) $data['id'])) {
+            if (!\SenXify\Orders\Catalog\NameCascades::rxCategoryDeleteGuarded($pdo, (string) $category['remark'], (int) $data['id'])) {
                 EndpointSupport::sendJsonResponse(false, "An error occurred while delete prodcut");
             }
 

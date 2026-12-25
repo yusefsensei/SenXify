@@ -1,18 +1,18 @@
 <?php
 
-namespace Faoxima\Cron\Services;
+namespace SenXify\Cron\Services;
 
-use Faoxima\Core\Cache\RedisCache;
-use Faoxima\Core\Database\Db;
-use Faoxima\Core\Support\Formatting;
-use Faoxima\Cron\Runtime\CronBatches;
-use Faoxima\Cron\Runtime\TaskState;
-use Faoxima\Orders\Checkout\Checkout;
-use Faoxima\Payments\Receipts\Cancellation;
-use Faoxima\Payments\Receipts\ReceiptActions;
-use Faoxima\Payments\Receipts\ReceiptRuntime;
-use Faoxima\Payments\Receipts\Settings;
-use Faoxima\Payments\Settlement\SettlementRuntime;
+use SenXify\Core\Cache\RedisCache;
+use SenXify\Core\Database\Db;
+use SenXify\Core\Support\Formatting;
+use SenXify\Cron\Runtime\CronBatches;
+use SenXify\Cron\Runtime\TaskState;
+use SenXify\Orders\Checkout\Checkout;
+use SenXify\Payments\Receipts\Cancellation;
+use SenXify\Payments\Receipts\ReceiptActions;
+use SenXify\Payments\Receipts\ReceiptRuntime;
+use SenXify\Payments\Receipts\Settings;
+use SenXify\Payments\Settlement\SettlementRuntime;
 use PDO;
 use PDOStatement;
 use Throwable;

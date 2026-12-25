@@ -1,8 +1,8 @@
 <?php
 
-namespace Faoxima\Api\Endpoints;
+namespace SenXify\Api\Endpoints;
 
-use FaoximaApiCredential;
+use SenXifyApiCredential;
 
 /**
  * Handler stage. Inherited by value: $APIKEY, $pdo.
@@ -25,8 +25,8 @@ final class Log
         ini_set('error_log', 'error_log');
 
         $headrs = getallheaders();
-        $setting = \Faoxima\Core\Database\Db::select("setting", "*");
-        if (!FaoximaApiCredential::validBotToken($headrs['Token'] ?? null, (string) ($APIKEY ?? ''))) {
+        $setting = \SenXify\Core\Database\Db::select("setting", "*");
+        if (!SenXifyApiCredential::validBotToken($headrs['Token'] ?? null, (string) ($APIKEY ?? ''))) {
             http_response_code(403);
             echo json_encode(array(
                 'status' => false,
@@ -43,8 +43,8 @@ final class Log
         }
 
         $stmt = $pdo->prepare("INSERT IGNORE INTO logs_api (header,data,time,ip,actions) VALUES (:header,:data,:time,:ip,:actions)");
-        $headerJson  = json_encode(FaoximaApiCredential::redactHeaders($headrs));
-        $dataJson    = json_encode(FaoximaApiCredential::redactAuditFields($data));
+        $headerJson  = json_encode(SenXifyApiCredential::redactHeaders($headrs));
+        $dataJson    = json_encode(SenXifyApiCredential::redactAuditFields($data));
         $nowStr      = date('Y/m/d H:i:s');
         $ipStr       = $_SERVER['REMOTE_ADDR'] ?? 'unknown';
         $actionStr   = $data['actions'] ?? 'log';
@@ -56,11 +56,11 @@ final class Log
         $stmt->execute();
 
 
-        $count_user = \Faoxima\Core\Database\Db::select("user","*",null,null,"count");
+        $count_user = \SenXify\Core\Database\Db::select("user","*",null,null,"count");
         $stmt = $pdo->prepare("SELECT * FROM user WHERE agent != 'f'");
         $stmt->execute();
         $count_agent = $stmt->rowCount();
-        $count_invoice = \Faoxima\Core\Database\Db::select("invoice","*",null,null,"count");
+        $count_invoice = \SenXify\Core\Database\Db::select("invoice","*",null,null,"count");
         echo json_encode(array(
             'count_user' => $count_user,
             'count_invoice' => $count_invoice,

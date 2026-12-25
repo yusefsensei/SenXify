@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Telegram\Navigation;
+namespace SenXify\Telegram\Navigation;
 
 final class NavigationLogger
 {

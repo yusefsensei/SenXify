@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Telegram\Handlers;
+namespace SenXify\Admin\Telegram\Handlers;
 
 /**
  * Handler stage. Inherited by value: $adminAction, $adminExecution, $dataget, $from_id, $message_id, $textbotlang.
@@ -20,22 +20,22 @@ final class ShopFeaturesAndPaymentLimits
         &$value,
         &$valuenew
     ) {
-        if (!isset($adminExecution) || !$adminExecution instanceof \Faoxima\Admin\Security\TelegramAccess) {
+        if (!isset($adminExecution) || !$adminExecution instanceof \SenXify\Admin\Security\TelegramAccess) {
             return;
         }
 
         switch ($adminAction) {
         case 1:
-            $setting = \Faoxima\Core\Database\Db::select("setting", "*", null, null, "select") ?? [];
+            $setting = \SenXify\Core\Database\Db::select("setting", "*", null, null, "select") ?? [];
 
-            $marzbanstatusextraRow = \Faoxima\Core\Database\Db::select("shopSetting", "*", "Namevalue", "statusextra", "select") ?? [];
-            $marzbandirectpayRow = \Faoxima\Core\Database\Db::select("shopSetting", "*", "Namevalue", "statusdirectpabuy", "select") ?? [];
-            $statustimeextraRow = \Faoxima\Core\Database\Db::select("shopSetting", "*", "Namevalue", "statustimeextra", "select") ?? [];
-            $statusdisorderRow = \Faoxima\Core\Database\Db::select("shopSetting", "*", "Namevalue", "statusdisorder", "select") ?? [];
-            $statuschangeserviceRow = \Faoxima\Core\Database\Db::select("shopSetting", "*", "Namevalue", "statuschangeservice", "select") ?? [];
-            $statusshowpriceRow = \Faoxima\Core\Database\Db::select("shopSetting", "*", "Namevalue", "statusshowprice", "select") ?? [];
-            $statusshowconfigRow = \Faoxima\Core\Database\Db::select("shopSetting", "*", "Namevalue", "configshow", "select") ?? [];
-            $statusremoveserveiceRow = \Faoxima\Core\Database\Db::select("shopSetting", "*", "Namevalue", "backserviecstatus", "select") ?? [];
+            $marzbanstatusextraRow = \SenXify\Core\Database\Db::select("shopSetting", "*", "Namevalue", "statusextra", "select") ?? [];
+            $marzbandirectpayRow = \SenXify\Core\Database\Db::select("shopSetting", "*", "Namevalue", "statusdirectpabuy", "select") ?? [];
+            $statustimeextraRow = \SenXify\Core\Database\Db::select("shopSetting", "*", "Namevalue", "statustimeextra", "select") ?? [];
+            $statusdisorderRow = \SenXify\Core\Database\Db::select("shopSetting", "*", "Namevalue", "statusdisorder", "select") ?? [];
+            $statuschangeserviceRow = \SenXify\Core\Database\Db::select("shopSetting", "*", "Namevalue", "statuschangeservice", "select") ?? [];
+            $statusshowpriceRow = \SenXify\Core\Database\Db::select("shopSetting", "*", "Namevalue", "statusshowprice", "select") ?? [];
+            $statusshowconfigRow = \SenXify\Core\Database\Db::select("shopSetting", "*", "Namevalue", "configshow", "select") ?? [];
+            $statusremoveserveiceRow = \SenXify\Core\Database\Db::select("shopSetting", "*", "Namevalue", "backserviecstatus", "select") ?? [];
 
             $marzbanstatusextra = $marzbanstatusextraRow['value'] ?? 'offextra';
             $marzbandirectpay = $marzbandirectpayRow['value'] ?? 'offdirectbuy';
@@ -146,7 +146,7 @@ final class ShopFeaturesAndPaymentLimits
                     ],
                 ]
             ]);
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['Status']['BotTitle'], $Bot_Status, 'HTML');
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['Status']['BotTitle'], $Bot_Status, 'HTML');
             break;
         case 2:
             $type = $dataget[1];
@@ -157,81 +157,81 @@ final class ShopFeaturesAndPaymentLimits
                 } else {
                     $valuenew = "onextra";
                 }
-                \Faoxima\Core\Database\Db::update("shopSetting", "value", $valuenew, "Namevalue", "statusextra");
+                \SenXify\Core\Database\Db::update("shopSetting", "value", $valuenew, "Namevalue", "statusextra");
             } elseif ($type == "paydirect") {
                 if ($value == "ondirectbuy") {
                     $valuenew = "offdirectbuy";
                 } else {
                     $valuenew = "ondirectbuy";
                 }
-                \Faoxima\Core\Database\Db::update("shopSetting", "value", $valuenew, "Namevalue", "statusdirectpabuy");
+                \SenXify\Core\Database\Db::update("shopSetting", "value", $valuenew, "Namevalue", "statusdirectpabuy");
             } elseif ($type == "statustimeextra") {
                 if ($value == "ontimeextraa") {
                     $valuenew = "offtimeextraa";
                 } else {
                     $valuenew = "ontimeextraa";
                 }
-                \Faoxima\Core\Database\Db::update("shopSetting", "value", $valuenew, "Namevalue", "statustimeextra");
+                \SenXify\Core\Database\Db::update("shopSetting", "value", $valuenew, "Namevalue", "statustimeextra");
             } elseif ($type == "disorderss") {
                 if ($value == "ondisorder") {
                     $valuenew = "offdisorder";
                 } else {
                     $valuenew = "ondisorder";
                 }
-                \Faoxima\Core\Database\Db::update("shopSetting", "value", $valuenew, "Namevalue", "statusdisorder");
+                \SenXify\Core\Database\Db::update("shopSetting", "value", $valuenew, "Namevalue", "statusdisorder");
             } elseif ($type == "categroygenral") {
                 if ($value == "oncategorys") {
                     $valuenew = "offcategorys";
                 } else {
                     $valuenew = "oncategorys";
                 }
-                \Faoxima\Core\Database\Db::update("setting", "statuscategorygenral", $valuenew, null, null);
+                \SenXify\Core\Database\Db::update("setting", "statuscategorygenral", $valuenew, null, null);
             } elseif ($type == "changgestatus") {
                 if ($value == "onstatus") {
                     $valuenew = "offstatus";
                 } else {
                     $valuenew = "onstatus";
                 }
-                \Faoxima\Core\Database\Db::update("shopSetting", "value", $valuenew, "Namevalue", "statuschangeservice");
+                \SenXify\Core\Database\Db::update("shopSetting", "value", $valuenew, "Namevalue", "statuschangeservice");
             } elseif ($type == "showprice") {
                 if ($value == "onshowprice") {
                     $valuenew = "offshowprice";
                 } else {
                     $valuenew = "onshowprice";
                 }
-                \Faoxima\Core\Database\Db::update("shopSetting", "value", $valuenew, "Namevalue", "statusshowprice");
+                \SenXify\Core\Database\Db::update("shopSetting", "value", $valuenew, "Namevalue", "statusshowprice");
             } elseif ($type == "showconfig") {
                 if ($value == "onconfig") {
                     $valuenew = "offconfig";
                 } else {
                     $valuenew = "onconfig";
                 }
-                \Faoxima\Core\Database\Db::update("shopSetting", "value", $valuenew, "Namevalue", "configshow");
+                \SenXify\Core\Database\Db::update("shopSetting", "value", $valuenew, "Namevalue", "configshow");
             } elseif ($type == "removeservicebackbtn") {
                 if ($value == "on") {
                     $valuenew = "off";
                 } else {
                     $valuenew = "on";
                 }
-                \Faoxima\Core\Database\Db::update("shopSetting", "value", $valuenew, "Namevalue", "backserviecstatus");
+                \SenXify\Core\Database\Db::update("shopSetting", "value", $valuenew, "Namevalue", "backserviecstatus");
             } elseif ($type == "categorytime") {
                 if ($value == "oncategory") {
                     $valuenew = "offcategory";
                 } else {
                     $valuenew = "oncategory";
                 }
-                \Faoxima\Core\Database\Db::update("setting", "statuscategory", $valuenew);
+                \SenXify\Core\Database\Db::update("setting", "statuscategory", $valuenew);
             }
-            $setting = \Faoxima\Core\Database\Db::select("setting", "*", null, null, "select") ?? [];
+            $setting = \SenXify\Core\Database\Db::select("setting", "*", null, null, "select") ?? [];
 
-            $marzbanstatusextraRow = \Faoxima\Core\Database\Db::select("shopSetting", "*", "Namevalue", "statusextra", "select") ?? [];
-            $marzbandirectpayRow = \Faoxima\Core\Database\Db::select("shopSetting", "*", "Namevalue", "statusdirectpabuy", "select") ?? [];
-            $statustimeextraRow = \Faoxima\Core\Database\Db::select("shopSetting", "*", "Namevalue", "statustimeextra", "select") ?? [];
-            $statusdisorderRow = \Faoxima\Core\Database\Db::select("shopSetting", "*", "Namevalue", "statusdisorder", "select") ?? [];
-            $statuschangeserviceRow = \Faoxima\Core\Database\Db::select("shopSetting", "*", "Namevalue", "statuschangeservice", "select") ?? [];
-            $statusshowpriceRow = \Faoxima\Core\Database\Db::select("shopSetting", "*", "Namevalue", "statusshowprice", "select") ?? [];
-            $statusshowconfigRow = \Faoxima\Core\Database\Db::select("shopSetting", "*", "Namevalue", "configshow", "select") ?? [];
-            $statusremoveserveiceRow = \Faoxima\Core\Database\Db::select("shopSetting", "*", "Namevalue", "backserviecstatus", "select") ?? [];
+            $marzbanstatusextraRow = \SenXify\Core\Database\Db::select("shopSetting", "*", "Namevalue", "statusextra", "select") ?? [];
+            $marzbandirectpayRow = \SenXify\Core\Database\Db::select("shopSetting", "*", "Namevalue", "statusdirectpabuy", "select") ?? [];
+            $statustimeextraRow = \SenXify\Core\Database\Db::select("shopSetting", "*", "Namevalue", "statustimeextra", "select") ?? [];
+            $statusdisorderRow = \SenXify\Core\Database\Db::select("shopSetting", "*", "Namevalue", "statusdisorder", "select") ?? [];
+            $statuschangeserviceRow = \SenXify\Core\Database\Db::select("shopSetting", "*", "Namevalue", "statuschangeservice", "select") ?? [];
+            $statusshowpriceRow = \SenXify\Core\Database\Db::select("shopSetting", "*", "Namevalue", "statusshowprice", "select") ?? [];
+            $statusshowconfigRow = \SenXify\Core\Database\Db::select("shopSetting", "*", "Namevalue", "configshow", "select") ?? [];
+            $statusremoveserveiceRow = \SenXify\Core\Database\Db::select("shopSetting", "*", "Namevalue", "backserviecstatus", "select") ?? [];
 
             $marzbanstatusextra = $marzbanstatusextraRow['value'] ?? 'offextra';
             $marzbandirectpay = $marzbandirectpayRow['value'] ?? 'offdirectbuy';

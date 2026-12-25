@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Telegram\Handlers\Gateways;
+namespace SenXify\Telegram\Handlers\Gateways;
 
 /**
  * Handler stage. Inherited by value: $connect, $datatextbot, $dsm, $from_id, $keyboard.
@@ -31,11 +31,11 @@ final class SubmitCrypto
                     sendmessage($from_id, $datatextbot['dyn_wallet_invoice_not_pending'] ?? "❌ این فاکتور دیگر در حالت انتظار پرداخت نیست.", $keyboard, 'HTML');
                     return;
                 }
-                \Faoxima\Core\Database\Db::update("user", "Processing_value_four", $orderId, "id", $from_id);
-                \Faoxima\Telegram\Navigation\Steps::step('digitaltron_hash_input', $from_id);
+                \SenXify\Core\Database\Db::update("user", "Processing_value_four", $orderId, "id", $from_id);
+                \SenXify\Telegram\Navigation\Steps::step('digitaltron_hash_input', $from_id);
                 $cancelKb = json_encode([
                     'inline_keyboard' => [
-                        [['text' => \Faoxima\Telegram\Support\MessageTemplates::plain('common_btn_cancel'), 'callback_data' => 'cancel_hash_input']],
+                        [['text' => \SenXify\Telegram\Support\MessageTemplates::plain('common_btn_cancel'), 'callback_data' => 'cancel_hash_input']],
                     ],
                 ], JSON_UNESCAPED_UNICODE);
                 sendmessage(

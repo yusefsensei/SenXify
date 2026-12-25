@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Telegram\Rich;
+namespace SenXify\Telegram\Rich;
 
 final class Validation
 {
@@ -316,7 +316,7 @@ final class Validation
             $result['rows'] = (int) $tree['rows'];
             $result['max_columns'] = (int) $tree['max_columns'];
             $result['mode'] = 'blocks';
-            $result['has_table'] = $tree['tables'] > 0 || \Faoxima\Telegram\Rich\Markup::rx_richUi_richHasTable($richMessage['blocks']);
+            $result['has_table'] = $tree['tables'] > 0 || \SenXify\Telegram\Rich\Markup::rx_richUi_richHasTable($richMessage['blocks']);
             if (!$tree['valid']) {
                 $result['valid'] = false;
                 $result['reason'] = $tree['reason'];
@@ -440,8 +440,8 @@ final class Validation
             $result['reason'] = 'edit_target_not_rich';
             return $result;
         }
-        $visible = \Faoxima\Telegram\Rich\Markup::rx_richUi_visibleRichText($richMessage['blocks']);
-        $result['visible_length'] = \Faoxima\Telegram\Media\SectionMedia::rx_start_media_utf16_length($visible);
+        $visible = \SenXify\Telegram\Rich\Markup::rx_richUi_visibleRichText($richMessage['blocks']);
+        $result['visible_length'] = \SenXify\Telegram\Media\SectionMedia::rx_start_media_utf16_length($visible);
         if (mb_strlen($visible, 'UTF-8') > 16000) {
             $result['reason'] = 'text_length_exceeds_limit';
             return $result;

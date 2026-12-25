@@ -2,4 +2,4 @@
 
 require_once dirname(__DIR__) . '/src/bootstrap.php';
 
-return \Faoxima\Cron\Jobs\FxRateSyncJob::run();
+return \SenXify\Cron\Jobs\FxRateSyncJob::run();

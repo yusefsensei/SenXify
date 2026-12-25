@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Telegram\Support;
+namespace SenXify\Telegram\Support;
 
 use PDO;
 
@@ -11,7 +11,7 @@ final class Texts
  * (admin-set, panel-agnostic) "Limiet" priority over the real 3x-ui/fail2ban
  * ip_limit. Works for any panel type. Returns null when neither applies.
  */
-    public static function faoxima_symbolic_limit_label(array $row): ?string
+    public static function senxify_symbolic_limit_label(array $row): ?string
     {
         if (($row['symbolic_limit_enabled'] ?? '0') == '1') {
             $count = (int)($row['symbolic_limit_users'] ?? 0);
@@ -20,7 +20,7 @@ final class Texts
         return null;
     }
 
-    public static function faoxima_cap_ip_summary(array $summary, int $ipLimit): array
+    public static function senxify_cap_ip_summary(array $summary, int $ipLimit): array
     {
         if ($ipLimit <= 0) {
             return $summary;
@@ -37,7 +37,7 @@ final class Texts
         return $summary;
     }
 
-    public static function faoxima_render_text($template, array $vars)
+    public static function senxify_render_text($template, array $vars)
     {
         if (!is_string($template) || $template === '') {
             return '';
@@ -50,13 +50,13 @@ final class Texts
         return strtr($template, $replacements);
     }
 
-    public static function faoxima_textbot_get($id_text, $fallback = '')
+    public static function senxify_textbot_get($id_text, $fallback = '')
     {
-        if (!\Faoxima\Core\Database\Db::runtimeReady()) {
+        if (!\SenXify\Core\Database\Db::runtimeReady()) {
             return $fallback;
         }
         try {
-            $rx_tb_row = \Faoxima\Core\Database\Db::select('textbot', 'text', 'id_text', $id_text);
+            $rx_tb_row = \SenXify\Core\Database\Db::select('textbot', 'text', 'id_text', $id_text);
         } catch (\Throwable $rx_tb_err) {
             return $fallback;
         }
@@ -69,7 +69,7 @@ final class Texts
         return $fallback;
     }
 
-    public static function faoxima_mask_user_id($userId): string
+    public static function senxify_mask_user_id($userId): string
     {
         $userId = (string)$userId;
         $len = strlen($userId);
@@ -80,12 +80,12 @@ final class Texts
         return "\xE2\x80\x8E" . substr($userId, 0, $visible) . str_repeat('*', $len - $visible) . "\xE2\x80\x8E";
     }
 
-    public static function faoxima_public_purchase_log_event(string $eventKey, array $vars, ?array $setting = null): void
+    public static function senxify_public_purchase_log_event(string $eventKey, array $vars, ?array $setting = null): void
     {
         if ($setting === null) {
-            if (!\Faoxima\Core\Database\Db::runtimeReady()) return;
+            if (!\SenXify\Core\Database\Db::runtimeReady()) return;
             try {
-                $setting = \Faoxima\Core\Database\Db::select('setting', '*');
+                $setting = \SenXify\Core\Database\Db::select('setting', '*');
             } catch (\Throwable $rx_pl_err) {
                 return;
             }
@@ -119,7 +119,7 @@ final class Texts
         $fallbackTpl = isset($configEvents[$eventKey])
             ? "{$titleFallback}\n\n<blockquote>👤 آیدی کاربر : {user_id}</blockquote>\n<blockquote>🖥️ پنل : {panel_name}</blockquote>\n<blockquote>🏷️ دسته‌بندی : {category}</blockquote>\n<blockquote>📦 سرویس : {amount}</blockquote>\n<blockquote>💰 مبلغ پرداختی : {price} تومان</blockquote>\n\n{$footer}"
             : "{$titleFallback}\n\n<blockquote>👤 آیدی کاربر : {user_id}</blockquote>\n<blockquote>📦 مقدار : {amount}</blockquote>\n<blockquote>💰 مبلغ پرداختی : {price} تومان</blockquote>\n\n{$footer}";
-        $vars['user_id'] = self::faoxima_mask_user_id($vars['user_id'] ?? '');
+        $vars['user_id'] = self::senxify_mask_user_id($vars['user_id'] ?? '');
         $now = time();
         $vars += [
             'date'        => function_exists('jdate') ? jdate('Y/m/d', $now) : date('Y/m/d', $now),
@@ -128,7 +128,7 @@ final class Texts
             'panel_name'  => '',
             'category'    => '',
         ];
-        $text = self::faoxima_render_text(self::faoxima_textbot_get($tplKey, $fallbackTpl), $vars);
+        $text = self::senxify_render_text(self::senxify_textbot_get($tplKey, $fallbackTpl), $vars);
         if ($text === '') return;
 
         global $usernamebot;
@@ -146,7 +146,7 @@ final class Texts
             }
         }
 
-        $btnLabel = self::faoxima_textbot_get('dyn_public_log_btn_label', '🛒 خرید خدمات از ربات');
+        $btnLabel = self::senxify_textbot_get('dyn_public_log_btn_label', '🛒 خرید خدمات از ربات');
         $reply = null;
         if ($botUsername !== '') {
             $reply = json_encode([

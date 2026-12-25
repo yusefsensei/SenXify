@@ -4,8 +4,8 @@ require_once __DIR__ . '/../src/bootstrap.php';
 $adminWebPage = 'service_keyboard.php';
 
 // legacy runtime bootstrap (global scope): session settings, config.php, ad_boot.php and library loads
-if (!defined('FAOXIMA_SKIP_BOTAPI_ROUTER')) {
-    define('FAOXIMA_SKIP_BOTAPI_ROUTER', true);
+if (!defined('SENXIFY_SKIP_BOTAPI_ROUTER')) {
+    define('SENXIFY_SKIP_BOTAPI_ROUTER', true);
 }
 ini_set('session.cookie_samesite', 'Lax');
 ini_set('session.cookie_httponly', '1');
@@ -19,7 +19,7 @@ require_once __DIR__ . '/../jdf.php';
 require_once __DIR__ . '/../function.php';
 require_once __DIR__ . '/../botapi.php';
 
-if (\Faoxima\Admin\Web\Pages\ServiceKeyboardRequest::handle(
+if (\SenXify\Admin\Web\Pages\ServiceKeyboardRequest::handle(
         ALLOWED_STYLES: $ALLOWED_STYLES,
         ALL_DB_KEYS: $ALL_DB_KEYS,
         CONFIG_COLUMNS: $CONFIG_COLUMNS,
@@ -37,7 +37,7 @@ if (\Faoxima\Admin\Web\Pages\ServiceKeyboardRequest::handle(
     unset($adminWebPage);
     return;
 }
-if (\Faoxima\Admin\Web\Pages\ServiceKeyboardTextAndStyles::handle(
+if (\SenXify\Admin\Web\Pages\ServiceKeyboardTextAndStyles::handle(
         ALLOWED_STYLES: $ALLOWED_STYLES ?? null,
         ALL_DB_KEYS: $ALL_DB_KEYS ?? null,
         CONFIG_ITEM_KEY_RE: $CONFIG_ITEM_KEY_RE ?? null,
@@ -73,7 +73,7 @@ if (\Faoxima\Admin\Web\Pages\ServiceKeyboardTextAndStyles::handle(
     unset($adminWebPage);
     return;
 }
-if (\Faoxima\Admin\Web\Pages\ServiceKeyboardLayout::handle(
+if (\SenXify\Admin\Web\Pages\ServiceKeyboardLayout::handle(
         EXPLICIT_STYLES: $EXPLICIT_STYLES ?? null,
         MENUS: $MENUS ?? null,
         SCREENS: $SCREENS,
@@ -105,7 +105,7 @@ if (\Faoxima\Admin\Web\Pages\ServiceKeyboardLayout::handle(
     unset($adminWebPage);
     return;
 }
-if (\Faoxima\Admin\Web\Pages\ServiceKeyboardScreenRegistry::handle(
+if (\SenXify\Admin\Web\Pages\ServiceKeyboardScreenRegistry::handle(
         MENUS: $MENUS ?? null,
         SCREENS: $SCREENS,
         addScreen: $addScreen,
@@ -125,7 +125,7 @@ if (\Faoxima\Admin\Web\Pages\ServiceKeyboardScreenRegistry::handle(
     unset($adminWebPage);
     return;
 }
-if (\Faoxima\Admin\Web\Pages\ServiceKeyboardServiceScreens::handle(
+if (\SenXify\Admin\Web\Pages\ServiceKeyboardServiceScreens::handle(
         ALL_DB_KEYS: $ALL_DB_KEYS ?? null,
         CONFIG_ITEM_SECTION: $CONFIG_ITEM_SECTION ?? null,
         MENUS: $MENUS ?? null,
@@ -157,8 +157,8 @@ unset($adminWebPage);
 <html lang="fa" dir="rtl" data-theme="dark" data-color="blue">
 <head>
     <script>
-    (function(){try{document.documentElement.setAttribute('data-theme','dark'); localStorage.setItem('faoxima_theme','dark');
-    var c=localStorage.getItem('faoxima_color');
+    (function(){try{document.documentElement.setAttribute('data-theme','dark'); localStorage.setItem('senxify_theme','dark');
+    var c=localStorage.getItem('senxify_color');
     if(c)document.documentElement.setAttribute('data-color',c);}catch(e){}})();
     </script>
     <meta charset="utf-8">
@@ -378,15 +378,15 @@ echo json_encode([
         </label>
         <div class="skb-badge" id="skb-badge"><span class="dot"></span><span id="skb-badge-text">ذخیره خودکار</span></div>
         <button type="button" class="btn btn-outline btn-sm" id="skb-reset-screen" title="حذف رنگ همه دکمه‌های بخش نمایش‌داده‌شده">
-            <?php echo \Faoxima\Admin\Web\Support\Icons::icon('rotate-left', 'svg-icon svg-sm'); ?>
+            <?php echo \SenXify\Admin\Web\Support\Icons::icon('rotate-left', 'svg-icon svg-sm'); ?>
             <span>حذف رنگ این بخش</span>
         </button>
         <a class="btn btn-outline btn-sm" href="keyboard.php">
-            <?php echo \Faoxima\Admin\Web\Support\Icons::icon('keyboard', 'svg-icon svg-sm'); ?>
+            <?php echo \SenXify\Admin\Web\Support\Icons::icon('keyboard', 'svg-icon svg-sm'); ?>
             <span>چیدمان کیبورد</span>
         </a>
         <a class="btn btn-outline btn-sm" href="index.php">
-            <?php echo \Faoxima\Admin\Web\Support\Icons::icon('arrow-right', 'svg-icon svg-sm'); ?>
+            <?php echo \SenXify\Admin\Web\Support\Icons::icon('arrow-right', 'svg-icon svg-sm'); ?>
             <span>بازگشت</span>
         </a>
     </div>
@@ -398,7 +398,7 @@ echo json_encode([
             <div class="skb-nav-title">صفحه‌های کیبورد کاربر</div>
             <?php foreach ($SCREENS as $sid => $screen): ?>
             <button type="button" class="skb-nav-item<?php echo $sid === $firstScreenId ? ' active' : ''; ?>" data-screen="<?php echo htmlspecialchars($sid); ?>" aria-current="<?php echo $sid === $firstScreenId ? 'page' : 'false'; ?>">
-                <?php echo \Faoxima\Admin\Web\Support\Icons::icon($screen['icon'], 'svg-icon'); ?>
+                <?php echo \SenXify\Admin\Web\Support\Icons::icon($screen['icon'], 'svg-icon'); ?>
                 <span><?php echo htmlspecialchars($screen['title']); ?></span>
             </button>
             <?php endforeach; ?>
@@ -421,7 +421,7 @@ echo json_encode([
                     <div class="skb-section-list" id="skb-section-list" role="listbox" aria-label="بخش‌های کیبورد">
                         <?php foreach ($SCREENS as $sid => $screen): ?>
                         <button type="button" class="skb-section-option" role="option" data-screen-pick="<?php echo htmlspecialchars($sid); ?>" aria-selected="<?php echo $sid === $firstScreenId ? 'true' : 'false'; ?>">
-                            <?php echo \Faoxima\Admin\Web\Support\Icons::icon($screen['icon'], 'svg-icon'); ?>
+                            <?php echo \SenXify\Admin\Web\Support\Icons::icon($screen['icon'], 'svg-icon'); ?>
                             <span><?php echo htmlspecialchars($screen['title']); ?></span>
                         </button>
                         <?php endforeach; ?>
@@ -435,7 +435,7 @@ echo json_encode([
                 <div class="skb-screen-head">
                     <div>
                         <h1 class="skb-screen-title" id="skb-title-<?php echo htmlspecialchars($sid); ?>">
-                            <?php echo \Faoxima\Admin\Web\Support\Icons::icon($screen['icon'], 'svg-icon'); ?>
+                            <?php echo \SenXify\Admin\Web\Support\Icons::icon($screen['icon'], 'svg-icon'); ?>
                             <?php echo htmlspecialchars($screen['title']); ?>
                         </h1>
                         <p class="skb-screen-desc"><?php echo htmlspecialchars($screen['desc']); ?></p>
@@ -455,7 +455,7 @@ echo json_encode([
                         <?php endif; ?>
                         <?php if (!empty($screen['link'])): ?>
                         <a class="btn btn-outline btn-sm" href="<?php echo htmlspecialchars($screen['link']); ?>">
-                            <?php echo \Faoxima\Admin\Web\Support\Icons::icon('pen-to-square', 'svg-icon svg-sm'); ?>
+                            <?php echo \SenXify\Admin\Web\Support\Icons::icon('pen-to-square', 'svg-icon svg-sm'); ?>
                             <span><?php echo htmlspecialchars($screen['link_label']); ?></span>
                         </a>
                         <?php endif; ?>
@@ -549,7 +549,7 @@ echo json_encode([
     <div class="kb-modal__box">
         <form id="skb-edit-form">
             <div class="kb-modal__head" id="skb-modal-title">
-                <?php echo \Faoxima\Admin\Web\Support\Icons::icon('pen-to-square'); ?>
+                <?php echo \SenXify\Admin\Web\Support\Icons::icon('pen-to-square'); ?>
                 <span>ویرایش رنگ دکمه</span>
             </div>
             <div class="kb-modal__body">
@@ -582,11 +582,11 @@ echo json_encode([
             <div class="kb-modal__foot">
                 <button type="button" class="btn btn-outline btn-sm" id="skb-reset-button">حذف رنگ همین دکمه</button>
                 <button type="button" class="btn btn-outline btn-sm" id="skb-cancel">
-                    <?php echo \Faoxima\Admin\Web\Support\Icons::icon('xmark', 'svg-icon svg-sm'); ?>
+                    <?php echo \SenXify\Admin\Web\Support\Icons::icon('xmark', 'svg-icon svg-sm'); ?>
                     <span>انصراف</span>
                 </button>
                 <button type="submit" class="btn btn-primary btn-sm" id="skb-save">
-                    <?php echo \Faoxima\Admin\Web\Support\Icons::icon('check', 'svg-icon svg-sm'); ?>
+                    <?php echo \SenXify\Admin\Web\Support\Icons::icon('check', 'svg-icon svg-sm'); ?>
                     <span>ذخیره رنگ</span>
                 </button>
             </div>
@@ -1079,7 +1079,7 @@ echo json_encode([
         updateCount();
         if (id === 'lists') activateListSection(listSectionIndex);
         if (id === 'gateway_internals') activateGatewaySection(gatewaySectionIndex);
-        try { localStorage.setItem('faoxima_skb_screen', id); } catch (e) {}
+        try { localStorage.setItem('senxify_skb_screen', id); } catch (e) {}
     }
 
     function renderIndividualButtons(container, buttons, append) {
@@ -1313,7 +1313,7 @@ echo json_encode([
         window.addEventListener('beforeunload', sendBeaconSave);
 
         var savedScreen = '';
-        try { savedScreen = localStorage.getItem('faoxima_skb_screen') || ''; } catch (e) {}
+        try { savedScreen = localStorage.getItem('senxify_skb_screen') || ''; } catch (e) {}
         activateScreen(savedScreen || '<?php echo $firstScreenId; ?>');
 
         measureTopbar();

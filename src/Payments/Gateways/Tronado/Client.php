@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Payments\Gateways\Tronado;
+namespace SenXify\Payments\Gateways\Tronado;
 
 final class Client
 {
@@ -95,7 +95,7 @@ final class Client
         // wallets section: that TRX wallet is also watched by the offline hash-checker, which does not
         // know Tronado's payout transactions, so a buyer could submit a Tronado payout hash as proof
         // for an offline invoice and be credited twice for one payment.
-        $walletSetting = \Faoxima\Core\Database\Db::select("PaySetting", "*", "NamePay", "walletaddress", "select");
+        $walletSetting = \SenXify\Core\Database\Db::select("PaySetting", "*", "NamePay", "walletaddress", "select");
         return trim((string) ($walletSetting['ValuePay'] ?? ''));
         }
 
@@ -168,9 +168,9 @@ final class Client
     {
         $domainhosts = $runtimeDomainhosts;
 
-        $apitronseller = trim((string) \Faoxima\Core\Database\Db::select("PaySetting", "*", "NamePay", "apiternado", "select")['ValuePay']);
+        $apitronseller = trim((string) \SenXify\Core\Database\Db::select("PaySetting", "*", "NamePay", "apiternado", "select")['ValuePay']);
         $walletaddress = self::resolveWalletAddress();
-        $wageFromBusinessPercentage = (int) \Faoxima\Core\Database\Db::select("PaySetting", "*", "NamePay", "wageFromBusinessPercentageTronado", "select")['ValuePay'];
+        $wageFromBusinessPercentage = (int) \SenXify\Core\Database\Db::select("PaySetting", "*", "NamePay", "wageFromBusinessPercentageTronado", "select")['ValuePay'];
 
         if ($apitronseller === '') {
             return [

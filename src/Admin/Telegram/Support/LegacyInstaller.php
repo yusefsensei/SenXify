@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Telegram\Support;
+namespace SenXify\Admin\Telegram\Support;
 
 /**
  * Compatibility boundary for the schema installer script (table.php), which was written to run at global scope: it reads the

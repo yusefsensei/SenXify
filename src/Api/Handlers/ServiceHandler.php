@@ -2,41 +2,41 @@
 
 declare(strict_types=1);
 
-namespace Faoxima\Api\Handlers;
+namespace SenXify\Api\Handlers;
 
 use DateTime;
 use DateTimeZone;
 use ManagePanel;
 use Throwable;
 
-final class ServiceHandler extends \Faoxima\Api\Handlers\BaseHandler
+final class ServiceHandler extends \SenXify\Api\Handlers\BaseHandler
 {
     public function handle(): void
     {
         $this->requireMethod('GET');
 
-        $username = \Faoxima\Api\Runtime\Input::nullableString($this->data, 'username');
+        $username = \SenXify\Api\Runtime\Input::nullableString($this->data, 'username');
         if ($username === null) {
-            \Faoxima\Api\Runtime\Response::badRequest('username is required');
+            \SenXify\Api\Runtime\Response::badRequest('username is required');
         }
 
         $invoice = $this->lookupInvoice($username);
         if ($invoice === null) {
-            \Faoxima\Api\Runtime\Response::notFound('Service not found');
+            \SenXify\Api\Runtime\Response::notFound('Service not found');
         }
 
         $payload = $this->buildPayloadFromInvoice($invoice);
         if ($payload === null) {
-            \Faoxima\Api\Runtime\Response::fail(200, 'اطلاعات سرویس در حال حاضر از پنل در دسترس نیست؛ لطفاً چند لحظه دیگر دوباره تلاش کنید.');
+            \SenXify\Api\Runtime\Response::fail(200, 'اطلاعات سرویس در حال حاضر از پنل در دسترس نیست؛ لطفاً چند لحظه دیگر دوباره تلاش کنید.');
         }
 
-        \Faoxima\Api\Runtime\Response::ok($payload);
+        \SenXify\Api\Runtime\Response::ok($payload);
     }
 
 
     public function lookupInvoice(string $username): ?array
     {
-        return \Faoxima\Api\Runtime\Db::fetchOne(
+        return \SenXify\Api\Runtime\Db::fetchOne(
             "SELECT * FROM invoice
               WHERE id_user = :user_id
                 AND (Status = 'active' OR Status = 'end_of_time' OR Status = 'end_of_volume'
@@ -53,8 +53,8 @@ final class ServiceHandler extends \Faoxima\Api\Handlers\BaseHandler
 
     public static function normalizeClientType($clientType): string
     {
-        if (method_exists(\Faoxima\Services\Panels\Drivers\PasarGuard::class, 'pasarguardNormalizeClientType')) {
-            return \Faoxima\Services\Panels\Drivers\PasarGuard::pasarguardNormalizeClientType($clientType);
+        if (method_exists(\SenXify\Services\Panels\Drivers\PasarGuard::class, 'pasarguardNormalizeClientType')) {
+            return \SenXify\Services\Panels\Drivers\PasarGuard::pasarguardNormalizeClientType($clientType);
         }
         $clientType = strtolower(trim((string)$clientType));
         return in_array($clientType, ['links', 'xray', 'sing_box', 'clash_meta'], true) ? $clientType : 'links';
@@ -73,10 +73,10 @@ final class ServiceHandler extends \Faoxima\Api\Handlers\BaseHandler
 
     public static function isValidClientDocument(string $clientType, $document): bool
     {
-        if ($clientType === 'links' || !is_string($document) || $document === '' || !method_exists(\Faoxima\Services\Panels\Drivers\PasarGuard::class, 'pasarguardParseClientDocuments')) {
+        if ($clientType === 'links' || !is_string($document) || $document === '' || !method_exists(\SenXify\Services\Panels\Drivers\PasarGuard::class, 'pasarguardParseClientDocuments')) {
             return false;
         }
-        return count(\Faoxima\Services\Panels\Drivers\PasarGuard::pasarguardParseClientDocuments($clientType === 'xray' ? 'xray' : $clientType, $document)) === 1;
+        return count(\SenXify\Services\Panels\Drivers\PasarGuard::pasarguardParseClientDocuments($clientType === 'xray' ? 'xray' : $clientType, $document)) === 1;
     }
 
     public static function clientDocumentsFromPayload(array $payload, string $requestedType): array
@@ -102,25 +102,25 @@ final class ServiceHandler extends \Faoxima\Api\Handlers\BaseHandler
             return $this->buildStockPayload($invoice, $stock);
         }
 
-        $panel = \Faoxima\Core\Database\Db::select('marzban_panel', '*', 'name_panel', $invoice['Service_location'], 'select');
+        $panel = \SenXify\Core\Database\Db::select('marzban_panel', '*', 'name_panel', $invoice['Service_location'], 'select');
         if (empty($panel)) {
             return null;
         }
 
         if (($panel['national_net_status'] ?? '') === 'on_national_net') {
-            \Faoxima\Api\Runtime\Response::fail(200, '🌐 وضعیت نت ملی این پنل روشن است؛ این سرویس فعلاً نمایش داده نمی‌شود. وقتی نت ملی خاموش شود، سرویس‌های قبلی دوباره در دسترس قرار می‌گیرند.');
+            \SenXify\Api\Runtime\Response::fail(200, '🌐 وضعیت نت ملی این پنل روشن است؛ این سرویس فعلاً نمایش داده نمی‌شود. وقتی نت ملی خاموش شود، سرویس‌های قبلی دوباره در دسترس قرار می‌گیرند.');
         }
 
         if (($panel['type'] ?? '') !== 'pasarguard') {
             $clientType = 'links';
         }
-        $rxPanelCacheKey = 'faoxima:panelcache:' . $invoice['Service_location'] . ':' . $invoice['username'];
+        $rxPanelCacheKey = 'senxify:panelcache:' . $invoice['Service_location'] . ':' . $invoice['username'];
         if ($clientType !== 'links') {
             $rxPanelCacheKey .= ':fmt:' . $clientType;
         }
         $remote = null;
-        if (method_exists(\Faoxima\Core\Cache\RedisCache::class, 'rx_redis_is_active') && \Faoxima\Core\Cache\RedisCache::rx_redis_is_active()) {
-            $rxPanelCached = \Faoxima\Core\Cache\RedisCache::rx_redis_get($rxPanelCacheKey);
+        if (method_exists(\SenXify\Core\Cache\RedisCache::class, 'rx_redis_is_active') && \SenXify\Core\Cache\RedisCache::rx_redis_is_active()) {
+            $rxPanelCached = \SenXify\Core\Cache\RedisCache::rx_redis_get($rxPanelCacheKey);
             if ($rxPanelCached !== null) {
                 $rxPanelDecoded = json_decode($rxPanelCached, true);
                 if (json_last_error() === JSON_ERROR_NONE) {
@@ -139,15 +139,15 @@ final class ServiceHandler extends \Faoxima\Api\Handlers\BaseHandler
                 $remote = null;
             }
 
-            if (is_array($remote) && method_exists(\Faoxima\Core\Cache\RedisCache::class, 'rx_redis_is_active') && \Faoxima\Core\Cache\RedisCache::rx_redis_is_active()) {
+            if (is_array($remote) && method_exists(\SenXify\Core\Cache\RedisCache::class, 'rx_redis_is_active') && \SenXify\Core\Cache\RedisCache::rx_redis_is_active()) {
                 $rxPanelEncoded = json_encode($remote, JSON_UNESCAPED_UNICODE);
                 if ($rxPanelEncoded !== false) {
-                    \Faoxima\Core\Cache\RedisCache::rx_redis_set($rxPanelCacheKey, $rxPanelEncoded, 20);
+                    \SenXify\Core\Cache\RedisCache::rx_redis_set($rxPanelCacheKey, $rxPanelEncoded, 20);
                 }
             }
         }
 
-        $savedLink = \Faoxima\Services\Delivery\ServiceDelivery::rxSavedSubscriptionUrl($invoice, $panel);
+        $savedLink = \SenXify\Services\Delivery\ServiceDelivery::rxSavedSubscriptionUrl($invoice, $panel);
         if (!is_array($remote) || !array_key_exists('data_limit', $remote) || !array_key_exists('used_traffic', $remote)) {
             $remoteStatus = is_array($remote) ? strtolower((string) ($remote['status'] ?? '')) : '';
             if ($savedLink !== '' && !in_array($remoteStatus, ['disabled', 'expired', 'limited'], true)) {
@@ -164,7 +164,7 @@ final class ServiceHandler extends \Faoxima\Api\Handlers\BaseHandler
                     'data_stale' => true,
                 ];
             }
-            \Faoxima\Api\Runtime\Logger::userFacing('Panel returned incomplete user data', [
+            \SenXify\Api\Runtime\Logger::userFacing('Panel returned incomplete user data', [
                 'user_id'  => $this->user['id'],
                 'panel'    => $invoice['Service_location'],
                 'username' => $invoice['username'],
@@ -200,7 +200,7 @@ final class ServiceHandler extends \Faoxima\Api\Handlers\BaseHandler
         }
 
         if ($dbStatus !== null && $dbStatus !== ($invoice['Status'] ?? '')) {
-            \Faoxima\Core\Database\Db::update('invoice', 'Status', $dbStatus, 'id_invoice', $invoice['id_invoice']);
+            \SenXify\Core\Database\Db::update('invoice', 'Status', $dbStatus, 'id_invoice', $invoice['id_invoice']);
             $invoice['Status'] = $dbStatus;
         }
 
@@ -212,7 +212,7 @@ final class ServiceHandler extends \Faoxima\Api\Handlers\BaseHandler
         } else {
             try {
                 if ($savedLink === '' || !empty($remote['subscription_url'])) {
-                    \Faoxima\Core\Database\Db::update('invoice', 'user_info', json_encode($remote, JSON_UNESCAPED_UNICODE), 'id_invoice', $invoice['id_invoice']);
+                    \SenXify\Core\Database\Db::update('invoice', 'user_info', json_encode($remote, JSON_UNESCAPED_UNICODE), 'id_invoice', $invoice['id_invoice']);
                 }
             } catch (Throwable $e) {
             }
@@ -230,7 +230,7 @@ final class ServiceHandler extends \Faoxima\Api\Handlers\BaseHandler
         if ($savedLink !== '' && empty($remote['subscription_url']) && in_array($remoteStatus, ['active', 'on_hold'], true)) {
             $remote['subscription_url'] = $savedLink;
         }
-        $panel = \Faoxima\Services\Delivery\ServiceDelivery::rxPurchaseDeliveryPanel($panel, $remote['subscription_url'] ?? '');
+        $panel = \SenXify\Services\Delivery\ServiceDelivery::rxPurchaseDeliveryPanel($panel, $remote['subscription_url'] ?? '');
         $type = $panel['type'] ?? '';
         $filePrefix = trim((string)($panel['namecustom'] ?? ''));
         if (strtolower($filePrefix) === 'none' || $type !== 'WGDashboard') {
@@ -253,7 +253,7 @@ final class ServiceHandler extends \Faoxima\Api\Handlers\BaseHandler
                         'value'    => 'data:application/octet-stream;base64,' . base64_encode((string)($xuiSingleConfigFile['value'] ?? '')),
                         'filename' => (string)($xuiSingleConfigFile['filename'] ?? 'wireguard.conf'),
                         'naming_source' => 'xui_file',
-                        'naming_key' => \Faoxima\Services\Delivery\FileNaming::rxFileNamingScopedKey(\Faoxima\Services\Delivery\FileNaming::rxFileNamingKeyFile($xuiSingleConfigFile['filename'] ?? ''), $xuiSingleConfigFile['protocol'] ?? 'wireguard'),
+                        'naming_key' => \SenXify\Services\Delivery\FileNaming::rxFileNamingScopedKey(\SenXify\Services\Delivery\FileNaming::rxFileNamingKeyFile($xuiSingleConfigFile['filename'] ?? ''), $xuiSingleConfigFile['protocol'] ?? 'wireguard'),
                     ];
                 }
                 if (!empty($configLinks)) {
@@ -269,7 +269,7 @@ final class ServiceHandler extends \Faoxima\Api\Handlers\BaseHandler
                 'value'    => $remote['subscription_url'] ?? '',
                 'filename' => ($panel['inboundid'] ?? 'cfg') . '-' . $invoice['id_user'] . '-' . $invoice['id_invoice'] . '.conf',
                 'naming_source' => 'wgdashboard',
-                'naming_key' => \Faoxima\Services\Delivery\FileNaming::rxFileNamingKeySubscription($panel['inboundid'] ?? ''),
+                'naming_key' => \SenXify\Services\Delivery\FileNaming::rxFileNamingKeySubscription($panel['inboundid'] ?? ''),
             ];
         } elseif ($type === 'guard') {
             $guardSubUrl = $remote['subscription_url'] ?? '';
@@ -307,7 +307,7 @@ final class ServiceHandler extends \Faoxima\Api\Handlers\BaseHandler
                     if (!is_string($entry) || trim($entry) === '') {
                         return false;
                     }
-                    return !(method_exists(\Faoxima\Services\Panels\Drivers\JovadPanel::class, 'jovadIsProtocolMarker') && \Faoxima\Services\Panels\Drivers\JovadPanel::jovadIsProtocolMarker($entry));
+                    return !(method_exists(\SenXify\Services\Panels\Drivers\JovadPanel::class, 'jovadIsProtocolMarker') && \SenXify\Services\Panels\Drivers\JovadPanel::jovadIsProtocolMarker($entry));
                 }));
                 if (!empty($jovadConfigLinks)) {
                     $config[] = [
@@ -318,7 +318,7 @@ final class ServiceHandler extends \Faoxima\Api\Handlers\BaseHandler
             }
         } elseif ($type === 'Manualsale') {
             $manualItemsOut = is_array($remote['manual_items'] ?? null) ? $remote['manual_items'] : [];
-            $config = array_merge($config, \Faoxima\Services\Delivery\ServiceOutput::faoxima_build_service_output([
+            $config = array_merge($config, \SenXify\Services\Delivery\ServiceOutput::senxify_build_service_output([
                 'panel_type' => 'Manualsale',
                 'content'    => (string)($remote['subscription_url'] ?? ''),
                 'sub_link'   => (string)($remote['manual_sub_link'] ?? $remote['sub_link'] ?? ''),
@@ -328,7 +328,7 @@ final class ServiceHandler extends \Faoxima\Api\Handlers\BaseHandler
             ]));
         }
 
-        $config = \Faoxima\Services\Delivery\ServiceOutput::faoxima_apply_file_names($config, $panel, (array) ($remote['links'] ?? []), $filePrefix);
+        $config = \SenXify\Services\Delivery\ServiceOutput::senxify_apply_file_names($config, $panel, (array) ($remote['links'] ?? []), $filePrefix);
 
         $lastUpdate = null;
         if (!empty($remote['sub_updated_at'])) {
@@ -337,7 +337,7 @@ final class ServiceHandler extends \Faoxima\Api\Handlers\BaseHandler
                 $dt->setTimezone(new DateTimeZone('Asia/Tehran'));
                 $lastUpdate = jdate('Y/m/d H:i:s', $dt->getTimestamp());
             } catch (Throwable $e) {
-                \Faoxima\Api\Runtime\Logger::userFacing('Failed to parse sub_updated_at', ['err' => $e->getMessage()]);
+                \SenXify\Api\Runtime\Logger::userFacing('Failed to parse sub_updated_at', ['err' => $e->getMessage()]);
             }
         }
 
@@ -354,17 +354,17 @@ final class ServiceHandler extends \Faoxima\Api\Handlers\BaseHandler
 
         $allowedUsers = null;
         $ipSummary = null;
-        $symbolicLimitLabel = method_exists(\Faoxima\Telegram\Support\Texts::class, 'faoxima_symbolic_limit_label') ? \Faoxima\Telegram\Support\Texts::faoxima_symbolic_limit_label($invoice) : null;
+        $symbolicLimitLabel = method_exists(\SenXify\Telegram\Support\Texts::class, 'senxify_symbolic_limit_label') ? \SenXify\Telegram\Support\Texts::senxify_symbolic_limit_label($invoice) : null;
         if ($symbolicLimitLabel !== null) {
             $allowedUsers = $symbolicLimitLabel;
         } elseif ($type === 'x-ui_single' && ($panel['ip_limit_guard'] ?? '') === 'onipguard') {
             $ipLimitConfigured = (int)($invoice['ip_limit'] ?? 0);
             $allowedUsers = $ipLimitConfigured > 0 ? "{$ipLimitConfigured} کاربر" : 'نامحدود';
 
-            if (method_exists(\Faoxima\Services\Panels\Drivers\XuiSingle::class, 'xui_panel_uses_token') && \Faoxima\Services\Panels\Drivers\XuiSingle::xui_panel_uses_token($panel) && method_exists(\Faoxima\Services\Panels\Drivers\XuiSingle::class, 'xui_client_ip_summary')) {
-                $xuiIpSummary = \Faoxima\Services\Panels\Drivers\XuiSingle::xui_client_ip_summary($panel, $remote['username'] ?? $invoice['username']);
-                if (!empty($xuiIpSummary['status']) && method_exists(\Faoxima\Telegram\Support\Texts::class, 'faoxima_cap_ip_summary')) {
-                    $xuiIpSummary = \Faoxima\Telegram\Support\Texts::faoxima_cap_ip_summary($xuiIpSummary, $ipLimitConfigured);
+            if (method_exists(\SenXify\Services\Panels\Drivers\XuiSingle::class, 'xui_panel_uses_token') && \SenXify\Services\Panels\Drivers\XuiSingle::xui_panel_uses_token($panel) && method_exists(\SenXify\Services\Panels\Drivers\XuiSingle::class, 'xui_client_ip_summary')) {
+                $xuiIpSummary = \SenXify\Services\Panels\Drivers\XuiSingle::xui_client_ip_summary($panel, $remote['username'] ?? $invoice['username']);
+                if (!empty($xuiIpSummary['status']) && method_exists(\SenXify\Telegram\Support\Texts::class, 'senxify_cap_ip_summary')) {
+                    $xuiIpSummary = \SenXify\Telegram\Support\Texts::senxify_cap_ip_summary($xuiIpSummary, $ipLimitConfigured);
                 }
                 if (!empty($xuiIpSummary['status'])) {
                     $ipSummary = [
@@ -377,12 +377,12 @@ final class ServiceHandler extends \Faoxima\Api\Handlers\BaseHandler
             $ipLimitConfigured = (int)($invoice['ip_limit'] ?? 0);
             $allowedUsers = $ipLimitConfigured > 0 ? "{$ipLimitConfigured} کاربر" : 'نامحدود';
 
-            $rebeccaInsightsAllowed = !method_exists(\Faoxima\Services\Panels\Drivers\Rebecca::class, 'rebeccaAccessInsightsPermissionStatus')
-                || (\Faoxima\Services\Panels\Drivers\Rebecca::rebeccaAccessInsightsPermissionStatus($panel['name_panel'])['status'] ?? false) === true;
-            if ($rebeccaInsightsAllowed && method_exists(\Faoxima\Services\Panels\Drivers\Rebecca::class, 'rebeccaClientIpSummary')) {
-                $rebeccaIpSummary = \Faoxima\Services\Panels\Drivers\Rebecca::rebeccaClientIpSummary($panel['name_panel'], $remote['username'] ?? $invoice['username']);
-                if (!empty($rebeccaIpSummary['status']) && method_exists(\Faoxima\Telegram\Support\Texts::class, 'faoxima_cap_ip_summary')) {
-                    $rebeccaIpSummary = \Faoxima\Telegram\Support\Texts::faoxima_cap_ip_summary($rebeccaIpSummary, $ipLimitConfigured);
+            $rebeccaInsightsAllowed = !method_exists(\SenXify\Services\Panels\Drivers\Rebecca::class, 'rebeccaAccessInsightsPermissionStatus')
+                || (\SenXify\Services\Panels\Drivers\Rebecca::rebeccaAccessInsightsPermissionStatus($panel['name_panel'])['status'] ?? false) === true;
+            if ($rebeccaInsightsAllowed && method_exists(\SenXify\Services\Panels\Drivers\Rebecca::class, 'rebeccaClientIpSummary')) {
+                $rebeccaIpSummary = \SenXify\Services\Panels\Drivers\Rebecca::rebeccaClientIpSummary($panel['name_panel'], $remote['username'] ?? $invoice['username']);
+                if (!empty($rebeccaIpSummary['status']) && method_exists(\SenXify\Telegram\Support\Texts::class, 'senxify_cap_ip_summary')) {
+                    $rebeccaIpSummary = \SenXify\Telegram\Support\Texts::senxify_cap_ip_summary($rebeccaIpSummary, $ipLimitConfigured);
                 }
                 if (!empty($rebeccaIpSummary['status'])) {
                     $ipSummary = [
@@ -396,8 +396,8 @@ final class ServiceHandler extends \Faoxima\Api\Handlers\BaseHandler
         $hwidInfo = null;
         if ($type === 'pasarguard') {
             $hwidLimitConfigured = (int)($remote['hwid_limit'] ?? $invoice['hwid_limit'] ?? 0);
-            if ($hwidLimitConfigured > 0 && method_exists(\Faoxima\Services\Panels\Drivers\PasarGuard::class, 'pasarguardGetUserHwids')) {
-                $hwidResponse = \Faoxima\Services\Panels\Drivers\PasarGuard::pasarguardGetUserHwids($remote['username'] ?? $invoice['username'], $panel['name_panel']);
+            if ($hwidLimitConfigured > 0 && method_exists(\SenXify\Services\Panels\Drivers\PasarGuard::class, 'pasarguardGetUserHwids')) {
+                $hwidResponse = \SenXify\Services\Panels\Drivers\PasarGuard::pasarguardGetUserHwids($remote['username'] ?? $invoice['username'], $panel['name_panel']);
                 if (empty($hwidResponse['error']) && !empty($hwidResponse['body'])) {
                     $hwidData = json_decode($hwidResponse['body'], true);
                     $hwidList = is_array($hwidData['hwids'] ?? null) ? $hwidData['hwids'] : [];
@@ -413,7 +413,7 @@ final class ServiceHandler extends \Faoxima\Api\Handlers\BaseHandler
                                 $dtHwid->setTimezone(new DateTimeZone('Asia/Tehran'));
                                 $lastSeen = jdate('Y/m/d H:i:s', $dtHwid->getTimestamp());
                             } catch (Throwable $e) {
-                                \Faoxima\Api\Runtime\Logger::info('Failed to parse hwid last_used_at', ['err' => $e->getMessage()]);
+                                \SenXify\Api\Runtime\Logger::info('Failed to parse hwid last_used_at', ['err' => $e->getMessage()]);
                             }
                         }
                         $devices[] = [
@@ -437,8 +437,8 @@ final class ServiceHandler extends \Faoxima\Api\Handlers\BaseHandler
             }
         } elseif ($type === 'remnawave') {
             $hwidLimitConfigured = (int)($remote['hwid_limit'] ?? $invoice['hwid_limit'] ?? 0);
-            if ($hwidLimitConfigured > 0 && method_exists(\Faoxima\Services\Panels\Drivers\Remnawave::class, 'remnawave_get_user_hwid_devices')) {
-                $hwidResponse = \Faoxima\Services\Panels\Drivers\Remnawave::remnawave_get_user_hwid_devices($panel['name_panel'], $remote['username'] ?? $invoice['username']);
+            if ($hwidLimitConfigured > 0 && method_exists(\SenXify\Services\Panels\Drivers\Remnawave::class, 'remnawave_get_user_hwid_devices')) {
+                $hwidResponse = \SenXify\Services\Panels\Drivers\Remnawave::remnawave_get_user_hwid_devices($panel['name_panel'], $remote['username'] ?? $invoice['username']);
                 if (($hwidResponse['status'] ?? '') === 'successful') {
                     $hwidList = is_array($hwidResponse['devices'] ?? null) ? $hwidResponse['devices'] : [];
                     $devices = [];
@@ -453,7 +453,7 @@ final class ServiceHandler extends \Faoxima\Api\Handlers\BaseHandler
                                 $dtHwid->setTimezone(new DateTimeZone('Asia/Tehran'));
                                 $lastSeen = jdate('Y/m/d H:i:s', $dtHwid->getTimestamp());
                             } catch (Throwable $e) {
-                                \Faoxima\Api\Runtime\Logger::info('Failed to parse remnawave hwid updatedAt', ['err' => $e->getMessage()]);
+                                \SenXify\Api\Runtime\Logger::info('Failed to parse remnawave hwid updatedAt', ['err' => $e->getMessage()]);
                             }
                         }
                         $devices[] = [
@@ -477,8 +477,8 @@ final class ServiceHandler extends \Faoxima\Api\Handlers\BaseHandler
             }
         } elseif ($type === 'x-ui_single') {
             $hwidLimitConfigured = (int)($remote['hwid_limit'] ?? $invoice['hwid_limit'] ?? 0);
-            if ($hwidLimitConfigured > 0 && method_exists(\Faoxima\Services\Panels\Drivers\XuiSingle::class, 'xui_client_hwid_devices')) {
-                $hwidResponse = \Faoxima\Services\Panels\Drivers\XuiSingle::xui_client_hwid_devices($panel, $remote['username'] ?? $invoice['username']);
+            if ($hwidLimitConfigured > 0 && method_exists(\SenXify\Services\Panels\Drivers\XuiSingle::class, 'xui_client_hwid_devices')) {
+                $hwidResponse = \SenXify\Services\Panels\Drivers\XuiSingle::xui_client_hwid_devices($panel, $remote['username'] ?? $invoice['username']);
                 if (!empty($hwidResponse['status'])) {
                     $hwidList = is_array($hwidResponse['devices'] ?? null) ? $hwidResponse['devices'] : [];
                     $devices = [];
@@ -493,7 +493,7 @@ final class ServiceHandler extends \Faoxima\Api\Handlers\BaseHandler
                                 $dtHwid->setTimezone(new DateTimeZone('Asia/Tehran'));
                                 $lastSeen = jdate('Y/m/d H:i:s', $dtHwid->getTimestamp());
                             } catch (Throwable $e) {
-                                \Faoxima\Api\Runtime\Logger::info('Failed to parse xui hwid lastSeen', ['err' => $e->getMessage()]);
+                                \SenXify\Api\Runtime\Logger::info('Failed to parse xui hwid lastSeen', ['err' => $e->getMessage()]);
                             }
                         }
                         $devices[] = [
@@ -530,7 +530,7 @@ final class ServiceHandler extends \Faoxima\Api\Handlers\BaseHandler
         return [
             'status'                   => $remote['status'] ?? 'unknown',
             'username'                 => $remote['username'] ?? $invoice['username'],
-            'display_username'         => \Faoxima\Services\Panels\Drivers\Guard::guardDisplayUsername((string)($remote['username'] ?? $invoice['username']), (string)($invoice['Service_location'] ?? '')),
+            'display_username'         => \SenXify\Services\Panels\Drivers\Guard::guardDisplayUsername((string)($remote['username'] ?? $invoice['username']), (string)($invoice['Service_location'] ?? '')),
             'product_name'             => $invoice['name_product'],
             'panel_code'               => (string)($invoice['source_panel_code'] ?? ''),
             'is_test'                  => $isTest,
@@ -539,7 +539,7 @@ final class ServiceHandler extends \Faoxima\Api\Handlers\BaseHandler
             'panel_type'               => $type,
             'file_prefix'              => preg_replace('/[^A-Za-z0-9-]/', '', str_replace('_', '-', $filePrefix)),
             'volume_value'             => is_numeric($invoice['Volume'] ?? null) ? (float)$invoice['Volume'] : 0,
-            'volume_unit'              => method_exists(\Faoxima\Core\Support\Formatting::class, 'rxInvoiceVolumeUnit') ? \Faoxima\Core\Support\Formatting::rxInvoiceVolumeUnit($invoice) : (($isTest) ? 'MB' : 'GB'),
+            'volume_unit'              => method_exists(\SenXify\Core\Support\Formatting::class, 'rxInvoiceVolumeUnit') ? \SenXify\Core\Support\Formatting::rxInvoiceVolumeUnit($invoice) : (($isTest) ? 'MB' : 'GB'),
             'total_traffic_bytes'      => $dataLimitBytes,
             'used_traffic_bytes'       => $usedBytes,
             'remaining_traffic_bytes'  => $remainingBytes,
@@ -560,15 +560,15 @@ final class ServiceHandler extends \Faoxima\Api\Handlers\BaseHandler
             'queued_renewal'           => $this->queuedRenewalSummary($invoice),
             'client_type'              => $effectiveClientType,
             'requested_client_type'    => $clientType,
-            'client_documents'         => (($panel['config'] ?? '') === 'onconfig' && \Faoxima\Services\Panels\PanelFeatures::panel_feature_enabled($panel, 'configbtn')) ? $clientDocuments : [],
+            'client_documents'         => (($panel['config'] ?? '') === 'onconfig' && \SenXify\Services\Panels\PanelFeatures::panel_feature_enabled($panel, 'configbtn')) ? $clientDocuments : [],
         ];
     }
 
 
     private function hasQueuedRenewal(string $username): bool
     {
-        $row = \Faoxima\Api\Runtime\Db::fetchOne(
-            "SELECT id FROM queued_renewal WHERE username = :username AND status IN (" . \Faoxima\Services\Renewal\ReservationStore::unresolvedSql() . ") LIMIT 1",
+        $row = \SenXify\Api\Runtime\Db::fetchOne(
+            "SELECT id FROM queued_renewal WHERE username = :username AND status IN (" . \SenXify\Services\Renewal\ReservationStore::unresolvedSql() . ") LIMIT 1",
             [':username' => $username]
         );
         return $row !== null;
@@ -578,7 +578,7 @@ final class ServiceHandler extends \Faoxima\Api\Handlers\BaseHandler
     private function queuedRenewalSummary(array $invoice): ?array
     {
         try {
-            return \Faoxima\Services\Renewal\ReservationOrders::reservationSummaryForService(\Faoxima\Api\Runtime\Db::pdo(), (string)($invoice['username'] ?? ''), (string)($invoice['Service_location'] ?? ''), (string)($invoice['id_invoice'] ?? ''));
+            return \SenXify\Services\Renewal\ReservationOrders::reservationSummaryForService(\SenXify\Api\Runtime\Db::pdo(), (string)($invoice['username'] ?? ''), (string)($invoice['Service_location'] ?? ''), (string)($invoice['id_invoice'] ?? ''));
         } catch (Throwable $e) {
             return null;
         }
@@ -598,7 +598,7 @@ final class ServiceHandler extends \Faoxima\Api\Handlers\BaseHandler
 
 
         try {
-            $row = \Faoxima\Api\Runtime\Db::fetchOne(
+            $row = \SenXify\Api\Runtime\Db::fetchOne(
                 "SELECT * FROM nm_config_stock
                   WHERE assigned_invoice = :i
                   ORDER BY CASE status
@@ -618,7 +618,7 @@ final class ServiceHandler extends \Faoxima\Api\Handlers\BaseHandler
 
 
             if ($userInfo !== '') {
-                $row = \Faoxima\Api\Runtime\Db::fetchOne(
+                $row = \SenXify\Api\Runtime\Db::fetchOne(
                     "SELECT * FROM nm_config_stock WHERE content = :c LIMIT 1",
                     [':c' => $userInfo]
                 );
@@ -629,7 +629,7 @@ final class ServiceHandler extends \Faoxima\Api\Handlers\BaseHandler
         } catch (Throwable $e) {
 
 
-            \Faoxima\Api\Runtime\Logger::info('nm_config_stock lookup failed', ['err' => $e->getMessage()]);
+            \SenXify\Api\Runtime\Logger::info('nm_config_stock lookup failed', ['err' => $e->getMessage()]);
         }
 
 
@@ -695,7 +695,7 @@ final class ServiceHandler extends \Faoxima\Api\Handlers\BaseHandler
         if ($stockStatus === 'disabled' || in_array($invoiceStatus, ['end_of_time', 'end_of_volume'], true) || $stockIsExpired) {
             $statusLabel = 'expired';
             if ($stockIsExpired && $invoiceStatus !== 'end_of_time') {
-                \Faoxima\Core\Database\Db::update('invoice', 'Status', 'end_of_time', 'id_invoice', $invoice['id_invoice']);
+                \SenXify\Core\Database\Db::update('invoice', 'Status', 'end_of_time', 'id_invoice', $invoice['id_invoice']);
                 $invoiceStatus = 'end_of_time';
             }
         } else {
@@ -703,13 +703,13 @@ final class ServiceHandler extends \Faoxima\Api\Handlers\BaseHandler
         }
 
 
-        $panel = \Faoxima\Core\Database\Db::select('marzban_panel', '*', 'name_panel', $invoice['Service_location'], 'select');
+        $panel = \SenXify\Core\Database\Db::select('marzban_panel', '*', 'name_panel', $invoice['Service_location'], 'select');
         if (!is_array($panel)) {
             $panel = [];
         }
 
         $featureOn = function ($key) use ($panel) {
-            return method_exists(\Faoxima\Services\Panels\PanelFeatures::class, 'panel_feature_enabled') ? \Faoxima\Services\Panels\PanelFeatures::panel_feature_enabled($panel, $key) : true;
+            return method_exists(\SenXify\Services\Panels\PanelFeatures::class, 'panel_feature_enabled') ? \SenXify\Services\Panels\PanelFeatures::panel_feature_enabled($panel, $key) : true;
         };
 
         $disabled = [
@@ -814,19 +814,19 @@ final class ServiceHandler extends \Faoxima\Api\Handlers\BaseHandler
     {
         $disabled = [];
 
-        $statusTimeExtra        = \Faoxima\Services\Panels\PanelFeatures::panel_feature_enabled($panel, 'timeextra')     ? 'ontimeextraa' : 'offtimeextraa';
-        $statusExtraVolume      = \Faoxima\Services\Panels\PanelFeatures::panel_feature_enabled($panel, 'extravolume')   ? 'onextra'      : 'offextra';
-        $statusDisorder         = \Faoxima\Services\Panels\PanelFeatures::panel_feature_enabled($panel, 'disorder')      ? 'ondisorder'   : 'offdisorder';
-        $statusChangeService    = \Faoxima\Services\Panels\PanelFeatures::panel_feature_enabled($panel, 'changeservice') ? 'onstatus'     : 'offstatus';
-        $statusShowConfig       = \Faoxima\Services\Panels\PanelFeatures::panel_feature_enabled($panel, 'configbtn')     ? 'onconfig'     : 'offconfig';
-        $statusRemoveService    = \Faoxima\Services\Panels\PanelFeatures::panel_feature_enabled($panel, 'refund')        ? 'on'           : 'off';
+        $statusTimeExtra        = \SenXify\Services\Panels\PanelFeatures::panel_feature_enabled($panel, 'timeextra')     ? 'ontimeextraa' : 'offtimeextraa';
+        $statusExtraVolume      = \SenXify\Services\Panels\PanelFeatures::panel_feature_enabled($panel, 'extravolume')   ? 'onextra'      : 'offextra';
+        $statusDisorder         = \SenXify\Services\Panels\PanelFeatures::panel_feature_enabled($panel, 'disorder')      ? 'ondisorder'   : 'offdisorder';
+        $statusChangeService    = \SenXify\Services\Panels\PanelFeatures::panel_feature_enabled($panel, 'changeservice') ? 'onstatus'     : 'offstatus';
+        $statusShowConfig       = \SenXify\Services\Panels\PanelFeatures::panel_feature_enabled($panel, 'configbtn')     ? 'onconfig'     : 'offconfig';
+        $statusRemoveService    = \SenXify\Services\Panels\PanelFeatures::panel_feature_enabled($panel, 'refund')        ? 'on'           : 'off';
         $statusNameCustom       = (string)($this->setting['statusnamecustom'] ?? 'offnamecustom');
 
         $panelType   = (string)($panel['type'] ?? '');
         $panelExtend = (string)($panel['status_extend'] ?? 'on_extend');
         $panelChloc  = (string)($panel['changeloc'] ?? 'onchangeloc');
 
-        $panelCount = (int) \Faoxima\Api\Runtime\Db::fetchScalar(
+        $panelCount = (int) \SenXify\Api\Runtime\Db::fetchScalar(
             "SELECT COUNT(*) FROM marzban_panel WHERE status = 'active'"
         );
 

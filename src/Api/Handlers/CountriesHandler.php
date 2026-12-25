@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Faoxima\Api\Handlers;
+namespace SenXify\Api\Handlers;
 
-final class CountriesHandler extends \Faoxima\Api\Handlers\BaseHandler
+final class CountriesHandler extends \SenXify\Api\Handlers\BaseHandler
 {
     public function handle(): void
     {
@@ -12,7 +12,7 @@ final class CountriesHandler extends \Faoxima\Api\Handlers\BaseHandler
 
         global $textbotlang;
 
-        $rows = \Faoxima\Api\Runtime\Db::fetchAll(
+        $rows = \SenXify\Api\Runtime\Db::fetchAll(
             "SELECT * FROM marzban_panel
               WHERE status = 'active'
                 AND type != 'jovadpanel'
@@ -44,7 +44,7 @@ final class CountriesHandler extends \Faoxima\Api\Handlers\BaseHandler
         $list = [];
         foreach ($rows as $row) {
 
-            if (\Faoxima\Services\Panels\PanelLimits::panel_creation_limit_reached($row)) {
+            if (\SenXify\Services\Panels\PanelLimits::panel_creation_limit_reached($row)) {
                 continue;
             }
 
@@ -82,7 +82,7 @@ final class CountriesHandler extends \Faoxima\Api\Handlers\BaseHandler
             ];
         }
 
-        \Faoxima\Api\Runtime\Response::ok($list);
+        \SenXify\Api\Runtime\Response::ok($list);
     }
 }
 

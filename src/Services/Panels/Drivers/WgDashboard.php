@@ -1,8 +1,8 @@
 <?php
 
-namespace Faoxima\Services\Panels\Drivers;
+namespace SenXify\Services\Panels\Drivers;
 
-use Faoxima\Core\Http\CurlRequest;
+use SenXify\Core\Http\CurlRequest;
 
 final class WgDashboard
 {
@@ -104,7 +104,7 @@ final class WgDashboard
 
     public static function getWGPanelConfig($namepanel)
 {
-    $panelConfig = \Faoxima\Core\Database\Db::select("marzban_panel", "*", "name_panel", $namepanel, "select");
+    $panelConfig = \SenXify\Core\Database\Db::select("marzban_panel", "*", "name_panel", $namepanel, "select");
     if (!is_array($panelConfig)) {
         return [
             'status' => false,
@@ -231,7 +231,7 @@ final class WgDashboard
         return $panelResult;
     }
     $marzban_list_get = $panelResult['config'];
-    $pubandprivate = \Faoxima\Telegram\Support\QrAndKeys::publickey();
+    $pubandprivate = \SenXify\Telegram\Support\QrAndKeys::publickey();
     $ipconfig = self::ipslast($namepanel);
     $parsedIps = self::decodeJsonResponse($ipconfig, 'getAvailableIPs');
     if ($parsedIps['status'] === false) {
@@ -279,7 +279,7 @@ final class WgDashboard
     $marzban_list_get = $panelResult['config'];
     $data = json_encode(array(
             "Job" => array(
-                "JobID" =>  \Faoxima\Core\Support\Formatting::generateUUID(),
+                "JobID" =>  \SenXify\Core\Support\Formatting::generateUUID(),
                 "Configuration" => $marzban_list_get['inboundid'],
                 "Peer" => $publickey,
     		"Field" => $type,
@@ -377,7 +377,7 @@ final class WgDashboard
         return $allowResponse;
     }
     $marzban_list_get = $panelResult['config'];
-    $data_user = json_decode(\Faoxima\Core\Database\Db::select("invoice","user_info","username",$username,"select")['user_info'],true)['public_key'];
+    $data_user = json_decode(\SenXify\Core\Database\Db::select("invoice","user_info","username",$username,"select")['user_info'],true)['public_key'];
     $configuration = rawurlencode($marzban_list_get['inboundid']);
     $url = $marzban_list_get['url_panel'].'/api/deletePeers/'.$configuration;
     $headers = array(
@@ -402,7 +402,7 @@ final class WgDashboard
         return $panelResult;
     }
     $marzban_list_get = $panelResult['config'];
-    $data_user = json_decode(\Faoxima\Core\Database\Db::select("invoice","user_info","username",$username,"select")['user_info'],true)['public_key'];
+    $data_user = json_decode(\SenXify\Core\Database\Db::select("invoice","user_info","username",$username,"select")['user_info'],true)['public_key'];
     $configuration = rawurlencode($marzban_list_get['inboundid']);
     $url = $marzban_list_get['url_panel'].'/api/allowAccessPeers/'.$configuration;
     $headers = array(
@@ -427,7 +427,7 @@ final class WgDashboard
         return $panelResult;
     }
     $marzban_list_get = $panelResult['config'];
-    $data_user = json_decode(\Faoxima\Core\Database\Db::select("invoice","user_info","username",$username,"select")['user_info'],true)['public_key'];
+    $data_user = json_decode(\SenXify\Core\Database\Db::select("invoice","user_info","username",$username,"select")['user_info'],true)['public_key'];
     $configuration = rawurlencode($marzban_list_get['inboundid']);
     $url = $marzban_list_get['url_panel'].'/api/restrictPeers/'.$configuration;
     $payload = json_encode(array(
@@ -458,8 +458,8 @@ final class WgDashboard
 {
     $panelResult = self::getWGPanelConfig($panel['name_panel'] ?? '');
     if (empty($panelResult['status'])) {
-        \Faoxima\Services\Panels\PanelCapability::rx_cap_set($report, 'connection', 'failed', \Faoxima\Services\Panels\PanelCapability::rx_cap_clean_text((string) ($panelResult['msg'] ?? ''), 160));
-        \Faoxima\Services\Panels\PanelCapability::rx_cap_mark_untested_after_connection_failure($report);
+        \SenXify\Services\Panels\PanelCapability::rx_cap_set($report, 'connection', 'failed', \SenXify\Services\Panels\PanelCapability::rx_cap_clean_text((string) ($panelResult['msg'] ?? ''), 160));
+        \SenXify\Services\Panels\PanelCapability::rx_cap_mark_untested_after_connection_failure($report);
         return;
     }
     $config = $panelResult['config'];
@@ -467,23 +467,23 @@ final class WgDashboard
     $req = new CurlRequest(rtrim((string) $config['url_panel'], '/') . "/api/getWireguardConfigurationInfo?{$query}");
     $req->setHeaders(['Accept: application/json', 'wg-dashboard-apikey: ' . $config['password_panel']]);
     $response = $req->get();
-    $data = \Faoxima\Services\Panels\PanelCapability::rx_cap_json($response);
+    $data = \SenXify\Services\Panels\PanelCapability::rx_cap_json($response);
     $status = (int) ($response['status'] ?? 0);
     if (!empty($response['error']) || $status < 200 || $status >= 300 || !is_array($data) || ($data['status'] ?? null) === false) {
-        $note = is_array($data) && isset($data['message']) ? \Faoxima\Services\Panels\PanelCapability::rx_cap_clean_text((string) $data['message'], 160) : \Faoxima\Services\Panels\PanelCapability::rx_cap_http_read($response)[1];
-        \Faoxima\Services\Panels\PanelCapability::rx_cap_set($report, 'connection', 'failed', $note);
-        \Faoxima\Services\Panels\PanelCapability::rx_cap_mark_untested_after_connection_failure($report);
+        $note = is_array($data) && isset($data['message']) ? \SenXify\Services\Panels\PanelCapability::rx_cap_clean_text((string) $data['message'], 160) : \SenXify\Services\Panels\PanelCapability::rx_cap_http_read($response)[1];
+        \SenXify\Services\Panels\PanelCapability::rx_cap_set($report, 'connection', 'failed', $note);
+        \SenXify\Services\Panels\PanelCapability::rx_cap_mark_untested_after_connection_failure($report);
         return;
     }
-    \Faoxima\Services\Panels\PanelCapability::rx_cap_set($report, 'connection', 'verified', 'GET /api/getWireguardConfigurationInfo موفق بود.');
+    \SenXify\Services\Panels\PanelCapability::rx_cap_set($report, 'connection', 'verified', 'GET /api/getWireguardConfigurationInfo موفق بود.');
     foreach (['create', 'update', 'delete', 'reset'] as $key) {
-        \Faoxima\Services\Panels\PanelCapability::rx_cap_set($report, $key, 'allowed', 'WGDashboard مدل نقش ندارد و کلید API به همه API های مدیریتی دسترسی دارد.');
+        \SenXify\Services\Panels\PanelCapability::rx_cap_set($report, $key, 'allowed', 'WGDashboard مدل نقش ندارد و کلید API به همه API های مدیریتی دسترسی دارد.');
     }
-    \Faoxima\Services\Panels\PanelCapability::rx_cap_set($report, 'revoke', 'unsupported', 'ربات برای WGDashboard عملیات بازسازی لینک اشتراک ندارد.');
+    \SenXify\Services\Panels\PanelCapability::rx_cap_set($report, 'revoke', 'unsupported', 'ربات برای WGDashboard عملیات بازسازی لینک اشتراک ندارد.');
     $peers = is_array($data['data']['configurationPeers'] ?? null) ? count($data['data']['configurationPeers']) : 0;
     $restricted = is_array($data['data']['configurationRestrictedPeers'] ?? null) ? count($data['data']['configurationRestrictedPeers']) : 0;
-    \Faoxima\Services\Panels\PanelCapability::rx_cap_set($report, 'list_users', 'verified', ($peers + $restricted) . ' Peer خوانده شد.');
-    \Faoxima\Services\Panels\PanelCapability::rx_cap_probe_sample_user_via_manager($panel, $report);
-    \Faoxima\Services\Panels\PanelCapability::rx_cap_set($report, 'resources', 'verified', 'پیکربندی ' . $config['inboundid'] . ' در دسترس است.');
+    \SenXify\Services\Panels\PanelCapability::rx_cap_set($report, 'list_users', 'verified', ($peers + $restricted) . ' Peer خوانده شد.');
+    \SenXify\Services\Panels\PanelCapability::rx_cap_probe_sample_user_via_manager($panel, $report);
+    \SenXify\Services\Panels\PanelCapability::rx_cap_set($report, 'resources', 'verified', 'پیکربندی ' . $config['inboundid'] . ' در دسترس است.');
 }
 }

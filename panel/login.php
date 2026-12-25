@@ -4,8 +4,8 @@ require_once __DIR__ . '/../src/bootstrap.php';
 $adminWebPage = 'login.php';
 
 // legacy runtime bootstrap (global scope): session settings, config.php, ad_boot.php and library loads
-if (!defined('FAOXIMA_SKIP_BOTAPI_ROUTER')) {
-    define('FAOXIMA_SKIP_BOTAPI_ROUTER', true);
+if (!defined('SENXIFY_SKIP_BOTAPI_ROUTER')) {
+    define('SENXIFY_SKIP_BOTAPI_ROUTER', true);
 }
 
 
@@ -42,7 +42,7 @@ require_once __DIR__ . '/../function.php';
 require_once __DIR__ . '/../botapi.php';
 require_once __DIR__ . '/../jdf.php';
 
-if (\Faoxima\Admin\Web\Pages\LoginRequest::handle(
+if (\SenXify\Admin\Web\Pages\LoginRequest::handle(
         ip_denied: $ip_denied,
         otherreport: $otherreport,
         password: $password,
@@ -63,8 +63,8 @@ unset($adminWebPage);
 <html lang="fa" dir="rtl" data-theme="dark" data-color="purple">
 <head>
     <script>
-    (function(){try{document.documentElement.setAttribute('data-theme','dark'); localStorage.setItem('faoxima_theme','dark');
-    var c=localStorage.getItem('faoxima_color');
+    (function(){try{document.documentElement.setAttribute('data-theme','dark'); localStorage.setItem('senxify_theme','dark');
+    var c=localStorage.getItem('senxify_color');
     if(c)document.documentElement.setAttribute('data-color',c);}catch(e){}})();
     </script>
     <meta charset="utf-8">
@@ -80,7 +80,7 @@ unset($adminWebPage);
 
 <?php if ($ip_denied): ?>
     <div class="ip-card">
-        <span style="font-size:48px; color: var(--accent);"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('shield-halved', 'svg-icon'); ?></span>
+        <span style="font-size:48px; color: var(--accent);"><?php echo \SenXify\Admin\Web\Support\Icons::icon('shield-halved', 'svg-icon'); ?></span>
         <h2>دسترسی غیرمجاز</h2>
         <p>IP فعلی شما در لیست IPهای مجاز این حساب قرار ندارد.<br>برای ورود، از IP مجاز استفاده کنید یا تنظیمات IP این حساب را از طریق ربات مدیریت کنید.</p>
         <div class="ip-box"><?php echo htmlspecialchars($user_ip, ENT_QUOTES, 'UTF-8'); ?></div>
@@ -104,7 +104,7 @@ unset($adminWebPage);
 
             <?php if (!empty($texterrr)): ?>
                 <div class="alert alert-error">
-                    <?php echo \Faoxima\Admin\Web\Support\Icons::icon('circle-exclamation', 'svg-icon'); ?>
+                    <?php echo \SenXify\Admin\Web\Support\Icons::icon('circle-exclamation', 'svg-icon'); ?>
                     <span><?php echo htmlspecialchars($texterrr, ENT_QUOTES, 'UTF-8'); ?></span>
                 </div>
             <?php endif; ?>
@@ -113,7 +113,7 @@ unset($adminWebPage);
                 <div class="form-group">
                     <label class="form-label">نام کاربری</label>
                     <div class="input-icon-wrap">
-                        <?php echo \Faoxima\Admin\Web\Support\Icons::icon('user', 'svg-icon'); ?>
+                        <?php echo \SenXify\Admin\Web\Support\Icons::icon('user', 'svg-icon'); ?>
                         <input type="text" name="username" class="form-control" placeholder="نام کاربری..." required autofocus>
                     </div>
                 </div>
@@ -121,22 +121,22 @@ unset($adminWebPage);
                 <div class="form-group">
                     <label class="form-label">رمز عبور</label>
                     <div class="input-icon-wrap">
-                        <?php echo \Faoxima\Admin\Web\Support\Icons::icon('lock', 'svg-icon'); ?>
+                        <?php echo \SenXify\Admin\Web\Support\Icons::icon('lock', 'svg-icon'); ?>
                         <input type="password" name="password" id="passwordInput" class="form-control" placeholder="••••••••" required>
                         <button type="button" class="toggle-pass" onclick="togglePass()" aria-label="نمایش رمز">
-                            <span id="eye-icon"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('eye', 'svg-icon'); ?></span>
+                            <span id="eye-icon"><?php echo \SenXify\Admin\Web\Support\Icons::icon('eye', 'svg-icon'); ?></span>
                         </button>
                     </div>
                 </div>
 
                 <button type="submit" name="login" class="btn btn-primary btn-block mt-2">
-                    <?php echo \Faoxima\Admin\Web\Support\Icons::icon('arrow-left', 'svg-icon'); ?>
+                    <?php echo \SenXify\Admin\Web\Support\Icons::icon('arrow-left', 'svg-icon'); ?>
                     ورود به پنل
                 </button>
             </form>
 
             <p class="text-muted mt-2" style="font-size:11px;">
-                <?php echo \Faoxima\Admin\Web\Support\Icons::icon('circle-info', 'svg-icon'); ?>
+                <?php echo \SenXify\Admin\Web\Support\Icons::icon('circle-info', 'svg-icon'); ?>
                 IP شما: <span style="direction:ltr;"><?php echo htmlspecialchars($user_ip, ENT_QUOTES, 'UTF-8'); ?></span>
             </p>
 
@@ -150,7 +150,7 @@ unset($adminWebPage);
                    style="display:inline-flex; align-items:center; justify-content:center; width:38px; height:38px; border-radius:var(--radius-md); background:var(--accent-soft, rgba(59,130,246,0.12)); color:var(--accent, #3b82f6); transition:transform .15s ease, background .15s ease;"
                    onmouseover="this.style.transform='translateY(-2px)';"
                    onmouseout="this.style.transform='translateY(0)';">
-                    <?php echo \Faoxima\Admin\Web\Support\Icons::icon('telegram', 'svg-icon'); ?>
+                    <?php echo \SenXify\Admin\Web\Support\Icons::icon('telegram', 'svg-icon'); ?>
                 </a>
             </div>
 

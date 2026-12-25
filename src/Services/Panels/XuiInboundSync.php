@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Services\Panels;
+namespace SenXify\Services\Panels;
 
 use PDO;
 
@@ -14,8 +14,8 @@ final class XuiInboundSync
 
     public static function xsync_pdo()
     {
-        if (\Faoxima\Core\Database\Db::runtimeReady()) {
-            $pdo = \Faoxima\Core\Database\Db::getDatabaseConnection();
+        if (\SenXify\Core\Database\Db::runtimeReady()) {
+            $pdo = \SenXify\Core\Database\Db::getDatabaseConnection();
             if ($pdo instanceof PDO) {
                 return $pdo;
             }
@@ -146,7 +146,7 @@ final class XuiInboundSync
         $existing = self::xsync_panel_state($pdo, $panelName);
         $now = time();
         if (!is_array($existing)) {
-            $baseline = self::xsync_ids(\Faoxima\Services\Panels\Drivers\XuiSingle::xui_parse_inbound_ids($previousDefaultRaw));
+            $baseline = self::xsync_ids(\SenXify\Services\Panels\Drivers\XuiSingle::xui_parse_inbound_ids($previousDefaultRaw));
             $stmt = $pdo->prepare('INSERT INTO xui_sync_panel (panel_name, enabled, reference_email, baseline_ids, ref_ids, ref_version, ref_validated_at, last_status, updated_at) VALUES (?, 1, ?, ?, ?, 1, ?, ?, ?)');
             $stmt->execute(array($panelName, $referenceEmail, json_encode($baseline), json_encode($ids), $now, 'enabled', $now));
             return true;
@@ -208,7 +208,7 @@ final class XuiInboundSync
     public static function xsync_fetch_client($panel, $email)
     {
         $started = microtime(true);
-        $resp = \Faoxima\Services\Panels\Drivers\XuiSingle::xui_api_token_request($panel, 'GET', '/panel/api/clients/get/' . rawurlencode($email), null, XSYNC_API_TIMEOUT, 'xsync_fetch_client', $email);
+        $resp = \SenXify\Services\Panels\Drivers\XuiSingle::xui_api_token_request($panel, 'GET', '/panel/api/clients/get/' . rawurlencode($email), null, XSYNC_API_TIMEOUT, 'xsync_fetch_client', $email);
         $result = array('ok' => false, 'kind' => null, 'ids' => null, 'status' => is_array($resp) ? (int) ($resp['status'] ?? 0) : 0, 'ms' => (int) round((microtime(true) - $started) * 1000), 'msg' => null);
         $kind = self::xsync_error_kind_from_response($resp);
         if ($kind !== null) {
@@ -266,7 +266,7 @@ final class XuiInboundSync
         if (microtime(true) >= $ctx['deadline']) {
             return false;
         }
-        if (method_exists(\Faoxima\Cron\Runtime\CronRuntime::class, 'rx_cron_time_up') && \Faoxima\Cron\Runtime\CronRuntime::rx_cron_time_up()) {
+        if (method_exists(\SenXify\Cron\Runtime\CronRuntime::class, 'rx_cron_time_up') && \SenXify\Cron\Runtime\CronRuntime::rx_cron_time_up()) {
             return false;
         }
         return true;
@@ -299,7 +299,7 @@ final class XuiInboundSync
     public static function xsync_mutate($panel, $email, $action, $ids)
     {
         $started = microtime(true);
-        $resp = \Faoxima\Services\Panels\Drivers\XuiSingle::xui_api_token_request($panel, 'POST', '/panel/api/clients/' . rawurlencode($email) . '/' . $action, array('inboundIds' => array_values($ids)), XSYNC_API_TIMEOUT, 'xsync_' . $action, $email);
+        $resp = \SenXify\Services\Panels\Drivers\XuiSingle::xui_api_token_request($panel, 'POST', '/panel/api/clients/' . rawurlencode($email) . '/' . $action, array('inboundIds' => array_values($ids)), XSYNC_API_TIMEOUT, 'xsync_' . $action, $email);
         $body = is_array($resp) && is_string($resp['body'] ?? null) ? json_decode($resp['body'], true) : null;
         return array(
             'status' => is_array($resp) ? (int) ($resp['status'] ?? 0) : 0,
@@ -523,8 +523,8 @@ final class XuiInboundSync
         $defaultUpdated = false;
         if (!empty($ids)) {
             $csv = implode(',', $ids);
-            if (\Faoxima\Core\Database\Db::runtimeReady()) {
-                \Faoxima\Core\Database\Db::update('marzban_panel', 'inboundid', $csv, 'name_panel', $panelName);
+            if (\SenXify\Core\Database\Db::runtimeReady()) {
+                \SenXify\Core\Database\Db::update('marzban_panel', 'inboundid', $csv, 'name_panel', $panelName);
             } else {
                 $upd = $pdo->prepare('UPDATE marzban_panel SET inboundid = ? WHERE name_panel = ?');
                 $upd->execute(array($csv, $panelName));
@@ -558,7 +558,7 @@ final class XuiInboundSync
             $panel = self::xsync_load_panel($panelName);
             $now = time();
             $touch = $pdo->prepare('UPDATE xui_sync_panel SET last_check_at = ?, last_status = ?, updated_at = ? WHERE panel_name = ?');
-            if (!is_array($panel) || ($panel['type'] ?? '') !== 'x-ui_single' || !\Faoxima\Services\Panels\Drivers\XuiSingle::xui_panel_uses_token($panel)) {
+            if (!is_array($panel) || ($panel['type'] ?? '') !== 'x-ui_single' || !\SenXify\Services\Panels\Drivers\XuiSingle::xui_panel_uses_token($panel)) {
                 $touch->execute(array($now, 'disabled_unsupported_panel', $now, $panelName));
                 continue;
             }
@@ -569,8 +569,8 @@ final class XuiInboundSync
             }
             self::xsync_enable_panel($panelName, (string) $row['reference_email'], $read['ids'], '');
             $csv = implode(',', $read['ids']);
-            if (\Faoxima\Core\Database\Db::runtimeReady()) {
-                \Faoxima\Core\Database\Db::update('marzban_panel', 'inboundid', $csv, 'name_panel', $panelName);
+            if (\SenXify\Core\Database\Db::runtimeReady()) {
+                \SenXify\Core\Database\Db::update('marzban_panel', 'inboundid', $csv, 'name_panel', $panelName);
             } else {
                 $upd = $pdo->prepare('UPDATE marzban_panel SET inboundid = ? WHERE name_panel = ?');
                 $upd->execute(array($csv, $panelName));
@@ -616,8 +616,8 @@ final class XuiInboundSync
 
     public static function xsync_load_panel($panelName)
     {
-        if (\Faoxima\Core\Database\Db::runtimeReady()) {
-            $panel = \Faoxima\Core\Database\Db::select('marzban_panel', '*', 'name_panel', $panelName, 'select');
+        if (\SenXify\Core\Database\Db::runtimeReady()) {
+            $panel = \SenXify\Core\Database\Db::select('marzban_panel', '*', 'name_panel', $panelName, 'select');
             return is_array($panel) ? $panel : null;
         }
         $pdo = self::xsync_pdo();
@@ -640,7 +640,7 @@ final class XuiInboundSync
             if (!is_array($state) || (int) $state['enabled'] !== 1 || !is_array($panel)) {
                 return array('status' => 'disabled');
             }
-            if (($panel['type'] ?? '') !== 'x-ui_single' || !\Faoxima\Services\Panels\Drivers\XuiSingle::xui_panel_uses_token($panel)) {
+            if (($panel['type'] ?? '') !== 'x-ui_single' || !\SenXify\Services\Panels\Drivers\XuiSingle::xui_panel_uses_token($panel)) {
                 $stmt = $pdo->prepare('UPDATE xui_sync_panel SET last_status = ?, last_check_at = ?, updated_at = ? WHERE panel_name = ?');
                 $stmt->execute(array('unsupported_panel_mode', time(), time(), $panelName));
                 return array('status' => 'unsupported');

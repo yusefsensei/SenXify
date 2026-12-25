@@ -1,8 +1,8 @@
 <?php
 
-namespace Faoxima\Services\Panels\Drivers;
+namespace SenXify\Services\Panels\Drivers;
 
-use Faoxima\Core\Http\CurlRequest;
+use SenXify\Core\Http\CurlRequest;
 
 final class XuiSingle
 {
@@ -129,16 +129,16 @@ final class XuiSingle
 
     public static function panel_login_cookie($code_panel)
 {
-    $panel = \Faoxima\Core\Database\Db::select("marzban_panel", "*", "code_panel", $code_panel, "select");
+    $panel = \SenXify\Core\Database\Db::select("marzban_panel", "*", "code_panel", $code_panel, "select");
     $curl = curl_init();
-    if (function_exists('faoxima_apply_curl_proxy')) faoxima_apply_curl_proxy($curl, 'panel');
+    if (function_exists('senxify_apply_curl_proxy')) senxify_apply_curl_proxy($curl, 'panel');
     curl_setopt_array($curl, array(
         CURLOPT_URL => $panel['url_panel'] . '/login',
         CURLOPT_RETURNTRANSFER => true,
         CURLOPT_ENCODING => '',
         CURLOPT_MAXREDIRS => 10,
-        CURLOPT_TIMEOUT => \Faoxima\Services\Panels\PanelHttp::faoxima_panel_timeout_info()['timeout'],
-        CURLOPT_CONNECTTIMEOUT => \Faoxima\Services\Panels\PanelHttp::faoxima_panel_timeout_info()['connect_timeout'],
+        CURLOPT_TIMEOUT => \SenXify\Services\Panels\PanelHttp::senxify_panel_timeout_info()['timeout'],
+        CURLOPT_CONNECTTIMEOUT => \SenXify\Services\Panels\PanelHttp::senxify_panel_timeout_info()['connect_timeout'],
         CURLOPT_FOLLOWLOCATION => true,
         CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
         CURLOPT_CUSTOMREQUEST => 'POST',
@@ -164,7 +164,7 @@ final class XuiSingle
 
     public static function login($code_panel, $verify = true)
 {
-    $panel = \Faoxima\Core\Database\Db::select("marzban_panel", "*", "code_panel", $code_panel, "select");
+    $panel = \SenXify\Core\Database\Db::select("marzban_panel", "*", "code_panel", $code_panel, "select");
     if ($panel['datelogin'] != null && $verify) {
         $date = json_decode($panel['datelogin'], true);
         if (isset($date['time'])) {
@@ -182,7 +182,7 @@ final class XuiSingle
         'time' => $time,
         'access_token' => file_get_contents(self::xuisingle_cookie_path())
     ));
-    \Faoxima\Core\Database\Db::update("marzban_panel", "datelogin", $data, 'name_panel', $panel['name_panel']);
+    \SenXify\Core\Database\Db::update("marzban_panel", "datelogin", $data, 'name_panel', $panel['name_panel']);
     if (!is_string($response))
         return array('success' => false);
     return json_decode($response, true);
@@ -789,7 +789,7 @@ final class XuiSingle
         return array('type' => 'link', 'value' => $firstLink);
     }
     if ($panelName) {
-        $panelRowForToken = \Faoxima\Core\Database\Db::select("marzban_panel", "*", "name_panel", $panelName, "select");
+        $panelRowForToken = \SenXify\Core\Database\Db::select("marzban_panel", "*", "name_panel", $panelName, "select");
         if (self::xui_panel_uses_token($panelRowForToken)) {
             $tokenLink = self::xui_token_single_link($panelRowForToken, $username);
             if ($tokenLink) {
@@ -1064,7 +1064,7 @@ final class XuiSingle
             }
         }
         $rawIps = array_keys($ips);
-        $masked = array_map([\Faoxima\Services\Panels\Drivers\XuiSingle::class, 'xui_mask_ip'], $rawIps);
+        $masked = array_map([\SenXify\Services\Panels\Drivers\XuiSingle::class, 'xui_mask_ip'], $rawIps);
         return array('status' => true, 'count' => count($ips), 'masked' => $masked, 'raw' => $rawIps);
     }
 
@@ -1119,7 +1119,7 @@ final class XuiSingle
 
     public static function get_clinets($username, $namepanel)
 {
-    $marzban_list_get = \Faoxima\Core\Database\Db::select("marzban_panel", "*", "name_panel", $namepanel, "select");
+    $marzban_list_get = \SenXify\Core\Database\Db::select("marzban_panel", "*", "name_panel", $namepanel, "select");
     if (self::xui_panel_uses_token($marzban_list_get)) {
         return self::xui_api_token_request(
             $marzban_list_get,
@@ -1173,8 +1173,8 @@ final class XuiSingle
 
     if (!empty($response['error']) && stripos((string) $response['error'], 'Inbound Not Found For Email') === false) {
         $dedupKey = 'xui_single_resp|' . (string) $response['error'];
-        if (method_exists(\Faoxima\Services\Panels\PanelHttp::class, 'faoxima_dedup_error_log')) {
-            \Faoxima\Services\Panels\PanelHttp::faoxima_dedup_error_log($dedupKey, json_encode($response));
+        if (method_exists(\SenXify\Services\Panels\PanelHttp::class, 'senxify_dedup_error_log')) {
+            \SenXify\Services\Panels\PanelHttp::senxify_dedup_error_log($dedupKey, json_encode($response));
         } else {
             error_log(json_encode($response));
         }
@@ -1189,7 +1189,7 @@ final class XuiSingle
 
     public static function addClient($namepanel, $usernameac, $Expire, $Total, $Uuid, $Flow, $subid, $inboundid, $name_product, $note = "", $LimitIp = 0, $LimitHwid = 0)
 {
-    $marzban_list_get = \Faoxima\Core\Database\Db::select("marzban_panel", "*", "name_panel", $namepanel, "select");
+    $marzban_list_get = \SenXify\Core\Database\Db::select("marzban_panel", "*", "name_panel", $namepanel, "select");
     if (!self::xui_panel_uses_token($marzban_list_get)) {
         self::login($marzban_list_get['code_panel']);
     }
@@ -1299,7 +1299,7 @@ final class XuiSingle
 
     public static function updateClient($namepanel, $uuid, array $config)
 {
-    $marzban_list_get = \Faoxima\Core\Database\Db::select("marzban_panel", "*", "name_panel", $namepanel, "select");
+    $marzban_list_get = \SenXify\Core\Database\Db::select("marzban_panel", "*", "name_panel", $namepanel, "select");
     if (self::xui_panel_uses_token($marzban_list_get)) {
         $settings = $config['settings'] ?? array();
         if (is_string($settings)) {
@@ -1373,7 +1373,7 @@ final class XuiSingle
 
     public static function ResetUserDataUsagex_uisin($usernamepanel, $namepanel)
 {
-    $panel_token_row = \Faoxima\Core\Database\Db::select("marzban_panel", "*", "name_panel", $namepanel, "select");
+    $panel_token_row = \SenXify\Core\Database\Db::select("marzban_panel", "*", "name_panel", $namepanel, "select");
     if (self::xui_panel_uses_token($panel_token_row)) {
         return self::xui_api_token_request(
             $panel_token_row,
@@ -1387,7 +1387,7 @@ final class XuiSingle
     }
     $data_user = self::get_clinets($usernamepanel, $namepanel);
     $data_user = json_decode($data_user['body'], true)['obj'];
-    $marzban_list_get = \Faoxima\Core\Database\Db::select("marzban_panel", "*", "name_panel", $namepanel, "select");
+    $marzban_list_get = \SenXify\Core\Database\Db::select("marzban_panel", "*", "name_panel", $namepanel, "select");
     self::login($marzban_list_get['code_panel']);
     $url = $marzban_list_get['url_panel'] . "/panel/api/inbounds/{$data_user['inboundId']}/resetClientTraffic/" . $usernamepanel;
     $headers = array(
@@ -1408,7 +1408,7 @@ final class XuiSingle
 
     public static function removeClient($location, $username)
 {
-    $marzban_list_get = \Faoxima\Core\Database\Db::select("marzban_panel", "*", "name_panel", $location, "select");
+    $marzban_list_get = \SenXify\Core\Database\Db::select("marzban_panel", "*", "name_panel", $location, "select");
     if (self::xui_panel_uses_token($marzban_list_get)) {
         return self::xui_api_token_request(
             $marzban_list_get,
@@ -1441,11 +1441,11 @@ final class XuiSingle
     public static function xui_capability_report(array $panel, array &$report)
 {
     $tokenMode = self::xui_panel_uses_token($panel);
-    \Faoxima\Services\Panels\PanelCapability::rx_cap_info($report, 'حالت API', $tokenMode ? 'توکن' : 'ورود با نام کاربری');
+    \SenXify\Services\Panels\PanelCapability::rx_cap_info($report, 'حالت API', $tokenMode ? 'توکن' : 'ورود با نام کاربری');
     $base = rtrim((string) ($panel['url_panel'] ?? ''), '/');
     if ($base === '') {
-        \Faoxima\Services\Panels\PanelCapability::rx_cap_set($report, 'connection', 'failed', 'آدرس پنل تنظیم نشده است.');
-        \Faoxima\Services\Panels\PanelCapability::rx_cap_mark_untested_after_connection_failure($report);
+        \SenXify\Services\Panels\PanelCapability::rx_cap_set($report, 'connection', 'failed', 'آدرس پنل تنظیم نشده است.');
+        \SenXify\Services\Panels\PanelCapability::rx_cap_mark_untested_after_connection_failure($report);
         return;
     }
     $loginNote = '';
@@ -1456,33 +1456,33 @@ final class XuiSingle
             $loginNote = '';
             $loginResult = self::login($panel['code_panel'], $useCachedSession);
             if (is_array($loginResult) && array_key_exists('success', $loginResult) && $loginResult['success'] === false) {
-                $loginNote = \Faoxima\Services\Panels\PanelCapability::rx_cap_clean_text((string) ($loginResult['msg'] ?? 'ورود به پنل ناموفق بود.'), 160);
+                $loginNote = \SenXify\Services\Panels\PanelCapability::rx_cap_clean_text((string) ($loginResult['msg'] ?? 'ورود به پنل ناموفق بود.'), 160);
             }
             $response = self::panel_get_inbounds_list($base);
             @unlink(self::xuisingle_cookie_path());
-            $listData = \Faoxima\Services\Panels\PanelCapability::rx_cap_json($response);
+            $listData = \SenXify\Services\Panels\PanelCapability::rx_cap_json($response);
             if (is_array($listData) && !empty($listData['success'])) {
                 break;
             }
         }
     }
-    $data = \Faoxima\Services\Panels\PanelCapability::rx_cap_json($response);
+    $data = \SenXify\Services\Panels\PanelCapability::rx_cap_json($response);
     $status = (int) ($response['status'] ?? 0);
     $success = is_array($data) && !empty($data['success']);
     if (!$success) {
-        $note = $loginNote !== '' ? $loginNote : (is_array($data) && isset($data['msg']) ? \Faoxima\Services\Panels\PanelCapability::rx_cap_clean_text((string) $data['msg'], 160) : \Faoxima\Services\Panels\PanelCapability::rx_cap_http_read($response)[1]);
+        $note = $loginNote !== '' ? $loginNote : (is_array($data) && isset($data['msg']) ? \SenXify\Services\Panels\PanelCapability::rx_cap_clean_text((string) $data['msg'], 160) : \SenXify\Services\Panels\PanelCapability::rx_cap_http_read($response)[1]);
         if ($status >= 200 && $status < 300 && !is_array($data)) {
             $note = 'پاسخ پنل JSON نبود؛ احتمالاً نشست ورود معتبر نیست یا آدرس پنل نادرست است.';
         }
-        \Faoxima\Services\Panels\PanelCapability::rx_cap_set($report, 'connection', 'failed', $note);
-        \Faoxima\Services\Panels\PanelCapability::rx_cap_mark_untested_after_connection_failure($report);
+        \SenXify\Services\Panels\PanelCapability::rx_cap_set($report, 'connection', 'failed', $note);
+        \SenXify\Services\Panels\PanelCapability::rx_cap_mark_untested_after_connection_failure($report);
         return;
     }
-    \Faoxima\Services\Panels\PanelCapability::rx_cap_set($report, 'connection', 'verified', 'GET /panel/api/inbounds/list موفق بود.');
+    \SenXify\Services\Panels\PanelCapability::rx_cap_set($report, 'connection', 'verified', 'GET /panel/api/inbounds/list موفق بود.');
     if ($tokenMode) {
-        \Faoxima\Services\Panels\PanelCapability::rx_cap_set_writes($report, 'unknown', 'توکن API در 3x-ui متادیتای مجوز ارائه نمی‌دهد؛ عملیات نوشتنی تست نشد.');
+        \SenXify\Services\Panels\PanelCapability::rx_cap_set_writes($report, 'unknown', 'توکن API در 3x-ui متادیتای مجوز ارائه نمی‌دهد؛ عملیات نوشتنی تست نشد.');
     } else {
-        \Faoxima\Services\Panels\PanelCapability::rx_cap_set_writes($report, 'allowed', '3x-ui مدل نقش ندارد و ادمین واردشده به همه API های مدیریتی دسترسی دارد.');
+        \SenXify\Services\Panels\PanelCapability::rx_cap_set_writes($report, 'allowed', '3x-ui مدل نقش ندارد و ادمین واردشده به همه API های مدیریتی دسترسی دارد.');
     }
     $inbounds = is_array($data['obj'] ?? null) ? $data['obj'] : [];
     $clients = 0;
@@ -1499,9 +1499,9 @@ final class XuiSingle
             $clients += count($settings['clients']);
         }
     }
-    \Faoxima\Services\Panels\PanelCapability::rx_cap_set($report, 'list_users', 'verified', 'لیست اینباندها شامل ' . $clients . ' کلاینت خوانده شد.');
+    \SenXify\Services\Panels\PanelCapability::rx_cap_set($report, 'list_users', 'verified', 'لیست اینباندها شامل ' . $clients . ' کلاینت خوانده شد.');
 
-    \Faoxima\Services\Panels\PanelCapability::rx_cap_probe_sample_user_via_manager($panel, $report);
+    \SenXify\Services\Panels\PanelCapability::rx_cap_probe_sample_user_via_manager($panel, $report);
 
     $configured = self::xui_parse_inbound_ids($panel['inboundid'] ?? '');
     $missing = array_values(array_diff($configured, $inboundIds));
@@ -1511,6 +1511,6 @@ final class XuiSingle
     } elseif (!empty($missing)) {
         $note .= ' اینباندهای تنظیم‌شده ناموجود: ' . implode(', ', $missing);
     }
-    \Faoxima\Services\Panels\PanelCapability::rx_cap_set($report, 'resources', (empty($missing) && !empty($configured)) ? 'verified' : 'failed', $note);
+    \SenXify\Services\Panels\PanelCapability::rx_cap_set($report, 'resources', (empty($missing) && !empty($configured)) ? 'verified' : 'failed', $note);
 }
 }

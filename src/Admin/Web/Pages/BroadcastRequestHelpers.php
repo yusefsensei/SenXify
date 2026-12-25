@@ -1,12 +1,12 @@
 <?php
 
-namespace Faoxima\Admin\Web\Pages;
+namespace SenXify\Admin\Web\Pages;
 
 use PDO;
 
 final class BroadcastRequestHelpers
 {
-    public static function faoxima_target_sql(string $target): array {
+    public static function senxify_target_sql(string $target): array {
     switch ($target) {
         case 'active':
             return [" WHERE (User_Status IS NULL OR User_Status != 'block')", []];
@@ -22,7 +22,7 @@ final class BroadcastRequestHelpers
     public static function fx_broadcast_count(PDO $pdo, array $query): array
 {
     $target = (string)($query['target'] ?? 'all_users');
-    [$whereSql, $params] = self::faoxima_target_sql($target);
+    [$whereSql, $params] = self::senxify_target_sql($target);
     try {
         $sql = "SELECT COUNT(*) FROM user" . $whereSql;
         $stmt = $pdo->prepare($sql);
@@ -57,7 +57,7 @@ final class BroadcastRequestHelpers
         return ['ok' => false, 'error' => 'message_too_long'];
     }
 
-    [$whereSql, $params] = self::faoxima_target_sql($target);
+    [$whereSql, $params] = self::senxify_target_sql($target);
     $sql = "SELECT id FROM user" . $whereSql . " ORDER BY id ASC LIMIT :lim OFFSET :off";
     try {
         $stmt = $pdo->prepare($sql);

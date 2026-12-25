@@ -3,7 +3,7 @@ import { services as servicesPage } from './pages/services.js?v=0.0.58';
 
 import { buy as buyPage, storeConfig as storeConfigPage, purchaseStates as purchaseStatesPage } from './pages/buy.js?v=0.0.88';
 import { account as accountPage } from './pages/account.js?v=0.0.56';
-import { settings as settingsPage } from './pages/settings.js?v=0.0.55';
+import { settings as settingsPage } from './pages/settings.js?v=0.0.57';
 import { recharge as rechargePage } from './pages/recharge.js?v=0.0.85';
 import { icon } from './icons.js?v=0.0.52';
 import { methodLabel, handleInitResult } from './payment-ui.js?v=0.0.77';
@@ -297,7 +297,7 @@ async function walletPage(view) {
 let _guideModulePromise = null;
 function loadGuidePage() {
     if (_guideModulePromise) return _guideModulePromise;
-    _guideModulePromise = import('./pages/guide.js?v=3');
+    _guideModulePromise = import('./pages/guide.js?v=5');
     return _guideModulePromise;
 }
 async function guidePage(view) {

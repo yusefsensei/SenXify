@@ -1,9 +1,9 @@
 <?php
 
-namespace Faoxima\Services\Panels\Drivers;
+namespace SenXify\Services\Panels\Drivers;
 
 use PDO;
-use Faoxima\Services\Panels\Remnawave\RemnawaveManager;
+use SenXify\Services\Panels\Remnawave\RemnawaveManager;
 use Throwable;
 
 final class Remnawave
@@ -11,7 +11,7 @@ final class Remnawave
     public static function remnawave_manager_for($name_panel)
     {
         global $pdo;
-        $row = \Faoxima\Core\Database\Db::select('marzban_panel', '*', 'name_panel', $name_panel, 'select');
+        $row = \SenXify\Core\Database\Db::select('marzban_panel', '*', 'name_panel', $name_panel, 'select');
         if (!is_array($row)) {
             return null;
         }
@@ -78,7 +78,7 @@ final class Remnawave
         if ($mgr === null) {
             return ['status' => 'Unsuccessful', 'msg' => 'Panel Not Found'];
         }
-        $panelRow = \Faoxima\Core\Database\Db::select('marzban_panel', '*', 'name_panel', $name_panel, 'select');
+        $panelRow = \SenXify\Core\Database\Db::select('marzban_panel', '*', 'name_panel', $name_panel, 'select');
         $squadRaw = trim((string) ($squadUuid ?? ''));
         if ($squadRaw === '') {
             $squadRaw = is_array($panelRow) ? trim((string) ($panelRow['remna_squad'] ?? '')) : '';
@@ -124,7 +124,7 @@ final class Remnawave
             ':ca' => (string) time(),
         ]);
         $createdConfigs = [];
-        if (method_exists(\Faoxima\Services\Panels\Drivers\Remnawave::class, 'remnawave_get_configs')) {
+        if (method_exists(\SenXify\Services\Panels\Drivers\Remnawave::class, 'remnawave_get_configs')) {
             $cfgRes = self::remnawave_get_configs($name_panel, $username_ac);
             if (($cfgRes['status'] ?? '') === 'successful' && !empty($cfgRes['links']) && is_array($cfgRes['links'])) {
                 $createdConfigs = array_values(array_filter($cfgRes['links'], function ($c) {
@@ -413,10 +413,10 @@ final class Remnawave
         }
         if (count($links) === 0) {
             $sub = (string) ($local['subscription_url'] ?? '');
-            if ($sub !== '' && method_exists(\Faoxima\Services\Delivery\ServiceDelivery::class, 'outputlunk')) {
-                $fetched = \Faoxima\Services\Delivery\ServiceDelivery::outputlunk($sub);
+            if ($sub !== '' && method_exists(\SenXify\Services\Delivery\ServiceDelivery::class, 'outputlunk')) {
+                $fetched = \SenXify\Services\Delivery\ServiceDelivery::outputlunk($sub);
                 if (is_string($fetched) && $fetched !== '') {
-                    if (method_exists(\Faoxima\Core\Support\Formatting::class, 'isBase64') && \Faoxima\Core\Support\Formatting::isBase64($fetched)) {
+                    if (method_exists(\SenXify\Core\Support\Formatting::class, 'isBase64') && \SenXify\Core\Support\Formatting::isBase64($fetched)) {
                         $fetched = base64_decode($fetched);
                     }
                     foreach (preg_split("/\r\n|\n|\r/", $fetched) as $part) {
@@ -738,31 +738,31 @@ final class Remnawave
         global $pdo;
         $mgr = new RemnawaveManager($panel);
         if (trim((string) ($panel['remna_api_token'] ?? '')) === '') {
-            \Faoxima\Services\Panels\PanelCapability::rx_cap_set($report, 'connection', 'failed', 'توکن API برای این پنل تنظیم نشده است.');
-            \Faoxima\Services\Panels\PanelCapability::rx_cap_mark_untested_after_connection_failure($report);
+            \SenXify\Services\Panels\PanelCapability::rx_cap_set($report, 'connection', 'failed', 'توکن API برای این پنل تنظیم نشده است.');
+            \SenXify\Services\Panels\PanelCapability::rx_cap_mark_untested_after_connection_failure($report);
             return;
         }
         $test = $mgr->testConnection($pdo);
         if (empty($test['ok'])) {
-            \Faoxima\Services\Panels\PanelCapability::rx_cap_set($report, 'connection', 'failed', \Faoxima\Services\Panels\PanelCapability::rx_cap_clean_text((string) ($test['message'] ?? ''), 160));
-            \Faoxima\Services\Panels\PanelCapability::rx_cap_mark_untested_after_connection_failure($report);
+            \SenXify\Services\Panels\PanelCapability::rx_cap_set($report, 'connection', 'failed', \SenXify\Services\Panels\PanelCapability::rx_cap_clean_text((string) ($test['message'] ?? ''), 160));
+            \SenXify\Services\Panels\PanelCapability::rx_cap_mark_untested_after_connection_failure($report);
             return;
         }
-        \Faoxima\Services\Panels\PanelCapability::rx_cap_set($report, 'connection', 'verified', 'GET /api/system/stats موفق بود.');
-        \Faoxima\Services\Panels\PanelCapability::rx_cap_set_writes($report, 'unknown', 'رمن‌ویو برای توکن API متادیتای نقش یا مجوز ارائه نمی‌دهد؛ عملیات نوشتنی تست نشد.');
+        \SenXify\Services\Panels\PanelCapability::rx_cap_set($report, 'connection', 'verified', 'GET /api/system/stats موفق بود.');
+        \SenXify\Services\Panels\PanelCapability::rx_cap_set_writes($report, 'unknown', 'رمن‌ویو برای توکن API متادیتای نقش یا مجوز ارائه نمی‌دهد؛ عملیات نوشتنی تست نشد.');
 
         $list = $mgr->probeGet('/api/users?size=1&start=0', $pdo);
-        $listRead = \Faoxima\Services\Panels\PanelCapability::rx_cap_http_read($list);
+        $listRead = \SenXify\Services\Panels\PanelCapability::rx_cap_http_read($list);
         if ($listRead[0] === 'verified') {
             $total = $list['json']['response']['total'] ?? null;
             $listRead[1] = 'GET /api/users موفق بود' . ($total !== null ? '؛ تعداد کل: ' . (int) $total : '') . '.';
         }
-        \Faoxima\Services\Panels\PanelCapability::rx_cap_set($report, 'list_users', $listRead[0], $listRead[1]);
+        \SenXify\Services\Panels\PanelCapability::rx_cap_set($report, 'list_users', $listRead[0], $listRead[1]);
 
-        \Faoxima\Services\Panels\PanelCapability::rx_cap_probe_sample_user_via_manager($panel, $report);
+        \SenXify\Services\Panels\PanelCapability::rx_cap_probe_sample_user_via_manager($panel, $report);
 
         $squads = $mgr->probeGet('/api/internal-squads', $pdo);
-        $squadRead = \Faoxima\Services\Panels\PanelCapability::rx_cap_http_read($squads);
+        $squadRead = \SenXify\Services\Panels\PanelCapability::rx_cap_http_read($squads);
         if ($squadRead[0] === 'verified') {
             $list = $squads['json']['response']['internalSquads'] ?? [];
             $available = [];
@@ -781,9 +781,9 @@ final class Remnawave
             } elseif (!empty($missing)) {
                 $note .= ' ' . count($missing) . ' Squad تنظیم‌شده در پنل یافت نشد.';
             }
-            \Faoxima\Services\Panels\PanelCapability::rx_cap_set($report, 'resources', (empty($missing) && !empty($configured)) ? 'verified' : 'failed', $note);
+            \SenXify\Services\Panels\PanelCapability::rx_cap_set($report, 'resources', (empty($missing) && !empty($configured)) ? 'verified' : 'failed', $note);
         } else {
-            \Faoxima\Services\Panels\PanelCapability::rx_cap_set($report, 'resources', $squadRead[0], 'GET /api/internal-squads: ' . $squadRead[1]);
+            \SenXify\Services\Panels\PanelCapability::rx_cap_set($report, 'resources', $squadRead[0], 'GET /api/internal-squads: ' . $squadRead[1]);
         }
     }
 }

@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Web\Support;
+namespace SenXify\Admin\Web\Support;
 
 final class ExtraFilter
 {
@@ -116,7 +116,7 @@ final class ExtraFilter
         $html .= '<div class="fx-date-filter__actions">';
         $html .= '<button type="submit" class="btn btn-primary">اعمال فیلتر</button>';
         if ($anyActive) {
-            $qs = \Faoxima\Admin\Web\Support\Pagination::fx_qs($keepParams, $resetOverrides);
+            $qs = \SenXify\Admin\Web\Support\Pagination::fx_qs($keepParams, $resetOverrides);
             $html .= '<a class="btn btn-outline" href="' . htmlspecialchars($baseUrl . ($qs !== '' ? '?' . $qs : ''), ENT_QUOTES, 'UTF-8') . '">حذف فیلتر</a>';
         }
         $html .= '</div>';

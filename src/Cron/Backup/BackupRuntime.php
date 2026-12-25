@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Cron\Backup;
+namespace SenXify\Cron\Backup;
 
 use PDO;
 use CURLFile;
@@ -336,7 +336,7 @@ final class BackupRuntime
         if ($id <= 0) {
             return 'failed';
         }
-        if (!\Faoxima\Cron\Runtime\TaskState::rx_cron_catchup_allowed((int) ($row['occurrence'] ?? 0), $now)) {
+        if (!\SenXify\Cron\Runtime\TaskState::rx_cron_catchup_allowed((int) ($row['occurrence'] ?? 0), $now)) {
             $expire = $pdo->prepare("UPDATE cron_backup_delivery SET state = 'failed', next_attempt_at = 0, last_error = 'catchup_window_elapsed', updated_at = NOW() WHERE id = ? AND state = 'pending'");
             $expire->execute([$id]);
             return 'failed';
@@ -424,7 +424,7 @@ final class BackupRuntime
         $now = time();
         try {
             $expire = $pdo->prepare("UPDATE cron_backup_delivery SET state = 'failed', next_attempt_at = 0, last_error = 'catchup_window_elapsed', updated_at = NOW() WHERE state = 'pending' AND occurrence < ?");
-            $expire->execute([$now - \Faoxima\Cron\Runtime\TaskState::rx_cron_catchup_seconds()]);
+            $expire->execute([$now - \SenXify\Cron\Runtime\TaskState::rx_cron_catchup_seconds()]);
             $old = $pdo->prepare("SELECT id, file_path FROM cron_backup_delivery WHERE state IN ('sent','failed','superseded') AND updated_at < FROM_UNIXTIME(?) LIMIT 100");
             $old->execute([$now - 2592000]);
             $oldIds = [];

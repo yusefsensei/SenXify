@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Web\Pages;
+namespace SenXify\Admin\Web\Pages;
 
 use PDO;
 
@@ -64,8 +64,8 @@ final class CancelserviceRequest
 
         if (!empty($_POST['action']) && $_POST['action'] === 'bulk_delete') {
             $requestedTokens = $_POST['ids'] ?? [];
-            $deletedCount = \Faoxima\Admin\Web\Pages\CancelserviceRequestHelpers::fx_req_delete_tokens($pdo, is_array($requestedTokens) ? $requestedTokens : []);
-            \Faoxima\Admin\Web\Support\BulkDelete::fx_bulk_delete_redirect('cancelService.php', count($requestedTokens), $deletedCount);
+            $deletedCount = \SenXify\Admin\Web\Pages\CancelserviceRequestHelpers::fx_req_delete_tokens($pdo, is_array($requestedTokens) ? $requestedTokens : []);
+            \SenXify\Admin\Web\Support\BulkDelete::fx_bulk_delete_redirect('cancelService.php', count($requestedTokens), $deletedCount);
         }
 
         /* ---------- delete actions ---------- */
@@ -93,7 +93,7 @@ final class CancelserviceRequest
         }
 
         /* ---------- aggregate all requests ---------- */
-        $prHasSource = \Faoxima\Admin\Web\Pages\CancelserviceRequestHelpers::fx_table_has_col($pdo, 'Payment_report', 'source');
+        $prHasSource = \SenXify\Admin\Web\Pages\CancelserviceRequestHelpers::fx_table_has_col($pdo, 'Payment_report', 'source');
         $reqQ = trim((string)($_GET['q'] ?? ''));
         $reqLike = '%' . $reqQ . '%';
         $rows = [];
@@ -109,21 +109,21 @@ final class CancelserviceRequest
             foreach (($st ? $st->fetchAll(PDO::FETCH_ASSOC) : []) as $r) {
                 $method = (string)($r['Payment_Method'] ?? '');
                 // skip purely automatic/empty rows with no actionable method
-                [$stLabel, $stClass, $stKey] = \Faoxima\Admin\Web\Pages\CancelserviceRequestHelpers::fx_req_status($r['payment_Status'] ?? '');
+                [$stLabel, $stClass, $stKey] = \SenXify\Admin\Web\Pages\CancelserviceRequestHelpers::fx_req_status($r['payment_Status'] ?? '');
                 $src = $prHasSource ? (string)($r['source'] ?? '') : '';
-                $purpose = \Faoxima\Admin\Web\Pages\CancelserviceRequestHelpers::fx_purpose($r['id_order'] ?? '');
-                if ($purpose === '') $purpose = \Faoxima\Admin\Web\Pages\CancelserviceRequestHelpers::fx_purpose($r['id_invoice'] ?? '');
-                $svcUser = \Faoxima\Admin\Web\Pages\CancelserviceRequestHelpers::fx_invoice_username($r['id_invoice'] ?? '');
+                $purpose = \SenXify\Admin\Web\Pages\CancelserviceRequestHelpers::fx_purpose($r['id_order'] ?? '');
+                if ($purpose === '') $purpose = \SenXify\Admin\Web\Pages\CancelserviceRequestHelpers::fx_purpose($r['id_invoice'] ?? '');
+                $svcUser = \SenXify\Admin\Web\Pages\CancelserviceRequestHelpers::fx_invoice_username($r['id_invoice'] ?? '');
                 $details = [];
-                if ($method !== '') $details[] = 'روش: ' . \Faoxima\Admin\Web\Pages\CancelserviceRequestHelpers::fx_method_label($method);
+                if ($method !== '') $details[] = 'روش: ' . \SenXify\Admin\Web\Pages\CancelserviceRequestHelpers::fx_method_label($method);
                 if ($purpose !== '') $details[] = $purpose;
                 if ($svcUser !== '') $details[] = 'سرویس: ' . $svcUser;
                 if ($stKey === 'reject' && !empty($r['dec_not_confirmed'])) $details[] = (string)$r['dec_not_confirmed'];
                 $rows[] = [
                     'sortid'  => 2000000000 + (int)($r['id'] ?? 0),
-                    'sortts'  => \Faoxima\Admin\Web\Pages\CancelserviceRequestHelpers::fx_req_ts($r['time'] ?? ''),
+                    'sortts'  => \SenXify\Admin\Web\Pages\CancelserviceRequestHelpers::fx_req_ts($r['time'] ?? ''),
                     'idlabel' => '#' . (int)($r['id'] ?? 0),
-                    'type'    => \Faoxima\Admin\Web\Pages\CancelserviceRequestHelpers::fx_req_type($r['id_order'] ?? '', $method),
+                    'type'    => \SenXify\Admin\Web\Pages\CancelserviceRequestHelpers::fx_req_type($r['id_order'] ?? '', $method),
                     'source'  => ($src === 'miniapp') ? 'مینی‌اپ' : 'ربات',
                     'user'    => (string)($r['id_user'] ?? ''),
                     'details' => implode(' — ', $details),
@@ -146,7 +146,7 @@ final class CancelserviceRequest
                 $st = $pdo->query("SELECT * FROM cancel_service ORDER BY id DESC LIMIT 2000");
             }
             foreach (($st ? $st->fetchAll(PDO::FETCH_ASSOC) : []) as $r) {
-                [$stLabel, $stClass, $stKey] = \Faoxima\Admin\Web\Pages\CancelserviceRequestHelpers::fx_req_status($r['status'] ?? '');
+                [$stLabel, $stClass, $stKey] = \SenXify\Admin\Web\Pages\CancelserviceRequestHelpers::fx_req_status($r['status'] ?? '');
                 $rows[] = [
                     'sortid'  => 1000000000 + (int)($r['id'] ?? 0),
                     'sortts'  => 0,
@@ -174,7 +174,7 @@ final class CancelserviceRequest
                 $st = $pdo->query("SELECT id_invoice, id_user, username, name_product, price_product, time_sell FROM invoice WHERE Status = 'nm_refund_pending' ORDER BY id DESC LIMIT 500");
             }
             foreach (($st ? $st->fetchAll(PDO::FETCH_ASSOC) : []) as $r) {
-                $refundTs = \Faoxima\Admin\Web\Pages\CancelserviceRequestHelpers::fx_req_ts($r['time_sell'] ?? '');
+                $refundTs = \SenXify\Admin\Web\Pages\CancelserviceRequestHelpers::fx_req_ts($r['time_sell'] ?? '');
                 $rows[] = [
                     'sortid'  => 1500000000,
                     'sortts'  => $refundTs,
@@ -198,11 +198,11 @@ final class CancelserviceRequest
             if ($t !== 0) return $t;
             return ($b['sortid'] ?? 0) <=> ($a['sortid'] ?? 0);
         });
-        $df = \Faoxima\Admin\Web\Support\DateFilter::fx_date_filter_resolve();
+        $df = \SenXify\Admin\Web\Support\DateFilter::fx_date_filter_resolve();
         if ($df['active']) {
             $rows = array_values(array_filter($rows, function ($r) use ($df) {
                 if ((int)($r['sortts'] ?? 0) === 0) return true;
-                return \Faoxima\Admin\Web\Support\DateFilter::fx_date_filter_matches_ts((int)$r['sortts'], $df['from'], $df['to']);
+                return \SenXify\Admin\Web\Support\DateFilter::fx_date_filter_matches_ts((int)$r['sortts'], $df['from'], $df['to']);
             }));
         }
 
@@ -213,18 +213,18 @@ final class CancelserviceRequest
             'expire' => 'منقضی',
             'other'  => 'سایر',
         ];
-        $reqStatus = \Faoxima\Admin\Web\Support\StatusFilter::fx_status_filter_current();
+        $reqStatus = \SenXify\Admin\Web\Support\StatusFilter::fx_status_filter_current();
         if ($reqStatus !== '') {
             $rows = array_values(array_filter($rows, function ($r) use ($reqStatus) {
-                return \Faoxima\Admin\Web\Support\StatusFilter::fx_status_filter_matches($reqStatus, (string)($r['stKey'] ?? ''));
+                return \SenXify\Admin\Web\Support\StatusFilter::fx_status_filter_matches($reqStatus, (string)($r['stKey'] ?? ''));
             }));
         }
 
         $reqStatusActive = $reqStatus !== '' && isset($reqStatusOptions[$reqStatus]);
         $reqFilterActive = $reqQ !== '' || $df['active'] || $reqStatusActive;
-        $reqDateKeep = \Faoxima\Admin\Web\Support\BulkDelete::fx_filter_delete_date_params('', $df['active']);
+        $reqDateKeep = \SenXify\Admin\Web\Support\BulkDelete::fx_filter_delete_date_params('', $df['active']);
         $reqFilterParams = array_merge(['q' => $reqQ !== '' ? $reqQ : null, 'status' => $reqStatusActive ? $reqStatus : null], $reqDateKeep);
-        $reqFilterCriteria = \Faoxima\Admin\Web\Support\BulkDelete::fx_filter_delete_criteria($reqStatusActive ? $reqStatusOptions[$reqStatus] : '', $df, $reqQ);
+        $reqFilterCriteria = \SenXify\Admin\Web\Support\BulkDelete::fx_filter_delete_criteria($reqStatusActive ? $reqStatusOptions[$reqStatus] : '', $df, $reqQ);
         $reqFilterTokens = [];
         $reqFilterDeletable = 0;
         foreach ($rows as $r) {
@@ -232,10 +232,10 @@ final class CancelserviceRequest
             $reqFilterTokens[] = (string)$r['pk'];
             if (!empty($r['fdok'])) $reqFilterDeletable++;
         }
-        if (\Faoxima\Admin\Web\Support\BulkDelete::fx_filter_delete_requested()) {
+        if (\SenXify\Admin\Web\Support\BulkDelete::fx_filter_delete_requested()) {
             $fdMatched = $reqFilterActive ? count($rows) : 0;
-            $fdDeleted = ($reqFilterActive && $reqFilterTokens) ? \Faoxima\Admin\Web\Pages\CancelserviceRequestHelpers::fx_req_delete_tokens($pdo, $reqFilterTokens) : 0;
-            \Faoxima\Admin\Web\Support\BulkDelete::fx_filter_delete_redirect('cancelService.php', $reqFilterParams, $fdMatched, $fdDeleted);
+            $fdDeleted = ($reqFilterActive && $reqFilterTokens) ? \SenXify\Admin\Web\Pages\CancelserviceRequestHelpers::fx_req_delete_tokens($pdo, $reqFilterTokens) : 0;
+            \SenXify\Admin\Web\Support\BulkDelete::fx_filter_delete_redirect('cancelService.php', $reqFilterParams, $fdMatched, $fdDeleted);
         }
         $reqFilterNote = $reqFilterDeletable < count($rows)
             ? 'از ' . number_format(count($rows)) . ' نتیجه فیلترشده فقط ' . number_format($reqFilterDeletable) . ' مورد طبق قوانین فعلی قابل حذف است و بقیه حذف نمی‌شوند.'

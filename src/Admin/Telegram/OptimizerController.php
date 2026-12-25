@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Telegram;
+namespace SenXify\Admin\Telegram;
 
 use PDO;
 use RuntimeException;
@@ -35,10 +35,10 @@ class OptimizerController
         if ($reachable !== true || $adminEnabled !== true) {
             return false;
         }
-        if (!method_exists(\Faoxima\Core\Cache\RedisCache::class, 'getRedisConnection')) {
+        if (!method_exists(\SenXify\Core\Cache\RedisCache::class, 'getRedisConnection')) {
             return false;
         }
-        $client = \Faoxima\Core\Cache\RedisCache::getRedisConnection();
+        $client = \SenXify\Core\Cache\RedisCache::getRedisConnection();
         if ($client === null) {
             return false;
         }
@@ -78,7 +78,7 @@ class OptimizerController
 
     private function writeHostProfileJson(array $data): bool
     {
-        $baseProfile = method_exists(\Faoxima\Core\Runtime\HostProfile::class, 'rx_host_profile') ? \Faoxima\Core\Runtime\HostProfile::rx_host_profile() : [];
+        $baseProfile = method_exists(\SenXify\Core\Runtime\HostProfile::class, 'rx_host_profile') ? \SenXify\Core\Runtime\HostProfile::rx_host_profile() : [];
         $path     = $this->rootDir . '/cronbot/.runtime/host_profile.json';
         $lock = @fopen($path . '.workers.lock', 'c');
         if ($lock === false) {

@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Telegram\Routing;
+namespace SenXify\Admin\Telegram\Routing;
 
 /**
  * Handler stage. Inherited by value: $ManagePanel, $adminExecution, $adminnumber, $backadmin, $buyreport, $datain, $errorreport, $from_id, $json_list_marzban_panel, $keyboardlistsnode, $message_id, $optionGuard, $optionJovad, $optionManualsale, $optionPasarGuard, $optionRebecca, $option_remnawave, $optionathmarzban, $optionathx_ui, $pdo, $setting, $setting_panel, $textbotlang, $update, $user, $username.
@@ -49,7 +49,7 @@ final class CronAndServiceLimits
         $username,
         &$usernameconfig
     ) {
-        if (!isset($adminExecution) || !$adminExecution instanceof \Faoxima\Admin\Security\TelegramAccess) {
+        if (!isset($adminExecution) || !$adminExecution instanceof \SenXify\Admin\Security\TelegramAccess) {
             return;
         }
 
@@ -87,7 +87,7 @@ final class CronAndServiceLimits
         }
         $adminRouteMatched = true;
 
-        return \Faoxima\Admin\Telegram\Handlers\CronAndServiceLimits::handle(
+        return \SenXify\Admin\Telegram\Handlers\CronAndServiceLimits::handle(
             ManagePanel: $ManagePanel ?? null,
             adminAction: $adminAction ?? null,
             adminExecution: $adminExecution ?? null,

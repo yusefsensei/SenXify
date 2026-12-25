@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Telegram\Handlers\Gateways;
+namespace SenXify\Telegram\Handlers\Gateways;
 
 /**
  * Handler stage. Inherited by value: $datatextbot, $from_id, $hashHint, $keyboard, $user.
@@ -20,8 +20,8 @@ final class DigitalTronMenu
         &$rows,
         $user
     ) {
-        $mainbalancedigitaltron = \Faoxima\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "minbalancedigitaltron", "select")['ValuePay'];
-                $maxbalancedigitaltron = \Faoxima\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "maxbalancedigitaltron", "select")['ValuePay'];
+        $mainbalancedigitaltron = \SenXify\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "minbalancedigitaltron", "select")['ValuePay'];
+                $maxbalancedigitaltron = \SenXify\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "maxbalancedigitaltron", "select")['ValuePay'];
                 if ($user['Processing_value'] < $mainbalancedigitaltron || $user['Processing_value'] > $maxbalancedigitaltron) {
                     $minF = number_format($mainbalancedigitaltron);
                     $maxF = number_format($maxbalancedigitaltron);
@@ -29,15 +29,15 @@ final class DigitalTronMenu
                     return;
                 }
 
-                if (!method_exists(\Faoxima\Payments\Crypto\ManualCrypto::class, 'crypto_active_wallets')) {
+                if (!method_exists(\SenXify\Payments\Crypto\ManualCrypto::class, 'crypto_active_wallets')) {
                     sendmessage($from_id, $datatextbot['dyn_wallet_hashchecker_not_loaded'] ?? "❌ ماژول هش‌چکر بارگذاری نشده است. لطفاً مدتی دیگر تلاش کنید.", $keyboard, 'HTML');
-                    \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+                    \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
                     return;
                 }
-                $available = \Faoxima\Payments\Crypto\ManualCrypto::crypto_active_wallets();
+                $available = \SenXify\Payments\Crypto\ManualCrypto::crypto_active_wallets();
                 if (empty($available)) {
                     sendmessage($from_id, $datatextbot['dyn_wallet_no_wallet_address_configured'] ?? "❌ آدرس کیف پولی برای هیچ شبکه‌ای توسط ادمین ثبت نشده است. لطفاً با پشتیبانی در تماس باشید.", $keyboard, 'HTML');
-                    \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+                    \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
                     return;
                 }
                 $faShort = [
@@ -46,7 +46,7 @@ final class DigitalTronMenu
                     'USDT_TRC20' => '🟢 تتر روی ترون',
                     'USDT_TON'   => '🟢 تتر روی تون',
                 ];
-                $manualCurListPicker = method_exists(\Faoxima\Payments\Crypto\ManualCrypto::class, 'crypto_manual_currencies') ? \Faoxima\Payments\Crypto\ManualCrypto::crypto_manual_currencies() : [];
+                $manualCurListPicker = method_exists(\SenXify\Payments\Crypto\ManualCrypto::class, 'crypto_manual_currencies') ? \SenXify\Payments\Crypto\ManualCrypto::crypto_manual_currencies() : [];
                 $rows = [];
                 $hasAutoInList = false;
                 $hasManualInList = false;
@@ -57,7 +57,7 @@ final class DigitalTronMenu
                     $label = $faShort[$cur] ?? $cur;
                     if ($isManualPick) { $label .= ' 🛠'; }
                     $btn = ['text' => $label, 'callback_data' => 'digitaltron_pay_' . $cur];
-                    $styleCurrency = method_exists(\Faoxima\Payments\Crypto\ManualCrypto::class, 'crypto_invoice_button_style') ? \Faoxima\Payments\Crypto\ManualCrypto::crypto_invoice_button_style('currency_pick_' . $cur) : null;
+                    $styleCurrency = method_exists(\SenXify\Payments\Crypto\ManualCrypto::class, 'crypto_invoice_button_style') ? \SenXify\Payments\Crypto\ManualCrypto::crypto_invoice_button_style('currency_pick_' . $cur) : null;
                     if ($styleCurrency) $btn['style'] = $styleCurrency;
                     $rows[] = [$btn];
                 }

@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Faoxima\Api\Runtime;
+namespace SenXify\Api\Runtime;
 
 use PDO;
-use Faoxima\Core\Database\PdoQueries;
+use SenXify\Core\Database\PdoQueries;
 use RuntimeException;
 
 final class Db
@@ -14,7 +14,7 @@ final class Db
     {
         global $pdo;
         if (!($pdo instanceof PDO)) {
-            \Faoxima\Api\Runtime\Logger::critical('PDO connection unavailable');
+            \SenXify\Api\Runtime\Logger::critical('PDO connection unavailable');
             throw new RuntimeException('Database connection unavailable');
         }
         return $pdo;

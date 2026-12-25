@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Services\Fulfillment;
+namespace SenXify\Services\Fulfillment;
 
 use PDO;
 use Throwable;
@@ -68,7 +68,7 @@ final class WalletRecovery
             return is_array($panel) && Purchase::recoverWalletInvoice($pdo, $user, $invoice, $provider, $panel);
         }
         if ($row['type'] === 'wallet_renewal') {
-            return \Faoxima\Services\Renewal\WalletRenewal::recover($pdo, $row);
+            return \SenXify\Services\Renewal\WalletRenewal::recover($pdo, $row);
         }
         if ($row['type'] !== 'wallet_purchase_effect') {
             return WalletExtensions::recoverPending($pdo, $row, $provider, $findPanel);

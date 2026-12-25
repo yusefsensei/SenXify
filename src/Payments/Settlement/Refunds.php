@@ -1,9 +1,9 @@
 <?php
 
-namespace Faoxima\Payments\Settlement;
+namespace SenXify\Payments\Settlement;
 
-use Faoxima\Orders\Discounts\SellDiscounts;
-use Faoxima\Wallet\Ledger\Ledger;
+use SenXify\Orders\Discounts\SellDiscounts;
+use SenXify\Wallet\Ledger\Ledger;
 use PDO;
 use RuntimeException;
 use Throwable;
@@ -122,15 +122,15 @@ final class Refunds
                 }
                 return 'duplicate';
             }
-            \Faoxima\Wallet\Ledger\Ledger::creditWithLedger($runtimePdo, $userId, $amount, 'refund', $description, $orderId, $invoiceId !== null ? 'invoice' : 'Payment_report', $invoiceId ?? $orderId);
+            \SenXify\Wallet\Ledger\Ledger::creditWithLedger($runtimePdo, $userId, $amount, 'refund', $description, $orderId, $invoiceId !== null ? 'invoice' : 'Payment_report', $invoiceId ?? $orderId);
             if ($ownTx) {
                 $pdo->commit();
             } else {
                 $pdo->exec('RELEASE SAVEPOINT ' . $savepoint);
                 $savepoint = null;
             }
-            if (method_exists(\Faoxima\Core\Database\SelectCache::class, 'clearSelectCache')) {
-                \Faoxima\Core\Database\SelectCache::clearSelectCache('Payment_report');
+            if (method_exists(\SenXify\Core\Database\SelectCache::class, 'clearSelectCache')) {
+                \SenXify\Core\Database\SelectCache::clearSelectCache('Payment_report');
             }
             if (function_exists('rx_log_event')) {
                 rx_log_event('REFUND_APPLIED', $description, ['id_order' => $orderId, 'id_user' => $userId, 'amount' => $amount, 'id_invoice' => $invoiceId]);
@@ -179,7 +179,7 @@ final class Refunds
                 return 'claimed';
             }
             if ($amount > 0) {
-                \Faoxima\Wallet\Ledger\Ledger::creditWithLedger($runtimePdo, $userId, $amount, 'refund', $description, null, 'invoice', $invoiceId);
+                \SenXify\Wallet\Ledger\Ledger::creditWithLedger($runtimePdo, $userId, $amount, 'refund', $description, null, 'invoice', $invoiceId);
             }
             if ($ownTx) {
                 $pdo->commit();
@@ -187,8 +187,8 @@ final class Refunds
                 $pdo->exec('RELEASE SAVEPOINT ' . $savepoint);
                 $savepoint = null;
             }
-            if (method_exists(\Faoxima\Core\Database\SelectCache::class, 'clearSelectCacheRow')) {
-                \Faoxima\Core\Database\SelectCache::clearSelectCacheRow('invoice', 'id_invoice', $invoiceId);
+            if (method_exists(\SenXify\Core\Database\SelectCache::class, 'clearSelectCacheRow')) {
+                \SenXify\Core\Database\SelectCache::clearSelectCacheRow('invoice', 'id_invoice', $invoiceId);
             }
             if (function_exists('rx_log_event')) {
                 rx_log_event('REFUND_APPLIED', $description, ['id_invoice' => $invoiceId, 'id_user' => $userId, 'amount' => $amount]);

@@ -2,64 +2,64 @@
 
 declare(strict_types=1);
 
-namespace Faoxima\Api\Handlers;
+namespace SenXify\Api\Handlers;
 
-final class ServiceRenewOptionsHandler extends \Faoxima\Api\Handlers\BaseHandler
+final class ServiceRenewOptionsHandler extends \SenXify\Api\Handlers\BaseHandler
 {
     public function handle(): void
     {
         $this->requireMethod('GET');
 
-        $username = \Faoxima\Api\Runtime\Input::nullableString($this->data, 'username');
+        $username = \SenXify\Api\Runtime\Input::nullableString($this->data, 'username');
         if ($username === null || $username === '') {
-            \Faoxima\Api\Runtime\Response::badRequest('username is required');
+            \SenXify\Api\Runtime\Response::badRequest('username is required');
         }
 
-        $invoice = \Faoxima\Api\Runtime\Db::fetchOne(
+        $invoice = \SenXify\Api\Runtime\Db::fetchOne(
             'SELECT * FROM invoice WHERE id_user = :u AND username = :n LIMIT 1',
             [':u' => $this->user['id'], ':n' => $username]
         );
         if ($invoice === null) {
-            \Faoxima\Api\Runtime\Response::notFound('Service not found');
+            \SenXify\Api\Runtime\Response::notFound('Service not found');
         }
 
-        $panel = \Faoxima\Core\Database\Db::select('marzban_panel', '*', 'name_panel', $invoice['Service_location'], 'select');
+        $panel = \SenXify\Core\Database\Db::select('marzban_panel', '*', 'name_panel', $invoice['Service_location'], 'select');
         if (empty($panel)) {
-            \Faoxima\Api\Runtime\Response::notFound('Panel not found');
+            \SenXify\Api\Runtime\Response::notFound('Panel not found');
         }
         if (($panel['status_extend'] ?? '') === 'off_extend') {
-            \Faoxima\Api\Runtime\Response::fail(409, '❌ امکان تمدید در این پنل وجود ندارد');
+            \SenXify\Api\Runtime\Response::fail(409, '❌ امکان تمدید در این پنل وجود ندارد');
         }
 
         $panel['_custom_quote_user'] = [(string)$this->user['id'], (string)($this->user['agent'] ?? 'f'), (int)($this->user['pricediscount'] ?? 0)];
         $agent = (string)($this->user['agent'] ?? 'f');
-        $statusShowPrice = \Faoxima\Services\Panels\PanelFeatures::panel_feature_enabled($panel, 'showprice') ? 'onshowprice' : 'offshowprice';
+        $statusShowPrice = \SenXify\Services\Panels\PanelFeatures::panel_feature_enabled($panel, 'showprice') ? 'onshowprice' : 'offshowprice';
         $userDiscount = (int)($this->user['pricediscount'] ?? 0);
 
 
-        $products = \Faoxima\Api\Runtime\Db::fetchAll(
+        $products = \SenXify\Api\Runtime\Db::fetchAll(
             "SELECT * FROM product WHERE (FIND_IN_SET(:loc, Location) > 0 OR Location = '/all') AND (FIND_IN_SET(:agent, REPLACE(agent, ' ', '')) > 0 OR agent IN ('all', 'allusers')) ORDER BY (position = 0) ASC, position ASC, id ASC",
             [':loc' => $invoice['Service_location'], ':agent' => $agent]
         );
 
-        $nationalPanel = method_exists(\Faoxima\Services\Fulfillment\StockPresentation::class, 'nmPanelNationalEnabled') && \Faoxima\Services\Fulfillment\Inventory::nmPanelNationalEnabled($panel);
+        $nationalPanel = method_exists(\SenXify\Services\Fulfillment\StockPresentation::class, 'nmPanelNationalEnabled') && \SenXify\Services\Fulfillment\Inventory::nmPanelNationalEnabled($panel);
 
         $list = [];
         foreach ($products as $product) {
             if (!$this->productIsAllowedForAgent($product, $agent)) continue;
-            if ($nationalPanel && method_exists(\Faoxima\Services\Fulfillment\StockPresentation::class, 'nmStockHasAvailableForProduct')
-                && !\Faoxima\Services\Fulfillment\Inventory::nmStockHasAvailableForProduct(\Faoxima\Api\Runtime\Db::pdo(), $panel, $product)) {
+            if ($nationalPanel && method_exists(\SenXify\Services\Fulfillment\StockPresentation::class, 'nmStockHasAvailableForProduct')
+                && !\SenXify\Services\Fulfillment\Inventory::nmStockHasAvailableForProduct(\SenXify\Api\Runtime\Db::pdo(), $panel, $product)) {
                 continue;
             }
 
             $basePrice = $product['price_product'];
-            $product = \Faoxima\Orders\Pricing\ExchangePricing::fxApplyToProduct($product, $panel);
+            $product = \SenXify\Orders\Pricing\ExchangePricing::fxApplyToProduct($product, $panel);
             $price = (float)$product['price_product'];
             if ($userDiscount !== 0) {
                 $price = $price - (($price * $userDiscount) / 100);
             }
             $price = (int) round($price);
-            $price = (int) \Faoxima\Orders\Pricing\ExchangePricing::fxFinalizeAmount($price, $panel, 'product');
+            $price = (int) \SenXify\Orders\Pricing\ExchangePricing::fxFinalizeAmount($price, $panel, 'product');
 
             $list[] = [
                 'code'         => (string)$product['code_product'],
@@ -72,14 +72,14 @@ final class ServiceRenewOptionsHandler extends \Faoxima\Api\Handlers\BaseHandler
                 'note'         => (string)($product['note'] ?? ''),
                 'ip_limit'     => (int)($product['ip_limit'] ?? 0),
                 'ip_limit_guard_active' => (($panel['ip_limit_guard'] ?? '') === 'onipguard'),
-                'symbolic_limit_enabled' => (\Faoxima\Telegram\Support\Texts::faoxima_symbolic_limit_label($product) !== null),
+                'symbolic_limit_enabled' => (\SenXify\Telegram\Support\Texts::senxify_symbolic_limit_label($product) !== null),
                 'symbolic_limit_users'   => (int)($product['symbolic_limit_users'] ?? 0),
             ];
         }
 
 
         $currentPlan = null;
-        $serviceOther = \Faoxima\Api\Runtime\Db::fetchOne(
+        $serviceOther = \SenXify\Api\Runtime\Db::fetchOne(
             "SELECT value FROM service_other
               WHERE username = :u AND type = 'extend_user' AND status = 'paid'
               ORDER BY time DESC LIMIT 1",
@@ -93,7 +93,7 @@ final class ServiceRenewOptionsHandler extends \Faoxima\Api\Handlers\BaseHandler
             }
         }
         if ($currentCode === null) {
-            $byName = \Faoxima\Core\Database\Db::select('product', '*', 'name_product', $invoice['name_product'], 'select');
+            $byName = \SenXify\Core\Database\Db::select('product', '*', 'name_product', $invoice['name_product'], 'select');
             if (is_array($byName) && !empty($byName['code_product'])) {
                 $currentCode = (string)$byName['code_product'];
             }
@@ -115,10 +115,10 @@ final class ServiceRenewOptionsHandler extends \Faoxima\Api\Handlers\BaseHandler
         $customPriceVol  = $this->jsonAgentValue($panel['pricecustomvolume'] ?? '', $agent);
         $customPriceTime = $this->jsonAgentValue($panel['pricecustomtime']   ?? '', $agent);
         if ($customPriceVol !== '' && $customPriceVol !== null) {
-            $customPriceVol = \Faoxima\Orders\Pricing\ExchangePricing::fxAdjustBaseToman($customPriceVol, $panel, 'custom_volume');
+            $customPriceVol = \SenXify\Orders\Pricing\ExchangePricing::fxAdjustBaseToman($customPriceVol, $panel, 'custom_volume');
         }
         if ($customPriceTime !== '' && $customPriceTime !== null) {
-            $customPriceTime = \Faoxima\Orders\Pricing\ExchangePricing::fxAdjustBaseToman($customPriceTime, $panel, 'custom_time');
+            $customPriceTime = \SenXify\Orders\Pricing\ExchangePricing::fxAdjustBaseToman($customPriceTime, $panel, 'custom_time');
         }
         $customStatus    = (string) $this->jsonAgentValue($panel['customvolume'] ?? '', $agent);
         $minVol  = (int) $this->jsonAgentValue($panel['mainvolume'] ?? '', $agent);
@@ -130,15 +130,15 @@ final class ServiceRenewOptionsHandler extends \Faoxima\Api\Handlers\BaseHandler
         $hasTimePrice = ($customPriceTime !== '' && $customPriceTime !== null);
         $timeVariable = ($maxTime > $minTime);
         $customConfigured = (($panel['type'] ?? '') !== 'Manualsale')
-            && (\Faoxima\Orders\Pricing\CustomDuration::fx_duration_config($panel, $agent)['enabled']
-                ? count(\Faoxima\Orders\Pricing\CustomDuration::fx_duration_tariffs($panel, $agent)) > 0
+            && (\SenXify\Orders\Pricing\CustomDuration::fx_duration_config($panel, $agent)['enabled']
+                ? count(\SenXify\Orders\Pricing\CustomDuration::fx_duration_tariffs($panel, $agent)) > 0
                 : ($hasVolPrice && (!$timeVariable || $hasTimePrice)));
         $customEnabled   = $customConfigured
             && ($customStatus === '1' || $custom_only)
             && !$nationalPanel;
 
 
-        \Faoxima\Api\Runtime\Response::ok([
+        \SenXify\Api\Runtime\Response::ok([
             'username'        => (string)$invoice['username'],
             'panel'           => [
                 'code'  => (string)($panel['code_panel'] ?? ''),
@@ -149,16 +149,16 @@ final class ServiceRenewOptionsHandler extends \Faoxima\Api\Handlers\BaseHandler
             'products'        => $list,
             'show_price'      => $statusShowPrice !== 'offshowprice',
             'discount'        => $userDiscount,
-            'fx_enabled'      => \Faoxima\Orders\Pricing\ExchangePricing::fxContext($panel, ['product', 'custom_volume', 'custom_time']) !== null,
+            'fx_enabled'      => \SenXify\Orders\Pricing\ExchangePricing::fxContext($panel, ['product', 'custom_volume', 'custom_time']) !== null,
             'fx_quote'        => [
-                'product' => \Faoxima\Orders\Pricing\ExchangePricing::fxQuoteToken($panel, 'product'),
-                'custom'  => \Faoxima\Orders\Pricing\ExchangePricing::fxQuoteToken($panel, ['custom_volume', 'custom_time']),
+                'product' => \SenXify\Orders\Pricing\ExchangePricing::fxQuoteToken($panel, 'product'),
+                'custom'  => \SenXify\Orders\Pricing\ExchangePricing::fxQuoteToken($panel, ['custom_volume', 'custom_time']),
             ],
             'balance'         => (float)($this->user['Balance'] ?? 0),
             'custom'          => [
                 'enabled'        => $customEnabled,
-                'duration_pricing' => \Faoxima\Orders\Pricing\CustomDuration::fx_duration_config($panel, $agent)['enabled'],
-                'duration_tariffs' => \Faoxima\Orders\Pricing\CustomDuration::fx_duration_public_tariffs($panel, $agent),
+                'duration_pricing' => \SenXify\Orders\Pricing\CustomDuration::fx_duration_config($panel, $agent)['enabled'],
+                'duration_tariffs' => \SenXify\Orders\Pricing\CustomDuration::fx_duration_public_tariffs($panel, $agent),
                 'price_per_gb'   => (int)$customPriceVol,
                 'price_per_day'  => (int)$customPriceTime,
                 'min_volume_gb'  => $minVol,
@@ -166,7 +166,7 @@ final class ServiceRenewOptionsHandler extends \Faoxima\Api\Handlers\BaseHandler
                 'min_time_days'  => $minTime,
                 'max_time_days'  => $maxTime,
                 'force'          => ($custom_only && !$nationalPanel),
-                'fx_round_step'  => \Faoxima\Orders\Pricing\ExchangePricing::fxContext($panel, ['custom_volume', 'custom_time'])['round_step'] ?? null,
+                'fx_round_step'  => \SenXify\Orders\Pricing\ExchangePricing::fxContext($panel, ['custom_volume', 'custom_time'])['round_step'] ?? null,
             ],
         ]);
     }

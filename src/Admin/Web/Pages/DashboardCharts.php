@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Web\Pages;
+namespace SenXify\Admin\Web\Pages;
 
 use PDO;
 
@@ -39,7 +39,7 @@ final class DashboardCharts
             if (!in_array($range, ['24h', '7d', '3m', 'custom'], true)) $range = '7d';
             $days  = isset($_GET['days']) ? (int)$_GET['days'] : 7;
             try {
-                $payload = \Faoxima\Admin\Web\Pages\IndexRequestHelpers::faoxima_chart_data($pdo, $range, $days);
+                $payload = \SenXify\Admin\Web\Pages\IndexRequestHelpers::senxify_chart_data($pdo, $range, $days);
                 echo json_encode(['ok' => true] + $payload, JSON_UNESCAPED_UNICODE);
             } catch (\Throwable $e) {
                 http_response_code(500);
@@ -69,7 +69,7 @@ final class DashboardCharts
                     if ($num !== '' && $num !== 'none') $sub .= ' — ' . $num;
                     $items[] = ['title' => $title, 'sub' => $sub, 'url' => 'user.php?id=' . urlencode((string)$r['id'])];
                 }
-                if ($items) $groups[] = ['type' => 'users', 'label' => 'کاربران', 'icon' => \Faoxima\Admin\Web\Support\Icons::icon('users', 'svg-icon'), 'items' => $items];
+                if ($items) $groups[] = ['type' => 'users', 'label' => 'کاربران', 'icon' => \SenXify\Admin\Web\Support\Icons::icon('users', 'svg-icon'), 'items' => $items];
             } catch (\Throwable $e) { error_log('[search] users: ' . $e->getMessage()); }
             try {
                 $st = $pdo->prepare("SELECT id_invoice, id_user, username, name_product, price_product FROM invoice WHERE (id_invoice LIKE ? OR id_user LIKE ? OR username LIKE ? OR name_product LIKE ?) AND name_product != 'سرویس تست' ORDER BY (time_sell + 0) DESC LIMIT 6");
@@ -82,7 +82,7 @@ final class DashboardCharts
                     $sub = 'سفارش: ' . (string)$r['id_invoice'] . ' — ' . number_format((float)$r['price_product']) . ' تومان';
                     $items[] = ['title' => $title, 'sub' => $sub, 'url' => 'invoice.php?q=' . urlencode($q)];
                 }
-                if ($items) $groups[] = ['type' => 'invoices', 'label' => 'سفارشات', 'icon' => \Faoxima\Admin\Web\Support\Icons::icon('receipt', 'svg-icon'), 'items' => $items];
+                if ($items) $groups[] = ['type' => 'invoices', 'label' => 'سفارشات', 'icon' => \SenXify\Admin\Web\Support\Icons::icon('receipt', 'svg-icon'), 'items' => $items];
             } catch (\Throwable $e) { error_log('[search] invoices: ' . $e->getMessage()); }
             try {
                 $st = $pdo->prepare("SELECT id, name_product, price_product, category FROM product WHERE id LIKE ? OR name_product LIKE ? OR category LIKE ? ORDER BY id ASC LIMIT 6");
@@ -95,7 +95,7 @@ final class DashboardCharts
                     if ($cat !== '') $sub .= ' — ' . $cat;
                     $items[] = ['title' => $title, 'sub' => $sub, 'url' => 'productedit.php?id=' . urlencode((string)$r['id'])];
                 }
-                if ($items) $groups[] = ['type' => 'products', 'label' => 'محصولات', 'icon' => \Faoxima\Admin\Web\Support\Icons::icon('package', 'svg-icon'), 'items' => $items];
+                if ($items) $groups[] = ['type' => 'products', 'label' => 'محصولات', 'icon' => \SenXify\Admin\Web\Support\Icons::icon('package', 'svg-icon'), 'items' => $items];
             } catch (\Throwable $e) { error_log('[search] products: ' . $e->getMessage()); }
             try {
                 $st = $pdo->prepare("SELECT id_user, id_order, price, Payment_Method FROM Payment_report WHERE id_order LIKE ? OR id_user LIKE ? ORDER BY time DESC LIMIT 6");
@@ -106,7 +106,7 @@ final class DashboardCharts
                     $sub = 'کاربر ' . (string)$r['id_user'] . ' — ' . number_format((float)$r['price']) . ' تومان';
                     $items[] = ['title' => $title, 'sub' => $sub, 'url' => 'payment.php?q=' . urlencode($q)];
                 }
-                if ($items) $groups[] = ['type' => 'payments', 'label' => 'تراکنش‌ها', 'icon' => \Faoxima\Admin\Web\Support\Icons::icon('money-bill', 'svg-icon'), 'items' => $items];
+                if ($items) $groups[] = ['type' => 'payments', 'label' => 'تراکنش‌ها', 'icon' => \SenXify\Admin\Web\Support\Icons::icon('money-bill', 'svg-icon'), 'items' => $items];
             } catch (\Throwable $e) { error_log('[search] payments: ' . $e->getMessage()); }
             try {
                 $st = $pdo->prepare("SELECT id, id_user, username, type, price FROM service_other WHERE id_user LIKE ? OR username LIKE ? ORDER BY id DESC LIMIT 6");
@@ -118,7 +118,7 @@ final class DashboardCharts
                     $sub = 'کاربر ' . (string)$r['id_user'];
                     $items[] = ['title' => $title, 'sub' => $sub, 'url' => 'service.php?q=' . urlencode($q)];
                 }
-                if ($items) $groups[] = ['type' => 'services', 'label' => 'سرویس‌ها', 'icon' => \Faoxima\Admin\Web\Support\Icons::icon('server', 'svg-icon'), 'items' => $items];
+                if ($items) $groups[] = ['type' => 'services', 'label' => 'سرویس‌ها', 'icon' => \SenXify\Admin\Web\Support\Icons::icon('server', 'svg-icon'), 'items' => $items];
             } catch (\Throwable $e) { error_log('[search] services: ' . $e->getMessage()); }
             try {
                 $st = $pdo->prepare("SELECT id, id_user, id_order, id_invoice, price FROM Payment_report WHERE id_user LIKE ? OR id_order LIKE ? OR id_invoice LIKE ? ORDER BY id DESC LIMIT 6");
@@ -129,7 +129,7 @@ final class DashboardCharts
                     $sub = number_format((float)$r['price']) . ' تومان';
                     $items[] = ['title' => $title, 'sub' => $sub, 'url' => 'cancelService.php?q=' . urlencode($q)];
                 }
-                if ($items) $groups[] = ['type' => 'requests', 'label' => 'درخواست‌ها', 'icon' => \Faoxima\Admin\Web\Support\Icons::icon('list', 'svg-icon'), 'items' => $items];
+                if ($items) $groups[] = ['type' => 'requests', 'label' => 'درخواست‌ها', 'icon' => \SenXify\Admin\Web\Support\Icons::icon('list', 'svg-icon'), 'items' => $items];
             } catch (\Throwable $e) { error_log('[search] requests: ' . $e->getMessage()); }
             try {
                 $st = $pdo->prepare("SELECT s.Tracking, s.iduser, s.name_departman, s.status, s.text FROM support_message s INNER JOIN (SELECT Tracking, MIN(id) mid FROM support_message WHERE Tracking LIKE ? OR iduser LIKE ? OR text LIKE ? GROUP BY Tracking ORDER BY MAX(id) DESC LIMIT 6) f ON s.id = f.mid");
@@ -142,7 +142,7 @@ final class DashboardCharts
                     $sub = 'کد: ' . (string)$r['Tracking'] . ' — کاربر ' . (string)$r['iduser'];
                     $items[] = ['title' => $title, 'sub' => $sub, 'url' => 'tickets.php?t=' . urlencode((string)$r['Tracking'])];
                 }
-                if ($items) $groups[] = ['type' => 'tickets', 'label' => 'تیکت‌ها', 'icon' => \Faoxima\Admin\Web\Support\Icons::icon('message', 'svg-icon'), 'items' => $items];
+                if ($items) $groups[] = ['type' => 'tickets', 'label' => 'تیکت‌ها', 'icon' => \SenXify\Admin\Web\Support\Icons::icon('message', 'svg-icon'), 'items' => $items];
             } catch (\Throwable $e) { error_log('[search] tickets: ' . $e->getMessage()); }
             try {
                 $st = $pdo->prepare("SELECT id, namerecord, username, codeproduct, status FROM manualsell WHERE namerecord LIKE ? OR username LIKE ? OR codeproduct LIKE ? ORDER BY id DESC LIMIT 6");
@@ -154,7 +154,7 @@ final class DashboardCharts
                     $sub = (string)($r['codeproduct'] ?? '');
                     $items[] = ['title' => $title, 'sub' => $sub, 'url' => 'manual_service.php?q=' . urlencode($q)];
                 }
-                if ($items) $groups[] = ['type' => 'manual_sales', 'label' => 'فروش دستی', 'icon' => \Faoxima\Admin\Web\Support\Icons::icon('cart-check', 'svg-icon'), 'items' => $items];
+                if ($items) $groups[] = ['type' => 'manual_sales', 'label' => 'فروش دستی', 'icon' => \SenXify\Admin\Web\Support\Icons::icon('cart-check', 'svg-icon'), 'items' => $items];
             } catch (\Throwable $e) { error_log('[search] manual_sales: ' . $e->getMessage()); }
             try {
                 $st = $pdo->prepare("SELECT nm.id, nm.shelf_id, nm.assigned_user, nm.status, sh.name AS shelf_name FROM nm_config_stock nm LEFT JOIN nm_stock_shelves sh ON sh.id = nm.shelf_id WHERE nm.assigned_user LIKE ? OR nm.content LIKE ? OR nm.sub_link LIKE ? ORDER BY nm.id DESC LIMIT 6");
@@ -166,7 +166,7 @@ final class DashboardCharts
                     $sub = $assigned !== '' ? ('کاربر: ' . $assigned) : ('کانفیگ #' . (string)$r['id']);
                     $items[] = ['title' => $title, 'sub' => $sub, 'url' => 'stock.php?shelf=' . urlencode((string)$r['shelf_id']) . '&q=' . urlencode($q)];
                 }
-                if ($items) $groups[] = ['type' => 'national_net', 'label' => 'انبار شبکه ملی', 'icon' => \Faoxima\Admin\Web\Support\Icons::icon('package', 'svg-icon'), 'items' => $items];
+                if ($items) $groups[] = ['type' => 'national_net', 'label' => 'انبار شبکه ملی', 'icon' => \SenXify\Admin\Web\Support\Icons::icon('package', 'svg-icon'), 'items' => $items];
             } catch (\Throwable $e) { error_log('[search] national_net: ' . $e->getMessage()); }
             echo json_encode(['ok' => true, 'groups' => $groups], JSON_UNESCAPED_UNICODE);
             exit;
@@ -179,10 +179,10 @@ final class DashboardCharts
         @set_time_limit(20);
 
 
-        $total_income = \Faoxima\Admin\Reporting\Statistics::rx_stats_total_sales_amount($pdo);
+        $total_income = \SenXify\Admin\Reporting\Statistics::rx_stats_total_sales_amount($pdo);
 
 
-        $resultcount = \Faoxima\Admin\Reporting\Statistics::rx_stats_total_users($pdo);
+        $resultcount = \SenXify\Admin\Reporting\Statistics::rx_stats_total_users($pdo);
 
 
         $stmt = $pdo->prepare("SELECT COUNT(*) FROM user WHERE register > :time_register AND register != 'none'");
@@ -191,10 +191,10 @@ final class DashboardCharts
         $resultcountday = (int)$stmt->fetchColumn();
 
 
-        $resultcontsell = \Faoxima\Admin\Reporting\Statistics::rx_stats_total_sales_count($pdo);
+        $resultcontsell = \SenXify\Admin\Reporting\Statistics::rx_stats_total_sales_count($pdo);
 
 
-        $initialChart = \Faoxima\Admin\Web\Pages\IndexRequestHelpers::faoxima_chart_data($pdo, '7d');
+        $initialChart = \SenXify\Admin\Web\Pages\IndexRequestHelpers::senxify_chart_data($pdo, '7d');
         $json_labels  = json_encode($initialChart['labels'], JSON_UNESCAPED_UNICODE);
         $json_data    = json_encode($initialChart['data']);
 

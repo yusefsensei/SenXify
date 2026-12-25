@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Services\Fulfillment;
+namespace SenXify\Services\Fulfillment;
 
 use PDO;
 use Throwable;
@@ -18,7 +18,7 @@ final class ServiceReversal
         $deleted = false;
         $panelType = '';
         if (trim((string) $panelName) !== '') {
-            $panelRow = \Faoxima\Core\Database\Db::select('marzban_panel', '*', 'name_panel', $panelName, 'select');
+            $panelRow = \SenXify\Core\Database\Db::select('marzban_panel', '*', 'name_panel', $panelName, 'select');
             if (is_array($panelRow)) {
                 $panelType = (string) ($panelRow['type'] ?? '');
             }
@@ -42,9 +42,9 @@ final class ServiceReversal
                 $stmt->execute();
                 if ($stmt->rowCount() > 0) {
                     $deleted = true;
-                    if (method_exists(\Faoxima\Services\Fulfillment\StockPresentation::class, 'nmStockLog')) {
+                    if (method_exists(\SenXify\Services\Fulfillment\StockPresentation::class, 'nmStockLog')) {
                         try {
-                            \Faoxima\Services\Fulfillment\Inventory::nmStockLog($runtimePdo, null, '', $idInvoice, 'refund_stock_deleted', ['username' => $usernameService]);
+                            \SenXify\Services\Fulfillment\Inventory::nmStockLog($runtimePdo, null, '', $idInvoice, 'refund_stock_deleted', ['username' => $usernameService]);
                         } catch (Throwable $e) {
                         }
                     }

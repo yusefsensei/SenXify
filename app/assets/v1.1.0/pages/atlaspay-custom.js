@@ -70,8 +70,8 @@ function openOfficialApp(url) {
 export function startAtlaspayCustom(view, orderId, opts = {}) {
     const { mode = 'recharge', onSuccess, onFail, onCancel, initialView = null } = opts;
 
-    if (typeof window !== 'undefined' && typeof window.__faoximaAtlaspayCustomCleanup === 'function') {
-        try { window.__faoximaAtlaspayCustomCleanup(); } catch (_) {}
+    if (typeof window !== 'undefined' && typeof window.__senxifyAtlaspayCustomCleanup === 'function') {
+        try { window.__senxifyAtlaspayCustomCleanup(); } catch (_) {}
     }
 
     let data = initialView;
@@ -99,8 +99,8 @@ export function startAtlaspayCustom(view, orderId, opts = {}) {
         if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
         if (tickTimer) { clearInterval(tickTimer); tickTimer = null; }
         document.removeEventListener('visibilitychange', onVisibility);
-        if (typeof window !== 'undefined' && window.__faoximaAtlaspayCustomCleanup === cleanup) {
-            window.__faoximaAtlaspayCustomCleanup = null;
+        if (typeof window !== 'undefined' && window.__senxifyAtlaspayCustomCleanup === cleanup) {
+            window.__senxifyAtlaspayCustomCleanup = null;
         }
     }
 
@@ -376,7 +376,7 @@ export function startAtlaspayCustom(view, orderId, opts = {}) {
         if (document.visibilityState === 'visible') poll();
     }
 
-    if (typeof window !== 'undefined') window.__faoximaAtlaspayCustomCleanup = cleanup;
+    if (typeof window !== 'undefined') window.__senxifyAtlaspayCustomCleanup = cleanup;
 
     if (data) {
         applyView(data, true);

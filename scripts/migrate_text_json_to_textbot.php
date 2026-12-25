@@ -59,11 +59,11 @@ foreach ($flat as $key => $text) {
     }
 }
 
-if (method_exists(\Faoxima\Core\Database\SelectCache::class, 'faoxima_bust_bot_selectcache')) {
-    \Faoxima\Core\Database\SelectCache::faoxima_bust_bot_selectcache('textbot');
+if (method_exists(\SenXify\Core\Database\SelectCache::class, 'senxify_bust_bot_selectcache')) {
+    \SenXify\Core\Database\SelectCache::senxify_bust_bot_selectcache('textbot');
 }
-if (method_exists(\Faoxima\Core\Database\SelectCache::class, 'clearSelectCache')) {
-    \Faoxima\Core\Database\SelectCache::clearSelectCache('textbot');
+if (method_exists(\SenXify\Core\Database\SelectCache::class, 'clearSelectCache')) {
+    \SenXify\Core\Database\SelectCache::clearSelectCache('textbot');
 }
 
 echo "Inserted: $inserted, Healed: $healed, Skipped(already customized or oversized): $skipped\n";

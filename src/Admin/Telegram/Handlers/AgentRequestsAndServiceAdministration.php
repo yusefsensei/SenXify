@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Telegram\Handlers;
+namespace SenXify\Admin\Telegram\Handlers;
 
 use PDO;
 use RuntimeException;
@@ -35,26 +35,26 @@ final class AgentRequestsAndServiceAdministration
         $textbotlang,
         $user
     ) {
-        if (!isset($adminExecution) || !$adminExecution instanceof \Faoxima\Admin\Security\TelegramAccess) {
+        if (!isset($adminExecution) || !$adminExecution instanceof \SenXify\Admin\Security\TelegramAccess) {
             return;
         }
 
         switch ($adminAction) {
         case 1:
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['users']['stateus']['accecptreqests'], $keyboardadmin, 'HTML');
-            $nameloc = \Faoxima\Core\Database\Db::select("invoice", "*", "username", $user['Processing_value'], "select");
-            \Faoxima\Core\Database\Db::update("cancel_service", "status", "reject", "username", $user['Processing_value']);
-            \Faoxima\Core\Database\Db::update("cancel_service", "description", $text, "username", $user['Processing_value']);
-            \Faoxima\Core\Database\Db::update("cancel_service", "resolved_at", time(), "username", $user['Processing_value']);
-            \Faoxima\Telegram\Navigation\Steps::step("home", $from_id);
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['users']['stateus']['accecptreqests'], $keyboardadmin, 'HTML');
+            $nameloc = \SenXify\Core\Database\Db::select("invoice", "*", "username", $user['Processing_value'], "select");
+            \SenXify\Core\Database\Db::update("cancel_service", "status", "reject", "username", $user['Processing_value']);
+            \SenXify\Core\Database\Db::update("cancel_service", "description", $text, "username", $user['Processing_value']);
+            \SenXify\Core\Database\Db::update("cancel_service", "resolved_at", time(), "username", $user['Processing_value']);
+            \SenXify\Telegram\Navigation\Steps::step("home", $from_id);
             sendmessage($nameloc['id_user'], "❌ کاربری گرامی درخواست حذف شما با نام کاربری  {$user['Processing_value']} موافقت نگردید.
 
         دلیل عدم تایید : $text", null, 'HTML');
             break;
         case 2:
             $id_invoice = $dataget[1];
-            $invoice = \Faoxima\Core\Database\Db::select("invoice", "*", "id_invoice", $id_invoice, "select");
-            $requestcheck = \Faoxima\Core\Database\Db::select("cancel_service", "*", "username", $invoice['username'], "select");
+            $invoice = \SenXify\Core\Database\Db::select("invoice", "*", "id_invoice", $id_invoice, "select");
+            $requestcheck = \SenXify\Core\Database\Db::select("cancel_service", "*", "username", $invoice['username'], "select");
             if ($requestcheck['status'] == "accept" || $requestcheck['status'] == "reject") {
                 telegram('answerCallbackQuery', array(
                     'callback_query_id' => $callback_query_id,
@@ -64,8 +64,8 @@ final class AgentRequestsAndServiceAdministration
                 ));
                 return;
             }
-            $nameloc = \Faoxima\Core\Database\Db::select("invoice", "*", "username", $requestcheck['username'], "select");
-            $marzban_list_get = \Faoxima\Core\Database\Db::select("marzban_panel", "*", "name_panel", $nameloc['Service_location'], "select");
+            $nameloc = \SenXify\Core\Database\Db::select("invoice", "*", "username", $requestcheck['username'], "select");
+            $marzban_list_get = \SenXify\Core\Database\Db::select("marzban_panel", "*", "name_panel", $nameloc['Service_location'], "select");
             $DataUserOut = $ManagePanel->DataUser($nameloc['Service_location'], $requestcheck['username']);
             $stmt = $pdo->prepare("SELECT  SUM(price) FROM service_other WHERE username = :username AND type != 'change_location' AND type != 'extend_user' LIMIT 1");
             $stmt->bindParam(':username', $nameloc['username']);
@@ -73,24 +73,24 @@ final class AgentRequestsAndServiceAdministration
             $sumproduct = $stmt->fetch(PDO::FETCH_ASSOC);
             if (isset($DataUserOut['msg']) && $DataUserOut['msg'] == "User not found") {
                 if (empty($nameloc['invalidated_at'])) {
-                    \Faoxima\Core\Database\Db::update("invoice", "invalidated_at", time(), "id_invoice", $nameloc['id_invoice']);
+                    \SenXify\Core\Database\Db::update("invoice", "invalidated_at", time(), "id_invoice", $nameloc['id_invoice']);
                 }
-                \Faoxima\Core\Database\Db::update("invoice", "Status", "disabledn", "id_invoice", $nameloc['id_invoice']);
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['users']['stateus']['UserNotFound'], null, 'html');
-                \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+                \SenXify\Core\Database\Db::update("invoice", "Status", "disabledn", "id_invoice", $nameloc['id_invoice']);
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['users']['stateus']['UserNotFound'], null, 'html');
+                \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
                 return;
             }
             if ($DataUserOut['status'] == "Unsuccessful") {
                 if (isset($DataUserOut['msg']) && $DataUserOut['msg'] == "Panel Not Found") {
                     if (empty($nameloc['invalidated_at'])) {
-                        \Faoxima\Core\Database\Db::update("invoice", "invalidated_at", time(), "id_invoice", $nameloc['id_invoice']);
+                        \SenXify\Core\Database\Db::update("invoice", "invalidated_at", time(), "id_invoice", $nameloc['id_invoice']);
                     }
-                    \Faoxima\Core\Database\Db::update("invoice", "Status", "Unsuccessful", "id_invoice", $nameloc['id_invoice']);
+                    \SenXify\Core\Database\Db::update("invoice", "Status", "Unsuccessful", "id_invoice", $nameloc['id_invoice']);
                 }
             }
             if ($DataUserOut['data_limit'] == null && $DataUserOut['expire'] == null) {
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "❌ به دلیل نامحدود بودن حجم و زمان امکان حذف سرویس وجود ندارد. ", null, 'html');
-                \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "❌ به دلیل نامحدود بودن حجم و زمان امکان حذف سرویس وجود ندارد. ", null, 'html');
+                \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
                 return;
             }
             if ($DataUserOut['status'] == "on_hold") {
@@ -98,7 +98,7 @@ final class AgentRequestsAndServiceAdministration
             } elseif ($DataUserOut['data_limit'] == null) {
                 $serviceTime = (float) ($nameloc['Service_time'] ?? 0);
                 if ($serviceTime > 0) {
-                    $pricetime = \Faoxima\Core\Support\Formatting::safe_divide($nameloc['price_product'], $serviceTime, 0) + intval($sumproduct['SUM(price)']);
+                    $pricetime = \SenXify\Core\Support\Formatting::safe_divide($nameloc['price_product'], $serviceTime, 0) + intval($sumproduct['SUM(price)']);
                     $pricelast = (($DataUserOut['expire'] - time()) / 86400) * $pricetime;
                 } else {
                     $pricelast = 0;
@@ -108,7 +108,7 @@ final class AgentRequestsAndServiceAdministration
                 if ($dataLimit > 0) {
                     $volumelefts = ($dataLimit - (float) ($DataUserOut['used_traffic'] ?? 0)) / pow(1024, 3);
                     $volumeDivisor = $dataLimit / pow(1024, 3);
-                    $volumeleft = $volumeDivisor > 0 ? \Faoxima\Core\Support\Formatting::safe_divide($volumelefts, $volumeDivisor, 0) : 0;
+                    $volumeleft = $volumeDivisor > 0 ? \SenXify\Core\Support\Formatting::safe_divide($volumelefts, $volumeDivisor, 0) : 0;
                     $pricelast = round($volumeleft * ($nameloc['price_product'] + intval($sumproduct['SUM(price)'])), 2);
                 } else {
                     $pricelast = 0;
@@ -118,9 +118,9 @@ final class AgentRequestsAndServiceAdministration
                 $dataLimit = isset($DataUserOut['data_limit']) ? (float) $DataUserOut['data_limit'] : 0;
                 $volumeDivisor = $dataLimit / pow(1024, 3);
                 if ($serviceTime > 0 && $volumeDivisor > 0) {
-                    $timeleft = \Faoxima\Core\Support\Formatting::safe_divide(round(($DataUserOut['expire'] - time()) / 86400, 0), $serviceTime, 0);
+                    $timeleft = \SenXify\Core\Support\Formatting::safe_divide(round(($DataUserOut['expire'] - time()) / 86400, 0), $serviceTime, 0);
                     $volumelefts = ($dataLimit - (float) ($DataUserOut['used_traffic'] ?? 0)) / pow(1024, 3);
-                    $volumeleft = \Faoxima\Core\Support\Formatting::safe_divide($volumelefts, $volumeDivisor, 0);
+                    $volumeleft = \SenXify\Core\Support\Formatting::safe_divide($volumelefts, $volumeDivisor, 0);
                     $pricelast = round($timeleft * $volumeleft * ($nameloc['price_product'] + intval($sumproduct['SUM(price)'])), 2);
                 } else {
                     $pricelast = 0;
@@ -147,10 +147,10 @@ final class AgentRequestsAndServiceAdministration
                     return;
                 }
                 if ($pricelast > 0) {
-                    if (!\Faoxima\Wallet\Balance\Balances::credit($pdo, $nameloc['id_user'], $pricelast)) {
+                    if (!\SenXify\Wallet\Balance\Balances::credit($pdo, $nameloc['id_user'], $pricelast)) {
                         throw new RuntimeException('balance_atomic_credit returned false');
                     }
-                    if (!\Faoxima\Wallet\Ledger\Ledger::record($pdo, $nameloc['id_user'], 'credit', $pricelast, 'refund', 'بازگشت وجه حذف سرویس (تایید ادمین)', null, 'invoice', (string) ($nameloc['id_invoice'] ?? ''))) {
+                    if (!\SenXify\Wallet\Ledger\Ledger::record($pdo, $nameloc['id_user'], 'credit', $pricelast, 'refund', 'بازگشت وجه حذف سرویس (تایید ادمین)', null, 'invoice', (string) ($nameloc['id_invoice'] ?? ''))) {
                         throw new RuntimeException('wallet_ledger_record failed');
                     }
                 }
@@ -166,16 +166,16 @@ final class AgentRequestsAndServiceAdministration
                 }
             }
             if (!$rxRefundOk) {
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "❌ بازگشت وجه انجام نشد و سرویس حذف نگردید. دوباره تلاش کنید.", null, 'HTML');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "❌ بازگشت وجه انجام نشد و سرویس حذف نگردید. دوباره تلاش کنید.", null, 'HTML');
                 return;
             }
             if ($pricelast > 0) {
-                sendmessage($nameloc['id_user'], "💰کاربر گرامی مبلغ " . \Faoxima\Core\Support\Formatting::rxFormatToman($pricelast) . " تومان به موجودی شما اضافه گردید.", null, 'HTML');
+                sendmessage($nameloc['id_user'], "💰کاربر گرامی مبلغ " . \SenXify\Core\Support\Formatting::rxFormatToman($pricelast) . " تومان به موجودی شما اضافه گردید.", null, 'HTML');
             }
             $ManagePanel->RemoveUser($nameloc['Service_location'], $requestcheck['username']);
-            \Faoxima\Core\Database\Db::update("cancel_service", "resolved_at", time(), "username", $requestcheck['username']);
-            if (is_callable([\Faoxima\Services\Fulfillment\ServiceReversal::class, 'refundHardDeleteService'])) {
-                \Faoxima\Services\Fulfillment\ServiceReversal::refundHardDeleteService($pdo, $nameloc['Service_location'] ?? '', $requestcheck['username'] ?? '', $nameloc['id_invoice'] ?? '');
+            \SenXify\Core\Database\Db::update("cancel_service", "resolved_at", time(), "username", $requestcheck['username']);
+            if (is_callable([\SenXify\Services\Fulfillment\ServiceReversal::class, 'refundHardDeleteService'])) {
+                \SenXify\Services\Fulfillment\ServiceReversal::refundHardDeleteService($pdo, $nameloc['Service_location'] ?? '', $requestcheck['username'] ?? '', $nameloc['id_invoice'] ?? '');
             }
             try {
                 $delInvRs = $pdo->prepare("DELETE FROM invoice WHERE id_invoice = :iid");
@@ -184,14 +184,14 @@ final class AgentRequestsAndServiceAdministration
             } catch (Throwable $e) {
                 error_log('remoceserviceadmin invoice delete failed: ' . $e->getMessage());
             }
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "❌ مبلغ " . \Faoxima\Core\Support\Formatting::rxFormatToman($pricelast) . " تومان به موجودی کاربر اضافه گردید.", null, 'HTML');
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "❌ مبلغ " . \SenXify\Core\Support\Formatting::rxFormatToman($pricelast) . " تومان به موجودی کاربر اضافه گردید.", null, 'HTML');
             sendmessage($nameloc['id_user'], "✅ کاربری گرامی درخواست حذف شما با نام کاربری  {$nameloc['username']} موافقت گردید.", null, 'HTML');
             $text_report = "⭕️ یک ادمین سرویس کاربر که درخواست حذف داشت را تایید کرد
 
 اطلاعات کاربر تایید کننده  :
 
 <blockquote>🪪 آیدی عددی : <code>$from_id</code></blockquote>
-<blockquote>💰 مبلغ بازگشتی : " . \Faoxima\Core\Support\Formatting::rxFormatToman($pricelast) . " تومان</blockquote>
+<blockquote>💰 مبلغ بازگشتی : " . \SenXify\Core\Support\Formatting::rxFormatToman($pricelast) . " تومان</blockquote>
 <blockquote>👤 نام کاربری : {$requestcheck['username']}</blockquote>
         <blockquote>آیدی عددی درخواست کننده کنسل کردن : {$nameloc['id_user']}</blockquote>";
             if (strlen($setting['Channel_Report']) > 0) {
@@ -205,9 +205,9 @@ final class AgentRequestsAndServiceAdministration
             break;
         case 3:
             $id_invoice = $dataget[1];
-            \Faoxima\Core\Database\Db::update("user", "Processing_value", $id_invoice, "id", $from_id);
-            $invoice = \Faoxima\Core\Database\Db::select("invoice", "*", "id_invoice", $id_invoice, "select");
-            $requestcheck = \Faoxima\Core\Database\Db::select("cancel_service", "*", "username", $invoice['username'], "select");
+            \SenXify\Core\Database\Db::update("user", "Processing_value", $id_invoice, "id", $from_id);
+            $invoice = \SenXify\Core\Database\Db::select("invoice", "*", "id_invoice", $id_invoice, "select");
+            $requestcheck = \SenXify\Core\Database\Db::select("cancel_service", "*", "username", $invoice['username'], "select");
             if ($requestcheck['status'] == "accept" || $requestcheck['status'] == "reject") {
                 telegram('answerCallbackQuery', array(
                     'callback_query_id' => $callback_query_id,
@@ -217,24 +217,24 @@ final class AgentRequestsAndServiceAdministration
                 ));
                 return;
             }
-            $marzban_list_get = \Faoxima\Core\Database\Db::select("marzban_panel", "*", "name_panel", $invoice['Service_location'], "select");
+            $marzban_list_get = \SenXify\Core\Database\Db::select("marzban_panel", "*", "name_panel", $invoice['Service_location'], "select");
             $ManagePanel->RemoveUser($invoice['Service_location'], $requestcheck['username']);
-            \Faoxima\Core\Database\Db::update("cancel_service", "status", "accept", "username", $requestcheck['username']);
-            \Faoxima\Core\Database\Db::update("cancel_service", "resolved_at", time(), "username", $requestcheck['username']);
-            \Faoxima\Core\Database\Db::update("invoice", "status", "removedbyadmin", "username", $requestcheck['username']);
+            \SenXify\Core\Database\Db::update("cancel_service", "status", "accept", "username", $requestcheck['username']);
+            \SenXify\Core\Database\Db::update("cancel_service", "resolved_at", time(), "username", $requestcheck['username']);
+            \SenXify\Core\Database\Db::update("invoice", "status", "removedbyadmin", "username", $requestcheck['username']);
             sendmessage($invoice['id_user'], "✅ کاربری گرامی درخواست حذف شما با نام کاربری  {$invoice['username']} موافقت گردید.", null, 'HTML');
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📌 مبلغ  برای بازگشت وجه را ارسال نمایید", $backadmin, 'HTML');
-            \Faoxima\Telegram\Navigation\Steps::step("getpricebackremove", $from_id);
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📌 مبلغ  برای بازگشت وجه را ارسال نمایید", $backadmin, 'HTML');
+            \SenXify\Telegram\Navigation\Steps::step("getpricebackremove", $from_id);
             break;
         case 4:
             if (!ctype_digit($text)) {
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['agent']['invalidvlue'], $backadmin, 'HTML');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['agent']['invalidvlue'], $backadmin, 'HTML');
                 return;
             }
-            $invoice = \Faoxima\Core\Database\Db::select("invoice", "*", "id_invoice", $user['Processing_value'], "select");
+            $invoice = \SenXify\Core\Database\Db::select("invoice", "*", "id_invoice", $user['Processing_value'], "select");
             if (!is_array($invoice) || empty($invoice['id_user'])) {
-                \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "❌ فاکتور پیدا نشد.", $keyboardadmin, 'HTML');
+                \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "❌ فاکتور پیدا نشد.", $keyboardadmin, 'HTML');
                 return;
             }
             $rxManualRefundAmount = intval($text);
@@ -248,10 +248,10 @@ final class AgentRequestsAndServiceAdministration
                     return;
                 }
                 if ($rxManualRefundAmount > 0) {
-                    if (!\Faoxima\Wallet\Balance\Balances::credit($pdo, $invoice['id_user'], $rxManualRefundAmount)) {
+                    if (!\SenXify\Wallet\Balance\Balances::credit($pdo, $invoice['id_user'], $rxManualRefundAmount)) {
                         throw new RuntimeException('balance_atomic_credit returned false');
                     }
-                    if (!\Faoxima\Wallet\Ledger\Ledger::record($pdo, $invoice['id_user'], 'credit', $rxManualRefundAmount, 'refund', 'بازگشت وجه حذف سرویس (مبلغ دستی ادمین)', null, 'invoice', (string) $invoice['id_invoice'])) {
+                    if (!\SenXify\Wallet\Ledger\Ledger::record($pdo, $invoice['id_user'], 'credit', $rxManualRefundAmount, 'refund', 'بازگشت وجه حذف سرویس (مبلغ دستی ادمین)', null, 'invoice', (string) $invoice['id_invoice'])) {
                         throw new RuntimeException('wallet_ledger_record failed');
                     }
                 }
@@ -267,11 +267,11 @@ final class AgentRequestsAndServiceAdministration
                 }
             }
             if (!$rxManualRefundOk) {
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "❌ بازگشت وجه انجام نشد. دوباره مبلغ را ارسال کنید.", $backadmin, 'HTML');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "❌ بازگشت وجه انجام نشد. دوباره مبلغ را ارسال کنید.", $backadmin, 'HTML');
                 return;
             }
-            if (is_callable([\Faoxima\Services\Fulfillment\ServiceReversal::class, 'refundHardDeleteService'])) {
-                \Faoxima\Services\Fulfillment\ServiceReversal::refundHardDeleteService($pdo, $invoice['Service_location'] ?? '', $invoice['username'] ?? '', $invoice['id_invoice'] ?? '');
+            if (is_callable([\SenXify\Services\Fulfillment\ServiceReversal::class, 'refundHardDeleteService'])) {
+                \SenXify\Services\Fulfillment\ServiceReversal::refundHardDeleteService($pdo, $invoice['Service_location'] ?? '', $invoice['username'] ?? '', $invoice['id_invoice'] ?? '');
             }
             try {
                 $delInvGpb = $pdo->prepare("DELETE FROM invoice WHERE id_invoice = :iid");
@@ -280,14 +280,14 @@ final class AgentRequestsAndServiceAdministration
             } catch (Throwable $e) {
                 error_log('getpricebackremove invoice delete failed: ' . $e->getMessage());
             }
-            sendmessage($invoice['id_user'], "💰کاربر گرامی مبلغ " . \Faoxima\Core\Support\Formatting::rxFormatToman($text) . " تومان به موجودی شما اضافه گردید.", null, 'HTML');
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "✅ مبلغ با موفقیت به حساب کاربر اضافه گردید.", $keyboardadmin, 'HTML');
+            sendmessage($invoice['id_user'], "💰کاربر گرامی مبلغ " . \SenXify\Core\Support\Formatting::rxFormatToman($text) . " تومان به موجودی شما اضافه گردید.", null, 'HTML');
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "✅ مبلغ با موفقیت به حساب کاربر اضافه گردید.", $keyboardadmin, 'HTML');
             $text_report = "⭕️ یک ادمین سرویس کاربر که درخواست حذف داشت را تایید کرد
 
 اطلاعات کاربر تایید کننده  :
 
 <blockquote>🪪 آیدی عددی : <code>$from_id</code></blockquote>
-<blockquote>💰 مبلغ بازگشتی : " . \Faoxima\Core\Support\Formatting::rxFormatToman($text) . " تومان</blockquote>
+<blockquote>💰 مبلغ بازگشتی : " . \SenXify\Core\Support\Formatting::rxFormatToman($text) . " تومان</blockquote>
 <blockquote>👤 نام کاربری : {$invoice['username']}</blockquote>
 <blockquote>آیدی عددی درخواست کننده کنسل کردن : {$invoice['id_user']}</blockquote>";
             if (strlen($setting['Channel_Report']) > 0) {

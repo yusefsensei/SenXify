@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Telegram\Handlers;
+namespace SenXify\Admin\Telegram\Handlers;
 
 use FilesystemIterator;
 use PDO;
@@ -29,30 +29,30 @@ final class PremiumEmojiPacks
         $update,
         $user
     ) {
-        if (!isset($adminExecution) || !$adminExecution instanceof \Faoxima\Admin\Security\TelegramAccess) {
+        if (!isset($adminExecution) || !$adminExecution instanceof \SenXify\Admin\Security\TelegramAccess) {
             return;
         }
 
         switch ($adminAction) {
         case 1:
             $rxPemPage = isset($rxPemPgMatch[1]) ? max(1, (int)$rxPemPgMatch[1]) : 1;
-            if (method_exists(\Faoxima\Admin\Telegram\PremiumEmoji::class, 'rxRenderPremiumEmojiPanel')) {
-                \Faoxima\Admin\Telegram\PremiumEmoji::rxRenderPremiumEmojiPanel($from_id, $rxPemPage);
+            if (method_exists(\SenXify\Admin\Telegram\PremiumEmoji::class, 'rxRenderPremiumEmojiPanel')) {
+                \SenXify\Admin\Telegram\PremiumEmoji::rxRenderPremiumEmojiPanel($from_id, $rxPemPage);
             }
             break;
         case 2:
             $rxPemPackPanel = isset($rxPemPackMatch[1]) ? max(1, (int)$rxPemPackMatch[1]) : 1;
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "🔗 <b>آیدی از لینک پک</b>\n\nلینک پک ایموجی تلگرام را ارسال کنید؛ برای مثال:\n<code>https://t.me/addemoji/kockrlandrandomemojipack3</code>\n\n📌 پس از دریافت لینک، آیدی عددی همه ایموجی‌های پک به‌صورت صفحه‌بندی‌شده نمایش داده می‌شود.", $backadmin, 'HTML');
-            \Faoxima\Telegram\Navigation\Steps::step('premium_emoji_pack_link_' . $rxPemPackPanel, $from_id);
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "🔗 <b>آیدی از لینک پک</b>\n\nلینک پک ایموجی تلگرام را ارسال کنید؛ برای مثال:\n<code>https://t.me/addemoji/kockrlandrandomemojipack3</code>\n\n📌 پس از دریافت لینک، آیدی عددی همه ایموجی‌های پک به‌صورت صفحه‌بندی‌شده نمایش داده می‌شود.", $backadmin, 'HTML');
+            \SenXify\Telegram\Navigation\Steps::step('premium_emoji_pack_link_' . $rxPemPackPanel, $from_id);
             break;
         case 3:
             $rxPemPackViewPage = max(1, (int)$rxPemPackView[1]);
             $rxPemPackPanel = max(1, (int)$rxPemPackView[2]);
             $rxPemPackMessage = (string)($update['callback_query']['message']['text'] ?? '');
             $rxPemPackLines = explode("\n", $rxPemPackMessage);
-            $rxPemPackName = \Faoxima\Admin\Telegram\PremiumEmoji::rxPremiumEmojiPackParseLink($rxPemPackLines[1] ?? '');
+            $rxPemPackName = \SenXify\Admin\Telegram\PremiumEmoji::rxPremiumEmojiPackParseLink($rxPemPackLines[1] ?? '');
             if ($rxPemPackName === null) {
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "❌ وضعیت این پک منقضی شده است. لطفاً لینک پک را دوباره ارسال کنید.", json_encode([
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "❌ وضعیت این پک منقضی شده است. لطفاً لینک پک را دوباره ارسال کنید.", json_encode([
                     'inline_keyboard' => [
                         [
                             ['text' => "🔗 دریافت آیدی از لینک پک", 'callback_data' => "premium_emoji_pack_{$rxPemPackPanel}"],
@@ -61,8 +61,8 @@ final class PremiumEmojiPacks
                     ],
                 ], JSON_UNESCAPED_UNICODE), 'HTML');
             } else {
-                if (method_exists(\Faoxima\Admin\Telegram\PremiumEmoji::class, 'rxRenderPremiumEmojiPackPage')) {
-                    \Faoxima\Admin\Telegram\PremiumEmoji::rxRenderPremiumEmojiPackPage($from_id, $rxPemPackName, $rxPemPackViewPage, $rxPemPackPanel);
+                if (method_exists(\SenXify\Admin\Telegram\PremiumEmoji::class, 'rxRenderPremiumEmojiPackPage')) {
+                    \SenXify\Admin\Telegram\PremiumEmoji::rxRenderPremiumEmojiPackPage($from_id, $rxPemPackName, $rxPemPackViewPage, $rxPemPackPanel);
                 }
             }
             break;
@@ -75,7 +75,7 @@ final class PremiumEmojiPacks
             ]);
             break;
         case 5:
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "🌟 برای مدیریت ایموجی‌های پرمیوم، روی «⚙️ تنظیمات» کنار همین دکمه بزنید یا از دکمه زیر استفاده کنید.", json_encode([
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "🌟 برای مدیریت ایموجی‌های پرمیوم، روی «⚙️ تنظیمات» کنار همین دکمه بزنید یا از دکمه زیر استفاده کنید.", json_encode([
                 'inline_keyboard' => [
                     [['text' => "⚙️ تنظیمات ایموجی پرمیوم", 'callback_data' => "premium_emoji_settings"]],
                     [['text' => "❌ بستن", 'callback_data' => "close_stat"]],
@@ -90,19 +90,19 @@ final class PremiumEmojiPacks
         case 7:
             $rxPemBase = (string)($user['Processing_value'] ?? '');
             if ($rxPemBase === '') {
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "❌ خطا: ایموجی پایه یافت نشد. دوباره از ابتدا شروع کنید.", json_encode([
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "❌ خطا: ایموجی پایه یافت نشد. دوباره از ابتدا شروع کنید.", json_encode([
                     'inline_keyboard' => [[['text' => "🔙 بازگشت", 'callback_data' => "premium_emoji_settings"]]]
                 ]), 'HTML');
-                \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+                \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
                 return;
             }
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "✅ تأیید شد. حالا <b>ایموجی پرمیوم جدید</b> را برای [<b>{$rxPemBase}</b>] ارسال کنید.\n\n💡 آیدی فعلی پس از دریافت ایموجی جدید، جایگزین می‌شود.", json_encode([
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "✅ تأیید شد. حالا <b>ایموجی پرمیوم جدید</b> را برای [<b>{$rxPemBase}</b>] ارسال کنید.\n\n💡 آیدی فعلی پس از دریافت ایموجی جدید، جایگزین می‌شود.", json_encode([
                 'inline_keyboard' => [[['text' => "🔙 لغو", 'callback_data' => "premium_emoji_settings"]]]
             ]), 'HTML');
-            \Faoxima\Telegram\Navigation\Steps::step('premium_emoji_get_id', $from_id);
+            \SenXify\Telegram\Navigation\Steps::step('premium_emoji_get_id', $from_id);
             break;
         case 8:
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "🌟 <b>افزودن ایموجی پرمیوم جدید</b>\n\nحالت افزودن را انتخاب کنید:", json_encode([
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "🌟 <b>افزودن ایموجی پرمیوم جدید</b>\n\nحالت افزودن را انتخاب کنید:", json_encode([
                 'inline_keyboard' => [
                     [
                         ['text' => "1️⃣ تکی", 'callback_data' => "premium_emoji_add_single"],
@@ -113,24 +113,24 @@ final class PremiumEmojiPacks
             ]), 'HTML');
             break;
         case 9:
-            \Faoxima\Core\Database\Db::update("user", "Processing_value", "single:", "id", $from_id);
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "🌟 <b>افزودن ایموجی پرمیوم جدید</b>\n\n<b>مرحله ۱ از ۲:</b>\n📤 لطفاً ابتدا <b>ایموجی عادی (پایه)</b> را ارسال کنید.\n\nمثال: ✅ یا ❌ یا 🔥 یا 💎\n\n⏭ سپس از شما <b>ایموجی پرمیوم متناظر</b> را می‌خواهیم.", $backadmin, 'HTML');
-            \Faoxima\Telegram\Navigation\Steps::step('premium_emoji_get_char', $from_id);
+            \SenXify\Core\Database\Db::update("user", "Processing_value", "single:", "id", $from_id);
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "🌟 <b>افزودن ایموجی پرمیوم جدید</b>\n\n<b>مرحله ۱ از ۲:</b>\n📤 لطفاً ابتدا <b>ایموجی عادی (پایه)</b> را ارسال کنید.\n\nمثال: ✅ یا ❌ یا 🔥 یا 💎\n\n⏭ سپس از شما <b>ایموجی پرمیوم متناظر</b> را می‌خواهیم.", $backadmin, 'HTML');
+            \SenXify\Telegram\Navigation\Steps::step('premium_emoji_get_char', $from_id);
             break;
         case 10:
-            \Faoxima\Core\Database\Db::update("user", "Processing_value", "batch:", "id", $from_id);
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📦 <b>افزودن دسته‌ای ایموجی پرمیوم</b>\n\n<b>مرحله ۱ از ۲:</b>\n📤 لطفاً <b>ایموجی عادی (پایه)</b> را ارسال کنید.\n\nمثال: ✅ یا ❌ یا 🔥 یا 💎", $backadmin, 'HTML');
-            \Faoxima\Telegram\Navigation\Steps::step('premium_emoji_get_char', $from_id);
+            \SenXify\Core\Database\Db::update("user", "Processing_value", "batch:", "id", $from_id);
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📦 <b>افزودن دسته‌ای ایموجی پرمیوم</b>\n\n<b>مرحله ۱ از ۲:</b>\n📤 لطفاً <b>ایموجی عادی (پایه)</b> را ارسال کنید.\n\nمثال: ✅ یا ❌ یا 🔥 یا 💎", $backadmin, 'HTML');
+            \SenXify\Telegram\Navigation\Steps::step('premium_emoji_get_char', $from_id);
             break;
         case 11:
-            \Faoxima\Core\Database\Db::update("user", "Processing_value", "batch:", "id", $from_id);
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📦 <b>ادامه افزودن دسته‌ای</b>\n\n📤 لطفاً <b>ایموجی عادی (پایه)</b> بعدی را ارسال کنید.", $backadmin, 'HTML');
-            \Faoxima\Telegram\Navigation\Steps::step('premium_emoji_get_char', $from_id);
+            \SenXify\Core\Database\Db::update("user", "Processing_value", "batch:", "id", $from_id);
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📦 <b>ادامه افزودن دسته‌ای</b>\n\n📤 لطفاً <b>ایموجی عادی (پایه)</b> بعدی را ارسال کنید.", $backadmin, 'HTML');
+            \SenXify\Telegram\Navigation\Steps::step('premium_emoji_get_char', $from_id);
             break;
         case 12:
-            \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
-            if (method_exists(\Faoxima\Admin\Telegram\PremiumEmoji::class, 'rxRenderPremiumEmojiPanel')) {
-                \Faoxima\Admin\Telegram\PremiumEmoji::rxRenderPremiumEmojiPanel($from_id, 1);
+            \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
+            if (method_exists(\SenXify\Admin\Telegram\PremiumEmoji::class, 'rxRenderPremiumEmojiPanel')) {
+                \SenXify\Admin\Telegram\PremiumEmoji::rxRenderPremiumEmojiPanel($from_id, 1);
             }
             break;
         case 13:
@@ -138,7 +138,7 @@ final class PremiumEmojiPacks
                 $rxPemCountRow = $pdo->query("SELECT COUNT(*) AS c FROM premium_emojis")->fetch(PDO::FETCH_ASSOC);
                 $rxPemTotal = (int)($rxPemCountRow['c'] ?? 0);
             } catch (\Throwable $e) { $rxPemTotal = 0; }
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "⚠️ <b>حذف همگانی ایموجی‌ها</b>\n\nتعداد کل ایموجی‌های ذخیره‌شده: <b>{$rxPemTotal}</b> عدد\n\n❗️ این عملیات <b>برگشت‌ناپذیر</b> است و تمام ردیف‌های جدول حذف می‌شوند.\n\nآیا مطمئن هستید؟", json_encode([
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "⚠️ <b>حذف همگانی ایموجی‌ها</b>\n\nتعداد کل ایموجی‌های ذخیره‌شده: <b>{$rxPemTotal}</b> عدد\n\n❗️ این عملیات <b>برگشت‌ناپذیر</b> است و تمام ردیف‌های جدول حذف می‌شوند.\n\nآیا مطمئن هستید؟", json_encode([
                 'inline_keyboard' => [
                     [
                         ['text' => "✅ بله، همه را حذف کن", 'callback_data' => "premium_emoji_del_all_confirm"],
@@ -151,11 +151,11 @@ final class PremiumEmojiPacks
             try {
                 $pdo->exec("DELETE FROM premium_emojis");
                 if (function_exists('getPremiumEmojiMap')) { getPremiumEmojiMap(true); }
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "🗑 تمام ایموجی‌های پرمیوم حذف شدند.", json_encode([
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "🗑 تمام ایموجی‌های پرمیوم حذف شدند.", json_encode([
                     'inline_keyboard' => [[['text' => "🔙 بازگشت به لیست", 'callback_data' => "premium_emoji_settings"]]]
                 ]), 'HTML');
             } catch (\Throwable $e) {
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "❌ خطا در حذف همگانی: " . htmlspecialchars($e->getMessage(), ENT_QUOTES, 'UTF-8'), null, 'HTML');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "❌ خطا در حذف همگانی: " . htmlspecialchars($e->getMessage(), ENT_QUOTES, 'UTF-8'), null, 'HTML');
             }
             break;
         case 15:
@@ -163,7 +163,7 @@ final class PremiumEmojiPacks
                 $rxPemLockStmt = $pdo->query("SELECT GET_LOCK('rx_pem_scan', 0)");
                 $rxPemLockGot  = $rxPemLockStmt ? (int)$rxPemLockStmt->fetchColumn() : 0;
                 if (!$rxPemLockGot) {
-                    \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "⏳ اسکن دیگری در حال اجرا است. لطفاً چند ثانیه صبر کنید و دوباره امتحان کنید.", null, 'HTML');
+                    \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "⏳ اسکن دیگری در حال اجرا است. لطفاً چند ثانیه صبر کنید و دوباره امتحان کنید.", null, 'HTML');
                     return;
                 }
 
@@ -255,7 +255,7 @@ final class PremiumEmojiPacks
                 }
 
                 if (empty($rxPemFound)) {
-                    \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "ℹ️ <b>شناسایی خودکار</b>\n\nهیچ ایموجی ساده‌ای در متون ربات یافت نشد.", json_encode([
+                    \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "ℹ️ <b>شناسایی خودکار</b>\n\nهیچ ایموجی ساده‌ای در متون ربات یافت نشد.", json_encode([
                         'inline_keyboard' => [[['text' => "🔙 بازگشت", 'callback_data' => "premium_emoji_settings"]]]
                     ]), 'HTML');
                 } else {
@@ -286,14 +286,14 @@ final class PremiumEmojiPacks
                     if ($rxPemSkipped > 0) {
                         $rxPemMsg .= "\n• تکراری (نادیده): <b>{$rxPemSkipped}</b>";
                     }
-                    \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $rxPemMsg, json_encode([
+                    \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $rxPemMsg, json_encode([
                         'inline_keyboard' => [[['text' => "🔙 مشاهده لیست", 'callback_data' => "premium_emoji_settings"]]]
                     ]), 'HTML');
                 }
                 try { $pdo->exec("SELECT RELEASE_LOCK('rx_pem_scan')"); } catch (\Throwable $_) {}
             } catch (\Throwable $rxPemScanErr) {
                 try { $pdo->exec("SELECT RELEASE_LOCK('rx_pem_scan')"); } catch (\Throwable $_) {}
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "❌ خطا در شناسایی خودکار: " . htmlspecialchars($rxPemScanErr->getMessage(), ENT_QUOTES, 'UTF-8'), null, 'HTML');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "❌ خطا در شناسایی خودکار: " . htmlspecialchars($rxPemScanErr->getMessage(), ENT_QUOTES, 'UTF-8'), null, 'HTML');
             }
             break;
         }

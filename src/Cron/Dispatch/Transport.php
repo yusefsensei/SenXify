@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Cron\Dispatch;
+namespace SenXify\Cron\Dispatch;
 
 final class Transport
 {

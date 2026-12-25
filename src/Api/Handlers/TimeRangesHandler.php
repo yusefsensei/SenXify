@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Faoxima\Api\Handlers;
+namespace SenXify\Api\Handlers;
 
-final class TimeRangesHandler extends \Faoxima\Api\Handlers\BaseHandler
+final class TimeRangesHandler extends \SenXify\Api\Handlers\BaseHandler
 {
 
 
@@ -28,18 +28,18 @@ final class TimeRangesHandler extends \Faoxima\Api\Handlers\BaseHandler
 
         $codePanel = $this->resolveCountryId();
         if ($codePanel === '') {
-            \Faoxima\Api\Runtime\Response::badRequest('country_id is required');
+            \SenXify\Api\Runtime\Response::badRequest('country_id is required');
         }
         $panel = $this->loadPanelByCode($codePanel);
-        if (\Faoxima\Services\Panels\Drivers\JovadPanel::jovadMiniAppReject($panel)) {
+        if (\SenXify\Services\Panels\Drivers\JovadPanel::jovadMiniAppReject($panel)) {
             return;
         }
-        if (!\Faoxima\Services\Panels\PanelFeatures::panel_feature_enabled($panel, 'categorytime')) {
-            \Faoxima\Api\Runtime\Response::ok([]);
+        if (!\SenXify\Services\Panels\PanelFeatures::panel_feature_enabled($panel, 'categorytime')) {
+            \SenXify\Api\Runtime\Response::ok([]);
         }
 
         $userAgent = $this->user['agent'] ?? 'f';
-        $rawTimes = array_map('strval', array_column(\Faoxima\Api\Runtime\Db::fetchAll(
+        $rawTimes = array_map('strval', array_column(\SenXify\Api\Runtime\Db::fetchAll(
             "SELECT Service_time FROM product WHERE (FIND_IN_SET(:location, Location) > 0 OR Location = '/all') AND (FIND_IN_SET(:agent, REPLACE(agent, ' ', '')) > 0 OR agent IN ('all', 'allusers'))",
             [':location' => $panel['name_panel'], ':agent' => $userAgent]
         ), 'Service_time'));
@@ -61,7 +61,7 @@ final class TimeRangesHandler extends \Faoxima\Api\Handlers\BaseHandler
             ];
         }
 
-        \Faoxima\Api\Runtime\Response::ok($list);
+        \SenXify\Api\Runtime\Response::ok($list);
     }
 }
 

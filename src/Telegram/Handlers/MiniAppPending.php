@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Telegram\Handlers;
+namespace SenXify\Telegram\Handlers;
 
 /**
  * Handler stage. Inherited by value: $_rx_acc_styles, $callback_query_id, $datatextbot, $from_id, $message_id, $pdo, $telegramRoute.
@@ -47,7 +47,7 @@ final class MiniAppPending
                 $mpText .= "📌 وضعیت: در انتظار بررسی ادمین\n\n";
             }
             $_rx_acc_s = (isset($_rx_acc_styles) && is_array($_rx_acc_styles)) ? $_rx_acc_styles : [];
-            $mpKb = json_encode(['inline_keyboard' => [[\Faoxima\Telegram\Keyboard\LayoutFunctions::rx_kb_style(['text' => \Faoxima\Telegram\Support\MessageTemplates::plain('payment_btn_back'), 'callback_data' => 'account', '_rxcolor' => 'navigation:account_back', '_rxsk' => 'backinfo', '_rxkeep' => true], 'backinfo', $_rx_acc_s)]]], JSON_UNESCAPED_UNICODE);
+            $mpKb = json_encode(['inline_keyboard' => [[\SenXify\Telegram\Keyboard\LayoutFunctions::rx_kb_style(['text' => \SenXify\Telegram\Support\MessageTemplates::plain('payment_btn_back'), 'callback_data' => 'account', '_rxcolor' => 'navigation:account_back', '_rxsk' => 'backinfo', '_rxkeep' => true], 'backinfo', $_rx_acc_s)]]], JSON_UNESCAPED_UNICODE);
             Editmessagetext($from_id, $message_id, $mpText, $mpKb);
             break;
         case 'faq':

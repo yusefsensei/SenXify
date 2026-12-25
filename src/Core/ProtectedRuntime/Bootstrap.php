@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Core\ProtectedRuntime;
+namespace SenXify\Core\ProtectedRuntime;
 
 /**
  * Administration bootstrap around the protected runtime.

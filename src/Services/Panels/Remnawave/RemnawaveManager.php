@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Services\Panels\Remnawave;
+namespace SenXify\Services\Panels\Remnawave;
 
 use PDO;
 
@@ -389,8 +389,8 @@ class RemnawaveManager
         }
 
 
-        $isRead = strtoupper((string) $method) === 'GET' && method_exists(\Faoxima\Services\Panels\PanelHttp::class, 'faoxima_panel_timeout_info');
-        $timeoutInfo = $isRead ? \Faoxima\Services\Panels\PanelHttp::faoxima_panel_timeout_info() : null;
+        $isRead = strtoupper((string) $method) === 'GET' && method_exists(\SenXify\Services\Panels\PanelHttp::class, 'senxify_panel_timeout_info');
+        $timeoutInfo = $isRead ? \SenXify\Services\Panels\PanelHttp::senxify_panel_timeout_info() : null;
         $curl = curl_init();
         $opts = [
             CURLOPT_URL => $url,

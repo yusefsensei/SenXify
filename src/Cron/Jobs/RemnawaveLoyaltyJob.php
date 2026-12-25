@@ -1,9 +1,9 @@
 <?php
 
-namespace Faoxima\Cron\Jobs;
+namespace SenXify\Cron\Jobs;
 
-use Faoxima\Cron\Runtime\CronRuntime;
-use Faoxima\Cron\Services\RemnawaveLoyalty;
+use SenXify\Cron\Runtime\CronRuntime;
+use SenXify\Cron\Services\RemnawaveLoyalty;
 
 final class RemnawaveLoyaltyJob
 {

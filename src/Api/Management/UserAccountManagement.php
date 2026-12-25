@@ -1,10 +1,10 @@
 <?php
 
-namespace Faoxima\Api\Management;
+namespace SenXify\Api\Management;
 
 use CURLFile;
 use Exception;
-use Faoxima\Api\Runtime\EndpointSupport;
+use SenXify\Api\Runtime\EndpointSupport;
 use PDO;
 use Throwable;
 
@@ -104,9 +104,9 @@ final class UserAccountManagement
 اکنون میتوانید از ربات استفاده کنید ✔️", null, 'HTML');
             $typeblock = "Active";
         }
-        \Faoxima\Core\Database\Db::update("user", "description_blocking", $data['description'], "id", $data['chat_id']);
-        \Faoxima\Core\Database\Db::update("user", "User_Status", $typeblock, "id", $data['chat_id']);
-        \Faoxima\Admin\Users\UserStatus::report((string) ($setting['Channel_Report'] ?? ''), $text_report);
+        \SenXify\Core\Database\Db::update("user", "description_blocking", $data['description'], "id", $data['chat_id']);
+        \SenXify\Core\Database\Db::update("user", "User_Status", $typeblock, "id", $data['chat_id']);
+        \SenXify\Admin\Users\UserStatus::report((string) ($setting['Channel_Report'] ?? ''), $text_report);
         EndpointSupport::sendJsonResponse(true, "Successful");
     }
 
@@ -124,7 +124,7 @@ final class UserAccountManagement
             $type_verify = "1";
             sendmessage($data['chat_id'], "💎 کاربر گرامی حساب کاربری شما با موفقیت احراز هویت گردید و هم اکنون می توانیدخرید خود را انجام دهید", null, 'HTML');
         }
-        \Faoxima\Core\Database\Db::update("user", "verify", $type_verify, "id", $data['chat_id']);
+        \SenXify\Core\Database\Db::update("user", "verify", $type_verify, "id", $data['chat_id']);
         EndpointSupport::sendJsonResponse(true, "Successful");
     }
 
@@ -136,14 +136,14 @@ final class UserAccountManagement
         if (!isset($data['chat_id']) || empty($data['chat_id'])) {
             EndpointSupport::sendJsonResponse(false, "user-id empty", [], 200);
         }
-        $checkexits = \Faoxima\Core\Database\Db::select("user", "*", "id", $data['chat_id'], "select");
+        $checkexits = \SenXify\Core\Database\Db::select("user", "*", "id", $data['chat_id'], "select");
         if (intval(value: $checkexits['checkstatus']) != 0) {
             EndpointSupport::sendJsonResponse(false, "actions exits", [], 200);
         }
         if ($data['type'] == "active") {
-            \Faoxima\Core\Database\Db::update("user", "checkstatus", "1", "id", $data['chat_id']);
+            \SenXify\Core\Database\Db::update("user", "checkstatus", "1", "id", $data['chat_id']);
         } else {
-            \Faoxima\Core\Database\Db::update("user", "checkstatus", "2", "id", $data['chat_id']);
+            \SenXify\Core\Database\Db::update("user", "checkstatus", "2", "id", $data['chat_id']);
         }
         EndpointSupport::sendJsonResponse(true, "Successful");
     }
@@ -156,7 +156,7 @@ final class UserAccountManagement
         if (!isset($data['chat_id']) || empty($data['chat_id'])) {
             EndpointSupport::sendJsonResponse(false, "user-id empty", [], 200);
         }
-        \Faoxima\Core\Database\Db::update("user", "number", "confrim number by admin", "id", $data['chat_id']);
+        \SenXify\Core\Database\Db::update("user", "number", "confrim number by admin", "id", $data['chat_id']);
         EndpointSupport::sendJsonResponse(true, "Successful");
     }
 
@@ -242,8 +242,8 @@ final class UserAccountManagement
         $stmt->bindValue(':user_id', intval($data['chat_id']), PDO::PARAM_INT);
         $stmt->bindValue(':limit_test', intval($data['limit_test']), PDO::PARAM_INT);
         $stmt->execute();
-        if (method_exists(\Faoxima\Services\TestAccounts\TestAccountPolicy::class, 'rx_test_override_set')) {
-            \Faoxima\Services\TestAccounts\TestAccountPolicy::rx_test_override_set((string) intval($data['chat_id']), (string) max(0, intval($data['limit_test'])), 'api');
+        if (method_exists(\SenXify\Services\TestAccounts\TestAccountPolicy::class, 'rx_test_override_set')) {
+            \SenXify\Services\TestAccounts\TestAccountPolicy::rx_test_override_set((string) intval($data['chat_id']), (string) max(0, intval($data['limit_test'])), 'api');
         }
         EndpointSupport::sendJsonResponse(true, "Successful");
     }
@@ -266,7 +266,7 @@ final class UserAccountManagement
         }
 
 
-        $sourceUser = \Faoxima\Core\Database\Db::select("user", "id", "id", $data['chat_id'], "select");
+        $sourceUser = \SenXify\Core\Database\Db::select("user", "id", "id", $data['chat_id'], "select");
         if (!$sourceUser) {
             EndpointSupport::sendJsonResponse(false, "source user not found", [], 404);
         }
@@ -277,13 +277,13 @@ final class UserAccountManagement
             $stmt = $pdo->prepare("DELETE FROM user WHERE id = :id_user");
             $stmt->bindParam(':id_user', $data["new_userid"], PDO::PARAM_STR);
             $stmt->execute();
-            \Faoxima\Core\Database\Db::update("user", "id", $data["new_userid"], "id", $data['chat_id']);
-            \Faoxima\Core\Database\Db::update("Payment_report", "id_user", $data["new_userid"], "id_user", $data['chat_id']);
-            \Faoxima\Core\Database\Db::update("invoice", "id_user", $data["new_userid"], "id_user", $data['chat_id']);
-            \Faoxima\Core\Database\Db::update("support_message", "iduser", $data["new_userid"], "iduser", $data['chat_id']);
-            \Faoxima\Core\Database\Db::update("service_other", "id_user", $data["new_userid"], "id_user", $data['chat_id']);
-            \Faoxima\Core\Database\Db::update("Giftcodeconsumed", "id_user", $data["new_userid"], "id_user", $data['chat_id']);
-            \Faoxima\Core\Database\Db::update("botsaz", "id_user", $data["new_userid"], "id_user", $data['chat_id']);
+            \SenXify\Core\Database\Db::update("user", "id", $data["new_userid"], "id", $data['chat_id']);
+            \SenXify\Core\Database\Db::update("Payment_report", "id_user", $data["new_userid"], "id_user", $data['chat_id']);
+            \SenXify\Core\Database\Db::update("invoice", "id_user", $data["new_userid"], "id_user", $data['chat_id']);
+            \SenXify\Core\Database\Db::update("support_message", "iduser", $data["new_userid"], "iduser", $data['chat_id']);
+            \SenXify\Core\Database\Db::update("service_other", "id_user", $data["new_userid"], "id_user", $data['chat_id']);
+            \SenXify\Core\Database\Db::update("Giftcodeconsumed", "id_user", $data["new_userid"], "id_user", $data['chat_id']);
+            \SenXify\Core\Database\Db::update("botsaz", "id_user", $data["new_userid"], "id_user", $data['chat_id']);
             $pdo->commit();
         } catch (Throwable $e) {
             if ($pdo->inTransaction()) {
@@ -303,7 +303,7 @@ final class UserAccountManagement
         if (!isset($data['chat_id']) || empty($data['chat_id'])) {
             EndpointSupport::sendJsonResponse(false, "user-id empty", [], 500);
         }
-        \Faoxima\Core\Database\Db::update("user", "joinchannel", "active", "id", $data['chat_id']);
+        \SenXify\Core\Database\Db::update("user", "joinchannel", "active", "id", $data['chat_id']);
         EndpointSupport::sendJsonResponse(true, "Successful");
     }
 
@@ -320,7 +320,7 @@ final class UserAccountManagement
         } else {
             $type = "1";
         }
-        \Faoxima\Core\Database\Db::update("user", "status_cron", $type, "id", $data['chat_id']);
+        \SenXify\Core\Database\Db::update("user", "status_cron", $type, "id", $data['chat_id']);
         EndpointSupport::sendJsonResponse(true, "Successful");
     }
 
@@ -337,7 +337,7 @@ final class UserAccountManagement
         } else {
             $type = "1";
         }
-        \Faoxima\Core\Database\Db::update("user", "cardpayment", $type, "id", $data['chat_id']);
+        \SenXify\Core\Database\Db::update("user", "cardpayment", $type, "id", $data['chat_id']);
         EndpointSupport::sendJsonResponse(true, "Successful");
     }
 
@@ -349,8 +349,8 @@ final class UserAccountManagement
         if (!isset($data['chat_id']) || empty($data['chat_id'])) {
             EndpointSupport::sendJsonResponse(false, "user-id empty", [], 500);
         }
-        \Faoxima\Core\Database\Db::update("user", "affiliates", "0", "affiliates", $data['chat_id']);
-        \Faoxima\Core\Database\Db::update("user", "affiliatescount", "0", "id", $data['chat_id']);
+        \SenXify\Core\Database\Db::update("user", "affiliates", "0", "affiliates", $data['chat_id']);
+        \SenXify\Core\Database\Db::update("user", "affiliatescount", "0", "id", $data['chat_id']);
         EndpointSupport::sendJsonResponse(true, "Successful");
     }
 
@@ -362,7 +362,7 @@ final class UserAccountManagement
         if (!isset($data['chat_id']) || empty($data['chat_id'])) {
             EndpointSupport::sendJsonResponse(false, "user-id empty", [], 500);
         }
-        \Faoxima\Core\Database\Db::update("user", "affiliates", "0", "id", $data['chat_id']);
+        \SenXify\Core\Database\Db::update("user", "affiliates", "0", "id", $data['chat_id']);
         EndpointSupport::sendJsonResponse(true, "Successful");
     }
 
@@ -374,7 +374,7 @@ final class UserAccountManagement
         if (!isset($data['chat_id']) || empty($data['chat_id'])) {
             EndpointSupport::sendJsonResponse(false, "user-id empty", [], 500);
         }
-        \Faoxima\Core\Database\Db::update("user", "agent", $data['agent_type'], "id", $data['chat_id']);
+        \SenXify\Core\Database\Db::update("user", "agent", $data['agent_type'], "id", $data['chat_id']);
         EndpointSupport::sendJsonResponse(true, "Successful");
     }
 
@@ -394,7 +394,7 @@ final class UserAccountManagement
         } else {
             $timestamp = null;
         }
-        \Faoxima\Core\Database\Db::update("user", "expire", $timestamp, "id", $data['chat_id']);
+        \SenXify\Core\Database\Db::update("user", "expire", $timestamp, "id", $data['chat_id']);
         EndpointSupport::sendJsonResponse(true, "Successful");
     }
 }

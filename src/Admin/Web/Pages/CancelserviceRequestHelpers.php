@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Web\Pages;
+namespace SenXify\Admin\Web\Pages;
 
 use PDO;
 
@@ -102,9 +102,9 @@ final class CancelserviceRequestHelpers
                 $allowedPr[] = (int)$row['id'];
             }
         }
-        if ($allowedPr) $deletedCount += \Faoxima\Admin\Web\Support\BulkDelete::fx_bulk_delete_ids($pdo, 'Payment_report', 'id', $allowedPr);
+        if ($allowedPr) $deletedCount += \SenXify\Admin\Web\Support\BulkDelete::fx_bulk_delete_ids($pdo, 'Payment_report', 'id', $allowedPr);
     }
-    if ($csIds) $deletedCount += \Faoxima\Admin\Web\Support\BulkDelete::fx_bulk_delete_ids($pdo, 'cancel_service', 'id', $csIds);
+    if ($csIds) $deletedCount += \SenXify\Admin\Web\Support\BulkDelete::fx_bulk_delete_ids($pdo, 'cancel_service', 'id', $csIds);
     return $deletedCount;
 }
 }

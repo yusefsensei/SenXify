@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Telegram\Conversation;
+namespace SenXify\Telegram\Conversation;
 
 final class ConversationData
 {
@@ -16,12 +16,12 @@ final class ConversationData
             $datauser = [];
             $datauser[$namefiled] = $valuefiled;
             $data = json_encode($datauser, JSON_UNESCAPED_UNICODE);
-            \Faoxima\Core\Database\Db::update("user", "Processing_value", $data, "id", $from_id);
+            \SenXify\Core\Database\Db::update("user", "Processing_value", $data, "id", $from_id);
             if (is_array($user)) {
                 $user['Processing_value'] = $data;
             }
         } elseif ($type == "save") {
-            $userdata = \Faoxima\Core\Database\Db::select("user", "*", "id", $from_id, "select");
+            $userdata = \SenXify\Core\Database\Db::select("user", "*", "id", $from_id, "select");
             $raw = $userdata['Processing_value'] ?? null;
 
             $dataperevieos = (is_string($raw) && $raw !== '') ? json_decode($raw, true) : null;
@@ -30,7 +30,7 @@ final class ConversationData
             }
             $dataperevieos[$namefiled] = $valuefiled;
             $data = json_encode($dataperevieos, JSON_UNESCAPED_UNICODE);
-            \Faoxima\Core\Database\Db::update("user", "Processing_value", $data, "id", $from_id);
+            \SenXify\Core\Database\Db::update("user", "Processing_value", $data, "id", $from_id);
             if (is_array($user)) {
                 $user['Processing_value'] = $data;
             }
@@ -64,7 +64,7 @@ final class ConversationData
         }
 
         $rx_decoded = null;
-        $rx_cache_key = 'faoxima:language:' . md5((string) @realpath($rx_source) . '|' . (int) @filemtime($rx_source) . '|' . (int) @filesize($rx_source));
+        $rx_cache_key = 'senxify:language:' . md5((string) @realpath($rx_source) . '|' . (int) @filemtime($rx_source) . '|' . (int) @filesize($rx_source));
         if (function_exists('apcu_fetch') && filter_var((string) ini_get('apc.enabled'), FILTER_VALIDATE_BOOLEAN)) {
             $rx_cached = apcu_fetch($rx_cache_key, $rx_cache_hit);
             if ($rx_cache_hit && is_array($rx_cached)) {
@@ -86,9 +86,9 @@ final class ConversationData
         }
 
         $rx_setting = isset($GLOBALS['setting']) && is_array($GLOBALS['setting']) ? $GLOBALS['setting'] : null;
-        if ($rx_setting === null && \Faoxima\Core\Database\Db::runtimeReady()) {
+        if ($rx_setting === null && \SenXify\Core\Database\Db::runtimeReady()) {
             try {
-                $rx_setting = \Faoxima\Core\Database\Db::select("setting", "*");
+                $rx_setting = \SenXify\Core\Database\Db::select("setting", "*");
             } catch (\Throwable $rx_setting_err) {
                 $rx_setting = null;
             }
@@ -113,9 +113,9 @@ final class ConversationData
             return [];
         }
 
-        if ($rx_lang_key === 'fa' && \Faoxima\Core\Database\Db::runtimeReady()) {
+        if ($rx_lang_key === 'fa' && \SenXify\Core\Database\Db::runtimeReady()) {
             try {
-                $rx_overlay_rows = \Faoxima\Core\Database\Db::select('textbot', '*', null, null, 'fetchAll');
+                $rx_overlay_rows = \SenXify\Core\Database\Db::select('textbot', '*', null, null, 'fetchAll');
                 if (is_array($rx_overlay_rows)) {
                     $GLOBALS['_rx_textbot_rows'] = $rx_overlay_rows;
                     foreach ($rx_overlay_rows as $rx_overlay_row) {

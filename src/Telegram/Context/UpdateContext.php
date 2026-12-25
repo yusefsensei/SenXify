@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Telegram\Context;
+namespace SenXify\Telegram\Context;
 
 final readonly class UpdateContext
 {

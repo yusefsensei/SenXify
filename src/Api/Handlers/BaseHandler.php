@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Faoxima\Api\Handlers;
+namespace SenXify\Api\Handlers;
 
 use Throwable;
 
@@ -34,7 +34,7 @@ abstract class BaseHandler
         $this->user = $user;
         $this->data = $data;
         $this->method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
-        $this->setting = \Faoxima\Core\Database\Db::select('setting', '*');
+        $this->setting = \SenXify\Core\Database\Db::select('setting', '*');
     }
 
 
@@ -43,7 +43,7 @@ abstract class BaseHandler
         if (array_key_exists($name, self::$paySettingCache)) {
             return self::$paySettingCache[$name];
         }
-        $row = \Faoxima\Core\Database\Db::select('PaySetting', 'ValuePay', 'NamePay', $name, 'select');
+        $row = \SenXify\Core\Database\Db::select('PaySetting', 'ValuePay', 'NamePay', $name, 'select');
         $value = is_array($row) ? (string)($row['ValuePay'] ?? $default) : $default;
         self::$paySettingCache[$name] = $value;
         return $value;
@@ -52,24 +52,24 @@ abstract class BaseHandler
 
     protected function enforceSingleActiveInvoice(): void
     {
-        $pdo = \Faoxima\Api\Runtime\Db::pdo();
+        $pdo = \SenXify\Api\Runtime\Db::pdo();
         $userId = (int) ($this->user['id'] ?? 0);
-        if ($userId <= 0 || !\Faoxima\Payments\Gateways\Tetraminator\PaymentOrders::holdUserLock($pdo, $userId, 5)) {
-            \Faoxima\Api\Runtime\Response::fail(409, \Faoxima\Telegram\Support\Texts::faoxima_textbot_get('dyn_paymentinit_pending_request_exists', '⏳ یک درخواست پرداخت در انتظار بررسی دارید. لطفاً ابتدا آن را تکمیل یا لغو کنید.'));
+        if ($userId <= 0 || !\SenXify\Payments\Gateways\Tetraminator\PaymentOrders::holdUserLock($pdo, $userId, 5)) {
+            \SenXify\Api\Runtime\Response::fail(409, \SenXify\Telegram\Support\Texts::senxify_textbot_get('dyn_paymentinit_pending_request_exists', '⏳ یک درخواست پرداخت در انتظار بررسی دارید. لطفاً ابتدا آن را تکمیل یا لغو کنید.'));
         }
-        $blocking = \Faoxima\Payments\Gateways\Tetraminator\PaymentOrders::resolveBlockingInvoice($pdo, $this->setting, $userId);
+        $blocking = \SenXify\Payments\Gateways\Tetraminator\PaymentOrders::resolveBlockingInvoice($pdo, $this->setting, $userId);
         if ($blocking === null) {
             return;
         }
         $message = !empty($blocking['ambiguous'])
-            ? \Faoxima\Telegram\Support\Texts::faoxima_textbot_get('dyn_paymentinit_tetraminator_active_unverifiable', 'وضعیت فاکتور فعال تترامیناتور شما هنوز قابل بررسی نیست. چند لحظه بعد دوباره تلاش کنید؛ تا آن زمان پرداخت جدید ایجاد نمی‌شود.')
-            : \Faoxima\Telegram\Support\Texts::faoxima_textbot_get('dyn_paymentinit_tetraminator_active_invoice', 'شما یک فاکتور پرداخت فعال در تترامیناتور دارید. برای ایجاد پرداخت جدید، ابتدا پرداخت قبلی را تکمیل یا از آن انصراف دهید.');
+            ? \SenXify\Telegram\Support\Texts::senxify_textbot_get('dyn_paymentinit_tetraminator_active_unverifiable', 'وضعیت فاکتور فعال تترامیناتور شما هنوز قابل بررسی نیست. چند لحظه بعد دوباره تلاش کنید؛ تا آن زمان پرداخت جدید ایجاد نمی‌شود.')
+            : \SenXify\Telegram\Support\Texts::senxify_textbot_get('dyn_paymentinit_tetraminator_active_invoice', 'شما یک فاکتور پرداخت فعال در تترامیناتور دارید. برای ایجاد پرداخت جدید، ابتدا پرداخت قبلی را تکمیل یا از آن انصراف دهید.');
         if (!empty($blocking['lookup_failed'])) {
-            \Faoxima\Api\Runtime\Response::fail(409, $message);
+            \SenXify\Api\Runtime\Response::fail(409, $message);
         }
-        $payload = \Faoxima\Payments\Gateways\Tetraminator\PaymentOrders::activeInvoicePayload($blocking);
+        $payload = \SenXify\Payments\Gateways\Tetraminator\PaymentOrders::activeInvoicePayload($blocking);
         $payload['message'] = $message;
-        \Faoxima\Api\Runtime\Response::ok($payload, $message);
+        \SenXify\Api\Runtime\Response::ok($payload, $message);
     }
 
     protected function diag(string $channel, string $step, array $ctx = []): void
@@ -127,7 +127,7 @@ abstract class BaseHandler
         if (array_key_exists($uid, self::$adminLookupCache)) {
             return self::$adminLookupCache[$uid];
         }
-        $cnt = (int) \Faoxima\Core\Database\Db::select('admin', '*', 'id_admin', $uid, 'count');
+        $cnt = (int) \SenXify\Core\Database\Db::select('admin', '*', 'id_admin', $uid, 'count');
         self::$adminLookupCache[$uid] = $cnt > 0;
         return self::$adminLookupCache[$uid];
     }
@@ -136,20 +136,20 @@ abstract class BaseHandler
     protected function requireMethod(string $expected): void
     {
         if (strcasecmp($this->method, $expected) !== 0) {
-            \Faoxima\Api\Runtime\Response::methodNotAllowed($expected);
+            \SenXify\Api\Runtime\Response::methodNotAllowed($expected);
         }
     }
 
 
     protected function loadPanelByCode(string $codePanel): array
     {
-        $panel = \Faoxima\Core\Database\Db::select('marzban_panel', '*', 'code_panel', $codePanel, 'select');
+        $panel = \SenXify\Core\Database\Db::select('marzban_panel', '*', 'code_panel', $codePanel, 'select');
         if (empty($panel)) {
-            \Faoxima\Api\Runtime\Logger::userFacing('Panel not found', [
+            \SenXify\Api\Runtime\Logger::userFacing('Panel not found', [
                 'user_id' => $this->user['id'] ?? null,
                 'code_panel' => $codePanel,
             ]);
-            \Faoxima\Api\Runtime\Response::fail(404, 'panel not found (invalid id_panel)');
+            \SenXify\Api\Runtime\Response::fail(404, 'panel not found (invalid id_panel)');
         }
         return $panel;
     }
@@ -166,23 +166,23 @@ abstract class BaseHandler
 
     protected function productIsAllowedForAgent(array $product, $agent): bool
     {
-        return method_exists(\Faoxima\Admin\Telegram\AgentCashbackKeyboards::class, 'rx_product_allows_agent')
-            && \Faoxima\Admin\Telegram\AgentCashbackKeyboards::rx_product_allows_agent($product, $agent);
+        return method_exists(\SenXify\Admin\Telegram\AgentCashbackKeyboards::class, 'rx_product_allows_agent')
+            && \SenXify\Admin\Telegram\AgentCashbackKeyboards::rx_product_allows_agent($product, $agent);
     }
 
 
     protected function resolveCountryId(): string
     {
-        $value = \Faoxima\Api\Runtime\Input::string($this->data, 'country_id');
+        $value = \SenXify\Api\Runtime\Input::string($this->data, 'country_id');
         if ($value === '') {
-            $value = \Faoxima\Api\Runtime\Input::string($this->data, 'id_panel');
+            $value = \SenXify\Api\Runtime\Input::string($this->data, 'id_panel');
         }
         return $value;
     }
 
     protected function checkoutPayload(array $ck, ?array $preview = null, bool $choiceRequired = false): array
     {
-        $preview = $preview ?? \Faoxima\Orders\Checkout\Checkout::preview(\Faoxima\Api\Runtime\Db::pdo(), $ck);
+        $preview = $preview ?? \SenXify\Orders\Checkout\Checkout::preview(\SenXify\Api\Runtime\Db::pdo(), $ck);
         return [
             'checkout_id'       => (string) $ck['checkout_id'],
             'operation'         => (string) $ck['operation'],
@@ -204,8 +204,8 @@ abstract class BaseHandler
 
     protected function openCheckout(string $operation, string $opKey, string $target, int $finalPrice, array $meta = []): array
     {
-        $pdo = \Faoxima\Api\Runtime\Db::pdo();
-        $ck = method_exists(\Faoxima\Orders\Checkout\CheckoutRuntime::class, 'rx_ck_open') ? \Faoxima\Orders\Checkout\Checkout::open($pdo, [
+        $pdo = \SenXify\Api\Runtime\Db::pdo();
+        $ck = method_exists(\SenXify\Orders\Checkout\CheckoutRuntime::class, 'rx_ck_open') ? \SenXify\Orders\Checkout\Checkout::open($pdo, [
             'id_user'     => (string) $this->user['id'],
             'operation'   => $operation,
             'op_key'      => $opKey,
@@ -215,32 +215,32 @@ abstract class BaseHandler
             'meta'        => $meta,
         ]) : null;
         if ($ck === null) {
-            \Faoxima\Api\Runtime\Response::serverError(\Faoxima\Telegram\Support\Texts::faoxima_textbot_get('dyn_ck_failed', '❌ خطایی در آماده‌سازی پرداخت رخ داد. لطفاً دوباره تلاش کنید.'));
+            \SenXify\Api\Runtime\Response::serverError(\SenXify\Telegram\Support\Texts::senxify_textbot_get('dyn_ck_failed', '❌ خطایی در آماده‌سازی پرداخت رخ داد. لطفاً دوباره تلاش کنید.'));
         }
-        $preview = \Faoxima\Orders\Checkout\Checkout::preview($pdo, $ck);
+        $preview = \SenXify\Orders\Checkout\Checkout::preview($pdo, $ck);
         for ($attempt = 0; $attempt < 3; $attempt++) {
             if (!$preview['can_use_wallet']) {
-                $conf = \Faoxima\Orders\Checkout\Checkout::confirm($pdo, (string) $ck['checkout_id'], $this->user['id'], 'none', 0, $finalPrice);
+                $conf = \SenXify\Orders\Checkout\Checkout::confirm($pdo, (string) $ck['checkout_id'], $this->user['id'], 'none', 0, $finalPrice);
                 if (!empty($conf['ok'])) {
                     $confirmed = $conf['checkout'] ?? $ck;
-                    return ['checkout' => $confirmed, 'preview' => \Faoxima\Orders\Checkout\Checkout::preview($pdo, $confirmed), 'choice_required' => false];
+                    return ['checkout' => $confirmed, 'preview' => \SenXify\Orders\Checkout\Checkout::preview($pdo, $confirmed), 'choice_required' => false];
                 }
                 break;
             }
             $expectedWallet = (int) $preview['use_wallet']['wallet_amount'];
             $expectedExternal = (int) $preview['use_wallet']['external_amount'];
-            $conf = \Faoxima\Orders\Checkout\Checkout::confirm($pdo, (string) $ck['checkout_id'], $this->user['id'], 'use', $expectedWallet, $expectedExternal);
+            $conf = \SenXify\Orders\Checkout\Checkout::confirm($pdo, (string) $ck['checkout_id'], $this->user['id'], 'use', $expectedWallet, $expectedExternal);
             if (!empty($conf['ok'])) {
                 $confirmed = $conf['checkout'] ?? $ck;
-                return ['checkout' => $confirmed, 'preview' => \Faoxima\Orders\Checkout\Checkout::preview($pdo, $confirmed), 'choice_required' => false];
+                return ['checkout' => $confirmed, 'preview' => \SenXify\Orders\Checkout\Checkout::preview($pdo, $confirmed), 'choice_required' => false];
             }
             if ((string) ($conf['code'] ?? '') !== 'refresh_required' || !is_array($conf['checkout'] ?? null)) {
                 break;
             }
             $ck = $conf['checkout'];
-            $preview = \Faoxima\Orders\Checkout\Checkout::preview($pdo, $ck);
+            $preview = \SenXify\Orders\Checkout\Checkout::preview($pdo, $ck);
         }
-        \Faoxima\Api\Runtime\Response::serverError(\Faoxima\Telegram\Support\Texts::faoxima_textbot_get('dyn_ck_failed', '❌ خطایی در آماده‌سازی پرداخت رخ داد. لطفاً دوباره تلاش کنید.'));
+        \SenXify\Api\Runtime\Response::serverError(\SenXify\Telegram\Support\Texts::senxify_textbot_get('dyn_ck_failed', '❌ خطایی در آماده‌سازی پرداخت رخ داد. لطفاً دوباره تلاش کنید.'));
     }
 
     protected function checkoutResponseFields(array $opened): array
@@ -258,40 +258,40 @@ abstract class BaseHandler
     protected function serverCheckoutForPayment(?string $checkoutId, string $expectedOpKey = ''): array
     {
         $uid = (string) $this->user['id'];
-        $ck = ($checkoutId !== null && $checkoutId !== '' && method_exists(\Faoxima\Orders\Checkout\CheckoutRuntime::class, 'rx_ck_fetch')) ? \Faoxima\Orders\Checkout\Checkout::fetch(\Faoxima\Api\Runtime\Db::pdo(), $checkoutId, $uid) : null;
-        if ($ck === null && $expectedOpKey !== '' && method_exists(\Faoxima\Orders\Checkout\CheckoutRuntime::class, 'rx_ck_find_for_key')) {
-            $ck = \Faoxima\Orders\Checkout\Checkout::findForKey(\Faoxima\Api\Runtime\Db::pdo(), $uid, $expectedOpKey, ['confirmed', 'awaiting_payment']);
+        $ck = ($checkoutId !== null && $checkoutId !== '' && method_exists(\SenXify\Orders\Checkout\CheckoutRuntime::class, 'rx_ck_fetch')) ? \SenXify\Orders\Checkout\Checkout::fetch(\SenXify\Api\Runtime\Db::pdo(), $checkoutId, $uid) : null;
+        if ($ck === null && $expectedOpKey !== '' && method_exists(\SenXify\Orders\Checkout\CheckoutRuntime::class, 'rx_ck_find_for_key')) {
+            $ck = \SenXify\Orders\Checkout\Checkout::findForKey(\SenXify\Api\Runtime\Db::pdo(), $uid, $expectedOpKey, ['confirmed', 'awaiting_payment']);
         }
         if ($ck === null) {
-            \Faoxima\Api\Runtime\Response::fail(409, \Faoxima\Telegram\Support\Texts::faoxima_textbot_get('dyn_ck_choice_required', '❌ ابتدا نحوه پرداخت (استفاده یا عدم استفاده از کیف پول) باید تایید شود. لطفاً خرید را دوباره انجام دهید.'));
+            \SenXify\Api\Runtime\Response::fail(409, \SenXify\Telegram\Support\Texts::senxify_textbot_get('dyn_ck_choice_required', '❌ ابتدا نحوه پرداخت (استفاده یا عدم استفاده از کیف پول) باید تایید شود. لطفاً خرید را دوباره انجام دهید.'));
         }
         if ($expectedOpKey !== '' && !hash_equals((string) $ck['op_key'], $expectedOpKey)) {
-            \Faoxima\Api\Runtime\Response::fail(409, \Faoxima\Telegram\Support\Texts::faoxima_textbot_get('dyn_ck_mismatch', '❌ اطلاعات پرداخت با سفارش هم‌خوانی ندارد. لطفاً دوباره تلاش کنید.'));
+            \SenXify\Api\Runtime\Response::fail(409, \SenXify\Telegram\Support\Texts::senxify_textbot_get('dyn_ck_mismatch', '❌ اطلاعات پرداخت با سفارش هم‌خوانی ندارد. لطفاً دوباره تلاش کنید.'));
         }
         $status = (string) $ck['status'];
         if ($status === 'awaiting_choice') {
-            \Faoxima\Api\Runtime\Response::fail(409, \Faoxima\Telegram\Support\Texts::faoxima_textbot_get('dyn_ck_choice_required', '❌ ابتدا نحوه پرداخت (استفاده یا عدم استفاده از کیف پول) باید تایید شود.'), ['code' => 'choice_required', 'checkout' => $this->checkoutPayload($ck, null, true)]);
+            \SenXify\Api\Runtime\Response::fail(409, \SenXify\Telegram\Support\Texts::senxify_textbot_get('dyn_ck_choice_required', '❌ ابتدا نحوه پرداخت (استفاده یا عدم استفاده از کیف پول) باید تایید شود.'), ['code' => 'choice_required', 'checkout' => $this->checkoutPayload($ck, null, true)]);
         }
         if (!in_array($status, ['confirmed', 'awaiting_payment'], true)) {
-            \Faoxima\Api\Runtime\Response::fail(409, \Faoxima\Telegram\Support\Texts::faoxima_textbot_get('dyn_ck_expired', '❌ این سفارش دیگر معتبر نیست. لطفاً مراحل را از ابتدا انجام دهید.'), ['code' => $status]);
+            \SenXify\Api\Runtime\Response::fail(409, \SenXify\Telegram\Support\Texts::senxify_textbot_get('dyn_ck_expired', '❌ این سفارش دیگر معتبر نیست. لطفاً مراحل را از ابتدا انجام دهید.'), ['code' => $status]);
         }
         if ((int) $ck['external_amount'] <= 0) {
-            \Faoxima\Api\Runtime\Response::fail(409, \Faoxima\Telegram\Support\Texts::faoxima_textbot_get('dyn_paymentinit_restart_purchase', '❌ مبلغ این خرید تغییر کرده است. لطفاً خرید را دوباره انجام دهید.'));
+            \SenXify\Api\Runtime\Response::fail(409, \SenXify\Telegram\Support\Texts::senxify_textbot_get('dyn_paymentinit_restart_purchase', '❌ مبلغ این خرید تغییر کرده است. لطفاً خرید را دوباره انجام دهید.'));
         }
         return $ck;
     }
 
     protected function validateCheckoutForPayment(array $ck, string $method): array
     {
-        $res = \Faoxima\Orders\Checkout\Checkout::validatePayment(\Faoxima\Api\Runtime\Db::pdo(), (string) $ck['checkout_id'], $this->user['id'], $method);
+        $res = \SenXify\Orders\Checkout\Checkout::validatePayment(\SenXify\Api\Runtime\Db::pdo(), (string) $ck['checkout_id'], $this->user['id'], $method);
         if (!empty($res['ok'])) {
             return $res['checkout'];
         }
         $code = (string) ($res['code'] ?? 'error');
         if ($code === 'refresh_required' && is_array($res['checkout'] ?? null)) {
-            \Faoxima\Api\Runtime\Response::fail(409, \Faoxima\Telegram\Support\Texts::faoxima_textbot_get('dyn_ck_refresh', '⚠️ موجودی کیف پول شما تغییر کرده است. لطفاً مبالغ را دوباره تایید کنید.'), ['code' => 'refresh_required', 'checkout' => $this->checkoutPayload($res['checkout'], $res['preview'] ?? null, true)]);
+            \SenXify\Api\Runtime\Response::fail(409, \SenXify\Telegram\Support\Texts::senxify_textbot_get('dyn_ck_refresh', '⚠️ موجودی کیف پول شما تغییر کرده است. لطفاً مبالغ را دوباره تایید کنید.'), ['code' => 'refresh_required', 'checkout' => $this->checkoutPayload($res['checkout'], $res['preview'] ?? null, true)]);
         }
-        \Faoxima\Api\Runtime\Response::fail(409, \Faoxima\Telegram\Support\Texts::faoxima_textbot_get('dyn_ck_expired', '❌ این سفارش دیگر معتبر نیست. لطفاً مراحل را از ابتدا انجام دهید.'), ['code' => $code]);
+        \SenXify\Api\Runtime\Response::fail(409, \SenXify\Telegram\Support\Texts::senxify_textbot_get('dyn_ck_expired', '❌ این سفارش دیگر معتبر نیست. لطفاً مراحل را از ابتدا انجام دهید.'), ['code' => $code]);
     }
 
     abstract public function handle(): void;

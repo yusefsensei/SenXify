@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Telegram\Support;
+namespace SenXify\Telegram\Support;
 
 final class InfoCardRenderer
 {
@@ -18,11 +18,11 @@ final class InfoCardRenderer
 
     public static function getInfoCardStatus(): bool
     {
-        if (!\Faoxima\Core\Database\Db::runtimeReady()) {
+        if (!\SenXify\Core\Database\Db::runtimeReady()) {
             return false;
         }
         try {
-            $row = \Faoxima\Core\Database\Db::select("shopSetting", "*", "Namevalue", "infocard_status", "select");
+            $row = \SenXify\Core\Database\Db::select("shopSetting", "*", "Namevalue", "infocard_status", "select");
         } catch (\Throwable $e) {
             return false;
         }
@@ -34,11 +34,11 @@ final class InfoCardRenderer
 
     public static function isQrDisabled(): bool
     {
-        if (!\Faoxima\Core\Database\Db::runtimeReady()) {
+        if (!\SenXify\Core\Database\Db::runtimeReady()) {
             return false;
         }
         try {
-            $row = \Faoxima\Core\Database\Db::select("shopSetting", "*", "Namevalue", "qr_disabled", "select");
+            $row = \SenXify\Core\Database\Db::select("shopSetting", "*", "Namevalue", "qr_disabled", "select");
         } catch (\Throwable $e) {
             return false;
         }
@@ -50,11 +50,11 @@ final class InfoCardRenderer
 
     public static function getInfoCardColor(): string
     {
-        if (!\Faoxima\Core\Database\Db::runtimeReady()) {
+        if (!\SenXify\Core\Database\Db::runtimeReady()) {
             return 'yellow';
         }
         try {
-            $row = \Faoxima\Core\Database\Db::select("shopSetting", "*", "Namevalue", "infocard_color", "select");
+            $row = \SenXify\Core\Database\Db::select("shopSetting", "*", "Namevalue", "infocard_color", "select");
         } catch (\Throwable $e) {
             return 'yellow';
         }

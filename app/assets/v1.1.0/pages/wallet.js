@@ -170,7 +170,7 @@ export async function wallet(view) {
         const card = view.querySelector('.wallet-card-3d');
         if (card) card.dataset.balance = String(Number(info.balance) || 0);
         updateWalletCard({ balance: Number(info.balance) || 0 });
-        try { sessionStorage.setItem('faoxima_user_info', JSON.stringify({ balance: Number(info.balance) || 0 })); } catch (_) { }
+        try { sessionStorage.setItem('senxify_user_info', JSON.stringify({ balance: Number(info.balance) || 0 })); } catch (_) { }
     } catch (err) {
         toast(err.message || 'دریافت موجودی ممکن نشد', 'error');
     }

@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Faoxima\Core\Bootstrap;
+namespace SenXify\Core\Bootstrap;
 
-use Faoxima\Core\Config\RuntimeConfig;
+use SenXify\Core\Config\RuntimeConfig;
 
 final readonly class Application
 {

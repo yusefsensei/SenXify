@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Services\Renewal;
+namespace SenXify\Services\Renewal;
 
 use Throwable;
 
@@ -219,9 +219,9 @@ final class RenewalText
         $defaults = self::rxRenewalTextDefaults();
         $default = (string) ($defaults[$key] ?? $key);
         $text = $default;
-        if (method_exists(\Faoxima\Telegram\Support\Texts::class, 'faoxima_textbot_get')) {
+        if (method_exists(\SenXify\Telegram\Support\Texts::class, 'senxify_textbot_get')) {
             try {
-                $text = (string) \Faoxima\Telegram\Support\Texts::faoxima_textbot_get('dyn_renewal_' . $key, $default);
+                $text = (string) \SenXify\Telegram\Support\Texts::senxify_textbot_get('dyn_renewal_' . $key, $default);
             } catch (Throwable $e) {
                 $text = $default;
             }
@@ -235,7 +235,7 @@ final class RenewalText
 
     public static function rxRenewalAdminMethodLabel(string $basePolicy): ?string
     {
-        foreach (\Faoxima\Services\Renewal\Plans::renewalModes() as $label => $mode) {
+        foreach (\SenXify\Services\Renewal\Plans::renewalModes() as $label => $mode) {
             if (empty($mode['queued']) && ($mode['key'] ?? '') === $basePolicy) {
                 return (string) $label;
             }
@@ -246,7 +246,7 @@ final class RenewalText
     public static function rxRenewalPolicyLabel(string $policy, bool $resetUsage = false, bool $short = false): string
     {
         $label = self::rxRenewalText(($short ? 'policy_short_' : 'policy_') . $policy);
-        if ($resetUsage && \Faoxima\Services\Renewal\Plans::renewalPolicyAllowsUsageReset($policy)) {
+        if ($resetUsage && \SenXify\Services\Renewal\Plans::renewalPolicyAllowsUsageReset($policy)) {
             $label .= self::rxRenewalText('policy_usage_reset_suffix');
         }
         return $label;
@@ -254,17 +254,17 @@ final class RenewalText
 
     public static function rxRenewalModeLabel(string $key): string
     {
-        foreach (\Faoxima\Services\Renewal\Plans::renewalModes() as $mode) {
+        foreach (\SenXify\Services\Renewal\Plans::renewalModes() as $mode) {
             if ($mode['key'] === $key && $mode['policy'] !== null) {
                 return self::rxRenewalPolicyLabel($mode['policy'], !empty($mode['reset_usage']));
             }
         }
-        return isset(\Faoxima\Services\Renewal\Plans::renewalPolicies()[$key]) ? self::rxRenewalPolicyLabel($key) : $key;
+        return isset(\SenXify\Services\Renewal\Plans::renewalPolicies()[$key]) ? self::rxRenewalPolicyLabel($key) : $key;
     }
 
     public static function rxRenewalFormatExpire($timestamp): string
     {
-        $timestamp = \Faoxima\Payments\Fulfillment\Claims::int($timestamp);
+        $timestamp = \SenXify\Payments\Fulfillment\Claims::int($timestamp);
         if ($timestamp <= 0) {
             return self::rxRenewalText('unlimited');
         }
@@ -276,7 +276,7 @@ final class RenewalText
         if ($bytes === null) {
             return self::rxRenewalText('unlimited');
         }
-        $bytes = \Faoxima\Payments\Fulfillment\Claims::int($bytes);
+        $bytes = \SenXify\Payments\Fulfillment\Claims::int($bytes);
         if ($bytes <= 0 && $zeroIsUnlimited) {
             return self::rxRenewalText('unlimited');
         }
@@ -343,7 +343,7 @@ final class RenewalText
     public static function rxRenewalFailureText($extend, string $default = ''): string
     {
         $code = is_array($extend) ? (string) ($extend['code'] ?? '') : '';
-        if (\Faoxima\Services\Renewal\ProviderRenewal::renewalFailureKnown($extend)) {
+        if (\SenXify\Services\Renewal\ProviderRenewal::renewalFailureKnown($extend)) {
             return self::rxRenewalReasonText($code, is_array($extend['plan'] ?? null) ? $extend['plan'] : (array) $extend);
         }
         return $default !== '' ? $default : self::rxRenewalText('reason_generic');
@@ -351,7 +351,7 @@ final class RenewalText
 
     public static function rxRenewalIsPending($extend): bool
     {
-        return \Faoxima\Services\Renewal\ProviderRenewal::renewalIsPending($extend);
+        return \SenXify\Services\Renewal\ProviderRenewal::renewalIsPending($extend);
     }
 
     public static function rxRenewalPlanLines(array $plan): array
@@ -362,14 +362,14 @@ final class RenewalText
         $timeMode = (string) ($plan['time_mode'] ?? '');
         if ($trafficMode === 'keep') {
             $lines[] = self::rxRenewalText('preview_traffic_unchanged');
-        } elseif (\Faoxima\Payments\Fulfillment\Claims::int($plan['data_limit'] ?? 0) <= 0) {
+        } elseif (\SenXify\Payments\Fulfillment\Claims::int($plan['data_limit'] ?? 0) <= 0) {
             $lines[] = self::rxRenewalText('preview_traffic_unlimited');
         } else {
             $lines[] = self::rxRenewalText($trafficMode === 'reset' ? 'preview_traffic_discarded' : 'preview_traffic_kept');
         }
         if ($timeMode === 'keep') {
             $lines[] = self::rxRenewalText('preview_time_unchanged');
-        } elseif (empty($plan['target_pending']) && \Faoxima\Payments\Fulfillment\Claims::int($plan['expire'] ?? 0) <= 0) {
+        } elseif (empty($plan['target_pending']) && \SenXify\Payments\Fulfillment\Claims::int($plan['expire'] ?? 0) <= 0) {
             $lines[] = self::rxRenewalText('preview_time_unlimited');
         } else {
             $lines[] = self::rxRenewalText($timeMode === 'reset' ? 'preview_time_discarded' : 'preview_time_kept');
@@ -412,10 +412,10 @@ final class RenewalText
 
     public static function rxRenewalResultText(array $before, array $after): string
     {
-        $beforeLimit = \Faoxima\Payments\Fulfillment\Claims::int($before['data_limit'] ?? 0);
-        $afterLimit = \Faoxima\Payments\Fulfillment\Claims::int($after['data_limit'] ?? 0);
-        $beforeRemaining = $beforeLimit > 0 ? max(0, $beforeLimit - \Faoxima\Payments\Fulfillment\Claims::int($before['used_traffic'] ?? 0)) : null;
-        $afterRemaining = $afterLimit > 0 ? max(0, $afterLimit - \Faoxima\Payments\Fulfillment\Claims::int($after['used_traffic'] ?? 0)) : null;
+        $beforeLimit = \SenXify\Payments\Fulfillment\Claims::int($before['data_limit'] ?? 0);
+        $afterLimit = \SenXify\Payments\Fulfillment\Claims::int($after['data_limit'] ?? 0);
+        $beforeRemaining = $beforeLimit > 0 ? max(0, $beforeLimit - \SenXify\Payments\Fulfillment\Claims::int($before['used_traffic'] ?? 0)) : null;
+        $afterRemaining = $afterLimit > 0 ? max(0, $afterLimit - \SenXify\Payments\Fulfillment\Claims::int($after['used_traffic'] ?? 0)) : null;
         return self::rxRenewalText('result_line_expire', ['before' => self::rxRenewalFormatExpire($before['expire'] ?? 0), 'after' => self::rxRenewalFormatExpire($after['expire'] ?? 0)]) . "\n"
             . self::rxRenewalText('result_line_limit', ['before' => self::rxRenewalFormatBytes($beforeLimit), 'after' => self::rxRenewalFormatBytes($afterLimit)]) . "\n"
             . self::rxRenewalText('result_line_remaining', ['before' => self::rxRenewalFormatBytes($beforeRemaining, false), 'after' => self::rxRenewalFormatBytes($afterRemaining, false)]);
@@ -424,7 +424,7 @@ final class RenewalText
     public static function rxRenewalOutcomeText($extend): string
     {
         if (!is_array($extend) || !is_array($extend['rx_renewal'] ?? null)) {
-            return \Faoxima\Services\Renewal\ProviderRenewal::renewalIsPending($extend) ? self::rxRenewalText('pending_verification') : '';
+            return \SenXify\Services\Renewal\ProviderRenewal::renewalIsPending($extend) ? self::rxRenewalText('pending_verification') : '';
         }
         $renewal = $extend['rx_renewal'];
         if (!empty($renewal['verified']) && is_array($renewal['before'] ?? null) && is_array($renewal['after'] ?? null)) {
@@ -435,7 +435,7 @@ final class RenewalText
 
     public static function rxRenewalSameLinkNote($extend, $panelType, $afterState = null): string
     {
-        if (!\Faoxima\Services\Renewal\ProviderRenewal::renewalSameLinkSupported($panelType) || !\Faoxima\Services\Renewal\ProviderRenewal::renewalIsAppliedVerified($extend, $afterState)) {
+        if (!\SenXify\Services\Renewal\ProviderRenewal::renewalSameLinkSupported($panelType) || !\SenXify\Services\Renewal\ProviderRenewal::renewalIsAppliedVerified($extend, $afterState)) {
             return '';
         }
         return trim(self::rxRenewalText('success_same_link'));
@@ -443,7 +443,7 @@ final class RenewalText
 
     public static function rxRenewalDecorateSuccess(string $successText, $extend, string $username, string $panelName): string
     {
-        if (\Faoxima\Services\Renewal\ProviderRenewal::renewalIsPending($extend)) {
+        if (\SenXify\Services\Renewal\ProviderRenewal::renewalIsPending($extend)) {
             return self::rxRenewalText('pending_verification') . "\n\n▫️نام سرویس : " . $username;
         }
         if (!is_array($extend) || !is_array($extend['rx_renewal'] ?? null)) {
@@ -452,10 +452,10 @@ final class RenewalText
         $renewal = $extend['rx_renewal'];
         if (!empty($renewal['verified']) && is_array($renewal['before'] ?? null) && is_array($renewal['after'] ?? null)) {
             $decorated = rtrim($successText) . "\n\n" . self::rxRenewalResultText($renewal['before'], $renewal['after']);
-            $sameLink = self::rxRenewalSameLinkNote($extend, \Faoxima\Services\Fulfillment\ProviderState::panelType($panelName));
+            $sameLink = self::rxRenewalSameLinkNote($extend, \SenXify\Services\Fulfillment\ProviderState::panelType($panelName));
             return $sameLink !== '' ? $decorated . "\n\n" . $sameLink : $decorated;
         }
-        \Faoxima\Services\Renewal\RenewalLog::rx_renewal_log('result_decoration', 'unverified_result', [
+        \SenXify\Services\Renewal\RenewalLog::rx_renewal_log('result_decoration', 'unverified_result', [
             'username' => $username,
             'panel_name' => $panelName,
             'plan' => is_array($renewal['plan'] ?? null) ? $renewal['plan'] : [],

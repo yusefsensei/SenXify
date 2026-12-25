@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Core\Support;
+namespace SenXify\Core\Support;
 
 final class Filesystem
 {

@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Telegram\Routing;
+namespace SenXify\Telegram\Routing;
 
 /**
  * Handler stage. Inherited by value: $ManagePanel, $Percent, $Response, $_rx_nav_styles, $_rx_svc_styles, $admin_ids, $adminrulecheck, $backuser, $before, $callback_query_id, $codeproduct, $configDelivery, $configs, $connect, $contact_id, $data, $data_limit, $datain, $dataoutput, $datatextbot, $day, $error, $errorreport, $extend, $first_name, $from_id, $id_invoice, $info_product, $keyboard, $keyboard_buy, $lastupdate, $list_marzban_panel_user, $list_marzban_panel_userschange, $manualDeliveryResult, $marzban_list_get, $namekeyboard, $nameloc, $namestatus, $otherreport, $otherservice, $output, $page, $pages, $pdo, $pricelastextend, $prodcut, $product, $randomString, $request_contact, $result, $row, $rwm, $rxCfgQrDelivery, $rxQrDelivery, $rxQvDelivery, $rxSubQrDelivery, $setting, $status, $step_payment, $stmt, $text, $text_inline, $textbotlang, $textconnect, $textextend, $textinfo, $textsub, $timeDiffday, $update, $user, $user_phone, $userdate, $username, $usernameconfig, $value, $valurcashbackextend, $version, $xuiIpLimitConfigured.
@@ -93,14 +93,14 @@ final class AccountAndServices
         $version,
         $xuiIpLimitConfigured
     ) {
-        $telegramRoute = \Faoxima\Telegram\Routing\AccountRoutes::account($user, $text, $datain, $textbotlang, $datatextbot, $from_id, $admin_ids, $dataget);
+        $telegramRoute = \SenXify\Telegram\Routing\AccountRoutes::account($user, $text, $datain, $textbotlang, $datatextbot, $from_id, $admin_ids, $dataget);
         if ($telegramRoute === 'version') {
             sendmessage($from_id, $version, null, 'html');
             unset($telegramRoute);
             return true;
         }
         if ($telegramRoute === 'back') {
-            \Faoxima\Telegram\Conversation\HomeNavigation::back(
+            \SenXify\Telegram\Conversation\HomeNavigation::back(
                 $from_id,
                 $datain == 'backuser' || $datain == 'admin_back',
                 $message_id,
@@ -108,25 +108,25 @@ final class AccountAndServices
                 $keyboard,
                 'deletemessage',
                 'sendmessage',
-                static fn ($state, $userId) => \Faoxima\Telegram\Navigation\Steps::step($state, $userId, $pdo),
-                [\Faoxima\Core\Database\Db::class, 'update'],
-                static fn ($userId, $reason, $options = []) => \Faoxima\Payments\Receipts\Cancellation::cancelAbandonedCardPaymentsForUser($pdo, $userId, $reason, $options),
+                static fn ($state, $userId) => \SenXify\Telegram\Navigation\Steps::step($state, $userId, $pdo),
+                [\SenXify\Core\Database\Db::class, 'update'],
+                static fn ($userId, $reason, $options = []) => \SenXify\Payments\Receipts\Cancellation::cancelAbandonedCardPaymentsForUser($pdo, $userId, $reason, $options),
             );
             return;
         }
         if ($telegramRoute === 'phone') {
-            return \Faoxima\Telegram\Handlers\PhoneVerification::submit(
+            return \SenXify\Telegram\Handlers\PhoneVerification::submit(
                 $pdo, $from_id, $user_phone ?? null, $contact_id ?? null, $setting,
                 $textbotlang['users']['number'], $datatextbot['text_start'] ?? '', $request_contact, $keyboard ?? null,
             );
         }
-        if ($telegramRoute === null && method_exists(\Faoxima\Services\Fulfillment\StockPresentation::class, 'nmMaybeHandleStockCallback')
-            && \Faoxima\Services\Fulfillment\StockPresentation::nmMaybeHandleStockCallback($datain ?? '', $from_id, $message_id ?? null, $callback_query_id ?? null)) {
+        if ($telegramRoute === null && method_exists(\SenXify\Services\Fulfillment\StockPresentation::class, 'nmMaybeHandleStockCallback')
+            && \SenXify\Services\Fulfillment\StockPresentation::nmMaybeHandleStockCallback($datain ?? '', $from_id, $message_id ?? null, $callback_query_id ?? null)) {
             return;
         }
-        $telegramRoute ??= \Faoxima\Telegram\Routing\AccountRoutes::service($user, $text, $datain, $dataget, $rwm)
-            ?? \Faoxima\Telegram\Routing\AccountRoutes::renewal($user, $datain, $dataget)
-            ?? \Faoxima\Telegram\Routing\AccountRoutes::serviceChanges($user, $datain, $text, $datatextbot, $dataget);
+        $telegramRoute ??= \SenXify\Telegram\Routing\AccountRoutes::service($user, $text, $datain, $dataget, $rwm)
+            ?? \SenXify\Telegram\Routing\AccountRoutes::renewal($user, $datain, $dataget)
+            ?? \SenXify\Telegram\Routing\AccountRoutes::serviceChanges($user, $datain, $text, $datatextbot, $dataget);
         $telegramHandler = match ($telegramRoute) {
             'services', 'services_page', 'lookup_prompt', 'lookup_name', 'lookup_panel' => 'ServiceList',
             'service_detail' => 'ServiceDetail',
@@ -148,7 +148,7 @@ final class AccountAndServices
 
         $telegramHandlerResult = match ($telegramHandler) {
                 null => true,
-                'AdditionalTime' => \Faoxima\Telegram\Handlers\AdditionalTime::handle(
+                'AdditionalTime' => \SenXify\Telegram\Handlers\AdditionalTime::handle(
                     ManagePanel: $ManagePanel ?? null,
                     admin_ids: $admin_ids ?? null,
                     backuser: $backuser ?? null,
@@ -173,7 +173,7 @@ final class AccountAndServices
                     textbotlang: $textbotlang ?? null,
                     user: $user ?? null
                 ),
-                'AdditionalTraffic' => \Faoxima\Telegram\Handlers\AdditionalTraffic::handle(
+                'AdditionalTraffic' => \SenXify\Telegram\Handlers\AdditionalTraffic::handle(
                     ManagePanel: $ManagePanel ?? null,
                     admin_ids: $admin_ids ?? null,
                     backuser: $backuser ?? null,
@@ -198,7 +198,7 @@ final class AccountAndServices
                     textbotlang: $textbotlang ?? null,
                     user: $user ?? null
                 ),
-                'ChangeLocation' => \Faoxima\Telegram\Handlers\ChangeLocation::handle(
+                'ChangeLocation' => \SenXify\Telegram\Handlers\ChangeLocation::handle(
                     ManagePanel: $ManagePanel ?? null,
                     configs: $configs,
                     connect: $connect ?? null,
@@ -230,7 +230,7 @@ final class AccountAndServices
                     username: $username ?? null,
                     value: $value
                 ),
-                'ConfigurationDelivery' => \Faoxima\Telegram\Handlers\ConfigurationDelivery::handle(
+                'ConfigurationDelivery' => \SenXify\Telegram\Handlers\ConfigurationDelivery::handle(
                     ManagePanel: $ManagePanel ?? null,
                     configDelivery: $configDelivery,
                     dataget: $dataget ?? null,
@@ -245,7 +245,7 @@ final class AccountAndServices
                     text: $text ?? null,
                     textbotlang: $textbotlang ?? null
                 ),
-                'ConfirmRenewal' => \Faoxima\Telegram\Handlers\ConfirmRenewal::handle(
+                'ConfirmRenewal' => \SenXify\Telegram\Handlers\ConfirmRenewal::handle(
                     ManagePanel: $ManagePanel,
                     Response: $Response,
                     admin_ids: $admin_ids ?? null,
@@ -279,7 +279,7 @@ final class AccountAndServices
                     value: $value,
                     valurcashbackextend: $valurcashbackextend ?? null
                 ),
-                'DeleteService' => \Faoxima\Telegram\Handlers\DeleteService::handle(
+                'DeleteService' => \SenXify\Telegram\Handlers\DeleteService::handle(
                     ManagePanel: $ManagePanel ?? null,
                     admin_ids: $admin_ids ?? null,
                     connect: $connect ?? null,
@@ -302,7 +302,7 @@ final class AccountAndServices
                     user: $user ?? null,
                     username: $username ?? null
                 ),
-                'RenewalSelection' => \Faoxima\Telegram\Handlers\RenewalSelection::handle(
+                'RenewalSelection' => \SenXify\Telegram\Handlers\RenewalSelection::handle(
                     ManagePanel: $ManagePanel ?? null,
                     backuser: $backuser ?? null,
                     callback_query_id: $callback_query_id ?? null,
@@ -331,7 +331,7 @@ final class AccountAndServices
                     user: $user ?? null,
                     userdate: $userdate
                 ),
-                'RotateSubscription' => \Faoxima\Telegram\Handlers\RotateSubscription::handle(
+                'RotateSubscription' => \SenXify\Telegram\Handlers\RotateSubscription::handle(
                     ManagePanel: $ManagePanel ?? null,
                     dataget: $dataget ?? null,
                     datatextbot: $datatextbot ?? null,
@@ -348,7 +348,7 @@ final class AccountAndServices
                     user: $user ?? null,
                     username: $username ?? null
                 ),
-                'ServiceControls' => \Faoxima\Telegram\Handlers\ServiceControls::handle(
+                'ServiceControls' => \SenXify\Telegram\Handlers\ServiceControls::handle(
                     ManagePanel: $ManagePanel ?? null,
                     dataget: $dataget ?? null,
                     dataoutput: $dataoutput,
@@ -363,7 +363,7 @@ final class AccountAndServices
                     telegramRoute: $telegramRoute ?? null,
                     textbotlang: $textbotlang ?? null
                 ),
-                'ServiceDelivery' => \Faoxima\Telegram\Handlers\ServiceDelivery::handle(
+                'ServiceDelivery' => \SenXify\Telegram\Handlers\ServiceDelivery::handle(
                     ManagePanel: $ManagePanel ?? null,
                     callback_query_id: $callback_query_id ?? null,
                     configDelivery: $configDelivery,
@@ -385,7 +385,7 @@ final class AccountAndServices
                     textbotlang: $textbotlang ?? null,
                     textsub: $textsub ?? null
                 ),
-                'ServiceDetail' => \Faoxima\Telegram\Handlers\ServiceDetail::handle(
+                'ServiceDetail' => \SenXify\Telegram\Handlers\ServiceDetail::handle(
                     ManagePanel: $ManagePanel ?? null,
                     Percent: $Percent,
                     _rx_nav_styles: $_rx_nav_styles ?? null,
@@ -423,7 +423,7 @@ final class AccountAndServices
                     username: $username,
                     xuiIpLimitConfigured: $xuiIpLimitConfigured ?? null
                 ),
-                'ServiceDispute' => \Faoxima\Telegram\Handlers\ServiceDispute::handle(
+                'ServiceDispute' => \SenXify\Telegram\Handlers\ServiceDispute::handle(
                     ManagePanel: $ManagePanel ?? null,
                     Percent: $Percent,
                     Response: $Response,
@@ -445,7 +445,7 @@ final class AccountAndServices
                     user: $user ?? null,
                     username: $username ?? null
                 ),
-                'ServiceList' => \Faoxima\Telegram\Handlers\ServiceList::handle(
+                'ServiceList' => \SenXify\Telegram\Handlers\ServiceList::handle(
                     ManagePanel: $ManagePanel ?? null,
                     _rx_nav_styles: $_rx_nav_styles ?? null,
                     backuser: $backuser,
@@ -473,7 +473,7 @@ final class AccountAndServices
                     user: $user ?? null,
                     usernameconfig: $usernameconfig
                 ),
-                'TransferService' => \Faoxima\Telegram\Handlers\TransferService::handle(
+                'TransferService' => \SenXify\Telegram\Handlers\TransferService::handle(
                     ManagePanel: $ManagePanel ?? null,
                     backuser: $backuser ?? null,
                     connect: $connect ?? null,
@@ -491,7 +491,7 @@ final class AccountAndServices
                     user: $user ?? null,
                     value: $value
                 ),
-                'TrialMenu' => \Faoxima\Telegram\Handlers\TrialMenu::handle(
+                'TrialMenu' => \SenXify\Telegram\Handlers\TrialMenu::handle(
                     admin_ids: $admin_ids ?? null,
                     datain: $datain,
                     datatextbot: $datatextbot ?? null,

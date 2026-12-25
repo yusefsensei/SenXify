@@ -1,10 +1,10 @@
 <?php
 
-namespace Faoxima\Api\Runtime;
+namespace SenXify\Api\Runtime;
 
 use Exception;
-use FaoximaApiCredential;
-use Faoxima\Api\Runtime\Response;
+use SenXifyApiCredential;
+use SenXify\Api\Runtime\Response;
 
 final class EndpointSupport
 {
@@ -36,13 +36,13 @@ final class EndpointSupport
     {
         global $APIKEY;
         require_once (dirname((dirname(__DIR__, 3) . '/src/Api/Endpoints'), 3) . '/api') . '/../lib/ApiCredential.php';
-        return FaoximaApiCredential::validHeaders($headers, (string) ($APIKEY ?? ''));
+        return SenXifyApiCredential::validHeaders($headers, (string) ($APIKEY ?? ''));
     }
 
     public static function sanitizeRecursive($data)
     {
         if (is_array($data)) {
-            return array_map([\Faoxima\Api\Runtime\EndpointSupport::class, 'sanitizeRecursive'], $data);
+            return array_map([\SenXify\Api\Runtime\EndpointSupport::class, 'sanitizeRecursive'], $data);
         }
         return is_string($data) ? htmlspecialchars(trim($data), ENT_QUOTES, 'UTF-8') : $data;
     }
@@ -63,8 +63,8 @@ final class EndpointSupport
                 "INSERT IGNORE INTO logs_api (header, data, time, ip, actions) VALUES (?, ?, ?, ?, ?)"
             );
             $stmt->execute([
-                json_encode(FaoximaApiCredential::redactHeaders($headers)),
-                json_encode(FaoximaApiCredential::redactAuditFields($data)),
+                json_encode(SenXifyApiCredential::redactHeaders($headers)),
+                json_encode(SenXifyApiCredential::redactAuditFields($data)),
                 date('Y/m/d H:i:s'),
                 $_SERVER['REMOTE_ADDR'] ?? 'unknown',
                 $action
@@ -76,8 +76,8 @@ final class EndpointSupport
 
     public static function __verify_emit(int $http, array $payload): void
     {
-        if (class_exists(\Faoxima\Api\Runtime\Response::class)) {
-            \Faoxima\Api\Runtime\Response::emitJson($http, $payload);
+        if (class_exists(\SenXify\Api\Runtime\Response::class)) {
+            \SenXify\Api\Runtime\Response::emitJson($http, $payload);
         } else {
             while (ob_get_level() > 0) {
                 @ob_end_clean();

@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Web\Pages;
+namespace SenXify\Admin\Web\Pages;
 
 use PDO;
 
@@ -69,11 +69,11 @@ final class MiscsettingsRequest
                 ':receipt' => $newValues['receipt_topic_reporting'],
                 ':subscription' => $newValues['subscription_link_button'],
             ]);
-            if (method_exists(\Faoxima\Core\Database\SelectCache::class, 'faoxima_bust_bot_selectcache')) {
-                \Faoxima\Core\Database\SelectCache::faoxima_bust_bot_selectcache('setting');
+            if (method_exists(\SenXify\Core\Database\SelectCache::class, 'senxify_bust_bot_selectcache')) {
+                \SenXify\Core\Database\SelectCache::senxify_bust_bot_selectcache('setting');
             }
-            if (method_exists(\Faoxima\Core\Database\SelectCache::class, 'clearSelectCache')) {
-                \Faoxima\Core\Database\SelectCache::clearSelectCache('setting');
+            if (method_exists(\SenXify\Core\Database\SelectCache::class, 'clearSelectCache')) {
+                \SenXify\Core\Database\SelectCache::clearSelectCache('setting');
             }
             header('Location: miscsettings.php?saved=1');
             exit;

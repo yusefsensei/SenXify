@@ -2,77 +2,77 @@
 
 declare(strict_types=1);
 
-namespace Faoxima\Api\Handlers;
+namespace SenXify\Api\Handlers;
 
 use CURLFile;
 use Throwable;
 
-final class CryptoReceiptUploadHandler extends \Faoxima\Api\Handlers\BaseHandler
+final class CryptoReceiptUploadHandler extends \SenXify\Api\Handlers\BaseHandler
 {
     public function handle(): void
     {
         $this->requireMethod('POST');
 
-        $orderId = \Faoxima\Api\Runtime\Input::string($_POST, 'order_id');
+        $orderId = \SenXify\Api\Runtime\Input::string($_POST, 'order_id');
         if ($orderId === '') {
-            \Faoxima\Api\Runtime\Response::badRequest('order_id is required');
+            \SenXify\Api\Runtime\Response::badRequest('order_id is required');
         }
 
         if (!isset($_FILES['photo']) || !is_array($_FILES['photo'])) {
-            \Faoxima\Api\Runtime\Response::badRequest('photo file is required');
+            \SenXify\Api\Runtime\Response::badRequest('photo file is required');
         }
         $f = $_FILES['photo'];
         if ((int)($f['error'] ?? 99) !== UPLOAD_ERR_OK) {
-            \Faoxima\Api\Runtime\Response::badRequest('photo upload error: ' . ($f['error'] ?? 'unknown'));
+            \SenXify\Api\Runtime\Response::badRequest('photo upload error: ' . ($f['error'] ?? 'unknown'));
         }
         if ((int)($f['size'] ?? 0) > 8 * 1024 * 1024) {
-            \Faoxima\Api\Runtime\Response::badRequest('photo too large (max 8 MB)');
+            \SenXify\Api\Runtime\Response::badRequest('photo too large (max 8 MB)');
         }
         $tmp = (string)($f['tmp_name'] ?? '');
         if ($tmp === '' || !is_readable($tmp)) {
-            \Faoxima\Api\Runtime\Response::badRequest('photo not accessible on server');
+            \SenXify\Api\Runtime\Response::badRequest('photo not accessible on server');
         }
 
-        $payment = \Faoxima\Api\Runtime\Db::fetchOne(
+        $payment = \SenXify\Api\Runtime\Db::fetchOne(
             "SELECT * FROM Payment_report
               WHERE id_order = :o AND id_user = :u AND source = 'miniapp'
               LIMIT 1",
             [':o' => $orderId, ':u' => (string)$this->user['id']]
         );
         if ($payment === null) {
-            \Faoxima\Api\Runtime\Response::notFound('Payment not found');
+            \SenXify\Api\Runtime\Response::notFound('Payment not found');
         }
 
         $currency = (string)($payment['crypto_currency'] ?? '');
-        $manualCurrencies = method_exists(\Faoxima\Payments\Crypto\ManualCrypto::class, 'crypto_manual_currencies') ? \Faoxima\Payments\Crypto\ManualCrypto::crypto_manual_currencies() : [];
+        $manualCurrencies = method_exists(\SenXify\Payments\Crypto\ManualCrypto::class, 'crypto_manual_currencies') ? \SenXify\Payments\Crypto\ManualCrypto::crypto_manual_currencies() : [];
         if (!isset($manualCurrencies[$currency])) {
-            \Faoxima\Api\Runtime\Response::fail(422, 'این فاکتور نیاز به آپلود رسید ندارد.');
+            \SenXify\Api\Runtime\Response::fail(422, 'این فاکتور نیاز به آپلود رسید ندارد.');
         }
 
         $currentStatus = (string)($payment['payment_Status'] ?? '');
         if ($currentStatus !== 'AwaitingHash') {
-            \Faoxima\Api\Runtime\Response::fail(409, 'این فاکتور در وضعیت قابل ثبت رسید نیست (وضعیت فعلی: ' . $currentStatus . ')');
+            \SenXify\Api\Runtime\Response::fail(409, 'این فاکتور در وضعیت قابل ثبت رسید نیست (وضعیت فعلی: ' . $currentStatus . ')');
         }
         $hash = trim((string)($payment['crypto_tx_hash'] ?? ''));
         if ($hash === '') {
-            \Faoxima\Api\Runtime\Response::fail(422, 'ابتدا باید هش تراکنش را ثبت کنید.');
+            \SenXify\Api\Runtime\Response::fail(422, 'ابتدا باید هش تراکنش را ثبت کنید.');
         }
 
         global $APIKEY;
         $apiKey = is_string($APIKEY ?? null) ? $APIKEY : '';
         if ($apiKey === '') {
-            $rowKey = \Faoxima\Core\Database\Db::select('setting', 'token_bot', null, null, 'select');
+            $rowKey = \SenXify\Core\Database\Db::select('setting', 'token_bot', null, null, 'select');
             $apiKey = is_array($rowKey) ? (string)($rowKey['token_bot'] ?? '') : '';
         }
         if ($apiKey === '') {
-            \Faoxima\Api\Runtime\Response::fail(503, '❌ توکن ربات روی سرور تنظیم نشده است.');
+            \SenXify\Api\Runtime\Response::fail(503, '❌ توکن ربات روی سرور تنظیم نشده است.');
         }
 
         $admins = [];
         try {
-            $admins = \Faoxima\Api\Runtime\Db::fetchAll("SELECT id_admin FROM admin");
+            $admins = \SenXify\Api\Runtime\Db::fetchAll("SELECT id_admin FROM admin");
         } catch (Throwable $e) {
-            \Faoxima\Api\Runtime\Logger::userFacing('admin table fetch failed', ['err' => $e->getMessage()]);
+            \SenXify\Api\Runtime\Logger::userFacing('admin table fetch failed', ['err' => $e->getMessage()]);
         }
         $adminIds = [];
         foreach ($admins as $row) {
@@ -82,7 +82,7 @@ final class CryptoReceiptUploadHandler extends \Faoxima\Api\Handlers\BaseHandler
             }
         }
         if (empty($adminIds)) {
-            \Faoxima\Api\Runtime\Response::fail(503, '❌ هیچ ادمینی روی سرور تنظیم نشده است.');
+            \SenXify\Api\Runtime\Response::fail(503, '❌ هیچ ادمینی روی سرور تنظیم نشده است.');
         }
 
         $userId   = (string)$this->user['id'];
@@ -122,8 +122,8 @@ final class CryptoReceiptUploadHandler extends \Faoxima\Api\Handlers\BaseHandler
         }
 
         if ($receiptFileId === null) {
-            \Faoxima\Api\Runtime\Logger::warn('Crypto receipt: all admins unreachable', ['admins' => $failedAdmins, 'order' => $orderId]);
-            \Faoxima\Api\Runtime\Response::fail(502, '❌ ارسال رسید به ادمین ناموفق بود. لطفاً دوباره تلاش کنید.');
+            \SenXify\Api\Runtime\Logger::warn('Crypto receipt: all admins unreachable', ['admins' => $failedAdmins, 'order' => $orderId]);
+            \SenXify\Api\Runtime\Response::fail(502, '❌ ارسال رسید به ادمین ناموفق بود. لطفاً دوباره تلاش کنید.');
         }
 
         foreach (array_merge($failedAdmins, $remainingAdmins) as $adminId) {
@@ -131,23 +131,23 @@ final class CryptoReceiptUploadHandler extends \Faoxima\Api\Handlers\BaseHandler
         }
 
         try {
-            $pdo = \Faoxima\Api\Runtime\Db::pdo();
+            $pdo = \SenXify\Api\Runtime\Db::pdo();
             $stmt = $pdo->prepare(
                 "UPDATE Payment_report SET card_photo_file_id = :fid
                   WHERE id_order = :o AND id_user = :u"
             );
             $stmt->execute([':fid' => $receiptFileId, ':o' => $orderId, ':u' => $userId]);
         } catch (Throwable $e) {
-            \Faoxima\Api\Runtime\Logger::warn('crypto receipt card_photo_file_id save failed', ['err' => $e->getMessage()]);
+            \SenXify\Api\Runtime\Logger::warn('crypto receipt card_photo_file_id save failed', ['err' => $e->getMessage()]);
         }
 
-        \Faoxima\Api\Runtime\Logger::debug('Crypto receipt uploaded', [
+        \SenXify\Api\Runtime\Logger::debug('Crypto receipt uploaded', [
             'order'   => $orderId,
             'user_id' => $userId,
             'admins'  => count($adminIds),
         ]);
 
-        \Faoxima\Api\Runtime\Response::ok([
+        \SenXify\Api\Runtime\Response::ok([
             'order_id' => $orderId,
             'message'  => '✅ رسید شما برای ادمین ارسال شد. پس از تأیید، حساب شما شارژ می‌شود.',
         ]);
@@ -165,7 +165,7 @@ final class CryptoReceiptUploadHandler extends \Faoxima\Api\Handlers\BaseHandler
         if ($keyboardJson !== '') { $payload['reply_markup'] = $keyboardJson; }
         $tg = telegram('sendPhoto', $payload, $apiKey);
         if (empty($tg['ok'])) {
-            \Faoxima\Api\Runtime\Logger::warn('crypto receipt sendPhoto rejected', ['desc' => $tg['description'] ?? '', 'admin' => $chatId]);
+            \SenXify\Api\Runtime\Logger::warn('crypto receipt sendPhoto rejected', ['desc' => $tg['description'] ?? '', 'admin' => $chatId]);
             return null;
         }
         $sizes = $tg['result']['photo'] ?? [];

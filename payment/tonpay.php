@@ -11,4 +11,4 @@ require_once __DIR__ . '/../keyboard.php';
 
 
 
-\Faoxima\Payments\Gateways\Tonpay\Callbacks::tonpay_process_webhook();
+\SenXify\Payments\Gateways\Tonpay\Callbacks::tonpay_process_webhook();

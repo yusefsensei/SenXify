@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Telegram\Handlers;
+namespace SenXify\Telegram\Handlers;
 
 /**
  * Handler stage. Inherited by value: $ManagePanel, $admin_ids, $connect, $dataget, $datatextbot, $from_id, $keyboard, $message_id, $pdo, $telegramRoute, $text, $textbotlang, $user, $username.
@@ -35,10 +35,10 @@ final class DeleteService
         switch ($telegramRoute) {
         case 'delete_prompt':
             $id_invoice = $dataget[1];
-            $nameloc = \Faoxima\Core\Database\Db::select("invoice", "*", "id_invoice", $id_invoice, "select");
+            $nameloc = \SenXify\Core\Database\Db::select("invoice", "*", "id_invoice", $id_invoice, "select");
             if (is_array($nameloc) && (string) $nameloc['id_user'] === (string) $from_id) {
-                if (method_exists(\Faoxima\Payments\Settlement\PendingInvoices::class, 'deleteInvoiceFromList')) {
-                    \Faoxima\Payments\Settlement\PendingInvoices::deleteInvoiceFromList($id_invoice, $from_id);
+                if (method_exists(\SenXify\Payments\Settlement\PendingInvoices::class, 'deleteInvoiceFromList')) {
+                    \SenXify\Payments\Settlement\PendingInvoices::deleteInvoiceFromList($id_invoice, $from_id);
                 } else {
                     $stmtDelete = $pdo->prepare("DELETE FROM invoice WHERE id_invoice = :invoice_id AND id_user = :user_id");
                     $stmtDelete->bindParam(':invoice_id', $id_invoice);
@@ -52,7 +52,7 @@ final class DeleteService
             break;
         case 'delete_start':
             $id_invoice = $dataget[1];
-            $nameloc = \Faoxima\Core\Database\Db::select("invoice", "*", "id_invoice", $id_invoice, "select");
+            $nameloc = \SenXify\Core\Database\Db::select("invoice", "*", "id_invoice", $id_invoice, "select");
 
             if (!is_array($nameloc) || (string)($nameloc['id_user'] ?? '') !== (string)$from_id) {
                 if (function_exists('rx_log_event')) {
@@ -62,7 +62,7 @@ final class DeleteService
                 }
                 return;
             }
-            \Faoxima\Telegram\Conversation\ConversationData::savedata("clear", "id_invoice", $id_invoice);
+            \SenXify\Telegram\Conversation\ConversationData::savedata("clear", "id_invoice", $id_invoice);
             $bakinfos = json_encode([
                 'inline_keyboard' => [
                     [
@@ -71,25 +71,25 @@ final class DeleteService
                 ]
             ]);
             Editmessagetext($from_id, $message_id, $datatextbot['dyn_errors_removal_reason_prompt'] ?? "📌 دلیل حذف سرویس خود را ارسال کنید.", $bakinfos);
-            \Faoxima\Telegram\Navigation\Steps::step("getdisdeleteconfig", $from_id);
+            \SenXify\Telegram\Navigation\Steps::step("getdisdeleteconfig", $from_id);
             break;
         case 'delete_description':
             $userdata = json_decode($user['Processing_value'], true);
             $id_invoice = $userdata['id_invoice'];
-            \Faoxima\Telegram\Conversation\ConversationData::savedata("save", "descritionsremove", $text);
-            $nameloc = \Faoxima\Core\Database\Db::select("invoice", "*", "id_invoice", $id_invoice, "select");
+            \SenXify\Telegram\Conversation\ConversationData::savedata("save", "descritionsremove", $text);
+            $nameloc = \SenXify\Core\Database\Db::select("invoice", "*", "id_invoice", $id_invoice, "select");
             if ($nameloc['name_product'] == "سرویس تست") {
                 sendmessage($from_id, $textbotlang['users']['stateus']['errorusertest'], null, 'html');
                 return;
             }
-            $marzban_list_get = \Faoxima\Core\Database\Db::select("marzban_panel", "*", "name_panel", $nameloc['Service_location'], "select");
+            $marzban_list_get = \SenXify\Core\Database\Db::select("marzban_panel", "*", "name_panel", $nameloc['Service_location'], "select");
             $DataUserOut = $ManagePanel->DataUser($nameloc['Service_location'], $nameloc['username']);
             if (isset($DataUserOut['status']) && in_array($DataUserOut['status'], ["expired", "limited", "disabled"])) {
                 sendmessage($from_id, $textbotlang['users']['stateus']['error'], null, 'html');
-                \Faoxima\Telegram\Navigation\Steps::step("home", $from_id);
+                \SenXify\Telegram\Navigation\Steps::step("home", $from_id);
                 return;
             }
-            $requestcheck = \Faoxima\Core\Database\Db::select("cancel_service", "*", "username", $nameloc['username'], "count");
+            $requestcheck = \SenXify\Core\Database\Db::select("cancel_service", "*", "username", $nameloc['username'], "count");
             if ($requestcheck != 0) {
                 sendmessage($from_id, $textbotlang['users']['stateus']['errorexits'], null, 'html');
                 return;
@@ -97,12 +97,12 @@ final class DeleteService
             $confirmremove = json_encode([
                 'inline_keyboard' => [
                     [
-                        ['text' => \Faoxima\Telegram\Support\MessageTemplates::plain('service_btn_request_delete_confirm'), 'callback_data' => "confirmremoveservices-$id_invoice"],
+                        ['text' => \SenXify\Telegram\Support\MessageTemplates::plain('service_btn_request_delete_confirm'), 'callback_data' => "confirmremoveservices-$id_invoice"],
                     ],
                 ]
             ]);
             sendmessage($from_id, $textbotlang['users']['stateus']['descriptions_removeservice'], $confirmremove, "html");
-            \Faoxima\Telegram\Navigation\Steps::step("home", $from_id);
+            \SenXify\Telegram\Navigation\Steps::step("home", $from_id);
             break;
         case 'delete_confirm':
             $userdata = json_decode($user['Processing_value'], true);
@@ -116,7 +116,7 @@ final class DeleteService
                 return;
             }
             $id_invoice = $dataget[1];
-            $nameloc = \Faoxima\Core\Database\Db::select("invoice", "*", "id_invoice", $id_invoice, "select");
+            $nameloc = \SenXify\Core\Database\Db::select("invoice", "*", "id_invoice", $id_invoice, "select");
 
             if (!is_array($nameloc) || (string)($nameloc['id_user'] ?? '') !== (string)$from_id) {
                 if (function_exists('rx_log_event')) {
@@ -126,7 +126,7 @@ final class DeleteService
                 }
                 return;
             }
-            $marzban_list_get = \Faoxima\Core\Database\Db::select("marzban_panel", "*", "name_panel", $nameloc['Service_location'], "select");
+            $marzban_list_get = \SenXify\Core\Database\Db::select("marzban_panel", "*", "name_panel", $nameloc['Service_location'], "select");
             $stmt = $connect->prepare("INSERT IGNORE INTO cancel_service (id_user, username,description,status) VALUES (?, ?, ?, ?)");
             $descriptions = "0";
             $Status = "waiting";
@@ -136,16 +136,16 @@ final class DeleteService
             $DataUserOut = $ManagePanel->DataUser($nameloc['Service_location'], $nameloc['username']);
             if (isset($DataUserOut['msg']) && $DataUserOut['msg'] == "User not found") {
                 sendmessage($from_id, $textbotlang['users']['stateus']['UserNotFound'], null, 'html');
-                \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+                \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
                 return;
             }
             if ($DataUserOut['status'] == "Unsuccessful") {
                 sendmessage($from_id, $textbotlang['users']['stateus']['panelNotConnected'], null, 'html');
-                \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+                \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
                 return;
             }
 
-            $lastonline = \Faoxima\Services\Delivery\ServiceDelivery::formatOnlineAtLabel($DataUserOut['online_at'] ?? null, $DataUserOut['is_online'] ?? null);
+            $lastonline = \SenXify\Services\Delivery\ServiceDelivery::formatOnlineAtLabel($DataUserOut['online_at'] ?? null, $DataUserOut['is_online'] ?? null);
             $status = $DataUserOut['status'];
             $bExp4 = is_numeric($DataUserOut['expire'] ?? null) ? (int)$DataUserOut['expire'] : 0;
             $bDl4 = is_numeric($DataUserOut['data_limit'] ?? null) ? (float)$DataUserOut['data_limit'] : 0.0;
@@ -173,12 +173,12 @@ final class DeleteService
                 ? jdate('Y/m/d', $DataUserOut['expire'])
                 : (($DataUserOut['status'] ?? '') === 'on_hold' ? $textbotlang['users']['stateus']['PendingFirstConnection'] : $textbotlang['users']['stateus']['Unlimited']);
 
-            $LastTraffic = $DataUserOut['data_limit'] ? \Faoxima\Core\Support\Formatting::formatBytes($DataUserOut['data_limit']) : $textbotlang['users']['stateus']['Unlimited'];
+            $LastTraffic = $DataUserOut['data_limit'] ? \SenXify\Core\Support\Formatting::formatBytes($DataUserOut['data_limit']) : $textbotlang['users']['stateus']['Unlimited'];
 
             $output = $DataUserOut['data_limit'] - $DataUserOut['used_traffic'];
-            $RemainingVolume = $DataUserOut['data_limit'] ? \Faoxima\Core\Support\Formatting::formatBytes($output) : "نامحدود";
+            $RemainingVolume = $DataUserOut['data_limit'] ? \SenXify\Core\Support\Formatting::formatBytes($output) : "نامحدود";
 
-            $usedTrafficGb = $DataUserOut['used_traffic'] ? \Faoxima\Core\Support\Formatting::formatBytes($DataUserOut['used_traffic']) : $textbotlang['users']['stateus']['Notconsumed'];
+            $usedTrafficGb = $DataUserOut['used_traffic'] ? \SenXify\Core\Support\Formatting::formatBytes($DataUserOut['used_traffic']) : $textbotlang['users']['stateus']['Notconsumed'];
 
             $timeDiff = $DataUserOut['expire'] - time();
             $day = $DataUserOut['expire'] ? floor($timeDiff / 86400) . $textbotlang['users']['stateus']['day'] : $textbotlang['users']['stateus']['Unlimited'];
@@ -216,7 +216,7 @@ final class DeleteService
             ]);
             foreach ($admin_ids as $admin) {
                 sendmessage($admin, $textinfoadmin, $confirmremoveadmin, 'html');
-                \Faoxima\Telegram\Navigation\Steps::step("home", $admin);
+                \SenXify\Telegram\Navigation\Steps::step("home", $admin);
             }
             deletemessage($from_id, $message_id);
             sendmessage($from_id, $textbotlang['users']['stateus']['sendrequestsremove'], $keyboard, 'html');

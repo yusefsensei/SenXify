@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Telegram\Support;
+namespace SenXify\Admin\Telegram\Support;
 
 use PDO;
 
@@ -21,7 +21,7 @@ final class GuardFunctionsHelpers
         ensureMarzbanGuardFieldsMigrated();
     } else {
         foreach ($requiredColumns as $column => $datatype) {
-            \Faoxima\Core\Database\Db::addFieldToTable("marzban_panel", $column, null, $datatype);
+            \SenXify\Core\Database\Db::addFieldToTable("marzban_panel", $column, null, $datatype);
         }
     }
 
@@ -63,7 +63,7 @@ final class GuardFunctionsHelpers
 
     public static function guardBuildServiceSummaryLabel(array $service)
 {
-    $label = \Faoxima\Services\Panels\Drivers\Guard::guardServiceLabel($service);
+    $label = \SenXify\Services\Panels\Drivers\Guard::guardServiceLabel($service);
     $rateLabel = self::guardFormatUsageRateLabel(self::guardExtractUsageRateValue($service));
     return "{$label} [{$rateLabel}x]";
 }
@@ -140,7 +140,7 @@ final class GuardFunctionsHelpers
     global $textbotlang;
     $statusCode = $result['response']['status'] ?? null;
     if (!empty($result['status'])) {
-        $adminName = \Faoxima\Services\Panels\Drivers\Guard::guardExtractAdminName($result['data'] ?? []);
+        $adminName = \SenXify\Services\Panels\Drivers\Guard::guardExtractAdminName($result['data'] ?? []);
         $adminLabel = $adminName !== '' ? " ({$adminName})" : '';
         return trim(($textbotlang['Admin']['managepanel']['guard']['connection_ok'] ?? "✅ اتصال برقرار است") . $adminLabel);
     }

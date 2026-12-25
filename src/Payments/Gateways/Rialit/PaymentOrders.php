@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Payments\Gateways\Rialit;
+namespace SenXify\Payments\Gateways\Rialit;
 
 use PDO;
 use Throwable;
@@ -19,7 +19,7 @@ final class PaymentOrders
             $row = $stmt->fetch(PDO::FETCH_ASSOC);
             return is_array($row) ? $row : null;
         } catch (Throwable $e) {
-            \Faoxima\Payments\Gateways\Rialit\Client::logEvent('RIALIT_FETCH_FAILED', $e->getMessage(), ['order_id' => (string) $orderId]);
+            \SenXify\Payments\Gateways\Rialit\Client::logEvent('RIALIT_FETCH_FAILED', $e->getMessage(), ['order_id' => (string) $orderId]);
             return null;
         }
     }
@@ -51,12 +51,12 @@ final class PaymentOrders
         try {
             $stmt = $pdo->prepare($sql);
             $stmt->execute($params);
-            if ($stmt->rowCount() > 0 && method_exists(\Faoxima\Core\Database\SelectCache::class, 'clearSelectCacheRow')) {
-                \Faoxima\Core\Database\SelectCache::clearSelectCacheRow('Payment_report', 'id_order', (string) $orderId);
+            if ($stmt->rowCount() > 0 && method_exists(\SenXify\Core\Database\SelectCache::class, 'clearSelectCacheRow')) {
+                \SenXify\Core\Database\SelectCache::clearSelectCacheRow('Payment_report', 'id_order', (string) $orderId);
             }
             return $stmt->rowCount();
         } catch (Throwable $e) {
-            \Faoxima\Payments\Gateways\Rialit\Client::logEvent('RIALIT_UPDATE_FAILED', $e->getMessage(), ['order_id' => (string) $orderId]);
+            \SenXify\Payments\Gateways\Rialit\Client::logEvent('RIALIT_UPDATE_FAILED', $e->getMessage(), ['order_id' => (string) $orderId]);
             return 0;
         }
     }
@@ -82,7 +82,7 @@ final class PaymentOrders
                 && (int) ($report['rialit_payer_id'] ?? 0) === (int) $payerId
                 && (int) ($report['price'] ?? 0) === (int) $amount;
         } catch (Throwable $e) {
-            \Faoxima\Payments\Gateways\Rialit\Client::logEvent('RIALIT_MARK_CREATED_FAILED', $e->getMessage(), ['order_id' => (string) $orderId]);
+            \SenXify\Payments\Gateways\Rialit\Client::logEvent('RIALIT_MARK_CREATED_FAILED', $e->getMessage(), ['order_id' => (string) $orderId]);
             return false;
         }
     }
@@ -122,13 +122,13 @@ final class PaymentOrders
                 (string) $orderId,
                 (string) $payment['token'],
             ]);
-            if ($stmt->rowCount() > 0 && method_exists(\Faoxima\Core\Database\SelectCache::class, 'clearSelectCacheRow')) {
-                \Faoxima\Core\Database\SelectCache::clearSelectCacheRow('Payment_report', 'id_order', (string) $orderId);
+            if ($stmt->rowCount() > 0 && method_exists(\SenXify\Core\Database\SelectCache::class, 'clearSelectCacheRow')) {
+                \SenXify\Core\Database\SelectCache::clearSelectCacheRow('Payment_report', 'id_order', (string) $orderId);
             }
             $stored = self::fetchReport($runtimePdo, $orderId);
             return $stored !== null && hash_equals((string) $payment['token'], (string) ($stored['rialit_token'] ?? ''));
         } catch (Throwable $e) {
-            \Faoxima\Payments\Gateways\Rialit\Client::logEvent('RIALIT_STORE_PAYMENT_FAILED', $e->getMessage(), ['order_id' => (string) $orderId]);
+            \SenXify\Payments\Gateways\Rialit\Client::logEvent('RIALIT_STORE_PAYMENT_FAILED', $e->getMessage(), ['order_id' => (string) $orderId]);
             return false;
         }
     }
@@ -241,7 +241,7 @@ final class PaymentOrders
             $row = $stmt->fetch(PDO::FETCH_ASSOC);
             return is_array($row) ? $row : null;
         } catch (Throwable $e) {
-            \Faoxima\Payments\Gateways\Rialit\Client::logEvent('RIALIT_FIND_PENDING_FAILED', $e->getMessage(), ['user_id' => (string) $userId]);
+            \SenXify\Payments\Gateways\Rialit\Client::logEvent('RIALIT_FIND_PENDING_FAILED', $e->getMessage(), ['user_id' => (string) $userId]);
             return null;
         }
     }
@@ -253,7 +253,7 @@ final class PaymentOrders
             return ['ok' => false, 'message' => 'ثبت انصراف ممکن نیست؛ دوباره تلاش کنید.'];
         }
         $locks = [
-            'faoxima_payment_init_' . $userId . '_rialit',
+            'senxify_payment_init_' . $userId . '_rialit',
             'rialit_verify_' . substr(md5((string) $orderId), 0, 24),
         ];
         $acquired = [];
@@ -284,18 +284,18 @@ final class PaymentOrders
             $pdo->prepare("UPDATE Payment_report SET payment_Status = 'cancelled', rialit_abandoned_at = COALESCE(rialit_abandoned_at, ?), rialit_local_state = 'locally_cancelled' WHERE id_order = ? AND id_user = ? AND Payment_Method = 'rialit'")
                 ->execute([time(), (string) $orderId, (string) $userId]);
             $pdo->commit();
-            if (method_exists(\Faoxima\Core\Database\SelectCache::class, 'clearSelectCacheRow')) {
-                \Faoxima\Core\Database\SelectCache::clearSelectCacheRow('Payment_report', 'id_order', (string) $orderId);
+            if (method_exists(\SenXify\Core\Database\SelectCache::class, 'clearSelectCacheRow')) {
+                \SenXify\Core\Database\SelectCache::clearSelectCacheRow('Payment_report', 'id_order', (string) $orderId);
             }
-            if (method_exists(\Faoxima\Core\Cache\RedisCache::class, 'rx_redis_del')) {
-                \Faoxima\Core\Cache\RedisCache::rx_redis_del(\Faoxima\Core\Cache\RedisCache::rx_payment_status_cache_key($orderId, $userId));
+            if (method_exists(\SenXify\Core\Cache\RedisCache::class, 'rx_redis_del')) {
+                \SenXify\Core\Cache\RedisCache::rx_redis_del(\SenXify\Core\Cache\RedisCache::rx_payment_status_cache_key($orderId, $userId));
             }
             return ['ok' => true, 'message' => 'انصراف ثبت شد؛ می‌توانید پرداخت جدید بسازید. این کار لینک ریالیت را باطل نمی‌کند؛ اگر پرداخت قبلی بعداً تأیید شود، مبلغ سفارش به کیف پول اضافه می‌شود.'];
         } catch (Throwable $e) {
             if ($pdo->inTransaction()) {
                 $pdo->rollBack();
             }
-            \Faoxima\Payments\Gateways\Rialit\Client::logEvent('RIALIT_LOCAL_CANCEL_FAILED', $e->getMessage(), ['order_id' => (string) $orderId]);
+            \SenXify\Payments\Gateways\Rialit\Client::logEvent('RIALIT_LOCAL_CANCEL_FAILED', $e->getMessage(), ['order_id' => (string) $orderId]);
             return ['ok' => false, 'message' => 'ثبت انصراف ناموفق بود؛ دوباره تلاش کنید.'];
         } finally {
             foreach (array_reverse($acquired) as $name) {

@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Keyboard;
+namespace SenXify\Admin\Keyboard;
 
 use PDO;
 
@@ -110,10 +110,10 @@ final class FeatureToggleMenu
             ? "💳 محدوده احراز کارت: فقط کاربران جدید"
             : "💳 محدوده احراز کارت: همه کاربران";
 
-        $infocardStatusRow = \Faoxima\Core\Database\Db::select("shopSetting", "*", "Namevalue", "infocard_status", "select");
+        $infocardStatusRow = \SenXify\Core\Database\Db::select("shopSetting", "*", "Namevalue", "infocard_status", "select");
         $infocardStatusValue = (is_array($infocardStatusRow) && isset($infocardStatusRow['value']))
             ? (string)$infocardStatusRow['value'] : '0';
-        $infocardColorRow = \Faoxima\Core\Database\Db::select("shopSetting", "*", "Namevalue", "infocard_color", "select");
+        $infocardColorRow = \SenXify\Core\Database\Db::select("shopSetting", "*", "Namevalue", "infocard_color", "select");
         $infocardColorValue = (is_array($infocardColorRow) && isset($infocardColorRow['value']))
             ? (string)$infocardColorRow['value'] : 'yellow';
         $infocardStatusText = ($infocardStatusValue === '1') ? $_rxOn : $_rxOff;
@@ -123,7 +123,7 @@ final class FeatureToggleMenu
         ];
         $infocardColorEmoji = $infocardColorEmojiMap[$infocardColorValue] ?? '🟡';
 
-        $randomWalletStatusRow = \Faoxima\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "randomwallet_status", "select");
+        $randomWalletStatusRow = \SenXify\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "randomwallet_status", "select");
         $randomWalletStatusValue = is_array($randomWalletStatusRow) ? (string)($randomWalletStatusRow['ValuePay'] ?? '0') : '0';
         $randomWalletStatusText = ($randomWalletStatusValue === '1') ? $_rxOn : $_rxOff;
 

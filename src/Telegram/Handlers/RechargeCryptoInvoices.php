@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Telegram\Handlers;
+namespace SenXify\Telegram\Handlers;
 
 use PDO;
 use Throwable;
@@ -25,11 +25,11 @@ final class RechargeCryptoInvoices
     ) {
         switch ($telegramRoute) {
         case 'crypto_cancel':
-            \Faoxima\Core\Database\Db::update("user", "Processing_value", "0", "id", $from_id);
-            \Faoxima\Core\Database\Db::update("user", "Processing_value_one", "0", "id", $from_id);
-            \Faoxima\Core\Database\Db::update("user", "Processing_value_tow", "0", "id", $from_id);
-            \Faoxima\Core\Database\Db::update("user", "Processing_value_four", "0", "id", $from_id);
-            \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+            \SenXify\Core\Database\Db::update("user", "Processing_value", "0", "id", $from_id);
+            \SenXify\Core\Database\Db::update("user", "Processing_value_one", "0", "id", $from_id);
+            \SenXify\Core\Database\Db::update("user", "Processing_value_tow", "0", "id", $from_id);
+            \SenXify\Core\Database\Db::update("user", "Processing_value_four", "0", "id", $from_id);
+            \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
             if ($message_id) {
                 Editmessagetext($from_id, $message_id, $datatextbot['dyn_wallet_recheck_canceled'] ?? "❌ درخواست بررسی مجدد لغو شد.", null);
             } else {
@@ -37,14 +37,14 @@ final class RechargeCryptoInvoices
             }
             break;
         case 'crypto_recheck':
-            if (method_exists(\Faoxima\Payments\Crypto\ManualCrypto::class, 'crypto_active_wallets') && empty(\Faoxima\Payments\Crypto\ManualCrypto::crypto_active_wallets())) {
+            if (method_exists(\SenXify\Payments\Crypto\ManualCrypto::class, 'crypto_active_wallets') && empty(\SenXify\Payments\Crypto\ManualCrypto::crypto_active_wallets())) {
                 $rccNoWalletMsg = "⚠️ در حال حاضر هیچ درگاه پرداخت کریپتویی فعال نیست. لطفاً با پشتیبانی تماس بگیرید.";
                 if ($message_id) {
                     Editmessagetext($from_id, $message_id, $rccNoWalletMsg, null);
                 } else {
                     sendmessage($from_id, $rccNoWalletMsg, null, 'HTML');
                 }
-                \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+                \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
                 return;
             }
             $rccListRows = [];
@@ -71,7 +71,7 @@ final class RechargeCryptoInvoices
                 } else {
                     sendmessage($from_id, $rccEmptyMsg, null, 'HTML');
                 }
-                \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+                \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
                 return;
             }
 
@@ -81,7 +81,7 @@ final class RechargeCryptoInvoices
                     . ' | ' . number_format((int) ($r['price'] ?? 0)) . ' ت'
                     . ' | ' . (string) ($r['id_order'] ?? '');
                 $rccViewBtn = ['text' => $rccLabel, 'callback_data' => 'rcc_view_' . (string) ($r['id_order'] ?? '')];
-                $rccViewStyle = method_exists(\Faoxima\Payments\Crypto\ManualCrypto::class, 'crypto_manual_action_style') ? \Faoxima\Payments\Crypto\ManualCrypto::crypto_manual_action_style('rcc_view') : null;
+                $rccViewStyle = method_exists(\SenXify\Payments\Crypto\ManualCrypto::class, 'crypto_manual_action_style') ? \SenXify\Payments\Crypto\ManualCrypto::crypto_manual_action_style('rcc_view') : null;
                 if ($rccViewStyle) $rccViewBtn['style'] = $rccViewStyle;
                 $rccKbRows[] = [$rccViewBtn];
             }
@@ -93,7 +93,7 @@ final class RechargeCryptoInvoices
             } else {
                 sendmessage($from_id, $rccListMsg, $rccKb, 'HTML');
             }
-            \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+            \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
             break;
         case 'crypto_view':
             $rccVOid = substr((string) $datain, strlen('rcc_view_'));
@@ -119,8 +119,8 @@ final class RechargeCryptoInvoices
                 return;
             }
 
-            $rccVExpUrl = is_callable([\Faoxima\Payments\Gateways\CryptoQuotes::class, 'cryptoExplorerUrl'])
-                ? \Faoxima\Payments\Gateways\CryptoQuotes::cryptoExplorerUrl((string) ($rccVRow['crypto_currency'] ?? ''), (string) ($rccVRow['crypto_tx_hash'] ?? ''))
+            $rccVExpUrl = is_callable([\SenXify\Payments\Gateways\CryptoQuotes::class, 'cryptoExplorerUrl'])
+                ? \SenXify\Payments\Gateways\CryptoQuotes::cryptoExplorerUrl((string) ($rccVRow['crypto_currency'] ?? ''), (string) ($rccVRow['crypto_tx_hash'] ?? ''))
                 : '';
             $rccVReasonRaw = (string) ($rccVRow['crypto_last_error'] ?? ($rccVRow['dec_not_confirmed'] ?? ''));
             $rccVReason = $rccVReasonRaw !== '' ? mb_substr($rccVReasonRaw, 0, 200) : '—';
@@ -136,7 +136,7 @@ final class RechargeCryptoInvoices
                 . ($rccVExpUrl !== '' ? "\n🔍 <a href=\"" . htmlspecialchars($rccVExpUrl, ENT_QUOTES) . "\">مشاهده در بلاکچین</a>" : '');
 
             $rccResubmitBtn = ['text' => '📨 ارسال مجدد به ادمین', 'callback_data' => 'rcc_resubmit_' . $rccVOid];
-            $rccResubmitStyle = method_exists(\Faoxima\Payments\Crypto\ManualCrypto::class, 'crypto_manual_action_style') ? \Faoxima\Payments\Crypto\ManualCrypto::crypto_manual_action_style('rcc_resubmit') : null;
+            $rccResubmitStyle = method_exists(\SenXify\Payments\Crypto\ManualCrypto::class, 'crypto_manual_action_style') ? \SenXify\Payments\Crypto\ManualCrypto::crypto_manual_action_style('rcc_resubmit') : null;
             if ($rccResubmitStyle) $rccResubmitBtn['style'] = $rccResubmitStyle;
             $rccVKb = json_encode([
                 'inline_keyboard' => [
@@ -201,8 +201,8 @@ final class RechargeCryptoInvoices
                 return;
             }
 
-            $rccRExpUrl = is_callable([\Faoxima\Payments\Gateways\CryptoQuotes::class, 'cryptoExplorerUrl'])
-                ? \Faoxima\Payments\Gateways\CryptoQuotes::cryptoExplorerUrl((string) ($rccRRow['crypto_currency'] ?? ''), (string) ($rccRRow['crypto_tx_hash'] ?? ''))
+            $rccRExpUrl = is_callable([\SenXify\Payments\Gateways\CryptoQuotes::class, 'cryptoExplorerUrl'])
+                ? \SenXify\Payments\Gateways\CryptoQuotes::cryptoExplorerUrl((string) ($rccRRow['crypto_currency'] ?? ''), (string) ($rccRRow['crypto_tx_hash'] ?? ''))
                 : '';
             $rccRUserTag = '@' . ($user['username'] ?? 'none');
             $rccRReasonRaw = (string) ($rccRRow['crypto_last_error'] ?? ($rccRRow['dec_not_confirmed'] ?? ''));
@@ -217,8 +217,8 @@ final class RechargeCryptoInvoices
                 . "📝 دلیل اولیه رد: " . htmlspecialchars($rccRReason)
                 . ($rccRExpUrl !== '' ? "\n🔍 <a href=\"" . htmlspecialchars($rccRExpUrl, ENT_QUOTES) . "\">مشاهده در بلاکچین</a>" : '');
 
-            if (method_exists(\Faoxima\Payments\Crypto\ManualCrypto::class, 'crypto_lookup_verified_hash')) {
-                $rccRExisting = \Faoxima\Payments\Crypto\ManualCrypto::crypto_lookup_verified_hash((string) ($rccRRow['crypto_tx_hash'] ?? ''));
+            if (method_exists(\SenXify\Payments\Crypto\ManualCrypto::class, 'crypto_lookup_verified_hash')) {
+                $rccRExisting = \SenXify\Payments\Crypto\ManualCrypto::crypto_lookup_verified_hash((string) ($rccRRow['crypto_tx_hash'] ?? ''));
                 if (is_array($rccRExisting)) {
                     $rccRAdminCaption .= "\n\n⚠️ <b>هشدار: این هش قبلاً تایید شده</b>\n"
                         . "🛒 فاکتور قبلی: <code>" . htmlspecialchars((string) $rccRExisting['order_id']) . "</code>\n"
@@ -238,7 +238,7 @@ final class RechargeCryptoInvoices
                 ],
             ], JSON_UNESCAPED_UNICODE);
 
-            $rccRAdminIds = \Faoxima\Core\Database\Db::runtimeReady() ? (\Faoxima\Core\Database\Db::select('admin', 'id_admin', null, null, 'FETCH_COLUMN') ?: []) : [];
+            $rccRAdminIds = \SenXify\Core\Database\Db::runtimeReady() ? (\SenXify\Core\Database\Db::select('admin', 'id_admin', null, null, 'FETCH_COLUMN') ?: []) : [];
             if (!is_array($rccRAdminIds)) {
                 $rccRAdminIds = [];
             }

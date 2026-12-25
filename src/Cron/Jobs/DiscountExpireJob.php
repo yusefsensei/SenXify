@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Cron\Jobs;
+namespace SenXify\Cron\Jobs;
 
 use Throwable;
 
@@ -11,16 +11,16 @@ final class DiscountExpireJob
         global $pdo;
 
 require_once (dirname(__DIR__, 3) . '/cronbot') . '/_init.php';
-\Faoxima\Cron\Runtime\CronRuntime::rx_cron_boot('discount_expire', 600);
+\SenXify\Cron\Runtime\CronRuntime::rx_cron_boot('discount_expire', 600);
 
 ini_set('error_log', 'error_log');
-if (!\Faoxima\Cron\Runtime\CronRuntime::rx_cron_require_or_skip('discount_expire', [
+if (!\SenXify\Cron\Runtime\CronRuntime::rx_cron_require_or_skip('discount_expire', [
     (dirname(__DIR__, 3) . '/cronbot') . '/../config.php',
     (dirname(__DIR__, 3) . '/cronbot') . '/../function.php',
 ])) {
     return;
 }
-if (!\Faoxima\Cron\Runtime\CronRuntime::rx_cron_db_ready('discount_expire')) {
+if (!\SenXify\Cron\Runtime\CronRuntime::rx_cron_db_ready('discount_expire')) {
     return;
 }
 
@@ -40,7 +40,7 @@ try {
     }
 } catch (Throwable $e) {
     error_log('[discount_expire] sell: ' . $e->getMessage());
-    \Faoxima\Cron\Runtime\TaskState::rx_cron_task_defer('discount_sell_update_failed', 120);
+    \SenXify\Cron\Runtime\TaskState::rx_cron_task_defer('discount_sell_update_failed', 120);
 }
 
 try {
@@ -57,10 +57,10 @@ try {
     }
 } catch (Throwable $e) {
     error_log('[discount_expire] gift: ' . $e->getMessage());
-    \Faoxima\Cron\Runtime\TaskState::rx_cron_task_defer('discount_gift_update_failed', 120);
+    \SenXify\Cron\Runtime\TaskState::rx_cron_task_defer('discount_gift_update_failed', 120);
 }
-if (method_exists(\Faoxima\Cron\Runtime\TaskState::class, 'rx_cron_task_complete')) {
-    \Faoxima\Cron\Runtime\TaskState::rx_cron_task_complete('discount_expire_finished');
+if (method_exists(\SenXify\Cron\Runtime\TaskState::class, 'rx_cron_task_complete')) {
+    \SenXify\Cron\Runtime\TaskState::rx_cron_task_complete('discount_expire_finished');
 }
     }
 }

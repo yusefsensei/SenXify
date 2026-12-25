@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Telegram\Handlers;
+namespace SenXify\Telegram\Handlers;
 
 /**
  * Handler stage. Inherited by value: $admin_ids, $datatextbot, $from_id, $keyboard_buy, $message_id, $request_contact, $setting, $telegramRoute, $textbotlang, $user.
@@ -24,27 +24,27 @@ final class TrialMenu
     ) {
         switch ($telegramRoute) {
         case 'trial_menu':
-            if (!\Faoxima\Telegram\Support\Transport::check_active_btn($setting['keyboardmain'], "text_usertest")) {
+            if (!\SenXify\Telegram\Support\Transport::check_active_btn($setting['keyboardmain'], "text_usertest")) {
                 sendmessage($from_id, $datatextbot['dyn_errors_test_service_unavailable'] ?? "📌 سرویس تست در حال حاضر در دسترس نیست .", null, 'HTML');
                 return;
             }
-            $rxTestEntryUser = \Faoxima\Core\Database\Db::select("user", "*", "id", $from_id, "select", ['cache' => false]);
+            $rxTestEntryUser = \SenXify\Core\Database\Db::select("user", "*", "id", $from_id, "select", ['cache' => false]);
             if (!is_array($rxTestEntryUser) || empty($rxTestEntryUser)) {
                 $rxTestEntryUser = $user;
             }
             $rxTestEntryAdmin = in_array($from_id, $admin_ids);
-            $rxTestEntryOverview = \Faoxima\Services\TestAccounts\TestAccountAdmin::rx_test_overview($rxTestEntryUser, $rxTestEntryAdmin);
+            $rxTestEntryOverview = \SenXify\Services\TestAccounts\TestAccountAdmin::rx_test_overview($rxTestEntryUser, $rxTestEntryAdmin);
             $locationproduct = count($rxTestEntryOverview['panels']);
             if ($locationproduct == 0) {
                 sendmessage($from_id, $textbotlang['Admin']['managepanel']['nullpanel'], null, 'HTML');
                 return;
             }
             if ($locationproduct != 1) {
-                $rxTestEntryGate = \Faoxima\Services\TestAccounts\TestAccountPolicy::rx_test_verification_gate($rxTestEntryUser, $rxTestEntryAdmin);
+                $rxTestEntryGate = \SenXify\Services\TestAccounts\TestAccountPolicy::rx_test_verification_gate($rxTestEntryUser, $rxTestEntryAdmin);
                 if ($rxTestEntryGate === 'phone') {
                     if ($user['step'] != "get_number") {
                         sendmessage($from_id, $textbotlang['users']['number']['Confirming'], $request_contact, 'HTML');
-                        \Faoxima\Telegram\Navigation\Steps::step('get_number', $from_id);
+                        \SenXify\Telegram\Navigation\Steps::step('get_number', $from_id);
                     }
                     return;
                 }
@@ -53,7 +53,7 @@ final class TrialMenu
                     return;
                 }
                 if (!$rxTestEntryOverview['any_available']) {
-                    sendmessage($from_id, $rxTestEntryOverview['reason'] === 'audience_restricted' ? \Faoxima\Services\TestAccounts\TestAccountAdmin::rx_test_audience_denied_text() : $textbotlang['users']['usertest']['limitwarning'], $keyboard_buy, 'html');
+                    sendmessage($from_id, $rxTestEntryOverview['reason'] === 'audience_restricted' ? \SenXify\Services\TestAccounts\TestAccountAdmin::rx_test_audience_denied_text() : $textbotlang['users']['usertest']['limitwarning'], $keyboard_buy, 'html');
                     return;
                 }
                 $rxTestEntryKb = ['inline_keyboard' => []];
@@ -63,7 +63,7 @@ final class TrialMenu
                     }
                 }
                 $rxTestEntryKb['inline_keyboard'][] = [['text' => $textbotlang['users']['backbtn'], 'callback_data' => "backuser"]];
-                \Faoxima\Telegram\Media\SectionMedia::rx_section_media_enter('test', $from_id, $datain, $message_id, ['usertestbtn']);
+                \SenXify\Telegram\Media\SectionMedia::rx_section_media_enter('test', $from_id, $datain, $message_id, ['usertestbtn']);
                 sendmessage($from_id, $datatextbot['textselectlocation'], json_encode($rxTestEntryKb), 'html');
             }
             break;

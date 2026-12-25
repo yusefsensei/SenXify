@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Payments\Gateways\Blupal;
+namespace SenXify\Payments\Gateways\Blupal;
 
 final class Client
 {
@@ -21,7 +21,7 @@ final class Client
             CURLOPT_TIMEOUT => 8,
             CURLOPT_FOLLOWLOCATION => true,
             CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
-            CURLOPT_USERAGENT => 'Faoxima-BluPal-Client/1.0',
+            CURLOPT_USERAGENT => 'SenXify-BluPal-Client/1.0',
             CURLOPT_CUSTOMREQUEST => $method,
             CURLOPT_HTTPHEADER => $headers,
         );
@@ -66,7 +66,7 @@ final class Client
 
     public static function apiKey()
     {
-        return trim((string) \Faoxima\Core\Database\Db::select("PaySetting", "*", "NamePay", "apiblupal", "select")['ValuePay']);
+        return trim((string) \SenXify\Core\Database\Db::select("PaySetting", "*", "NamePay", "apiblupal", "select")['ValuePay']);
         }
 
     public static function tomanToRial($tomanAmount)

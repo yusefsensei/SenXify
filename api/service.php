@@ -10,14 +10,14 @@ ini_set('default_charset', 'UTF-8');
 ini_set('error_log', 'error_log');
 
 $headrs = getallheaders();
-$setting = \Faoxima\Core\Database\Db::select("setting", "*");
+$setting = \SenXify\Core\Database\Db::select("setting", "*");
 
 
 require_once __DIR__ . '/../lib/ApiCredential.php';
 
 require_once __DIR__ . '/../src/bootstrap.php';
 
-return \Faoxima\Api\Endpoints\Service::handle(
+return \SenXify\Api\Endpoints\Service::handle(
     APIKEY: $APIKEY ?? null,
     data: $data,
     headrs: $headrs ?? null,

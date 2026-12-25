@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Orders\Catalog;
+namespace SenXify\Orders\Catalog;
 
 use PDO;
 use RuntimeException;
@@ -99,7 +99,7 @@ final class NameCascades
         } catch (Throwable $e) {
             error_log('[rxPanelNameCascade] ' . $e->getMessage());
         }
-        $hasBotsazHide = \Faoxima\Core\Database\Db::rxTableColumnPresent($pdo, 'botsaz', 'hide_panel');
+        $hasBotsazHide = \SenXify\Core\Database\Db::rxTableColumnPresent($pdo, 'botsaz', 'hide_panel');
         $ownsTransaction = !$pdo->inTransaction();
         try {
             if ($ownsTransaction) {
@@ -175,11 +175,11 @@ final class NameCascades
             }
         }
         foreach ($touched as $table) {
-            if (method_exists(\Faoxima\Core\Database\SelectCache::class, 'clearSelectCache')) {
-                \Faoxima\Core\Database\SelectCache::clearSelectCache($table);
+            if (method_exists(\SenXify\Core\Database\SelectCache::class, 'clearSelectCache')) {
+                \SenXify\Core\Database\SelectCache::clearSelectCache($table);
             }
-            if (method_exists(\Faoxima\Core\Database\SelectCache::class, 'faoxima_bust_bot_selectcache')) {
-                \Faoxima\Core\Database\SelectCache::faoxima_bust_bot_selectcache($table);
+            if (method_exists(\SenXify\Core\Database\SelectCache::class, 'senxify_bust_bot_selectcache')) {
+                \SenXify\Core\Database\SelectCache::senxify_bust_bot_selectcache($table);
             }
         }
         return true;
@@ -198,8 +198,8 @@ final class NameCascades
             }
             return $stmt;
         };
-        $equals = [\Faoxima\Orders\Catalog\NameCascades::class, 'rxCategoryNameEquals'];
-        $hasDiscountCategory = \Faoxima\Core\Database\Db::rxTableColumnPresent($pdo, 'DiscountSell', 'code_category');
+        $equals = [\SenXify\Orders\Catalog\NameCascades::class, 'rxCategoryNameEquals'];
+        $hasDiscountCategory = \SenXify\Core\Database\Db::rxTableColumnPresent($pdo, 'DiscountSell', 'code_category');
         $ownsTransaction = !$pdo->inTransaction();
         try {
             if ($ownsTransaction) {
@@ -239,11 +239,11 @@ final class NameCascades
             return false;
         }
         foreach (['category', 'product', 'DiscountSell'] as $table) {
-            if (method_exists(\Faoxima\Core\Database\SelectCache::class, 'clearSelectCache')) {
-                \Faoxima\Core\Database\SelectCache::clearSelectCache($table);
+            if (method_exists(\SenXify\Core\Database\SelectCache::class, 'clearSelectCache')) {
+                \SenXify\Core\Database\SelectCache::clearSelectCache($table);
             }
-            if (method_exists(\Faoxima\Core\Database\SelectCache::class, 'faoxima_bust_bot_selectcache')) {
-                \Faoxima\Core\Database\SelectCache::faoxima_bust_bot_selectcache($table);
+            if (method_exists(\SenXify\Core\Database\SelectCache::class, 'senxify_bust_bot_selectcache')) {
+                \SenXify\Core\Database\SelectCache::senxify_bust_bot_selectcache($table);
             }
         }
         return true;
@@ -251,8 +251,8 @@ final class NameCascades
 
     public static function rxCategoryNameEquals(string $a, string $b): bool
     {
-        if (method_exists(\Faoxima\Telegram\Support\AdminInput::class, 'nmNormalizeText')) {
-            return \Faoxima\Telegram\Support\AdminInput::nmNormalizeText($a) === \Faoxima\Telegram\Support\AdminInput::nmNormalizeText($b);
+        if (method_exists(\SenXify\Telegram\Support\AdminInput::class, 'nmNormalizeText')) {
+            return \SenXify\Telegram\Support\AdminInput::nmNormalizeText($a) === \SenXify\Telegram\Support\AdminInput::nmNormalizeText($b);
         }
         return trim($a) === trim($b);
     }
@@ -302,11 +302,11 @@ final class NameCascades
             error_log('[rxCategoryDeleteGuarded] ' . $e->getMessage());
             return false;
         }
-        if (method_exists(\Faoxima\Core\Database\SelectCache::class, 'clearSelectCache')) {
-            \Faoxima\Core\Database\SelectCache::clearSelectCache('category');
+        if (method_exists(\SenXify\Core\Database\SelectCache::class, 'clearSelectCache')) {
+            \SenXify\Core\Database\SelectCache::clearSelectCache('category');
         }
-        if (method_exists(\Faoxima\Core\Database\SelectCache::class, 'faoxima_bust_bot_selectcache')) {
-            \Faoxima\Core\Database\SelectCache::faoxima_bust_bot_selectcache('category');
+        if (method_exists(\SenXify\Core\Database\SelectCache::class, 'senxify_bust_bot_selectcache')) {
+            \SenXify\Core\Database\SelectCache::senxify_bust_bot_selectcache('category');
         }
         return true;
     }

@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Web\Pages;
+namespace SenXify\Admin\Web\Pages;
 
 use PDO;
 
@@ -69,6 +69,14 @@ final class ShopsettingsRequest
                     ['type' => 'toggle', 'name' => 'backserviecstatus',  'label' => 'دکمه بازگشت در منوی سرویس',          'on' => 'on',              'off' => 'off'],
                 ],
             ],
+            'miniapp_channel' => [
+                'title' => 'کانال رسمی مینی‌اپ (صفحه راهنما)',
+                'icon'  => 'bullhorn',
+                'fields' => [
+                    ['type' => 'text', 'name' => 'brand_channel_name', 'label' => 'نام کانال رسمی در مینی‌اپ (خالی = عدم نمایش)', 'placeholder' => 'مثلاً کانال رسمی فروشگاه', 'dir' => 'rtl'],
+                    ['type' => 'text', 'name' => 'brand_channel_link', 'label' => 'لینک یا آیدی کانال (@Channel یا https://t.me/...)', 'placeholder' => 'https://t.me/YourChannel', 'dir' => 'ltr'],
+                ],
+            ],
 
         ];
 
@@ -92,7 +100,7 @@ final class ShopsettingsRequest
 
         $savedCount = 0;
         if (!$tableMissing && $_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_POST['_save'])) {
-            $savedCount = \Faoxima\Admin\Web\Pages\ShopsettingsRequestHelpers::fx_shop_save_settings($pdo, $SHOP_GROUPS, $_POST, $shopRows);
+            $savedCount = \SenXify\Admin\Web\Pages\ShopsettingsRequestHelpers::fx_shop_save_settings($pdo, $SHOP_GROUPS, $_POST, $shopRows);
             header('Location: shopsettings.php?saved=' . $savedCount);
             exit;
         }

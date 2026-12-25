@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Telegram\Handlers;
+namespace SenXify\Telegram\Handlers;
 
 use Throwable;
 
@@ -43,19 +43,19 @@ final class TrialProvisioning
         switch ($telegramRoute) {
         case 'trial':
             $rxTestIsAdmin = in_array($from_id, $admin_ids);
-            $userlimit = \Faoxima\Core\Database\Db::select("user", "*", "id", $from_id, "select", ['cache' => false]);
+            $userlimit = \SenXify\Core\Database\Db::select("user", "*", "id", $from_id, "select", ['cache' => false]);
             if (!is_array($userlimit) || empty($userlimit)) {
                 $userlimit = $user;
             }
-            if (!\Faoxima\Services\TestAccounts\TestAccountPolicy::rx_test_feature_enabled()) {
+            if (!\SenXify\Services\TestAccounts\TestAccountPolicy::rx_test_feature_enabled()) {
                 sendmessage($from_id, $datatextbot['dyn_errors_test_service_unavailable'] ?? "📌 سرویس تست در حال حاضر در دسترس نیست .", null, 'HTML');
                 return;
             }
-            $rxTestGate = \Faoxima\Services\TestAccounts\TestAccountPolicy::rx_test_verification_gate($userlimit, $rxTestIsAdmin);
+            $rxTestGate = \SenXify\Services\TestAccounts\TestAccountPolicy::rx_test_verification_gate($userlimit, $rxTestIsAdmin);
             if ($rxTestGate === 'phone') {
                 if ($user['step'] != "get_number") {
                     sendmessage($from_id, $textbotlang['users']['number']['Confirming'], $request_contact, 'HTML');
-                    \Faoxima\Telegram\Navigation\Steps::step('get_number', $from_id);
+                    \SenXify\Telegram\Navigation\Steps::step('get_number', $from_id);
                 }
                 return;
             }
@@ -63,44 +63,44 @@ final class TrialProvisioning
                 sendmessage($from_id, $datatextbot['dyn_testaccount_verify_required'] ?? "⚠️ حساب شما هنوز احراز هویت نشده است.", null, 'HTML');
                 return;
             }
-            $rxTestCode = \Faoxima\Telegram\Support\FeatureFunctionsHelpers::rxTrialRequestedPanel($datain, $user);
-            $rxTestEligible = \Faoxima\Services\TestAccounts\TestAccountPolicy::rx_test_eligible_panels($userlimit);
+            $rxTestCode = \SenXify\Telegram\Support\FeatureFunctionsHelpers::rxTrialRequestedPanel($datain, $user);
+            $rxTestEligible = \SenXify\Services\TestAccounts\TestAccountPolicy::rx_test_eligible_panels($userlimit);
             if ($rxTestCode === null && count($rxTestEligible) !== 1) {
                 return;
             }
-            $marzban_list_get = \Faoxima\Services\TestAccounts\TestAccountPolicy::rx_test_resolve_panel($userlimit, $rxTestCode, $rxTestEligible);
+            $marzban_list_get = \SenXify\Services\TestAccounts\TestAccountPolicy::rx_test_resolve_panel($userlimit, $rxTestCode, $rxTestEligible);
             if ($marzban_list_get === null) {
                 if ($user['step'] == "createusertest") {
-                    \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+                    \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
                 }
                 sendmessage($from_id, $textbotlang['Admin']['managepanel']['nullpanel'], null, 'HTML');
                 return;
             }
-            $rxTestSettings = \Faoxima\Services\TestAccounts\TestAccountPolicy::rx_test_panel_settings($marzban_list_get);
-            $rxTestQuota = \Faoxima\Services\TestAccounts\TestAccountPolicy::rx_test_quota_state($userlimit, $marzban_list_get, $rxTestSettings, $rxTestIsAdmin);
+            $rxTestSettings = \SenXify\Services\TestAccounts\TestAccountPolicy::rx_test_panel_settings($marzban_list_get);
+            $rxTestQuota = \SenXify\Services\TestAccounts\TestAccountPolicy::rx_test_quota_state($userlimit, $marzban_list_get, $rxTestSettings, $rxTestIsAdmin);
             if (!$rxTestQuota['can_create']) {
                 if ($user['step'] == "createusertest") {
-                    \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+                    \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
                 }
-                sendmessage($from_id, $rxTestQuota['reason'] === 'audience_restricted' ? \Faoxima\Services\TestAccounts\TestAccountAdmin::rx_test_audience_denied_text() : $textbotlang['users']['usertest']['limitwarning'], $keyboard_buy, 'html');
+                sendmessage($from_id, $rxTestQuota['reason'] === 'audience_restricted' ? \SenXify\Services\TestAccounts\TestAccountAdmin::rx_test_audience_denied_text() : $textbotlang['users']['usertest']['limitwarning'], $keyboard_buy, 'html');
                 return;
             }
             if ($user['step'] != "createusertest" && strpos((string) $datain, 'locationtest_') !== 0) {
-                \Faoxima\Telegram\Media\SectionMedia::rx_section_media_enter('test', $from_id, $datain, $message_id, ['usertestbtn']);
+                \SenXify\Telegram\Media\SectionMedia::rx_section_media_enter('test', $from_id, $datain, $message_id, ['usertestbtn']);
             }
             $location = $marzban_list_get['code_panel'];
-            $_rx_usernameKb = (\Faoxima\Telegram\Support\FeatureFunctionsHelpers::rxPurchaseUsernameUsesRandomSuffix($marzban_list_get['MethodUsername'])) ? $usernamePromptKb : $backuser;
-            if (\Faoxima\Telegram\Support\FeatureFunctionsHelpers::rxPurchaseNeedsUsername($marzban_list_get['MethodUsername'], $textbotlang['users']['customusername'])) {
+            $_rx_usernameKb = (\SenXify\Telegram\Support\FeatureFunctionsHelpers::rxPurchaseUsernameUsesRandomSuffix($marzban_list_get['MethodUsername'])) ? $usernamePromptKb : $backuser;
+            if (\SenXify\Telegram\Support\FeatureFunctionsHelpers::rxPurchaseNeedsUsername($marzban_list_get['MethodUsername'], $textbotlang['users']['customusername'])) {
                 if ($user['step'] != "createusertest") {
-                    \Faoxima\Telegram\Navigation\Steps::step('createusertest', $from_id);
-                    \Faoxima\Core\Database\Db::update("user", "Processing_value_one", $location, "id", $from_id);
+                    \SenXify\Telegram\Navigation\Steps::step('createusertest', $from_id);
+                    \SenXify\Core\Database\Db::update("user", "Processing_value_one", $location, "id", $from_id);
                     sendmessage($from_id, $textbotlang['users']['selectusername'], $_rx_usernameKb, 'html');
                     return;
                 }
             }
             if ($user['step'] == "createusertest") {
                 if ($datain === 'gen_random_uname') {
-                    $text = \Faoxima\Services\Delivery\ServiceDelivery::rx_build_smart_random_username($username ?? '', $from_id);
+                    $text = \SenXify\Services\Delivery\ServiceDelivery::rx_build_smart_random_username($username ?? '', $from_id);
                     if ($callback_query_id && function_exists('telegram')) {
                         @telegram('answerCallbackQuery', ['callback_query_id' => $callback_query_id, 'cache_time' => 0]);
                     }
@@ -112,38 +112,38 @@ final class TrialProvisioning
             } else {
                 deletemessage($from_id, $message_id);
             }
-            if (!\Faoxima\Services\TestAccounts\TestAccountPolicy::rx_test_manual_stock_available($marzban_list_get)) {
-                \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
-                sendmessage($from_id, \Faoxima\Telegram\Support\Texts::faoxima_textbot_get('dyn_testaccount_manualsale_stock_depleted', "❌ موجودی این سرویس به پایان رسیده."), null, 'HTML');
+            if (!\SenXify\Services\TestAccounts\TestAccountPolicy::rx_test_manual_stock_available($marzban_list_get)) {
+                \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
+                sendmessage($from_id, \SenXify\Telegram\Support\Texts::senxify_textbot_get('dyn_testaccount_manualsale_stock_depleted', "❌ موجودی این سرویس به پایان رسیده."), null, 'HTML');
                 return;
             }
             $rxTestReserveError = '';
-            $rxTestReservation = \Faoxima\Services\TestAccounts\TestAccountPolicy::rx_test_reserve($userlimit, $marzban_list_get, $rxTestSettings, $rxTestIsAdmin, 'bot', $rxTestReserveError);
+            $rxTestReservation = \SenXify\Services\TestAccounts\TestAccountPolicy::rx_test_reserve($userlimit, $marzban_list_get, $rxTestSettings, $rxTestIsAdmin, 'bot', $rxTestReserveError);
             if ($rxTestReservation === null) {
-                \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+                \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
                 if ($rxTestReserveError === 'panel_unavailable') {
                     sendmessage($from_id, $textbotlang['Admin']['managepanel']['nullpanel'], null, 'HTML');
                     return;
                 }
-                sendmessage($from_id, $rxTestReserveError === 'audience_restricted' ? \Faoxima\Services\TestAccounts\TestAccountAdmin::rx_test_audience_denied_text() : $textbotlang['users']['usertest']['limitwarning'], $keyboard_buy, 'html');
+                sendmessage($from_id, $rxTestReserveError === 'audience_restricted' ? \SenXify\Services\TestAccounts\TestAccountAdmin::rx_test_audience_denied_text() : $textbotlang['users']['usertest']['limitwarning'], $keyboard_buy, 'html');
                 return;
             }
             $randomString = bin2hex(random_bytes(4));
             $text = strtolower((string) $text);
             try {
-                $username_ac = \Faoxima\Services\TestAccounts\TestAccountPolicy::rx_test_build_username($userlimit, $marzban_list_get, $text, $randomString);
+                $username_ac = \SenXify\Services\TestAccounts\TestAccountPolicy::rx_test_build_username($userlimit, $marzban_list_get, $text, $randomString);
             } catch (Throwable $rxTestErr) {
-                \Faoxima\Services\TestAccounts\TestAccountPolicy::rx_test_reservation_update($rxTestReservation, 'failed');
-                \Faoxima\Services\TestAccounts\TestAccountPolicy::rx_test_release($rxTestReservation);
-                \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+                \SenXify\Services\TestAccounts\TestAccountPolicy::rx_test_reservation_update($rxTestReservation, 'failed');
+                \SenXify\Services\TestAccounts\TestAccountPolicy::rx_test_release($rxTestReservation);
+                \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
                 sendmessage($from_id, $textbotlang['users']['usertest']['errorcreat'], $keyboard, 'html');
                 return;
             }
-            $rxTestProvision = \Faoxima\Services\TestAccounts\TestAccountPolicy::rx_test_provision($userlimit, $marzban_list_get, $rxTestSettings, $rxTestReservation, $username_ac, $randomString);
+            $rxTestProvision = \SenXify\Services\TestAccounts\TestAccountPolicy::rx_test_provision($userlimit, $marzban_list_get, $rxTestSettings, $rxTestReservation, $username_ac, $randomString);
             if (empty($rxTestProvision['ok'])) {
-                \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+                \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
                 if ($rxTestProvision['error'] === 'stock_empty') {
-                    sendmessage($from_id, \Faoxima\Telegram\Support\Texts::faoxima_textbot_get('dyn_testaccount_manualsale_stock_depleted', "❌ موجودی این سرویس به پایان رسیده."), null, 'HTML');
+                    sendmessage($from_id, \SenXify\Telegram\Support\Texts::senxify_textbot_get('dyn_testaccount_manualsale_stock_depleted', "❌ موجودی این سرویس به پایان رسیده."), null, 'HTML');
                     return;
                 }
                 sendmessage($from_id, $textbotlang['users']['usertest']['errorcreat'], $keyboard, 'html');
@@ -167,12 +167,12 @@ final class TrialProvisioning
             }
             $dataoutput = $rxTestProvision['output'];
             $username_ac = (string) ($rxTestProvision['username'] ?? $username_ac);
-            \Faoxima\Services\Panels\PanelMessages::rx_notify_username_renamed($from_id, $dataoutput, $marzban_list_get);
+            \SenXify\Services\Panels\PanelMessages::rx_notify_username_renamed($from_id, $dataoutput, $marzban_list_get);
             $output_config_link = "";
             $config = "";
-            $output_config_link = \Faoxima\Services\Delivery\ServiceDelivery::rxShouldShowConnectionLink($marzban_list_get, $dataoutput['file_ext'] ?? null) ? \Faoxima\Services\Delivery\ServiceDelivery::rxResolveConnectionLink($marzban_list_get, $dataoutput['subscription_url'], $dataoutput['file_ext'] ?? null) : "";
+            $output_config_link = \SenXify\Services\Delivery\ServiceDelivery::rxShouldShowConnectionLink($marzban_list_get, $dataoutput['file_ext'] ?? null) ? \SenXify\Services\Delivery\ServiceDelivery::rxResolveConnectionLink($marzban_list_get, $dataoutput['subscription_url'], $dataoutput['file_ext'] ?? null) : "";
             if ($marzban_list_get['config'] == "onconfig" && is_array($dataoutput['configs'])) {
-                $rxTestTextConfigs = method_exists(\Faoxima\Services\Panels\Drivers\JovadPanel::class, 'rxDeliveryTextConfigs') ? \Faoxima\Services\Panels\Drivers\JovadPanel::rxDeliveryTextConfigs($dataoutput['configs']) : $dataoutput['configs'];
+                $rxTestTextConfigs = method_exists(\SenXify\Services\Panels\Drivers\JovadPanel::class, 'rxDeliveryTextConfigs') ? \SenXify\Services\Panels\Drivers\JovadPanel::rxDeliveryTextConfigs($dataoutput['configs']) : $dataoutput['configs'];
                 for ($i = 0; $i < count($rxTestTextConfigs); ++$i) {
                     $config .= "\n" . $rxTestTextConfigs[$i];
                 }
@@ -196,33 +196,33 @@ final class TrialProvisioning
 
 🧑‍🦯 شما میتوانید شیوه اتصال را  با فشردن دکمه زیر و انتخاب سیستم عامل خود را دریافت کنید";
             }
-            $usertest_day = \Faoxima\Services\TestAccounts\TestAccountPolicy::rx_test_display_time($rxTestSettings);
-            $usertest_volume = \Faoxima\Services\TestAccounts\TestAccountPolicy::rx_test_display_volume($rxTestSettings);
-            $textcreatuser = str_replace('{username}', \Faoxima\Services\Panels\Drivers\Guard::guardDisplayUsername($dataoutput['username'], $marzban_list_get), $datatextbot['textaftertext']);
+            $usertest_day = \SenXify\Services\TestAccounts\TestAccountPolicy::rx_test_display_time($rxTestSettings);
+            $usertest_volume = \SenXify\Services\TestAccounts\TestAccountPolicy::rx_test_display_volume($rxTestSettings);
+            $textcreatuser = str_replace('{username}', \SenXify\Services\Panels\Drivers\Guard::guardDisplayUsername($dataoutput['username'], $marzban_list_get), $datatextbot['textaftertext']);
             $textcreatuser = str_replace('{name_service}', "تست", $textcreatuser);
             $textcreatuser = str_replace('{location}', $marzban_list_get['name_panel'], $textcreatuser);
             $textcreatuser = str_replace('{day}', $usertest_day, $textcreatuser);
             $textcreatuser = preg_replace('/\{volume\}[ \t\x{200c}]*(?:گیگابایت|گیگ|GB|مگابایت|مگ|MB)?/iu', $usertest_volume, $textcreatuser);
-            $textcreatuser = \Faoxima\Core\Database\Db::applyConnectionPlaceholders($textcreatuser, $output_config_link, $config);
+            $textcreatuser = \SenXify\Core\Database\Db::applyConnectionPlaceholders($textcreatuser, $output_config_link, $config);
             $rxTestDelivered = true;
             try {
-                \Faoxima\Services\Delivery\ServiceDelivery::sendMessageService($marzban_list_get, $dataoutput['configs'], $output_config_link, $dataoutput['username'], $usertestinfo, $textcreatuser, $randomString);
+                \SenXify\Services\Delivery\ServiceDelivery::sendMessageService($marzban_list_get, $dataoutput['configs'], $output_config_link, $dataoutput['username'], $usertestinfo, $textcreatuser, $randomString);
             } catch (Throwable $rxTestErr) {
                 $rxTestDelivered = false;
                 error_log('[usertest] delivery failed: ' . $rxTestErr->getMessage());
             }
-            \Faoxima\Services\TestAccounts\TestAccountPolicy::rx_test_mark_delivery($rxTestReservation, $rxTestDelivered);
+            \SenXify\Services\TestAccounts\TestAccountPolicy::rx_test_mark_delivery($rxTestReservation, $rxTestDelivered);
             if (!$rxTestDelivered) {
                 sendmessage($from_id, $datatextbot['dyn_testaccount_delivery_failed_saved'] ?? "⚠️ اکانت تست ساخته شد اما ارسال جزئیات آن ناموفق بود. اطلاعات سرویس در بخش «سرویس‌های من» در دسترس است.", null, 'HTML');
             }
             sendmessage($from_id, $textbotlang['users']['selectoption'], $keyboard, 'HTML');
-            \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+            \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
             if ($marzban_list_get['MethodUsername'] == "متن دلخواه + عدد ترتیبی" || $marzban_list_get['MethodUsername'] == "نام کاربری + عدد به ترتیب" || $marzban_list_get['MethodUsername'] == "آیدی عددی+عدد ترتیبی" || $marzban_list_get['MethodUsername'] == "متن دلخواه نماینده + عدد ترتیبی") {
                 $value = intval($user['number_username']) + 1;
-                \Faoxima\Core\Database\Db::update("user", "number_username", $value, "id", $from_id);
+                \SenXify\Core\Database\Db::update("user", "number_username", $value, "id", $from_id);
                 if ($marzban_list_get['MethodUsername'] == "متن دلخواه + عدد ترتیبی" || $marzban_list_get['MethodUsername'] == "متن دلخواه نماینده + عدد ترتیبی") {
                     $value = intval($setting['numbercount']) + 1;
-                    \Faoxima\Core\Database\Db::update("setting", "numbercount", $value);
+                    \SenXify\Core\Database\Db::update("setting", "numbercount", $value);
                 }
             }
             $Response = json_encode([
@@ -233,12 +233,12 @@ final class TrialProvisioning
                 ]
             ]);
             $timejalali = jdate('Y/m/d H:i:s');
-            $rxTestReportTime = !empty($rxTestSettings['time_unlimited']) ? \Faoxima\Services\TestAccounts\TestAccountPolicy::rx_test_unlimited_label() : \Faoxima\Services\TestAccounts\TestAccountPolicy::rx_test_stored_hours($rxTestSettings) . " ساعت";
-            $rxTestReportVolume = !empty($rxTestSettings['volume_unlimited']) ? \Faoxima\Services\TestAccounts\TestAccountPolicy::rx_test_unlimited_label() : \Faoxima\Services\TestAccounts\TestAccountPolicy::rx_test_stored_mb($rxTestSettings) . " MB";
+            $rxTestReportTime = !empty($rxTestSettings['time_unlimited']) ? \SenXify\Services\TestAccounts\TestAccountPolicy::rx_test_unlimited_label() : \SenXify\Services\TestAccounts\TestAccountPolicy::rx_test_stored_hours($rxTestSettings) . " ساعت";
+            $rxTestReportVolume = !empty($rxTestSettings['volume_unlimited']) ? \SenXify\Services\TestAccounts\TestAccountPolicy::rx_test_unlimited_label() : \SenXify\Services\TestAccounts\TestAccountPolicy::rx_test_stored_mb($rxTestSettings) . " MB";
             $text_report = "📣 جزئیات ساخت اکانت تست در ربات شما ثبت شد .
 <blockquote>▫️آیدی عددی کاربر : <code>$from_id</code></blockquote>
 <blockquote>▫️نام کاربری کاربر :@$username</blockquote>
-<blockquote>▫️نام کاربری کانفیگ :" . \Faoxima\Services\Panels\Drivers\Guard::guardDisplayUsername($username_ac, $marzban_list_get) . "</blockquote>
+<blockquote>▫️نام کاربری کانفیگ :" . \SenXify\Services\Panels\Drivers\Guard::guardDisplayUsername($username_ac, $marzban_list_get) . "</blockquote>
 <blockquote>▫️نام کاربر : $first_name</blockquote>
 <blockquote>▫️موقعیت سرویس : {$marzban_list_get['name_panel']}</blockquote>
 <blockquote>▫️زمان خریداری شده : {$rxTestReportTime}</blockquote>

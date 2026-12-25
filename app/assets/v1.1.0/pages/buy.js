@@ -16,7 +16,7 @@ function parseHashParams() {
 
 function readCachedBalance() {
     try {
-        const raw = sessionStorage.getItem('faoxima_user_info');
+        const raw = sessionStorage.getItem('senxify_user_info');
         if (!raw) return null;
         const parsed = JSON.parse(raw);
         const n = Number(parsed && parsed.balance);
@@ -28,7 +28,7 @@ function readCachedBalance() {
 
 function cacheBalance(balance) {
     try {
-        sessionStorage.setItem('faoxima_user_info', JSON.stringify({ balance: Number(balance) || 0 }));
+        sessionStorage.setItem('senxify_user_info', JSON.stringify({ balance: Number(balance) || 0 }));
     } catch (_) { }
 }
 

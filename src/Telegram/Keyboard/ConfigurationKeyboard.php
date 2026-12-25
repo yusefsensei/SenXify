@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Telegram\Keyboard;
+namespace SenXify\Telegram\Keyboard;
 
 use Throwable;
 
@@ -38,8 +38,8 @@ final class ConfigurationKeyboard
         }
 
         if(preg_match('#^https?://#i', $config)){
-            if(method_exists(\Faoxima\Services\Panels\Drivers\Rebecca::class, 'rebeccaConfigDownloadInfo')){
-                $downloadInfo = \Faoxima\Services\Panels\Drivers\Rebecca::rebeccaConfigDownloadInfo($config);
+            if(method_exists(\SenXify\Services\Panels\Drivers\Rebecca::class, 'rebeccaConfigDownloadInfo')){
+                $downloadInfo = \SenXify\Services\Panels\Drivers\Rebecca::rebeccaConfigDownloadInfo($config);
                 if(is_array($downloadInfo)){
                     return $downloadInfo['kind'] === 'wireguard' ? 'WireGuard' : 'OpenVPN';
                 }
@@ -58,8 +58,8 @@ final class ConfigurationKeyboard
         $split_config = explode("://",$config,2);
         if(count($split_config) === 2){
             $scheme = strtolower($split_config[0]);
-            if(in_array($scheme, ['wireguard', 'wg', 'vpn', 'awg', 'amneziawg'], true) && method_exists(\Faoxima\Services\Panels\Drivers\XuiSingle::class, 'xui_wg_conf_from_link')){
-                $wgInfo = \Faoxima\Services\Panels\Drivers\XuiSingle::xui_wg_conf_from_link($config);
+            if(in_array($scheme, ['wireguard', 'wg', 'vpn', 'awg', 'amneziawg'], true) && method_exists(\SenXify\Services\Panels\Drivers\XuiSingle::class, 'xui_wg_conf_from_link')){
+                $wgInfo = \SenXify\Services\Panels\Drivers\XuiSingle::xui_wg_conf_from_link($config);
                 if(is_array($wgInfo)){
                     return $wgInfo['protocol'] === 'amneziawg' ? 'AmneziaWG' : 'WireGuard';
                 }
@@ -86,9 +86,9 @@ final class ConfigurationKeyboard
             if (is_array($rxCfgDecoded) && !empty($rxCfgDecoded['config_items']) && is_array($rxCfgDecoded['config_items'])) {
                 $rxCfgItemStyles = $rxCfgDecoded['config_items'];
             }
-        } elseif (\Faoxima\Core\Database\Db::runtimeReady()) {
+        } elseif (\SenXify\Core\Database\Db::runtimeReady()) {
             try {
-                $rxCfgRow = \Faoxima\Core\Database\Db::select("setting", "keyboard_styles_all", null, null, "select");
+                $rxCfgRow = \SenXify\Core\Database\Db::select("setting", "keyboard_styles_all", null, null, "select");
                 $rxCfgDecoded = (is_array($rxCfgRow) && !empty($rxCfgRow['keyboard_styles_all'])) ? json_decode((string) $rxCfgRow['keyboard_styles_all'], true) : null;
                 if (is_array($rxCfgDecoded) && !empty($rxCfgDecoded['config_items']) && is_array($rxCfgDecoded['config_items'])) {
                     $rxCfgItemStyles = $rxCfgDecoded['config_items'];
@@ -107,13 +107,13 @@ final class ConfigurationKeyboard
         $rows = [];
         $config_split = is_array($config_split) ? $config_split : [];
         $customDisplayNames = [];
-        if (method_exists(\Faoxima\Services\Delivery\FileNaming::class, 'rxFileNamingDisplayNames') && \Faoxima\Services\Delivery\FileNaming::rxFileNamingEnabled() && \Faoxima\Core\Database\Db::runtimeReady()) {
+        if (method_exists(\SenXify\Services\Delivery\FileNaming::class, 'rxFileNamingDisplayNames') && \SenXify\Services\Delivery\FileNaming::rxFileNamingEnabled() && \SenXify\Core\Database\Db::runtimeReady()) {
             try {
-                $namingInvoice = \Faoxima\Core\Database\Db::select('invoice', '*', 'id_invoice', $id_invoice, 'select');
+                $namingInvoice = \SenXify\Core\Database\Db::select('invoice', '*', 'id_invoice', $id_invoice, 'select');
                 $namingPanel = is_array($namingInvoice)
-                    ? \Faoxima\Core\Database\Db::select('marzban_panel', '*', 'name_panel', $namingInvoice['Service_location'] ?? '', 'select')
+                    ? \SenXify\Core\Database\Db::select('marzban_panel', '*', 'name_panel', $namingInvoice['Service_location'] ?? '', 'select')
                     : null;
-                $customDisplayNames = \Faoxima\Services\Delivery\FileNaming::rxFileNamingDisplayNames($namingPanel, $config_split);
+                $customDisplayNames = \SenXify\Services\Delivery\FileNaming::rxFileNamingDisplayNames($namingPanel, $config_split);
             } catch (Throwable $e) {
                 error_log('[config list file naming] ' . $e->getMessage());
             }
@@ -130,7 +130,7 @@ final class ConfigurationKeyboard
             $protocolExact = $rxCfgExactStyle($cfgHash, 'protocol');
             if ($protocolExact !== null) { $protocolButton['style'] = $protocolExact; }
 
-            $downloadBtn = ['text' => \Faoxima\Telegram\Support\MessageTemplates::plain('config_btn_download'), 'callback_data' => "configget_{$id_invoice}_$i", '_rxsk' => 'cfg_download_one', '_rxcolor' => 'config_cell:download'];
+            $downloadBtn = ['text' => \SenXify\Telegram\Support\MessageTemplates::plain('config_btn_download'), 'callback_data' => "configget_{$id_invoice}_$i", '_rxsk' => 'cfg_download_one', '_rxcolor' => 'config_cell:download'];
             $downloadExact = $rxCfgExactStyle($cfgHash, 'download');
             if ($downloadExact !== null) { $downloadBtn['style'] = $downloadExact; }
 
@@ -160,7 +160,7 @@ final class ConfigurationKeyboard
 
             $type_prtocol = $split_config[0];
             $payload = $split_config[1];
-            if(\Faoxima\Core\Support\Formatting::isBase64($payload)){
+            if(\SenXify\Core\Support\Formatting::isBase64($payload)){
                 $decoded = base64_decode($payload, true);
                 if($decoded === false){
                     error_log('Failed to decode base64 configuration payload');
@@ -204,9 +204,9 @@ final class ConfigurationKeyboard
 
         $keyboard_config = ['inline_keyboard' => []];
         $keyboard_config['inline_keyboard'][] = [
-            ['text' => \Faoxima\Telegram\Support\MessageTemplates::plain('config_btn_header_action'), 'callback_data' => "none", '_rxsk' => 'cfg_header_action', '_rxcolor' => 'config_header:cfg_header_action'],
-            ['text' => \Faoxima\Telegram\Support\MessageTemplates::plain('config_btn_header_protocol'), 'callback_data' => "none", '_rxsk' => 'cfg_header_protocol', '_rxcolor' => 'config_header:cfg_header_protocol'],
-            ['text' => \Faoxima\Telegram\Support\MessageTemplates::plain('config_btn_header_name'), 'callback_data' => "none", '_rxsk' => 'cfg_header_name', '_rxcolor' => 'config_header:cfg_header_name'],
+            ['text' => \SenXify\Telegram\Support\MessageTemplates::plain('config_btn_header_action'), 'callback_data' => "none", '_rxsk' => 'cfg_header_action', '_rxcolor' => 'config_header:cfg_header_action'],
+            ['text' => \SenXify\Telegram\Support\MessageTemplates::plain('config_btn_header_protocol'), 'callback_data' => "none", '_rxsk' => 'cfg_header_protocol', '_rxcolor' => 'config_header:cfg_header_protocol'],
+            ['text' => \SenXify\Telegram\Support\MessageTemplates::plain('config_btn_header_name'), 'callback_data' => "none", '_rxsk' => 'cfg_header_name', '_rxcolor' => 'config_header:cfg_header_name'],
             ];
         foreach ($pageRows as $row) {
             $keyboard_config['inline_keyboard'][] = $row;
@@ -215,16 +215,16 @@ final class ConfigurationKeyboard
         if ($totalPages > 1) {
             $navRow = [];
             if ($page > 0) {
-                $navRow[] = ['text' => \Faoxima\Telegram\Support\MessageTemplates::plain('common_btn_prev'), 'callback_data' => "configpage_{$id_invoice}_" . ($page - 1), '_rxsk' => 'cfg_page_prev'];
+                $navRow[] = ['text' => \SenXify\Telegram\Support\MessageTemplates::plain('common_btn_prev'), 'callback_data' => "configpage_{$id_invoice}_" . ($page - 1), '_rxsk' => 'cfg_page_prev'];
             }
             $navRow[] = ['text' => sprintf('%d/%d', $page + 1, $totalPages), 'callback_data' => "none", '_rxsk' => 'cfg_page_indicator'];
             if ($page < $totalPages - 1) {
-                $navRow[] = ['text' => \Faoxima\Telegram\Support\MessageTemplates::plain('common_btn_next'), 'callback_data' => "configpage_{$id_invoice}_" . ($page + 1), '_rxsk' => 'cfg_page_next'];
+                $navRow[] = ['text' => \SenXify\Telegram\Support\MessageTemplates::plain('common_btn_next'), 'callback_data' => "configpage_{$id_invoice}_" . ($page + 1), '_rxsk' => 'cfg_page_next'];
             }
             $keyboard_config['inline_keyboard'][] = $navRow;
         }
 
-        $keyboard_config['inline_keyboard'][] = [['text' => \Faoxima\Telegram\Support\MessageTemplates::plain('config_btn_download_all'), 'callback_data' => "configget_$id_invoice"."_1520", '_rxsk' => 'cfg_download_all']];
+        $keyboard_config['inline_keyboard'][] = [['text' => \SenXify\Telegram\Support\MessageTemplates::plain('config_btn_download_all'), 'callback_data' => "configget_$id_invoice"."_1520", '_rxsk' => 'cfg_download_all']];
         if($back_active){
         $keyboard_config['inline_keyboard'][] = [['text' => $textbotlang['users']['stateus']['backinfo'], 'callback_data' => "product_$id_invoice", '_rxsk' => 'cfg_back_service']];
         }

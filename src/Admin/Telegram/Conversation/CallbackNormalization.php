@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Telegram\Conversation;
+namespace SenXify\Admin\Telegram\Conversation;
 
 /**
  * Handler stage. Inherited by value: $adminExecution, $admin_ids, $datain, $from_id, $textbotlang.
@@ -18,7 +18,7 @@ final class CallbackNormalization
         &$text,
         $textbotlang
     ) {
-        if (!isset($adminExecution) || !$adminExecution instanceof \Faoxima\Admin\Security\TelegramAccess) {
+        if (!isset($adminExecution) || !$adminExecution instanceof \SenXify\Admin\Security\TelegramAccess) {
             return;
         }
 
@@ -59,6 +59,7 @@ final class CallbackNormalization
                 'set_features'   => "⚙️ وضعیت قابلیت ها",
                 'set_reports'    => "📣 گزارشات ربات",
                 'set_channel'    => "📯 تنظیمات کانال",
+                'set_miniapp_channel' => "📱 کانال رسمی مینی‌اپ",
                 'set_webpanel'   => "✅ پنل تحت وب",
                 'set_optimize'   => "🗑 بهینه سازی ربات",
                 'set_text'       => "📝 تنظیم متن ربات",
@@ -303,8 +304,8 @@ final class CallbackNormalization
             unset($_rx_adm_cb_map);
         }
 
-        if (empty($datain) && in_array($from_id, $admin_ids ?? []) && isset($text) && is_string($text) && method_exists(\Faoxima\Telegram\Support\AdminInput::class, 'rx_normalizeAdminButtonText')) {
-            $text = \Faoxima\Telegram\Support\AdminInput::rx_normalizeAdminButtonText($text);
+        if (empty($datain) && in_array($from_id, $admin_ids ?? []) && isset($text) && is_string($text) && method_exists(\SenXify\Telegram\Support\AdminInput::class, 'rx_normalizeAdminButtonText')) {
+            $text = \SenXify\Telegram\Support\AdminInput::rx_normalizeAdminButtonText($text);
         }
 
         return true;

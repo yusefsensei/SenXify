@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Cashback;
+namespace SenXify\Cashback;
 
 use PDO;
 
@@ -105,7 +105,7 @@ final class Eligibility
         if ($cashbackKey === '') {
             return true;
         }
-        $row = \Faoxima\Core\Database\Db::select('PaySetting', 'ValuePay', 'NamePay', $cashbackKey . '_target', 'select');
+        $row = \SenXify\Core\Database\Db::select('PaySetting', 'ValuePay', 'NamePay', $cashbackKey . '_target', 'select');
         $target = is_array($row) ? (string) ($row['ValuePay'] ?? 'all') : 'all';
         if (!self::cashbackTargetEligible($runtimePdo, $target, $userRegisterTs, $userId, $currentOrderId)) {
             return false;
@@ -113,7 +113,7 @@ final class Eligibility
         if ($idInvoice === null) {
             return true;
         }
-        $scopeRow = \Faoxima\Core\Database\Db::select('PaySetting', 'ValuePay', 'NamePay', $cashbackKey . '_scope', 'select');
+        $scopeRow = \SenXify\Core\Database\Db::select('PaySetting', 'ValuePay', 'NamePay', $cashbackKey . '_scope', 'select');
         $scopeCsv = is_array($scopeRow) ? (string) ($scopeRow['ValuePay'] ?? 'all') : 'all';
         return self::cashbackScopeEligible($scopeCsv, $idInvoice);
     }
@@ -123,7 +123,7 @@ final class Eligibility
         if ($shopSettingKey === '') {
             return true;
         }
-        $row = \Faoxima\Core\Database\Db::select('shopSetting', 'value', 'Namevalue', $shopSettingKey . '_target', 'select');
+        $row = \SenXify\Core\Database\Db::select('shopSetting', 'value', 'Namevalue', $shopSettingKey . '_target', 'select');
         $target = is_array($row) ? (string) ($row['value'] ?? 'all') : 'all';
         if (!self::cashbackTargetEligible($runtimePdo, $target, $userRegisterTs, $userId, $currentOrderId)) {
             return false;
@@ -131,7 +131,7 @@ final class Eligibility
         if ($idInvoice === null) {
             return true;
         }
-        $scopeRow = \Faoxima\Core\Database\Db::select('shopSetting', 'value', 'Namevalue', $shopSettingKey . '_scope', 'select');
+        $scopeRow = \SenXify\Core\Database\Db::select('shopSetting', 'value', 'Namevalue', $shopSettingKey . '_scope', 'select');
         $scopeCsv = is_array($scopeRow) ? (string) ($scopeRow['value'] ?? 'all') : 'all';
         return self::cashbackScopeEligible($scopeCsv, $idInvoice);
     }

@@ -1,8 +1,8 @@
 <?php
 
-namespace Faoxima\Cron\Services;
+namespace SenXify\Cron\Services;
 
-use Faoxima\Core\Database\Db;
+use SenXify\Core\Database\Db;
 use PDO;
 
 final class DailyReport

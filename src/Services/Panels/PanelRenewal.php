@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Services\Panels;
+namespace SenXify\Services\Panels;
 
 use PDO;
 use Throwable;
@@ -16,8 +16,8 @@ trait PanelRenewal
         global $pdo;
         $rxOptions = is_array($rxOptions) ? $rxOptions : array();
         $panel = $this->loadPanel($name_panel, "code_panel");
-        $code_product = \Faoxima\Services\Renewal\Plans::renewalNormalizeProductCode($code_product);
-        $product = $code_product === 'custom_volume' ? array() : \Faoxima\Core\Database\Db::select("product", "*", "code_product", $code_product, "select");
+        $code_product = \SenXify\Services\Renewal\Plans::renewalNormalizeProductCode($code_product);
+        $product = $code_product === 'custom_volume' ? array() : \SenXify\Core\Database\Db::select("product", "*", "code_product", $code_product, "select");
         if (!is_array($product)) {
             $product = array();
         }
@@ -30,7 +30,7 @@ trait PanelRenewal
             'operation_id' => (string) ($rxOptions['op_id'] ?? ''),
         );
         if ($panel == false) {
-            \Faoxima\Services\Renewal\RenewalLog::rx_renewal_log('extend', 'panel_not_found', $rxLogBase + array('panel_name' => (string) $name_panel, 'mutation' => 'none'));
+            \SenXify\Services\Renewal\RenewalLog::rx_renewal_log('extend', 'panel_not_found', $rxLogBase + array('panel_name' => (string) $name_panel, 'mutation' => 'none'));
             return array(
                 'status' => false,
                 'code' => 'panel_not_found',
@@ -45,21 +45,21 @@ trait PanelRenewal
         $data_user = $this->DataUser($panel['name_panel'], $username);
         if (!is_array($data_user) || ($data_user['status'] ?? '') == "Unsuccessful") {
             $rxReadMsg = is_array($data_user) ? ($data_user['msg'] ?? '') : 'invalid panel response';
-            $rxReadCode = \Faoxima\Services\Fulfillment\Delivery::userMissingMessage(is_scalar($rxReadMsg) ? (string) $rxReadMsg : '') ? 'user_missing' : 'panel_read_failed';
-            \Faoxima\Services\Renewal\RenewalLog::rx_renewal_log('extend', $rxReadCode, $rxLogBase + array('snapshot_error' => is_scalar($rxReadMsg) ? (string) $rxReadMsg : 'non-scalar panel message', 'mutation' => 'none'));
+            $rxReadCode = \SenXify\Services\Fulfillment\Delivery::userMissingMessage(is_scalar($rxReadMsg) ? (string) $rxReadMsg : '') ? 'user_missing' : 'panel_read_failed';
+            \SenXify\Services\Renewal\RenewalLog::rx_renewal_log('extend', $rxReadCode, $rxLogBase + array('snapshot_error' => is_scalar($rxReadMsg) ? (string) $rxReadMsg : 'non-scalar panel message', 'mutation' => 'none'));
             return array(
                 'status' => false,
-                'code' => \Faoxima\Services\Fulfillment\Delivery::userMissingMessage(is_scalar($rxReadMsg) ? (string) $rxReadMsg : '') ? 'user_missing' : 'panel_read_failed',
+                'code' => \SenXify\Services\Fulfillment\Delivery::userMissingMessage(is_scalar($rxReadMsg) ? (string) $rxReadMsg : '') ? 'user_missing' : 'panel_read_failed',
                 'no_mutation' => true,
                 'msg' => $rxReadMsg
             );
         }
-        $rxMode = \Faoxima\Services\Renewal\Plans::renewalMode($Method_extend);
-        if (($rxOptions['source'] ?? '') === 'payment' && \Faoxima\Services\Renewal\ReservationCriteria::reservationStoredSelection($rxOptions['reservation'] ?? null) !== null) {
-            $rxMode = \Faoxima\Services\Renewal\Plans::renewalMode('رزرو اشتراک');
+        $rxMode = \SenXify\Services\Renewal\Plans::renewalMode($Method_extend);
+        if (($rxOptions['source'] ?? '') === 'payment' && \SenXify\Services\Renewal\ReservationCriteria::reservationStoredSelection($rxOptions['reservation'] ?? null) !== null) {
+            $rxMode = \SenXify\Services\Renewal\Plans::renewalMode('رزرو اشتراک');
         }
         if ($rxMode === null) {
-            \Faoxima\Services\Renewal\RenewalLog::rx_renewal_log('extend', 'unsupported_renewal_method', $rxLogBase + array('mutation' => 'none'));
+            \SenXify\Services\Renewal\RenewalLog::rx_renewal_log('extend', 'unsupported_renewal_method', $rxLogBase + array('mutation' => 'none'));
             return array(
                 'status' => false,
                 'code' => 'unsupported_renewal_method',
@@ -67,22 +67,22 @@ trait PanelRenewal
                 'msg' => 'unsupported renewal method: ' . (string) $Method_extend
             );
         }
-        $rxSnapshot = \Faoxima\Services\Fulfillment\ProviderState::snapshotFromDatauser($data_user, (string) $panel['type']);
+        $rxSnapshot = \SenXify\Services\Fulfillment\ProviderState::snapshotFromDatauser($data_user, (string) $panel['type']);
         $rxPolicy = (string) ($rxMode['policy'] ?? '');
         $rxResetUsage = !empty($rxMode['reset_usage']);
         if (!empty($rxMode['queued']) && !is_array($rxTarget)) {
             $rxRegistered = $this->rxRenewalRegisterReservation($panel, $invoice, $product, $code_product, $new_limit, $time_day, $username, $rxSnapshot, $rxOptions);
             if ($rxRegistered !== null) {
                 if (empty($rxRegistered['status'])) {
-                    \Faoxima\Services\Renewal\RenewalLog::rx_renewal_log('extend_reservation', (string) ($rxRegistered['code'] ?? 'reservation_refused'), $rxLogBase + (($rxRegistered['code'] ?? '') === 'admin_blocked' ? array('admin_blocked' => true) : array()) + array('snapshot' => $rxSnapshot, 'error' => $rxRegistered['msg'] ?? null, 'detail' => $rxRegistered['detail'] ?? null, 'mutation' => 'none'));
+                    \SenXify\Services\Renewal\RenewalLog::rx_renewal_log('extend_reservation', (string) ($rxRegistered['code'] ?? 'reservation_refused'), $rxLogBase + (($rxRegistered['code'] ?? '') === 'admin_blocked' ? array('admin_blocked' => true) : array()) + array('snapshot' => $rxSnapshot, 'error' => $rxRegistered['msg'] ?? null, 'detail' => $rxRegistered['detail'] ?? null, 'mutation' => 'none'));
                 }
                 return $rxRegistered;
             }
             $rxSelection = (array) ($rxOptions['reservation'] ?? array());
             $rxPolicy = (string) ($rxSelection['policy'] ?? 'reset_all');
-            $rxResetUsage = !empty($rxSelection['reset_usage']) && \Faoxima\Services\Renewal\Plans::renewalPolicyAllowsUsageReset($rxPolicy);
+            $rxResetUsage = !empty($rxSelection['reset_usage']) && \SenXify\Services\Renewal\Plans::renewalPolicyAllowsUsageReset($rxPolicy);
         }
-        if (($rxOptions['source'] ?? '') === 'admin' && empty($rxMode['queued']) && isset($rxOptions['policy']) && isset(\Faoxima\Services\Renewal\Plans::renewalPolicies()[(string) $rxOptions['policy']])) {
+        if (($rxOptions['source'] ?? '') === 'admin' && empty($rxMode['queued']) && isset($rxOptions['policy']) && isset(\SenXify\Services\Renewal\Plans::renewalPolicies()[(string) $rxOptions['policy']])) {
             $rxPolicy = (string) $rxOptions['policy'];
             $rxResetUsage = false;
         }
@@ -99,7 +99,7 @@ trait PanelRenewal
                 $newConfig = $statement2->fetch(PDO::FETCH_ASSOC);
             }
             if ($newConfig == false) {
-                \Faoxima\Services\Renewal\RenewalLog::rx_renewal_log('extend', 'manual_stock_empty', $rxLogBase + array('mutation' => 'none'));
+                \SenXify\Services\Renewal\RenewalLog::rx_renewal_log('extend', 'manual_stock_empty', $rxLogBase + array('mutation' => 'none'));
                 return array(
                     'status' => false,
                     'code' => 'manual_stock_empty',
@@ -126,14 +126,14 @@ trait PanelRenewal
                     ':new_id' => $newConfig['id'],
                 ));
 
-                \Faoxima\Core\Database\Db::update("manualsell", "status", "selled", "id", $newConfig['id']);
-                \Faoxima\Core\Database\Db::update("manualsell", "username", $username, "id", $newConfig['id']);
+                \SenXify\Core\Database\Db::update("manualsell", "status", "selled", "id", $newConfig['id']);
+                \SenXify\Core\Database\Db::update("manualsell", "username", $username, "id", $newConfig['id']);
             }
 
             if (is_array($invoice)) {
-                \Faoxima\Services\Fulfillment\DeliveryState::notificationCycleReset($invoice['id_invoice'], array('volume_cycle', 'time_cycle'), array('volume', 'volume_report', 'time', 'time_report'));
+                \SenXify\Services\Fulfillment\DeliveryState::notificationCycleReset($invoice['id_invoice'], array('volume_cycle', 'time_cycle'), array('volume', 'volume_report', 'time', 'time_report'));
             }
-            \Faoxima\Core\Database\Db::update("invoice", 'Status', "active", "username", $username);
+            \SenXify\Core\Database\Db::update("invoice", 'Status', "active", "username", $username);
             return array(
                 'status' => true,
                 'subscription_url' => $newConfig['contentrecord'],
@@ -145,7 +145,7 @@ trait PanelRenewal
             $rxPlan = $rxTarget;
         } else {
             if (empty($rxSnapshot['ok']) || empty($rxSnapshot['exists'])) {
-                \Faoxima\Services\Renewal\RenewalLog::rx_renewal_log('extend', 'panel_state_unavailable', $rxLogBase + array('snapshot' => $rxSnapshot, 'snapshot_error' => $rxSnapshot['error'] ?? null, 'mutation' => 'none'));
+                \SenXify\Services\Renewal\RenewalLog::rx_renewal_log('extend', 'panel_state_unavailable', $rxLogBase + array('snapshot' => $rxSnapshot, 'snapshot_error' => $rxSnapshot['error'] ?? null, 'mutation' => 'none'));
                 return array(
                     'status' => false,
                     'code' => 'panel_state_unavailable',
@@ -153,7 +153,7 @@ trait PanelRenewal
                     'msg' => 'panel state unavailable: ' . (string) ($rxSnapshot['error'] ?? '')
                 );
             }
-            $rxPlan = \Faoxima\Services\Renewal\ProviderRenewal::renewalPlanForSnapshot($pdo, $rxSnapshot, $panel, (string) $username, $rxPolicy, $rxResetUsage, $new_limit, $time_day, (string) $rxMode['method'], null, array(
+            $rxPlan = \SenXify\Services\Renewal\ProviderRenewal::renewalPlanForSnapshot($pdo, $rxSnapshot, $panel, (string) $username, $rxPolicy, $rxResetUsage, $new_limit, $time_day, (string) $rxMode['method'], null, array(
                 'stage' => 'extend_plan',
                 'invoice_id' => $rxLogBase['invoice_id'],
                 'ref' => $rxLogBase['ref'],
@@ -182,18 +182,18 @@ trait PanelRenewal
     {
         global $pdo;
         $paymentRef = (string) (($rxOptions['reservation']['payment_ref'] ?? '') ?: ($rxOptions['ref'] ?? ''));
-        $existing = $paymentRef !== '' ? \Faoxima\Services\Renewal\ReservationOrders::reservationByPaymentRef($pdo, $paymentRef) : null;
+        $existing = $paymentRef !== '' ? \SenXify\Services\Renewal\ReservationOrders::reservationByPaymentRef($pdo, $paymentRef) : null;
         if (is_array($existing)) {
             return $this->rxRenewalReservationResult($existing);
         }
         $isManual = $panel['type'] == "Manualsale";
-        $stored = (string) ($rxOptions['source'] ?? '') === 'payment' ? \Faoxima\Services\Renewal\ReservationCriteria::reservationStoredSelection($rxOptions['reservation'] ?? null) : null;
-        $selection = $stored !== null ? $stored : \Faoxima\Services\Renewal\ReservationCriteria::reservationPanelSelection($panel);
+        $stored = (string) ($rxOptions['source'] ?? '') === 'payment' ? \SenXify\Services\Renewal\ReservationCriteria::reservationStoredSelection($rxOptions['reservation'] ?? null) : null;
+        $selection = $stored !== null ? $stored : \SenXify\Services\Renewal\ReservationCriteria::reservationPanelSelection($panel);
         if ($isManual) {
             $selection['policy'] = 'reset_all';
             $selection['reset_usage'] = false;
         }
-        $normalized = \Faoxima\Services\Renewal\ReservationCriteria::reservationNormalizeSelection($selection, $isManual ? null : $snapshot, time(), $stored !== null);
+        $normalized = \SenXify\Services\Renewal\ReservationCriteria::reservationNormalizeSelection($selection, $isManual ? null : $snapshot, time(), $stored !== null);
         if (empty($normalized['ok'])) {
             return array(
                 'status' => false,
@@ -206,7 +206,7 @@ trait PanelRenewal
         if ($normalized['trigger'] === 'immediate') {
             return null;
         }
-        $context = \Faoxima\Services\Renewal\ProviderRenewal::renewalContext($pdo, $panel, (string) $username);
+        $context = \SenXify\Services\Renewal\ProviderRenewal::renewalContext($pdo, $panel, (string) $username);
         if ($context['admin_blocked'] || ($snapshot['status'] ?? '') === 'disabled') {
             return array('status' => false, 'code' => 'admin_blocked', 'no_mutation' => true, 'msg' => 'service is blocked by an administrator');
         }
@@ -214,8 +214,8 @@ trait PanelRenewal
             return array('status' => false, 'code' => 'invalid_purchase', 'no_mutation' => true, 'msg' => 'invalid purchased quantities');
         }
         $invoice = is_array($invoice) ? $invoice : array();
-        $registered = \Faoxima\Services\Renewal\ReservationOrders::reservationRegister($pdo, array(
-            'service_key' => \Faoxima\Services\Renewal\ReservationStore::serviceKey($invoice['id_invoice'] ?? '', $panel['code_panel'], $username),
+        $registered = \SenXify\Services\Renewal\ReservationOrders::reservationRegister($pdo, array(
+            'service_key' => \SenXify\Services\Renewal\ReservationStore::serviceKey($invoice['id_invoice'] ?? '', $panel['code_panel'], $username),
             'id_user' => (string) ($invoice['id_user'] ?? ($rxOptions['id_user'] ?? '')),
             'username' => (string) $username,
             'name_panel' => (string) $panel['name_panel'],
@@ -247,7 +247,7 @@ trait PanelRenewal
                 'msg' => (string) ($registered['msg'] ?? ($registered['code'] ?? 'reservation failed'))
             );
         }
-        $row = is_array($registered['row'] ?? null) ? $registered['row'] : \Faoxima\Services\Renewal\ReservationRecovery::reservationFetch($pdo, (int) $registered['id']);
+        $row = is_array($registered['row'] ?? null) ? $registered['row'] : \SenXify\Services\Renewal\ReservationRecovery::reservationFetch($pdo, (int) $registered['id']);
         return $this->rxRenewalReservationResult(is_array($row) ? $row : array(
             'id' => (int) $registered['id'],
             'trigger_type' => $normalized['trigger'],
@@ -262,7 +262,7 @@ trait PanelRenewal
 
     private function rxRenewalReservationResult(array $row)
     {
-        $conditions = \Faoxima\Services\Renewal\ReservationCriteria::reservationRowConditions($row);
+        $conditions = \SenXify\Services\Renewal\ReservationCriteria::reservationRowConditions($row);
         $triggerAt = isset($row['trigger_at']) && $row['trigger_at'] !== null ? (int) $row['trigger_at'] : null;
         $policy = (string) ($row['policy'] ?? 'reset_all');
         return array(
@@ -270,14 +270,14 @@ trait PanelRenewal
             'queued' => true,
             'reservation_id' => (int) $row['id'],
             'reservation' => array(
-                'trigger' => (string) ($row['trigger_type'] ?? \Faoxima\Services\Renewal\ReservationCriteria::reservationTriggerForConditions($conditions)),
+                'trigger' => (string) ($row['trigger_type'] ?? \SenXify\Services\Renewal\ReservationCriteria::reservationTriggerForConditions($conditions)),
                 'conditions' => $conditions,
                 'trigger_at' => $triggerAt,
                 'policy' => $policy,
                 'reset_usage' => !empty($row['reset_usage']),
-                'trigger_label' => \Faoxima\Services\Renewal\Reservations::rxReservationActivationText($conditions, $triggerAt),
-                'policy_label' => isset(\Faoxima\Services\Renewal\Plans::renewalPolicies()[$policy]) ? \Faoxima\Services\Renewal\RenewalText::rxRenewalPolicyLabel($policy, !empty($row['reset_usage'])) : $policy,
-                'confirmation' => \Faoxima\Services\Renewal\Reservations::rxReservationConfirmationText($conditions, $triggerAt),
+                'trigger_label' => \SenXify\Services\Renewal\Reservations::rxReservationActivationText($conditions, $triggerAt),
+                'policy_label' => isset(\SenXify\Services\Renewal\Plans::renewalPolicies()[$policy]) ? \SenXify\Services\Renewal\RenewalText::rxRenewalPolicyLabel($policy, !empty($row['reset_usage'])) : $policy,
+                'confirmation' => \SenXify\Services\Renewal\Reservations::rxReservationConfirmationText($conditions, $triggerAt),
             ),
         );
     }
@@ -298,7 +298,7 @@ trait PanelRenewal
             } catch (Throwable $e) {
             }
         }
-        $row = \Faoxima\Core\Database\Db::select("invoice", "*", "username", $username, "select");
+        $row = \SenXify\Core\Database\Db::select("invoice", "*", "username", $username, "select");
         return is_array($row) ? $row : null;
     }
 
@@ -306,20 +306,20 @@ trait PanelRenewal
 
     public function rxRenewalLocalSuccess($panel, $username, $idInvoice = '')
     {
-        $invoice = ((string) $idInvoice !== '') ? \Faoxima\Core\Database\Db::select("invoice", "*", "id_invoice", $idInvoice, "select") : null;
+        $invoice = ((string) $idInvoice !== '') ? \SenXify\Core\Database\Db::select("invoice", "*", "id_invoice", $idInvoice, "select") : null;
         if (!is_array($invoice)) {
             $invoice = $this->rxRenewalInvoiceRow($username, $panel);
         }
         if (!is_array($invoice)) {
             return;
         }
-        \Faoxima\Services\Fulfillment\DeliveryState::notificationCycleReset($invoice['id_invoice'], array('volume_cycle', 'time_cycle'), array('volume', 'volume_report', 'time', 'time_report'));
+        \SenXify\Services\Fulfillment\DeliveryState::notificationCycleReset($invoice['id_invoice'], array('volume_cycle', 'time_cycle'), array('volume', 'volume_report', 'time', 'time_report'));
         if (($panel['type'] ?? '') != "WGDashboard") {
-            \Faoxima\Core\Database\Db::update("invoice", 'user_info', null, "id_invoice", $invoice['id_invoice']);
+            \SenXify\Core\Database\Db::update("invoice", 'user_info', null, "id_invoice", $invoice['id_invoice']);
         }
-        \Faoxima\Core\Database\Db::update("invoice", 'uuid', null, "id_invoice", $invoice['id_invoice']);
+        \SenXify\Core\Database\Db::update("invoice", 'uuid', null, "id_invoice", $invoice['id_invoice']);
         if (($invoice['Status'] ?? '') !== 'disablebyadmin') {
-            \Faoxima\Core\Database\Db::update("invoice", 'Status', "active", "id_invoice", $invoice['id_invoice']);
+            \SenXify\Core\Database\Db::update("invoice", 'Status', "active", "id_invoice", $invoice['id_invoice']);
         }
     }
 
@@ -335,12 +335,12 @@ trait PanelRenewal
         if (!is_array($data_user) || ($data_user['status'] ?? '') == "Unsuccessful") {
             return array('status' => false, 'code' => 'panel_read_failed', 'no_mutation' => true, 'msg' => is_array($data_user) ? ($data_user['msg'] ?? '') : '');
         }
-        $invoice = !empty($opts['id_invoice']) ? \Faoxima\Core\Database\Db::select("invoice", "*", "id_invoice", $opts['id_invoice'], "select") : null;
+        $invoice = !empty($opts['id_invoice']) ? \SenXify\Core\Database\Db::select("invoice", "*", "id_invoice", $opts['id_invoice'], "select") : null;
         if (!is_array($invoice)) {
             $invoice = $this->rxRenewalInvoiceRow($username, $panel);
         }
-        $code = \Faoxima\Services\Renewal\Plans::renewalNormalizeProductCode($opts['code_product'] ?? '');
-        $product = ($code !== '' && $code !== 'custom_volume') ? \Faoxima\Core\Database\Db::select("product", "*", "code_product", $code, "select") : array();
+        $code = \SenXify\Services\Renewal\Plans::renewalNormalizeProductCode($opts['code_product'] ?? '');
+        $product = ($code !== '' && $code !== 'custom_volume') ? \SenXify\Core\Database\Db::select("product", "*", "code_product", $code, "select") : array();
         if (!is_array($product)) {
             $product = array();
         }
@@ -360,8 +360,8 @@ trait PanelRenewal
         $invoice = is_array($invoice) ? $invoice : array();
         $product = is_array($product) ? $product : array();
         $idInvoice = (string) ($invoice['id_invoice'] ?? ($opts['id_invoice'] ?? ''));
-        $serviceKey = (string) ($opts['service_key'] ?? \Faoxima\Services\Renewal\ReservationStore::serviceKey($idInvoice, $panel['code_panel'] ?? '', $username));
-        $opId = (string) ($opts['op_id'] ?? \Faoxima\Payments\Fulfillment\Claims::newToken());
+        $serviceKey = (string) ($opts['service_key'] ?? \SenXify\Services\Renewal\ReservationStore::serviceKey($idInvoice, $panel['code_panel'] ?? '', $username));
+        $opId = (string) ($opts['op_id'] ?? \SenXify\Payments\Fulfillment\Claims::newToken());
         if (($panel['type'] ?? '') === 'jovadpanel' && in_array((string) ($opts['source'] ?? ''), ['payment', 'reservation'], true) && trim((string) ($opts['ref'] ?? '')) !== '') {
             $opId = hash('sha256', 'jovad|' . $opts['source'] . '|' . $opts['ref'] . '|' . $serviceKey);
         }
@@ -380,20 +380,20 @@ trait PanelRenewal
             'ref' => (string) ($opts['ref'] ?? ''),
         );
         $before = array(
-            'data_limit' => \Faoxima\Payments\Fulfillment\Claims::int($plan['before_data_limit'] ?? 0),
-            'expire' => \Faoxima\Payments\Fulfillment\Claims::int($plan['before_expire'] ?? 0),
-            'used_traffic' => \Faoxima\Payments\Fulfillment\Claims::int($plan['before_used_traffic'] ?? 0),
+            'data_limit' => \SenXify\Payments\Fulfillment\Claims::int($plan['before_data_limit'] ?? 0),
+            'expire' => \SenXify\Payments\Fulfillment\Claims::int($plan['before_expire'] ?? 0),
+            'used_traffic' => \SenXify\Payments\Fulfillment\Claims::int($plan['before_used_traffic'] ?? 0),
             'status' => (string) ($plan['before_status'] ?? ''),
         );
         $target = array(
-            'data_limit' => \Faoxima\Payments\Fulfillment\Claims::int($plan['data_limit'] ?? 0),
-            'expire' => \Faoxima\Payments\Fulfillment\Claims::int($plan['expire'] ?? 0),
-            'used_traffic' => \Faoxima\Payments\Fulfillment\Claims::int($plan['target_used_traffic'] ?? 0),
+            'data_limit' => \SenXify\Payments\Fulfillment\Claims::int($plan['data_limit'] ?? 0),
+            'expire' => \SenXify\Payments\Fulfillment\Claims::int($plan['expire'] ?? 0),
+            'used_traffic' => \SenXify\Payments\Fulfillment\Claims::int($plan['target_used_traffic'] ?? 0),
             'reset_usage' => !empty($plan['reset_usage']),
             'pending_duration' => $plan['target_pending_duration'] ?? null,
         );
         $rxLogFail = function ($stage, $reason, $mutation, $error = null) use ($panel, $username, $idInvoice, $invoice, $plan, $diag, $before) {
-            \Faoxima\Services\Renewal\RenewalLog::rx_renewal_log($stage, $reason, array(
+            \SenXify\Services\Renewal\RenewalLog::rx_renewal_log($stage, $reason, array(
                 'panel' => $panel,
                 'username' => $username,
                 'invoice_id' => $idInvoice,
@@ -409,7 +409,7 @@ trait PanelRenewal
             ));
         };
         if ($ownLock) {
-            $rxLock = \Faoxima\Services\Renewal\ReservationStore::lockAcquireResult($pdo, $serviceKey, $opId);
+            $rxLock = \SenXify\Services\Renewal\ReservationStore::lockAcquireResult($pdo, $serviceKey, $opId);
             if (empty($rxLock['ok'])) {
                 $rxLockReason = (string) ($rxLock['reason'] ?? 'lock_unavailable');
                 $rxLockContended = !empty($rxLock['contended']) && $rxLockReason === 'lock_contended';
@@ -431,7 +431,7 @@ trait PanelRenewal
         try {
             if ($ownLock && in_array($source, ['wallet', 'miniapp'], true)) {
                 try {
-                    $blocked = \Faoxima\Services\Renewal\ReservationStore::walletRenewalBlocked($pdo, $serviceKey);
+                    $blocked = \SenXify\Services\Renewal\ReservationStore::walletRenewalBlocked($pdo, $serviceKey);
                 } catch (Throwable $lookupError) {
                     $rxLogFail('apply_lookup', 'renewal_recovery_lookup_failed', 'none', $lookupError->getMessage());
                     return ['status' => false, 'code' => 'renewal_recovery_lookup_failed', 'no_mutation' => true, 'operation_id' => $opId];
@@ -442,7 +442,7 @@ trait PanelRenewal
                 }
             }
             try {
-                $rxResumeOp = \Faoxima\Services\Renewal\ReservationStore::opFind($pdo, $opId);
+                $rxResumeOp = \SenXify\Services\Renewal\ReservationStore::opFind($pdo, $opId);
             } catch (Throwable $lookupError) {
                 return $this->rxRenewalUncertain($opId, $plan, $before, null, 'renewal_operation_lookup_failed: ' . $lookupError->getMessage(), $diag, false);
             }
@@ -452,10 +452,10 @@ trait PanelRenewal
             if (is_array($rxResumeOp)) {
                 if (($rxResumeOp['service_key'] ?? '') !== $serviceKey || ($rxResumeOp['source'] ?? '') !== $source
                     || (string) ($rxResumeOp['ref'] ?? '') !== $diag['ref']
-                    || !\Faoxima\Services\Renewal\ReservationStore::opResume($pdo, $rxResumeOp)) {
+                    || !\SenXify\Services\Renewal\ReservationStore::opResume($pdo, $rxResumeOp)) {
                     return $this->rxRenewalUncertain($opId, $plan, $before, null, 'renewal_operation_resume_failed', $diag, false);
                 }
-            } elseif (!\Faoxima\Services\Renewal\ReservationStore::opStart($pdo, array(
+            } elseif (!\SenXify\Services\Renewal\ReservationStore::opStart($pdo, array(
                 'op_id' => $opId,
                 'source' => $source,
                 'ref' => $opts['ref'] ?? null,
@@ -474,7 +474,7 @@ trait PanelRenewal
             }
             $resetDone = false;
             $rxStoredStage = (string) ($rxResumeOp['stage'] ?? 'planned');
-            $rxResetStage = \Faoxima\Services\Renewal\ReservationStore::opStage($rxResumeOp ?? ['stage' => 'planned']);
+            $rxResetStage = \SenXify\Services\Renewal\ReservationStore::opStage($rxResumeOp ?? ['stage' => 'planned']);
             if (!in_array($rxResetStage, ['planned', 'reset_sent', 'reset_done', 'modify_sent'], true)) {
                 return $this->rxRenewalUncertain($opId, $plan, $before, null, 'renewal_operation_stage_not_resumable', $diag);
             }
@@ -483,23 +483,23 @@ trait PanelRenewal
             }
             if (!empty($plan['reset_usage']) && ($panel['type'] ?? '') !== 'jovadpanel') {
                 if ($rxResetStage === 'reset_sent') {
-                    $probe = \Faoxima\Services\Fulfillment\ProviderState::panelSnapshot($this, (string) $panel['name_panel'], $username, (string) $panel['type']);
+                    $probe = \SenXify\Services\Fulfillment\ProviderState::panelSnapshot($this, (string) $panel['name_panel'], $username, (string) $panel['type']);
                     if (empty($probe['ok']) || empty($probe['exists'])) {
                         return $this->rxRenewalUncertain($opId, $plan, $before, null, 'reset_confirmation_pending: ' . (string) ($probe['error'] ?? 'panel read failed'), $diag);
                     }
-                    if (!\Faoxima\Services\Renewal\ReservationStore::resetConfirmed($rxResumeOp, $probe)) {
-                        return $this->rxRenewalUncertain($opId, $plan, $before, \Faoxima\Services\Fulfillment\ProviderState::limits($probe), 'reset_confirmation_pending', $diag);
+                    if (!\SenXify\Services\Renewal\ReservationStore::resetConfirmed($rxResumeOp, $probe)) {
+                        return $this->rxRenewalUncertain($opId, $plan, $before, \SenXify\Services\Fulfillment\ProviderState::limits($probe), 'reset_confirmation_pending', $diag);
                     }
-                    if (!\Faoxima\Services\Renewal\ReservationStore::opAdvanceStage($pdo, $opId, $rxStoredStage, 'reset_done')) {
+                    if (!\SenXify\Services\Renewal\ReservationStore::opAdvanceStage($pdo, $opId, $rxStoredStage, 'reset_done')) {
                         return $this->rxRenewalUncertain($opId, $plan, $before, null, 'reset_confirmation_persist_failed', $diag);
                     }
                     $rxStoredStage = 'reset_done';
                     $resetDone = true;
                 } elseif ($rxResetStage === 'reset_done') {
                     $resetDone = true;
-                } elseif (\Faoxima\Payments\Fulfillment\Claims::int($data_user['used_traffic'] ?? 0) > 0) {
-                    $resetBaseline = $before + ['reset_start_used' => \Faoxima\Payments\Fulfillment\Claims::int($data_user['used_traffic'])];
-                    if (!\Faoxima\Services\Renewal\ReservationStore::opAdvanceStage($pdo, $opId, $rxStoredStage, 'reset_sent', $resetBaseline)) {
+                } elseif (\SenXify\Payments\Fulfillment\Claims::int($data_user['used_traffic'] ?? 0) > 0) {
+                    $resetBaseline = $before + ['reset_start_used' => \SenXify\Payments\Fulfillment\Claims::int($data_user['used_traffic'])];
+                    if (!\SenXify\Services\Renewal\ReservationStore::opAdvanceStage($pdo, $opId, $rxStoredStage, 'reset_sent', $resetBaseline)) {
                         return $this->rxRenewalUncertain($opId, $plan, $before, null, 'reset_request_persist_failed', $diag);
                     }
                     try {
@@ -514,20 +514,20 @@ trait PanelRenewal
                         return $this->rxRenewalUncertain($opId, $plan, $before, null, 'reset_result_unknown: ' . $resetMsg, $diag);
                     }
                     if ($rxResetKind === 'rejected') {
-                        $probe = \Faoxima\Services\Fulfillment\ProviderState::panelSnapshot($this, (string) $panel['name_panel'], $username, (string) $panel['type']);
+                        $probe = \SenXify\Services\Fulfillment\ProviderState::panelSnapshot($this, (string) $panel['name_panel'], $username, (string) $panel['type']);
                         if (empty($probe['ok']) || empty($probe['exists'])) {
                             return $this->rxRenewalUncertain($opId, $plan, $before, null, 'reset_rejected_unverified: ' . $resetMsg, $diag);
                         }
-                        if (!\Faoxima\Services\Renewal\ReservationStore::resetConfirmed(['before_state' => \Faoxima\Payments\Fulfillment\Claims::json($resetBaseline)], $probe)) {
-                            if (!\Faoxima\Services\Renewal\ReservationStore::opAdvanceStage($pdo, $opId, 'reset_sent', 'reset_failed')) {
+                        if (!\SenXify\Services\Renewal\ReservationStore::resetConfirmed(['before_state' => \SenXify\Payments\Fulfillment\Claims::json($resetBaseline)], $probe)) {
+                            if (!\SenXify\Services\Renewal\ReservationStore::opAdvanceStage($pdo, $opId, 'reset_sent', 'reset_failed')) {
                                 return $this->rxRenewalUncertain($opId, $plan, $before, null, 'reset_rejection_persist_failed', $diag);
                             }
-                            \Faoxima\Services\Renewal\ReservationStore::opUpdate($pdo, $opId, array('state' => 'failed', 'stage' => 'reset_failed', 'last_error' => $resetMsg));
+                            \SenXify\Services\Renewal\ReservationStore::opUpdate($pdo, $opId, array('state' => 'failed', 'stage' => 'reset_failed', 'last_error' => $resetMsg));
                             $rxLogFail('apply_reset', 'reset_failed', 'attempted_not_applied', $resetMsg);
                             return array('status' => false, 'code' => 'reset_failed', 'no_mutation' => true, 'operation_id' => $opId, 'msg' => 'error reset : ' . $resetMsg);
                         }
                     }
-                    if (!\Faoxima\Services\Renewal\ReservationStore::opAdvanceStage($pdo, $opId, 'reset_sent', 'reset_done')) {
+                    if (!\SenXify\Services\Renewal\ReservationStore::opAdvanceStage($pdo, $opId, 'reset_sent', 'reset_done')) {
                         return $this->rxRenewalUncertain($opId, $plan, $before, null, 'reset_confirmation_persist_failed', $diag);
                     }
                     $rxStoredStage = 'reset_done';
@@ -535,7 +535,7 @@ trait PanelRenewal
                 }
             }
             if ($rxStoredStage !== 'modify_sent'
-                && !\Faoxima\Services\Renewal\ReservationStore::opAdvanceStage($pdo, $opId, $rxStoredStage, 'modify_sent')) {
+                && !\SenXify\Services\Renewal\ReservationStore::opAdvanceStage($pdo, $opId, $rxStoredStage, 'modify_sent')) {
                 return $this->rxRenewalUncertain($opId, $plan, $before, null, 'modify_request_persist_failed', $diag);
             }
             $write = $this->rxRenewalPanelWrite($panel, $data_user, $invoice, $product, $plan, $username, $opId);
@@ -544,34 +544,34 @@ trait PanelRenewal
                 if (($panel['type'] ?? '') === 'jovadpanel' && !empty($write['uncertain'])) {
                     return $this->rxRenewalUncertain($opId, $plan, $before, null, $writeMsg, $diag);
                 }
-                $probe = \Faoxima\Services\Fulfillment\ProviderState::panelSnapshot($this, (string) $panel['name_panel'], $username, (string) $panel['type']);
-                $class = \Faoxima\Services\Renewal\Plans::renewalClassify($probe, $plan);
+                $probe = \SenXify\Services\Fulfillment\ProviderState::panelSnapshot($this, (string) $panel['name_panel'], $username, (string) $panel['type']);
+                $class = \SenXify\Services\Renewal\Plans::renewalClassify($probe, $plan);
                 $untouched = !empty($probe['ok']) && !empty($probe['exists'])
-                    && \Faoxima\Payments\Fulfillment\Claims::int($probe['data_limit']) === $before['data_limit']
-                    && \Faoxima\Payments\Fulfillment\Claims::int($probe['expire']) === $before['expire']
+                    && \SenXify\Payments\Fulfillment\Claims::int($probe['data_limit']) === $before['data_limit']
+                    && \SenXify\Payments\Fulfillment\Claims::int($probe['expire']) === $before['expire']
                     && (bool) ($probe['pending'] ?? false) === (bool) ($plan['before_pending'] ?? false);
                 if ($class === 'before' && $untouched && !$resetDone) {
-                    \Faoxima\Services\Renewal\ReservationStore::opUpdate($pdo, $opId, array('state' => 'failed', 'stage' => 'modify_failed', 'last_error' => $writeMsg));
+                    \SenXify\Services\Renewal\ReservationStore::opUpdate($pdo, $opId, array('state' => 'failed', 'stage' => 'modify_failed', 'last_error' => $writeMsg));
                     $rxLogFail('apply_write', 'panel_write_failed', 'attempted_not_applied', $writeMsg);
                     return array('status' => false, 'code' => 'panel_write_failed', 'no_mutation' => true, 'operation_id' => $opId, 'msg' => $writeMsg);
                 }
                 if ($class === 'before') {
                     if ($resetDone && ($panel['type'] ?? '') !== 'jovadpanel') {
-                        return $this->rxRenewalUncertain($opId, $plan, $before, \Faoxima\Services\Fulfillment\ProviderState::limits($probe), 'modify_confirmation_pending: ' . $writeMsg, $diag);
+                        return $this->rxRenewalUncertain($opId, $plan, $before, \SenXify\Services\Fulfillment\ProviderState::limits($probe), 'modify_confirmation_pending: ' . $writeMsg, $diag);
                     }
                     $write = $this->rxRenewalPanelWrite($panel, $data_user, $invoice, $product, $plan, $username, $opId);
                     if (empty($write['status'])) {
-                        return $this->rxRenewalUncertain($opId, $plan, $before, \Faoxima\Services\Fulfillment\ProviderState::limits($probe), 'partial_write: ' . $writeMsg, $diag);
+                        return $this->rxRenewalUncertain($opId, $plan, $before, \SenXify\Services\Fulfillment\ProviderState::limits($probe), 'partial_write: ' . $writeMsg, $diag);
                     }
                 } elseif ($class !== 'target') {
-                    return $this->rxRenewalUncertain($opId, $plan, $before, !empty($probe['ok']) ? \Faoxima\Services\Fulfillment\ProviderState::limits($probe) : null, 'write_result_' . $class . ': ' . $writeMsg, $diag);
+                    return $this->rxRenewalUncertain($opId, $plan, $before, !empty($probe['ok']) ? \SenXify\Services\Fulfillment\ProviderState::limits($probe) : null, 'write_result_' . $class . ': ' . $writeMsg, $diag);
                 }
             }
             $verify = $this->rxRenewalVerifyLoop($panel, $username, $plan);
             if (!empty($verify['ok'])) {
-                \Faoxima\Services\Renewal\ReservationStore::opUpdate($pdo, $opId, array('state' => 'verified', 'stage' => 'done', 'result_state' => $verify['after'], 'last_error' => null));
+                \SenXify\Services\Renewal\ReservationStore::opUpdate($pdo, $opId, array('state' => 'verified', 'stage' => 'done', 'result_state' => $verify['after'], 'last_error' => null));
                 $this->rxRenewalLocalSuccess($panel, $username, $idInvoice);
-                $adminFinalize = ($source === 'admin' && is_callable([\Faoxima\Services\Renewal\AdministrativeSettlement::class, 'arFinalizeOperation'])) ? \Faoxima\Services\Renewal\AdministrativeSettlement::arFinalizeOperation($pdo, $opId) : null;
+                $adminFinalize = ($source === 'admin' && is_callable([\SenXify\Services\Renewal\AdministrativeSettlement::class, 'arFinalizeOperation'])) ? \SenXify\Services\Renewal\AdministrativeSettlement::arFinalizeOperation($pdo, $opId) : null;
                 return array(
                     'status' => true,
                     'data' => $write['data'] ?? null,
@@ -592,7 +592,7 @@ trait PanelRenewal
             return $this->rxRenewalUncertain($opId, $plan, $before, null, 'exception: ' . $e->getMessage(), $diag);
         } finally {
             if ($ownLock) {
-                \Faoxima\Services\Renewal\ReservationStore::lockRelease($pdo, $serviceKey, $opId);
+                \SenXify\Services\Renewal\ReservationStore::lockRelease($pdo, $serviceKey, $opId);
             }
         }
     }
@@ -607,13 +607,13 @@ trait PanelRenewal
             if ($delay > 0) {
                 sleep($delay);
             }
-            $snapshot = \Faoxima\Services\Fulfillment\ProviderState::panelSnapshot($this, (string) $panel['name_panel'], (string) $username, (string) $panel['type']);
+            $snapshot = \SenXify\Services\Fulfillment\ProviderState::panelSnapshot($this, (string) $panel['name_panel'], (string) $username, (string) $panel['type']);
             if (empty($snapshot['ok']) || empty($snapshot['exists'])) {
                 $result = array('ok' => false, 'reason' => 'unreadable: ' . (string) ($snapshot['error'] ?? 'missing'), 'after' => null);
                 continue;
             }
-            $verify = \Faoxima\Services\Renewal\Plans::renewalVerify($snapshot, $plan);
-            $after = \Faoxima\Services\Fulfillment\ProviderState::limits($snapshot);
+            $verify = \SenXify\Services\Renewal\Plans::renewalVerify($snapshot, $plan);
+            $after = \SenXify\Services\Fulfillment\ProviderState::limits($snapshot);
             $after['status'] = (string) ($snapshot['status'] ?? '');
             $after['pending_duration'] = $snapshot['pending_duration'] ?? null;
             $result = array('ok' => !empty($verify['ok']), 'reason' => (string) $verify['reason'], 'after' => $after, 'checks' => $verify['checks']);
@@ -655,9 +655,9 @@ trait PanelRenewal
     {
         global $pdo;
         if ($persist) {
-            \Faoxima\Services\Renewal\ReservationStore::opUpdate($pdo, $opId, array('state' => 'uncertain', 'last_error' => $reason, 'result_state' => $after, 'next_attempt_at' => time() + 120));
+            \SenXify\Services\Renewal\ReservationStore::opUpdate($pdo, $opId, array('state' => 'uncertain', 'last_error' => $reason, 'result_state' => $after, 'next_attempt_at' => time() + 120));
         }
-        \Faoxima\Services\Renewal\RenewalLog::rx_renewal_log('apply_uncertain', trim((string) $reason) !== '' ? (string) $reason : 'pending_verification', array(
+        \SenXify\Services\Renewal\RenewalLog::rx_renewal_log('apply_uncertain', trim((string) $reason) !== '' ? (string) $reason : 'pending_verification', array(
             'panel_name' => (string) ($diag['panel'] ?? ''),
             'panel_type' => (string) ($diag['panel_type'] ?? ''),
             'username' => (string) ($diag['username'] ?? ''),
@@ -672,7 +672,7 @@ trait PanelRenewal
             'error' => $reason,
         ));
         if (!in_array((string) ($diag['source'] ?? ''), array('payment', 'reservation'), true)) {
-            \Faoxima\Payments\Fulfillment\Settlement::alertAdmin('renewal:' . $opId, 'نتیجه تمدید هنوز تأیید نشده و به‌صورت خودکار بررسی می‌شود (پنل: ' . (string) ($diag['panel'] ?? '') . ')', array('username' => (string) ($diag['username'] ?? '')));
+            \SenXify\Payments\Fulfillment\Settlement::alertAdmin('renewal:' . $opId, 'نتیجه تمدید هنوز تأیید نشده و به‌صورت خودکار بررسی می‌شود (پنل: ' . (string) ($diag['panel'] ?? '') . ')', array('username' => (string) ($diag['username'] ?? '')));
         }
         return array(
             'status' => false,
@@ -706,17 +706,17 @@ trait PanelRenewal
             $inbounds = is_string($product['inbounds']) ? json_decode($product['inbounds']) : $product['inbounds'];
         }
         if ($panel['type'] == "remnawave") {
-            $local = \Faoxima\Services\Panels\Drivers\Remnawave::remnawave_find_user($username);
+            $local = \SenXify\Services\Panels\Drivers\Remnawave::remnawave_find_user($username);
             if ($local === null || empty($local['panel_user_id'])) {
                 return array('status' => false, 'msg' => 'remnawave user not found');
             }
-            $mgr = \Faoxima\Services\Panels\Drivers\Remnawave::remnawave_manager_for($panel['name_panel']);
+            $mgr = \SenXify\Services\Panels\Drivers\Remnawave::remnawave_manager_for($panel['name_panel']);
             if ($mgr === null) {
                 return array('status' => false, 'msg' => 'Panel Not Found');
             }
             $params = array(
                 'id' => (int) $local['panel_user_id'],
-                'expireAt' => \Faoxima\Services\Panels\Drivers\Remnawave::remnawave_iso_from_timestamp($time_new),
+                'expireAt' => \SenXify\Services\Panels\Drivers\Remnawave::remnawave_iso_from_timestamp($time_new),
                 'trafficLimitBytes' => $data_limit_new,
             );
             if ($enable) {
@@ -726,11 +726,11 @@ trait PanelRenewal
             return array('status' => !empty($res['ok']), 'msg' => empty($res['ok']) ? 'remnawave extend failed' : '', 'data' => $res['data'] ?? null);
         }
         if ($panel['type'] == "WGDashboard") {
-            $allowResponse = \Faoxima\Services\Panels\Drivers\WgDashboard::allowAccessPeers($panel['name_panel'], $username);
+            $allowResponse = \SenXify\Services\Panels\Drivers\WgDashboard::allowAccessPeers($panel['name_panel'], $username);
             if (isset($allowResponse['status']) && $allowResponse['status'] === false) {
                 return array('status' => false, 'msg' => isset($allowResponse['msg']) ? $allowResponse['msg'] : '');
             }
-            $datauser = \Faoxima\Services\Panels\Drivers\WgDashboard::get_userwg($username, $panel['name_panel']);
+            $datauser = \SenXify\Services\Panels\Drivers\WgDashboard::get_userwg($username, $panel['name_panel']);
             if (!is_array($datauser) || (isset($datauser['status']) && $datauser['status'] === false && !isset($datauser['id']))) {
                 return array('status' => false, 'msg' => is_array($datauser) && isset($datauser['msg']) ? $datauser['msg'] : '');
             }
@@ -747,13 +747,13 @@ trait PanelRenewal
                     if (($job['Field'] ?? '') !== $field) {
                         continue;
                     }
-                    $deleteJob = \Faoxima\Services\Panels\Drivers\WgDashboard::deletejob($panel['name_panel'], array("Job" => $job));
+                    $deleteJob = \SenXify\Services\Panels\Drivers\WgDashboard::deletejob($panel['name_panel'], array("Job" => $job));
                     if (isset($deleteJob['status']) && $deleteJob['status'] === false) {
                         return array('status' => false, 'msg' => isset($deleteJob['msg']) ? $deleteJob['msg'] : '');
                     }
                 }
                 if ($value !== null) {
-                    $setJob = \Faoxima\Services\Panels\Drivers\WgDashboard::setjob($panel['name_panel'], $field, $value, $datauser['id']);
+                    $setJob = \SenXify\Services\Panels\Drivers\WgDashboard::setjob($panel['name_panel'], $field, $value, $datauser['id']);
                     if (isset($setJob['status']) && $setJob['status'] === false) {
                         return array('status' => false, 'msg' => isset($setJob['msg']) ? $setJob['msg'] : '');
                     }
@@ -812,13 +812,13 @@ trait PanelRenewal
             );
         } elseif ($panel['type'] == "guard") {
             $serviceIdsSource = isset($data_user['service_ids']) ? $data_user['service_ids'] : ($panel['guard_service_ids'] ?? null);
-            $serviceResult = \Faoxima\Services\Panels\Drivers\Guard::guardResolveServiceIds($panel['name_panel'], $serviceIdsSource);
+            $serviceResult = \SenXify\Services\Panels\Drivers\Guard::guardResolveServiceIds($panel['name_panel'], $serviceIdsSource);
             if ($serviceResult['status'] === false) {
                 return array('status' => false, 'msg' => $serviceResult['msg']);
             }
             $data = array(
                 "limit_usage" => $data_limit_new,
-                "limit_expire" => \Faoxima\Services\Panels\Drivers\Guard::guardNormalizeExpire($time_new),
+                "limit_expire" => \SenXify\Services\Panels\Drivers\Guard::guardNormalizeExpire($time_new),
                 "service_ids" => $serviceResult['service_ids']
             );
         } elseif ($panel['type'] == "rebecca") {
@@ -827,7 +827,7 @@ trait PanelRenewal
                 'expire' => $pending ? 0 : $time_new,
             );
         } elseif ($panel['type'] == "jovadpanel") {
-            return \Faoxima\Services\Panels\Drivers\JovadPanel::jovadpanelApplyRenewalPlan($panel, $data_user, $plan, (string) $username, (string) $opId);
+            return \SenXify\Services\Panels\Drivers\JovadPanel::jovadpanelApplyRenewalPlan($panel, $data_user, $plan, (string) $username, (string) $opId);
         } else {
             return array('status' => false, 'msg' => 'unsupported panel type for renewal');
         }

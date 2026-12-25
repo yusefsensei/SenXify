@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Payments\Gateways\Rialit;
+namespace SenXify\Payments\Gateways\Rialit;
 
 use PDO;
 use Throwable;
@@ -25,8 +25,8 @@ final class Client
 
     public static function setting($runtimePdo, $name, $default = '')
     {
-        if (\Faoxima\Core\Database\Db::runtimeReady()) {
-            $row = \Faoxima\Core\Database\Db::select('PaySetting', 'ValuePay', 'NamePay', (string) $name, 'select');
+        if (\SenXify\Core\Database\Db::runtimeReady()) {
+            $row = \SenXify\Core\Database\Db::select('PaySetting', 'ValuePay', 'NamePay', (string) $name, 'select');
             if (is_array($row)) {
                 return (string) ($row['ValuePay'] ?? $default);
             }
@@ -60,8 +60,8 @@ final class Client
                 $stmt = $pdo->prepare('INSERT INTO PaySetting (ValuePay, NamePay) VALUES (?, ?)');
             }
             $stmt->execute([(string) $value, (string) $name]);
-            if (method_exists(\Faoxima\Core\Database\SelectCache::class, 'clearSelectCacheRow')) {
-                \Faoxima\Core\Database\SelectCache::clearSelectCacheRow('PaySetting', 'NamePay', (string) $name);
+            if (method_exists(\SenXify\Core\Database\SelectCache::class, 'clearSelectCacheRow')) {
+                \SenXify\Core\Database\SelectCache::clearSelectCacheRow('PaySetting', 'NamePay', (string) $name);
             }
             return true;
         } catch (Throwable $e) {
@@ -82,14 +82,14 @@ final class Client
 
     public static function displayName(): string
     {
-        if (method_exists(\Faoxima\Telegram\Support\Texts::class, 'faoxima_textbot_get')) {
-            $value = trim((string) \Faoxima\Telegram\Support\Texts::faoxima_textbot_get('rialit', ''));
+        if (method_exists(\SenXify\Telegram\Support\Texts::class, 'senxify_textbot_get')) {
+            $value = trim((string) \SenXify\Telegram\Support\Texts::senxify_textbot_get('rialit', ''));
             if ($value !== '') {
                 return $value;
             }
         }
-        if (\Faoxima\Core\Database\Db::runtimeReady()) {
-            $row = \Faoxima\Core\Database\Db::select('textbot', 'text', 'id_text', 'rialit', 'select');
+        if (\SenXify\Core\Database\Db::runtimeReady()) {
+            $row = \SenXify\Core\Database\Db::select('textbot', 'text', 'id_text', 'rialit', 'select');
             $value = is_array($row) ? trim((string) ($row['text'] ?? '')) : '';
             if ($value !== '') {
                 return $value;
@@ -164,7 +164,7 @@ final class Client
         $bucket = (string) $bucket;
 
         for ($attempt = 1; $attempt <= $attempts; $attempt++) {
-            if (!\Faoxima\Payments\Gateways\Rialit\RateLimit::rateLimitAcquire($bucket)) {
+            if (!\SenXify\Payments\Gateways\Rialit\RateLimit::rateLimitAcquire($bucket)) {
                 return self::error('RATE_LIMIT_EXCEEDED', 'سقف درخواست‌های ریالیت موقتاً پر است', 429, true);
             }
             $headers = [
@@ -213,7 +213,7 @@ final class Client
 
             $decoded = json_decode((string) $response, true);
             if ($statusCode === 429) {
-                \Faoxima\Payments\Gateways\Rialit\RateLimit::rateLimitBlock($bucket, 1);
+                \SenXify\Payments\Gateways\Rialit\RateLimit::rateLimitBlock($bucket, 1);
                 if ($attempt < $attempts) {
                     usleep(1000000);
                     continue;
@@ -358,7 +358,7 @@ final class Client
 
     public static function registerWebhook($runtimeDomainhosts, $runtimePdo, $url = null): array
     {
-        $url = $url === null ? \Faoxima\Payments\Gateways\Rialit\Access::webhookUrl($runtimeDomainhosts) : trim((string) $url);
+        $url = $url === null ? \SenXify\Payments\Gateways\Rialit\Access::webhookUrl($runtimeDomainhosts) : trim((string) $url);
         if ($url === '' || stripos($url, 'https://') !== 0 || filter_var($url, FILTER_VALIDATE_URL) === false) {
             $message = 'آدرس وب‌هوک نامعتبر است؛ آدرس نصب باید با https تنظیم شده باشد';
             self::saveWebhookState($runtimePdo, $url, false, $message, 'register');
@@ -397,7 +397,7 @@ final class Client
     public static function webhookStatusSummary($runtimeDomainhosts, $runtimePdo): array
     {
         return [
-            'generated_url' => \Faoxima\Payments\Gateways\Rialit\Access::webhookUrl($runtimeDomainhosts),
+            'generated_url' => \SenXify\Payments\Gateways\Rialit\Access::webhookUrl($runtimeDomainhosts),
             'remote_url' => trim(self::setting($runtimePdo, 'rialit_webhook_url', '')),
             'status' => trim(self::setting($runtimePdo, 'rialit_webhook_status', 'not_configured')),
             'checked_at' => (int) self::setting($runtimePdo, 'rialit_webhook_checked_at', '0'),

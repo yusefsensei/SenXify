@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Telegram\Handlers;
+namespace SenXify\Admin\Telegram\Handlers;
 
 use PDO;
 
@@ -43,7 +43,7 @@ final class BulkGiftExecutionAndExports
         &$userdate,
         &$userslist
     ) {
-        if (!isset($adminExecution) || !$adminExecution instanceof \Faoxima\Admin\Security\TelegramAccess) {
+        if (!isset($adminExecution) || !$adminExecution instanceof \SenXify\Admin\Security\TelegramAccess) {
             return;
         }
 
@@ -58,7 +58,7 @@ final class BulkGiftExecutionAndExports
             ]);
             $userdata = json_decode($user['Processing_value'], true);
             if (!isset($userdata['typegift'])) {
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "❌ خطایی رخ داده است مراحل را از اول طی کنید.", $keyboardadmin, "html");
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "❌ خطایی رخ داده است مراحل را از اول طی کنید.", $keyboardadmin, "html");
                 return;
             }
             $message_id = Editmessagetext($from_id, $message_id, "✅ عملیات ارسال هدیه با موفقیت آغاز گردید پس از اضافه شدن و اتمام به شما اطلاع داده می شود.", $keyboardstatistics);
@@ -73,54 +73,54 @@ final class BulkGiftExecutionAndExports
             if (file_exists('cronbot/username.json')) unlink('cronbot/username.json');
             if (file_exists('cronbot/gift')) unlink('cronbot/gift');
             deletemessage($from_id, $message_id);
-            \Faoxima\Telegram\Navigation\Steps::step("home", $from_id);
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📌 ارسال هدیه لغو گردید.", $keyboardadmin, 'HTML');
+            \SenXify\Telegram\Navigation\Steps::step("home", $from_id);
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📌 ارسال هدیه لغو گردید.", $keyboardadmin, 'HTML');
             break;
         case 3:
             $id_user = $datagetr[1];
-            \Faoxima\Telegram\Conversation\ConversationData::savedata("clear", "id_user", $id_user);
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "🕘 زمان انقضا نمایندگی را ارسال نمایید. پس از پایان تعداد روز تعیین شده کاربر از حالت نمایندگی خارج شده و گروه کاربر f خواهد شد.
+            \SenXify\Telegram\Conversation\ConversationData::savedata("clear", "id_user", $id_user);
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "🕘 زمان انقضا نمایندگی را ارسال نمایید. پس از پایان تعداد روز تعیین شده کاربر از حالت نمایندگی خارج شده و گروه کاربر f خواهد شد.
 توجه داشته باشید این قابلیت ارتباطی با قابلیت ربات ساز یا ربات فروش نماینده ندارد و فقط مربوط به ربات اصلی شما است
 
 📌 تعداد روز را ارسال نمایید", $backadmin, 'HTML');
-            \Faoxima\Telegram\Navigation\Steps::step("gettime_expire_agent", $from_id);
+            \SenXify\Telegram\Navigation\Steps::step("gettime_expire_agent", $from_id);
             break;
         case 4:
             if (!isset($update['message']) && empty($text)) { return; }
             if (!ctype_digit($text)) {
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['agent']['invalidvlue'], $backadmin, 'HTML');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['agent']['invalidvlue'], $backadmin, 'HTML');
                 return;
             }
-            \Faoxima\Telegram\Navigation\Steps::step("home", $from_id);
+            \SenXify\Telegram\Navigation\Steps::step("home", $from_id);
             $userdate = json_decode($user['Processing_value'], true);
             $timestamp = time() + (intval(value: $text) * 86400);
-            \Faoxima\Core\Database\Db::update("user", "expire", $timestamp, "id", $userdate['id_user']);
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "✅ تاریخ انقضا تنظیم شد.
+            \SenXify\Core\Database\Db::update("user", "expire", $timestamp, "id", $userdate['id_user']);
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "✅ تاریخ انقضا تنظیم شد.
 📌 پس از پایان زمان گروه کاربری کاربر به f تغییر داده می شود و به کاربر اطلاع داده می شود.", $keyboardadmin, 'HTML');
             break;
         case 5:
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📌 لیست آیدی هایی که  می خواهید شماره کارت برایشان نشان داده شود را ارسال شود
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📌 لیست آیدی هایی که  می خواهید شماره کارت برایشان نشان داده شود را ارسال شود
 مثال :
 1234435423
 23423131", $backadmin, 'HTML');
-            \Faoxima\Telegram\Navigation\Steps::step("getlistidcart", $from_id);
+            \SenXify\Telegram\Navigation\Steps::step("getlistidcart", $from_id);
             break;
         case 6:
             $list = explode("\n", $text);
             foreach ($list as $id_user) {
-                if (!\Faoxima\Core\Database\Db::userExists($id_user)) {
-                    \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📌 کاربر با آیدی عددی $id_user در  دیتابیس وجود ندارد", $backadmin, 'HTML');
+                if (!\SenXify\Core\Database\Db::userExists($id_user)) {
+                    \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📌 کاربر با آیدی عددی $id_user در  دیتابیس وجود ندارد", $backadmin, 'HTML');
                     continue;
                 }
-                \Faoxima\Core\Database\Db::update("user", "cardpayment", "1", "id", $id_user);
+                \SenXify\Core\Database\Db::update("user", "cardpayment", "1", "id", $id_user);
             }
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "✅ شماره کارت برای کاربران ارسال شده فعال گردید.", $CartManage, 'HTML');
-            \Faoxima\Telegram\Navigation\Steps::step("home", $from_id);
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "✅ شماره کارت برای کاربران ارسال شده فعال گردید.", $CartManage, 'HTML');
+            \SenXify\Telegram\Navigation\Steps::step("home", $from_id);
             break;
         case 7:
-            $listusers = \Faoxima\Core\Database\Db::select("user", "id", "cardpayment", "1", "fetchAll");
+            $listusers = \SenXify\Core\Database\Db::select("user", "id", "cardpayment", "1", "fetchAll");
             if (!$listusers) {
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📌 برای کاربری شماره کارت فعال نشده است", $CartManage, 'HTML');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📌 برای کاربری شماره کارت فعال نشده است", $CartManage, 'HTML');
                 return;
             }
             $filename = 'cartlist.txt';
@@ -131,8 +131,8 @@ final class BulkGiftExecutionAndExports
             unlink($filename);
             break;
         case 8:
-            \Faoxima\Telegram\Navigation\Steps::step('featnav_affiliates', $from_id);
-            $marzbanporsant_one_buy = \Faoxima\Core\Database\Db::select("affiliates", "*", null, null, "select");
+            \SenXify\Telegram\Navigation\Steps::step('featnav_affiliates', $from_id);
+            $marzbanporsant_one_buy = \SenXify\Core\Database\Db::select("affiliates", "*", null, null, "select");
             $keyboardDiscountaffiliates = json_encode([
                 'inline_keyboard' => [
                     [
@@ -143,12 +143,12 @@ final class BulkGiftExecutionAndExports
                     ],
                 ]
             ]);
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "می‌توانید تعیین کنید که پورسانت به کاربر فقط برای اولین خرید زیرمجموعه‌اش داده شود یا برای همه خریدهای او.", $keyboardDiscountaffiliates, 'HTML');
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "می‌توانید تعیین کنید که پورسانت به کاربر فقط برای اولین خرید زیرمجموعه‌اش داده شود یا برای همه خریدهای او.", $keyboardDiscountaffiliates, 'HTML');
             break;
         case 9:
-            \Faoxima\Core\Database\Db::update("affiliates", "porsant_one_buy", "off_buy_porsant");
-            \Faoxima\Telegram\Navigation\Steps::step('featnav_affiliates', $from_id);
-            $marzbanporsant_one_buy = \Faoxima\Core\Database\Db::select("affiliates", "*", null, null, "select");
+            \SenXify\Core\Database\Db::update("affiliates", "porsant_one_buy", "off_buy_porsant");
+            \SenXify\Telegram\Navigation\Steps::step('featnav_affiliates', $from_id);
+            $marzbanporsant_one_buy = \SenXify\Core\Database\Db::select("affiliates", "*", null, null, "select");
             $keyboardDiscountaffiliates = json_encode([
                 'inline_keyboard' => [
                     [
@@ -162,9 +162,9 @@ final class BulkGiftExecutionAndExports
             Editmessagetext($from_id, $message_id, "می‌توانید تعیین کنید که پورسانت به کاربر فقط برای اولین خرید زیرمجموعه‌اش داده شود یا برای همه خریدهای او.", $keyboardDiscountaffiliates);
             break;
         case 10:
-            \Faoxima\Core\Database\Db::update("affiliates", "porsant_one_buy", "on_buy_porsant");
-            \Faoxima\Telegram\Navigation\Steps::step('featnav_affiliates', $from_id);
-            $marzbanporsant_one_buy = \Faoxima\Core\Database\Db::select("affiliates", "*", null, null, "select");
+            \SenXify\Core\Database\Db::update("affiliates", "porsant_one_buy", "on_buy_porsant");
+            \SenXify\Telegram\Navigation\Steps::step('featnav_affiliates', $from_id);
+            $marzbanporsant_one_buy = \SenXify\Core\Database\Db::select("affiliates", "*", null, null, "select");
             $keyboardDiscountaffiliates = json_encode([
                 'inline_keyboard' => [
                     [
@@ -179,14 +179,14 @@ final class BulkGiftExecutionAndExports
             break;
         case 11:
             $id_invoice = $dataget[1];
-            $nameloc = \Faoxima\Core\Database\Db::select("invoice", "*", "id_invoice", $id_invoice, "select");
+            $nameloc = \SenXify\Core\Database\Db::select("invoice", "*", "id_invoice", $id_invoice, "select");
             $DataUserOut = $ManagePanel->DataUser($nameloc['Service_location'], $nameloc['username']);
             if ($DataUserOut['status'] == "on_hold") {
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "❌ هنوز به کانفیگ متصل نشده است کانفیگ و امکان تغییر وضعیت سرویس وجود ندارد. بعد از متصل شدن به کانفیگ می توانید از این قابلیت استفاده نمایید.", null, 'html');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "❌ هنوز به کانفیگ متصل نشده است کانفیگ و امکان تغییر وضعیت سرویس وجود ندارد. بعد از متصل شدن به کانفیگ می توانید از این قابلیت استفاده نمایید.", null, 'html');
                 return;
             }
             if ($DataUserOut['status'] == "Unsuccessful") {
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['users']['stateus']['error'], null, 'html');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['users']['stateus']['error'], null, 'html');
                 return;
             }
             if ($DataUserOut['status'] == "active") {
@@ -219,8 +219,8 @@ final class BulkGiftExecutionAndExports
             break;
         case 12:
             $id_invoice = $dataget[1];
-            $nameloc = \Faoxima\Core\Database\Db::select("invoice", "*", "id_invoice", $id_invoice, "select");
-            $marzban_list_get = \Faoxima\Core\Database\Db::select("marzban_panel", "*", "name_panel", $nameloc['Service_location'], "select");
+            $nameloc = \SenXify\Core\Database\Db::select("invoice", "*", "id_invoice", $id_invoice, "select");
+            $marzban_list_get = \SenXify\Core\Database\Db::select("marzban_panel", "*", "name_panel", $nameloc['Service_location'], "select");
             $bakinfos = json_encode([
                 'inline_keyboard' => [
                     [
@@ -235,10 +235,10 @@ final class BulkGiftExecutionAndExports
             }
             $DataUserOut = $ManagePanel->DataUser($nameloc['Service_location'], $nameloc['username']);
             if ($DataUserOut['status'] == "active") {
-                \Faoxima\Core\Database\Db::update("invoice", "Status", "active", "id_invoice", $nameloc['id_invoice']);
+                \SenXify\Core\Database\Db::update("invoice", "Status", "active", "id_invoice", $nameloc['id_invoice']);
                 Editmessagetext($from_id, $message_id, $textbotlang['users']['stateus']['activedconfig'], $bakinfos);
             } else {
-                \Faoxima\Core\Database\Db::update("invoice", "Status", "disablebyadmin", "id_invoice", $nameloc['id_invoice']);
+                \SenXify\Core\Database\Db::update("invoice", "Status", "disablebyadmin", "id_invoice", $nameloc['id_invoice']);
                 Editmessagetext($from_id, $message_id, $textbotlang['users']['stateus']['disabledconfig'], $bakinfos);
             }
             break;
@@ -258,7 +258,7 @@ final class BulkGiftExecutionAndExports
             break;
         case 14:
             $id_invoice = $dataget[1];
-            $invocie = \Faoxima\Core\Database\Db::select("invoice", "*", "id_invoice", $id_invoice, "select");
+            $invocie = \SenXify\Core\Database\Db::select("invoice", "*", "id_invoice", $id_invoice, "select");
             $stmt = $pdo->prepare("DELETE FROM invoice WHERE id_invoice = :id_invoice");
             $stmt->bindParam(':id_invoice', $id_invoice, PDO::PARAM_STR);
             $stmt->execute();
@@ -277,19 +277,19 @@ final class BulkGiftExecutionAndExports
             }
             break;
         case 15:
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📌 جهت اضافه کردن دسته بندی نام دسته بندی را ارسال کنید.", $backadmin, 'HTML');
-            \Faoxima\Telegram\Navigation\Steps::step("getremarkcategory", $from_id);
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📌 جهت اضافه کردن دسته بندی نام دسته بندی را ارسال کنید.", $backadmin, 'HTML');
+            \SenXify\Telegram\Navigation\Steps::step("getremarkcategory", $from_id);
             break;
         case 16:
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "✅ دسته بندی با موفقیت اضافه گردید.", $shopkeyboard, 'HTML');
-            \Faoxima\Telegram\Navigation\Steps::step("home", $from_id);
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "✅ دسته بندی با موفقیت اضافه گردید.", $shopkeyboard, 'HTML');
+            \SenXify\Telegram\Navigation\Steps::step("home", $from_id);
             $stmt = $pdo->prepare("INSERT INTO category (remark) VALUES (?)");
             $stmt->bindParam(1, $text);
             $stmt->execute();
             break;
         case 17:
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📌 دسته بندی خود را جهت حذف انتخاب کنید", \Faoxima\Telegram\Keyboard\AdminCategoryFunctions::KeyboardCategoryadmin(), 'HTML');
-            \Faoxima\Telegram\Navigation\Steps::step("removecategory", $from_id);
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📌 دسته بندی خود را جهت حذف انتخاب کنید", \SenXify\Telegram\Keyboard\AdminCategoryFunctions::KeyboardCategoryadmin(), 'HTML');
+            \SenXify\Telegram\Navigation\Steps::step("removecategory", $from_id);
             break;
         }
 

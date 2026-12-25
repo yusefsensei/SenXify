@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Cron\Jobs;
+namespace SenXify\Cron\Jobs;
 
 final class UptimeNodeJob
 {
@@ -9,7 +9,7 @@ final class UptimeNodeJob
         global $errorreport, $setting, $status_cron;
 
 require_once (dirname(__DIR__, 3) . '/cronbot') . '/_init.php';
-        \Faoxima\Cron\Runtime\CronRuntime::rx_cron_boot('uptime_node', 180);
+        \SenXify\Cron\Runtime\CronRuntime::rx_cron_boot('uptime_node', 180);
         
         ini_set('error_log', 'error_log');
         require_once (dirname(__DIR__, 3) . '/cronbot') . '/../config.php';
@@ -18,12 +18,12 @@ require_once (dirname(__DIR__, 3) . '/cronbot') . '/_init.php';
         require_once (dirname(__DIR__, 3) . '/cronbot') . '/../botapi.php';
         require_once (dirname(__DIR__, 3) . '/cronbot') . '/../function.php';
         
-        if (!\Faoxima\Cron\Runtime\CronRuntime::rx_cron_db_ready('uptime_node')) {
+        if (!\SenXify\Cron\Runtime\CronRuntime::rx_cron_db_ready('uptime_node')) {
             return;
         }
         
-        $errorreport = \Faoxima\Core\Database\Db::select("topicid","idreport","report","errorreport","select")['idreport'];
-        $setting = \Faoxima\Core\Database\Db::select("setting", "*");
+        $errorreport = \SenXify\Core\Database\Db::select("topicid","idreport","report","errorreport","select")['idreport'];
+        $setting = \SenXify\Core\Database\Db::select("setting", "*");
         if (!is_array($setting)) {
             error_log('uptime_node: setting row is not available.');
             return;
@@ -45,17 +45,17 @@ require_once (dirname(__DIR__, 3) . '/cronbot') . '/_init.php';
         }
         
         
-        $marzbanlist = \Faoxima\Core\Database\Db::select("marzban_panel", "*","type" ,"marzban" ,"fetchAll");
+        $marzbanlist = \SenXify\Core\Database\Db::select("marzban_panel", "*","type" ,"marzban" ,"fetchAll");
         $marzbanlist = is_array($marzbanlist) ? $marzbanlist : [];
-        \Faoxima\Cron\Monitoring\Uptime::rxUptimeCheckPanels($marzbanlist, $errorreport, $setting, [\Faoxima\Services\Panels\Drivers\Marzban::class, 'Get_Nodes']);
+        \SenXify\Cron\Monitoring\Uptime::rxUptimeCheckPanels($marzbanlist, $errorreport, $setting, [\SenXify\Services\Panels\Drivers\Marzban::class, 'Get_Nodes']);
         
-        $pasarguardlist = \Faoxima\Core\Database\Db::select("marzban_panel", "*","type" ,"pasarguard" ,"fetchAll");
+        $pasarguardlist = \SenXify\Core\Database\Db::select("marzban_panel", "*","type" ,"pasarguard" ,"fetchAll");
         $pasarguardlist = is_array($pasarguardlist) ? $pasarguardlist : [];
-        if (method_exists(\Faoxima\Services\Panels\Drivers\PasarGuard::class, 'pasarguardGetNodes')) {
-            \Faoxima\Cron\Monitoring\Uptime::rxUptimeCheckPanels($pasarguardlist, $errorreport, $setting, [\Faoxima\Services\Panels\Drivers\PasarGuard::class, 'pasarguardGetNodes']);
+        if (method_exists(\SenXify\Services\Panels\Drivers\PasarGuard::class, 'pasarguardGetNodes')) {
+            \SenXify\Cron\Monitoring\Uptime::rxUptimeCheckPanels($pasarguardlist, $errorreport, $setting, [\SenXify\Services\Panels\Drivers\PasarGuard::class, 'pasarguardGetNodes']);
         }
-        if (method_exists(\Faoxima\Cron\Runtime\TaskState::class, 'rx_cron_task_complete')) {
-            \Faoxima\Cron\Runtime\TaskState::rx_cron_task_complete('uptime_node_finished');
+        if (method_exists(\SenXify\Cron\Runtime\TaskState::class, 'rx_cron_task_complete')) {
+            \SenXify\Cron\Runtime\TaskState::rx_cron_task_complete('uptime_node_finished');
         }
     }
 }

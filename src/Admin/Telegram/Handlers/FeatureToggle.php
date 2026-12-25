@@ -1,11 +1,11 @@
 <?php
 
-namespace Faoxima\Admin\Telegram\Handlers;
+namespace SenXify\Admin\Telegram\Handlers;
 
-use Faoxima\Admin\Keyboard\FeatureToggleMenu;
-use Faoxima\Admin\Security\TelegramAccess;
-use Faoxima\Core\Cron\Crontab;
-use Faoxima\Core\Database\Db;
+use SenXify\Admin\Keyboard\FeatureToggleMenu;
+use SenXify\Admin\Security\TelegramAccess;
+use SenXify\Core\Cron\Crontab;
+use SenXify\Core\Database\Db;
 use PDO;
 
 final class FeatureToggle
@@ -71,94 +71,94 @@ final class FeatureToggle
         } elseif ($type === 'get_number') {
             $current = $setting['get_number'] ?? 'offAuthenticationphone';
             $valuenew = ($current === "onAuthenticationphone") ? "offAuthenticationphone" : "onAuthenticationphone";
-            \Faoxima\Core\Database\Db::update("setting", "get_number", $valuenew);
+            \SenXify\Core\Database\Db::update("setting", "get_number", $valuenew);
             $setting['get_number'] = $valuenew;
         } elseif ($type === 'Authenticationiran') {
             $current = $setting['iran_number'] ?? 'offAuthenticationiran';
             $valuenew = ($current === "onAuthenticationiran") ? "offAuthenticationiran" : "onAuthenticationiran";
-            \Faoxima\Core\Database\Db::update("setting", "iran_number", $valuenew);
+            \SenXify\Core\Database\Db::update("setting", "iran_number", $valuenew);
             $setting['iran_number'] = $valuenew;
         } elseif ($type === 'inlinebtnmain' || $type === 'user_rich_buttons') {
-            \Faoxima\Telegram\Rich\Dispatcher::rx_richUi_adminToggle(
+            \SenXify\Telegram\Rich\Dispatcher::rx_richUi_adminToggle(
                 $type == "inlinebtnmain" ? 'glass' : 'rich',
                 (string)$value,
                 ($adminrulecheck['rule'] ?? '') === 'administrator',
                 $callback_query_id ?? null
             );
-            \Faoxima\Admin\Telegram\FeatureViews::rxRenderFeatureStatus('glass_mode', $from_id);
+            \SenXify\Admin\Telegram\FeatureViews::rxRenderFeatureStatus('glass_mode', $from_id);
             return null;
         } elseif ($type === 'auto_remove_kb') {
             $valuenew = ($value === "on") ? "off" : "on";
-            \Faoxima\Core\Database\Db::update("setting", "auto_remove_reply_keyboard", $valuenew);
+            \SenXify\Core\Database\Db::update("setting", "auto_remove_reply_keyboard", $valuenew);
             $setting['auto_remove_reply_keyboard'] = $valuenew;
-            \Faoxima\Admin\Telegram\FeatureViews::rxRenderFeatureStatus('glass_mode', $from_id);
+            \SenXify\Admin\Telegram\FeatureViews::rxRenderFeatureStatus('glass_mode', $from_id);
             return null;
         } elseif ($type === 'verifystart') {
             $current = $setting['verifystart'] ?? 'offverify';
             $valuenew = ($current === "onverify") ? "offverify" : "onverify";
-            \Faoxima\Core\Database\Db::update("setting", "verifystart", $valuenew);
+            \SenXify\Core\Database\Db::update("setting", "verifystart", $valuenew);
             $setting['verifystart'] = $valuenew;
         } elseif ($type === 'cardverify') {
             $current = $setting['card_verify_status'] ?? 'offcardverify';
             $valuenew = ($current === 'oncardverify') ? 'offcardverify' : 'oncardverify';
-            \Faoxima\Core\Database\Db::update("setting", "card_verify_status", $valuenew);
+            \SenXify\Core\Database\Db::update("setting", "card_verify_status", $valuenew);
             $setting['card_verify_status'] = $valuenew;
         } elseif ($type === 'forced_miniapp') {
             $valuenew = ($value === '1') ? '0' : '1';
-            \Faoxima\Core\Database\Db::update("setting", "forced_miniapp_mode", $valuenew);
+            \SenXify\Core\Database\Db::update("setting", "forced_miniapp_mode", $valuenew);
             $setting['forced_miniapp_mode'] = $valuenew;
         } elseif ($type === 'miniappticket') {
             $valuenew = ($value === '1') ? '0' : '1';
-            \Faoxima\Core\Database\Db::update("setting", "miniapp_ticket_mode", $valuenew);
+            \SenXify\Core\Database\Db::update("setting", "miniapp_ticket_mode", $valuenew);
             $setting['miniapp_ticket_mode'] = $valuenew;
         } elseif ($type === 'premiumemoji') {
 
             $rxPemCurrent = (string)($setting['premium_emoji_status'] ?? '0');
             $valuenew = ($rxPemCurrent === '1') ? '0' : '1';
-            \Faoxima\Core\Database\Db::update("setting", "premium_emoji_status", $valuenew);
+            \SenXify\Core\Database\Db::update("setting", "premium_emoji_status", $valuenew);
 
             $setting['premium_emoji_status'] = $valuenew;
             if (function_exists('getPremiumEmojiMap')) { getPremiumEmojiMap(true); }
 
-            if (method_exists(\Faoxima\Admin\Telegram\PremiumEmoji::class, 'rxRenderPremiumEmojiPanel')) {
-                \Faoxima\Admin\Telegram\PremiumEmoji::rxRenderPremiumEmojiPanel($from_id, 1);
+            if (method_exists(\SenXify\Admin\Telegram\PremiumEmoji::class, 'rxRenderPremiumEmojiPanel')) {
+                \SenXify\Admin\Telegram\PremiumEmoji::rxRenderPremiumEmojiPanel($from_id, 1);
             }
             return null;
         } elseif ($type === 'redis_enabled') {
             if ($value === "1") {
                 $valuenew = "0";
             } else {
-                if (!method_exists(\Faoxima\Core\Cache\RedisCache::class, 'rx_redis_extension_available') || !\Faoxima\Core\Cache\RedisCache::rx_redis_extension_available()) {
+                if (!method_exists(\SenXify\Core\Cache\RedisCache::class, 'rx_redis_extension_available') || !\SenXify\Core\Cache\RedisCache::rx_redis_extension_available()) {
                     if (!empty($callback_query_id)) {
                         try {
                             telegram('answerCallbackQuery', [
                                 'callback_query_id' => $callback_query_id,
-                                'text'              => method_exists(\Faoxima\Core\Cache\RedisCache::class, 'rx_redis_extension_guidance') ? \Faoxima\Core\Cache\RedisCache::rx_redis_extension_guidance() : '⚠️ افزونه Redis در PHP فعال نیست.',
+                                'text'              => method_exists(\SenXify\Core\Cache\RedisCache::class, 'rx_redis_extension_guidance') ? \SenXify\Core\Cache\RedisCache::rx_redis_extension_guidance() : '⚠️ افزونه Redis در PHP فعال نیست.',
                                 'show_alert'        => true,
                             ]);
                         } catch (\Throwable $rxRedisToggleCbErr) {}
                     }
-                    \Faoxima\Admin\Telegram\FeatureViews::rxRenderFeatureStatus('redis', $from_id);
+                    \SenXify\Admin\Telegram\FeatureViews::rxRenderFeatureStatus('redis', $from_id);
                     return null;
                 }
                 $valuenew = "1";
             }
-            \Faoxima\Core\Database\Db::update("setting", "redis_enabled", $valuenew);
-            if (method_exists(\Faoxima\Core\Cache\RedisCache::class, 'rx_redis_reset_resolution')) {
-                \Faoxima\Core\Cache\RedisCache::rx_redis_reset_resolution();
+            \SenXify\Core\Database\Db::update("setting", "redis_enabled", $valuenew);
+            if (method_exists(\SenXify\Core\Cache\RedisCache::class, 'rx_redis_reset_resolution')) {
+                \SenXify\Core\Cache\RedisCache::rx_redis_reset_resolution();
             }
-            if (method_exists(\Faoxima\Core\Database\SelectCache::class, 'clearSelectCache')) {
-                \Faoxima\Core\Database\SelectCache::clearSelectCache('setting');
+            if (method_exists(\SenXify\Core\Database\SelectCache::class, 'clearSelectCache')) {
+                \SenXify\Core\Database\SelectCache::clearSelectCache('setting');
             }
             $setting['redis_enabled'] = $valuenew;
-            \Faoxima\Admin\Telegram\FeatureViews::rxRenderFeatureStatus('redis', $from_id);
+            \SenXify\Admin\Telegram\FeatureViews::rxRenderFeatureStatus('redis', $from_id);
             return null;
         } elseif ($type === 'randomwallet') {
             $valuenew = ($value === '1') ? '0' : '1';
-            \Faoxima\Core\Database\Db::update("PaySetting", "ValuePay", $valuenew, "NamePay", "randomwallet_status");
+            \SenXify\Core\Database\Db::update("PaySetting", "ValuePay", $valuenew, "NamePay", "randomwallet_status");
         } elseif ($type === 'btnstautslanguage') {
             if ($setting['languageru'] == "1") {
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "زبان روسیه ای روشن است و نمی توانید زبان انگلیسی را تغییر وضعیت دهید", null, 'HTML');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "زبان روسیه ای روشن است و نمی توانید زبان انگلیسی را تغییر وضعیت دهید", null, 'HTML');
                 return null;
             }
             if ($value == "1") {
@@ -166,10 +166,10 @@ final class FeatureToggle
             } else {
                 $valuenew = "1";
             }
-            \Faoxima\Core\Database\Db::update("setting", "languageen", $valuenew);
+            \SenXify\Core\Database\Db::update("setting", "languageen", $valuenew);
         } elseif ($type === 'btnstautslanguageru') {
             if ($setting['languageen'] == "1") {
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "زبان انگلیسی روشن است و نمی توانید زبان روسیه ای را تغییر وضعیت دهید", null, 'HTML');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "زبان انگلیسی روشن است و نمی توانید زبان روسیه ای را تغییر وضعیت دهید", null, 'HTML');
                 return null;
             }
             if ($value == "1") {
@@ -177,19 +177,19 @@ final class FeatureToggle
             } else {
                 $valuenew = "1";
             }
-            \Faoxima\Core\Database\Db::update("setting", "languageru", $valuenew);
+            \SenXify\Core\Database\Db::update("setting", "languageru", $valuenew);
         } elseif ($type === 'infocard') {
 
             $valuenew = ($value === '1') ? '0' : '1';
-            $existing = \Faoxima\Core\Database\Db::select("shopSetting", "*", "Namevalue", "infocard_status", "select");
+            $existing = \SenXify\Core\Database\Db::select("shopSetting", "*", "Namevalue", "infocard_status", "select");
             if (is_array($existing) && isset($existing['Namevalue'])) {
-                \Faoxima\Core\Database\Db::update("shopSetting", "value", $valuenew, "Namevalue", "infocard_status");
+                \SenXify\Core\Database\Db::update("shopSetting", "value", $valuenew, "Namevalue", "infocard_status");
             } else {
 
                 try {
                     $stmt = $pdo->prepare("INSERT INTO shopSetting (Namevalue, value) VALUES (:n, :v) ON DUPLICATE KEY UPDATE value = VALUES(value)");
                     $stmt->execute([':n' => 'infocard_status', ':v' => $valuenew]);
-                    if (method_exists(\Faoxima\Core\Database\SelectCache::class, 'clearSelectCache')) \Faoxima\Core\Database\SelectCache::clearSelectCache('shopSetting');
+                    if (method_exists(\SenXify\Core\Database\SelectCache::class, 'clearSelectCache')) \SenXify\Core\Database\SelectCache::clearSelectCache('shopSetting');
                 } catch (\Throwable $e) {
                     error_log('infocard_status insert failed: ' . $e->getMessage());
                 }

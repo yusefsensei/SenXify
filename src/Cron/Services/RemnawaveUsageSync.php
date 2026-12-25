@@ -1,12 +1,12 @@
 <?php
 
-namespace Faoxima\Cron\Services;
+namespace SenXify\Cron\Services;
 
-use Faoxima\Core\Database\Db;
-use Faoxima\Cron\Runtime\CronBatches;
-use Faoxima\Cron\Runtime\TaskState;
+use SenXify\Core\Database\Db;
+use SenXify\Cron\Runtime\CronBatches;
+use SenXify\Cron\Runtime\TaskState;
 use PDO;
-use Faoxima\Services\Panels\Remnawave\RemnawaveManager;
+use SenXify\Services\Panels\Remnawave\RemnawaveManager;
 use Throwable;
 
 final class RemnawaveUsageSync

@@ -1,8 +1,8 @@
 (function () {
     'use strict';
 
-    var COLOR_KEY = 'faoxima_color';
-    var THEME_KEY = 'faoxima_theme';
+    var COLOR_KEY = 'senxify_color';
+    var THEME_KEY = 'senxify_theme';
     var DEFAULT_COLOR = 'purple';
     var DEFAULT_THEME = 'dark';
     var ALLOWED_COLORS = ['red', 'blue', 'purple', 'yellow', 'orange', 'green'];
@@ -98,7 +98,7 @@
             sw[k].classList.toggle('active', match);
         }
 
-        try { document.dispatchEvent(new CustomEvent('faoxima:themechange', { detail: { color: preset ? preset : hex } })); } catch (e) {}
+        try { document.dispatchEvent(new CustomEvent('senxify:themechange', { detail: { color: preset ? preset : hex } })); } catch (e) {}
     }
 
 
@@ -110,7 +110,7 @@
         var customHex = storedCustomHex();
         if (customHex) applyCustomAccent(customHex);
         try {
-            document.dispatchEvent(new CustomEvent('faoxima:themechange', { detail: { theme: theme } }));
+            document.dispatchEvent(new CustomEvent('senxify:themechange', { detail: { theme: theme } }));
         } catch (e) {}
     }
 
@@ -125,7 +125,7 @@
     document.documentElement.setAttribute('data-theme', savedTheme);
 
 
-    window.FaoximaTheme = {
+    window.SenXifyTheme = {
         setColor: applyColor,
         setTheme: applyTheme,
         toggleTheme: applyTheme
@@ -422,8 +422,8 @@ document.addEventListener('click', function (ev) {
             actionsWrap.style.display = 'none';
         }
 
-        if (typeof window.faoximaInitCompactBadges === 'function') {
-            window.faoximaInitCompactBadges(m);
+        if (typeof window.senxifyInitCompactBadges === 'function') {
+            window.senxifyInitCompactBadges(m);
         }
 
         lastFocus = document.activeElement;

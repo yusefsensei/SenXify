@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Telegram;
+namespace SenXify\Admin\Telegram;
 
 use PDO;
 
@@ -17,7 +17,7 @@ final class StartMediaAdmin
     }
     if (strpos($step, 'start_media_waiting:') === 0) {
         $section = substr($step, strlen('start_media_waiting:'));
-        return \Faoxima\Telegram\Media\SectionMedia::rx_section_media_is_valid_section($section) ? $section : null;
+        return \SenXify\Telegram\Media\SectionMedia::rx_section_media_is_valid_section($section) ? $section : null;
     }
     return null;
 }
@@ -34,7 +34,7 @@ final class StartMediaAdmin
     $parts = explode(':', (string) $callbackName, 2);
     $base = $parts[0];
     $section = $parts[1] ?? 'start';
-    if (!in_array($base, self::rxStartMediaCallbacks(), true) || !\Faoxima\Telegram\Media\SectionMedia::rx_section_media_is_valid_section($section)) {
+    if (!in_array($base, self::rxStartMediaCallbacks(), true) || !\SenXify\Telegram\Media\SectionMedia::rx_section_media_is_valid_section($section)) {
         return null;
     }
     return [$base, $section];
@@ -55,7 +55,7 @@ final class StartMediaAdmin
 }
 
     public static function rxStartMediaSectionLabel($section) {
-    $sections = \Faoxima\Telegram\Media\SectionMedia::rx_section_media_sections();
+    $sections = \SenXify\Telegram\Media\SectionMedia::rx_section_media_sections();
     return (string) ($sections[$section] ?? $section);
 }
 
@@ -104,18 +104,18 @@ final class StartMediaAdmin
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
         return $schemaReady = true;
     } catch (\Throwable $schemaError) {
-        \Faoxima\Telegram\Media\SectionMedia::rx_start_media_log('schema ensure failed: ' . $schemaError->getMessage());
+        \SenXify\Telegram\Media\SectionMedia::rx_start_media_log('schema ensure failed: ' . $schemaError->getMessage());
         return $schemaReady = false;
     }
 }
 
     public static function rxStartMediaReloadSetting() {
     global $setting;
-    $freshSetting = \Faoxima\Core\Database\Db::select("setting", "*", null, null, "select", ['cache' => false]);
+    $freshSetting = \SenXify\Core\Database\Db::select("setting", "*", null, null, "select", ['cache' => false]);
     if (is_array($freshSetting)) {
         $setting = $freshSetting;
     }
-    \Faoxima\Telegram\Media\SectionMedia::rx_section_media_table_rows(true);
+    \SenXify\Telegram\Media\SectionMedia::rx_section_media_table_rows(true);
     return is_array($setting) ? $setting : [];
 }
 
@@ -143,7 +143,7 @@ final class StartMediaAdmin
 
     public static function rxSectionMediaApply($section, array $fields, $clearBanner = false) {
     global $pdo;
-    if (!($pdo instanceof PDO) || !\Faoxima\Telegram\Media\SectionMedia::rx_section_media_is_valid_section($section)) {
+    if (!($pdo instanceof PDO) || !\SenXify\Telegram\Media\SectionMedia::rx_section_media_is_valid_section($section)) {
         return false;
     }
     $allowed = ['status', 'type', 'file_id', 'text', 'entities'];
@@ -165,7 +165,7 @@ final class StartMediaAdmin
         if ($pdo->inTransaction()) {
             $pdo->rollBack();
         }
-        \Faoxima\Telegram\Media\SectionMedia::rx_start_media_log('write failed: ' . $writeError->getMessage());
+        \SenXify\Telegram\Media\SectionMedia::rx_start_media_log('write failed: ' . $writeError->getMessage());
         return false;
     }
 }
@@ -180,7 +180,7 @@ final class StartMediaAdmin
         $stmt->execute($params);
         return true;
     } catch (\Throwable $writeError) {
-        \Faoxima\Telegram\Media\SectionMedia::rx_start_media_log('write failed: ' . $writeError->getMessage());
+        \SenXify\Telegram\Media\SectionMedia::rx_start_media_log('write failed: ' . $writeError->getMessage());
         return false;
     }
 }
@@ -238,8 +238,8 @@ final class StartMediaAdmin
         . "✅ = ارسال خودکار روشن | ▫️ = خاموش";
     $rows = [];
     $pair = [];
-    foreach (\Faoxima\Telegram\Media\SectionMedia::rx_section_media_sections() as $sectionId => $sectionLabel) {
-        $mark = \Faoxima\Telegram\Media\SectionMedia::rx_section_media_is_enabled($sectionId, $settingRow) ? "✅ " : "";
+    foreach (\SenXify\Telegram\Media\SectionMedia::rx_section_media_sections() as $sectionId => $sectionLabel) {
+        $mark = \SenXify\Telegram\Media\SectionMedia::rx_section_media_is_enabled($sectionId, $settingRow) ? "✅ " : "";
         $button = ['text' => $mark . $sectionLabel, 'callback_data' => self::rxStartMediaCb('stmedia_pick', $sectionId)];
         if ($sectionId === 'start') {
             $rows[] = [$button];
@@ -263,8 +263,8 @@ final class StartMediaAdmin
     $bannerKey = self::rxStartMediaBannerKey($section);
     $bannerNoun = self::rxStartMediaBannerNoun($section);
     $bannerOn = $bannerKey !== null && (string)($settingRow["banner_{$bannerKey}_status"] ?? '0') === '1';
-    $mediaOn = \Faoxima\Telegram\Media\SectionMedia::rx_section_media_is_enabled($section, $settingRow);
-    $storedConfig = \Faoxima\Telegram\Media\SectionMedia::rx_section_media_stored_config($section, $settingRow);
+    $mediaOn = \SenXify\Telegram\Media\SectionMedia::rx_section_media_is_enabled($section, $settingRow);
+    $storedConfig = \SenXify\Telegram\Media\SectionMedia::rx_section_media_stored_config($section, $settingRow);
     $title = $section === 'start' ? "ارسال استیکر در استارت" : "ارسال استیکر در " . self::rxStartMediaSectionName($section);
     $text = "🎭 <b>{$title}</b>\n\n"
         . "📌 <b>وضعیت فعلی:</b>\n"
@@ -285,8 +285,8 @@ final class StartMediaAdmin
 
     public static function rxStartMediaRenderSettings($from_id, $editInPlace = true, $headline = '', $section = 'start') {
     $settingRow = self::rxStartMediaReloadSetting();
-    $mediaOn = \Faoxima\Telegram\Media\SectionMedia::rx_section_media_is_enabled($section, $settingRow);
-    $storedConfig = \Faoxima\Telegram\Media\SectionMedia::rx_section_media_stored_config($section, $settingRow);
+    $mediaOn = \SenXify\Telegram\Media\SectionMedia::rx_section_media_is_enabled($section, $settingRow);
+    $storedConfig = \SenXify\Telegram\Media\SectionMedia::rx_section_media_stored_config($section, $settingRow);
     $typeLabel = self::rxStartMediaTypeLabel($storedConfig['type'] ?? '');
     $text = ($headline !== '' ? $headline . "\n\n" : '')
         . "⚙️ <b>تنظیمات ارسال استیکر</b>\n\n";
@@ -322,7 +322,7 @@ final class StartMediaAdmin
 }
 
     public static function rxStartMediaSetStep(&$user, $from_id, $stepName) {
-    \Faoxima\Telegram\Navigation\Steps::step($stepName, $from_id);
+    \SenXify\Telegram\Navigation\Steps::step($stepName, $from_id);
     if (is_array($user)) {
         $user['step'] = $stepName;
     }
@@ -389,7 +389,7 @@ final class StartMediaAdmin
         return;
     }
     if ($action === 'stmedia_toggle') {
-        if (\Faoxima\Telegram\Media\SectionMedia::rx_section_media_is_enabled($section, $settingRow)) {
+        if (\SenXify\Telegram\Media\SectionMedia::rx_section_media_is_enabled($section, $settingRow)) {
             if (!self::rxSectionMediaApply($section, ['status' => '0'])) {
                 self::rxStartMediaAnswer("❌ ذخیره تغییرات ناموفق بود.", true);
                 return;
@@ -398,7 +398,7 @@ final class StartMediaAdmin
             self::rxStartMediaRenderSettings($from_id, true, '', $section);
             return;
         }
-        if (\Faoxima\Telegram\Media\SectionMedia::rx_section_media_stored_config($section, $settingRow) === null) {
+        if (\SenXify\Telegram\Media\SectionMedia::rx_section_media_stored_config($section, $settingRow) === null) {
             self::rxStartMediaAnswer("⚠️ ابتدا یک رسانه معتبر تنظیم کنید.", true);
             return;
         }
@@ -436,12 +436,12 @@ final class StartMediaAdmin
         return;
     }
     if ($action === 'stmedia_type') {
-        $storedConfig = \Faoxima\Telegram\Media\SectionMedia::rx_section_media_stored_config($section, $settingRow);
+        $storedConfig = \SenXify\Telegram\Media\SectionMedia::rx_section_media_stored_config($section, $settingRow);
         self::rxStartMediaAnswer("نوع رسانه فعلی: " . self::rxStartMediaTypeLabel($storedConfig['type'] ?? ''), true);
         return;
     }
     if ($action === 'stmedia_preview') {
-        $storedConfig = \Faoxima\Telegram\Media\SectionMedia::rx_section_media_stored_config($section, $settingRow);
+        $storedConfig = \SenXify\Telegram\Media\SectionMedia::rx_section_media_stored_config($section, $settingRow);
         if ($storedConfig === null) {
             self::rxStartMediaAnswer("⚠️ هیچ رسانه معتبری تنظیم نشده است.", true);
             return;
@@ -451,10 +451,10 @@ final class StartMediaAdmin
         if (!empty($message_id)) {
             deletemessage($from_id, $message_id);
         }
-        $previewResult = \Faoxima\Telegram\Media\SectionMedia::rx_start_media_dispatch($from_id, $storedConfig);
+        $previewResult = \SenXify\Telegram\Media\SectionMedia::rx_start_media_dispatch($from_id, $storedConfig);
         $headline = '';
         if (!is_array($previewResult) || empty($previewResult['ok'])) {
-            \Faoxima\Telegram\Media\SectionMedia::rx_start_media_log($section . ' preview ' . $storedConfig['type'] . ' failed: ' . (is_array($previewResult) ? (string)($previewResult['description'] ?? 'unknown error') : 'no response'));
+            \SenXify\Telegram\Media\SectionMedia::rx_start_media_log($section . ' preview ' . $storedConfig['type'] . ' failed: ' . (is_array($previewResult) ? (string)($previewResult['description'] ?? 'unknown error') : 'no response'));
             $headline = "❌ ارسال پیش‌نمایش ناموفق بود؛ ممکن است رسانه ذخیره‌شده دیگر معتبر نباشد. لطفاً رسانه را دوباره تنظیم کنید.";
         } else {
             $headline = "👆 پیش‌نمایش رسانه " . ($section === 'start' ? "استارت" : self::rxStartMediaSectionName($section));
@@ -463,8 +463,8 @@ final class StartMediaAdmin
         return;
     }
     if ($action === 'stmedia_delete') {
-        $row = \Faoxima\Telegram\Media\SectionMedia::rx_section_media_row($section, $settingRow);
-        if (\Faoxima\Telegram\Media\SectionMedia::rx_section_media_stored_config($section, $settingRow) === null && trim((string)($row['type'] ?? '')) === '') {
+        $row = \SenXify\Telegram\Media\SectionMedia::rx_section_media_row($section, $settingRow);
+        if (\SenXify\Telegram\Media\SectionMedia::rx_section_media_stored_config($section, $settingRow) === null && trim((string)($row['type'] ?? '')) === '') {
             self::rxStartMediaAnswer("ℹ️ رسانه‌ای برای حذف وجود ندارد.", true);
             return;
         }
@@ -491,8 +491,8 @@ final class StartMediaAdmin
 
     public static function rxStartMediaHandleInput($from_id, array $message, &$user, $section = 'start') {
     $cancelKind = null;
-    if (isset($message['text']) && is_string($message['text']) && method_exists(\Faoxima\Admin\Telegram\PremiumEmoji::class, 'rxPremiumEmojiCancelKind')) {
-        $cancelKind = \Faoxima\Admin\Telegram\PremiumEmoji::rxPremiumEmojiCancelKind($message['text'], '');
+    if (isset($message['text']) && is_string($message['text']) && method_exists(\SenXify\Admin\Telegram\PremiumEmoji::class, 'rxPremiumEmojiCancelKind')) {
+        $cancelKind = \SenXify\Admin\Telegram\PremiumEmoji::rxPremiumEmojiCancelKind($message['text'], '');
     }
     if ($cancelKind === 'admin') {
         self::rxStartMediaSetStep($user, $from_id, 'home');
@@ -504,7 +504,7 @@ final class StartMediaAdmin
         return true;
     }
     $cancelRow = [[['text' => "🔙 لغو", 'callback_data' => self::rxStartMediaCb('stmedia_cancel', $section)]]];
-    $parsedConfig = \Faoxima\Telegram\Media\SectionMedia::rx_start_media_parse_message($message);
+    $parsedConfig = \SenXify\Telegram\Media\SectionMedia::rx_start_media_parse_message($message);
     if ($parsedConfig === null) {
         self::rxStartMediaShow($from_id,
             "❌ <b>ورودی نامعتبر است.</b>\n\n"
@@ -554,7 +554,7 @@ final class StartMediaAdmin
         try {
             self::rxStartMediaHandleCallback($from_id, $callbackName, $user);
         } catch (\Throwable $callbackError) {
-            \Faoxima\Telegram\Media\SectionMedia::rx_start_media_log('admin callback ' . $callbackName . ' failed: ' . $callbackError->getMessage());
+            \SenXify\Telegram\Media\SectionMedia::rx_start_media_log('admin callback ' . $callbackName . ' failed: ' . $callbackError->getMessage());
             self::rxStartMediaAnswer("⚠️ خطای داخلی رخ داد.", true);
         }
         return true;
@@ -573,7 +573,7 @@ final class StartMediaAdmin
     try {
         return self::rxStartMediaHandleInput($from_id, $message, $user, $waitingSection);
     } catch (\Throwable $inputError) {
-        \Faoxima\Telegram\Media\SectionMedia::rx_start_media_log('admin input failed: ' . $inputError->getMessage());
+        \SenXify\Telegram\Media\SectionMedia::rx_start_media_log('admin input failed: ' . $inputError->getMessage());
         self::rxStartMediaShow($from_id, "⚠️ خطای داخلی رخ داد؛ رسانه قبلی حفظ شد.", [[['text' => "🔙 لغو", 'callback_data' => self::rxStartMediaCb('stmedia_cancel', $waitingSection)]]], false);
         return true;
     }

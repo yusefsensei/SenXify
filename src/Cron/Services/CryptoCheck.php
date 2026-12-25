@@ -1,17 +1,17 @@
 <?php
 
-namespace Faoxima\Cron\Services;
+namespace SenXify\Cron\Services;
 
-use Faoxima\Cashback\Credits;
-use Faoxima\Core\Cache\RedisCache;
-use Faoxima\Core\Database\Db;
-use Faoxima\Core\Database\SelectCache;
-use Faoxima\Cron\Runtime\CronRuntime;
-use Faoxima\Payments\Crypto\ManualCrypto;
-use Faoxima\Payments\Fulfillment\PaymentPolicy;
-use Faoxima\Payments\Gateways\CryptoQuotes;
-use Faoxima\Payments\Gateways\GatewayRuntime;
-use Faoxima\Wallet\Ledger\Ledger;
+use SenXify\Cashback\Credits;
+use SenXify\Core\Cache\RedisCache;
+use SenXify\Core\Database\Db;
+use SenXify\Core\Database\SelectCache;
+use SenXify\Cron\Runtime\CronRuntime;
+use SenXify\Payments\Crypto\ManualCrypto;
+use SenXify\Payments\Fulfillment\PaymentPolicy;
+use SenXify\Payments\Gateways\CryptoQuotes;
+use SenXify\Payments\Gateways\GatewayRuntime;
+use SenXify\Wallet\Ledger\Ledger;
 use PDO;
 use RuntimeException;
 use Throwable;

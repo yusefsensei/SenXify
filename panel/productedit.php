@@ -11,7 +11,7 @@ require_once __DIR__ . '/../config.php';
 if (!@include_once __DIR__ . '/lib/ad_boot.php') { http_response_code(503); header('Retry-After: 3600'); exit; }
 require_once __DIR__ . '/../function.php';
 
-if (\Faoxima\Admin\Web\Pages\ProducteditRequest::handle(
+if (\SenXify\Admin\Web\Pages\ProducteditRequest::handle(
         id_product: $id_product,
         infomesssage: $infomesssage,
         listcategory: $listcategory,
@@ -52,23 +52,23 @@ unset($adminWebPage);
             <div class="page-head">
                 <div>
                     <div class="page-head__title">
-                        <?php echo \Faoxima\Admin\Web\Support\Icons::icon('pen-to-square', 'svg-icon svg-lg'); ?>
+                        <?php echo \SenXify\Admin\Web\Support\Icons::icon('pen-to-square', 'svg-icon svg-lg'); ?>
                         ویرایش محصول
                     </div>
                     <div class="page-head__sub">
                         <a href="product.php" class="text-link">
-                            <?php echo \Faoxima\Admin\Web\Support\Icons::icon('arrow-right', 'svg-icon'); ?> بازگشت به لیست محصولات
+                            <?php echo \SenXify\Admin\Web\Support\Icons::icon('arrow-right', 'svg-icon'); ?> بازگشت به لیست محصولات
                         </a>
                     </div>
                 </div>
             </div>
 
             <div class="card product-editor">
-                <div class="product-editor__head"><span class="product-editor__icon" aria-hidden="true"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('pen-to-square', 'svg-icon'); ?></span><div><h2>تنظیمات محصول</h2><p>مشخصات سرویس، پنل‌ها و محدودیت‌های دسترسی</p></div></div>
+                <div class="product-editor__head"><span class="product-editor__icon" aria-hidden="true"><?php echo \SenXify\Admin\Web\Support\Icons::icon('pen-to-square', 'svg-icon'); ?></span><div><h2>تنظیمات محصول</h2><p>مشخصات سرویس، پنل‌ها و محدودیت‌های دسترسی</p></div></div>
 
                 <?php if ($statusmessage): ?>
                     <div class="alert alert-error">
-                        <?php echo \Faoxima\Admin\Web\Support\Icons::icon('circle-exclamation', 'svg-icon'); ?>
+                        <?php echo \SenXify\Admin\Web\Support\Icons::icon('circle-exclamation', 'svg-icon'); ?>
                         <span><?php echo $infomesssage; ?></span>
                     </div>
                 <?php endif; ?>
@@ -194,7 +194,7 @@ unset($adminWebPage);
                     </div>
 
                     <div class="product-editor__footer"><a href="product.php" class="btn btn-outline">بازگشت به محصولات</a><button type="submit" class="btn btn-primary">
-                        <?php echo \Faoxima\Admin\Web\Support\Icons::icon('check', 'svg-icon'); ?> ذخیره تغییرات
+                        <?php echo \SenXify\Admin\Web\Support\Icons::icon('check', 'svg-icon'); ?> ذخیره تغییرات
                     </button></div>
 
                 </form>
@@ -206,17 +206,17 @@ unset($adminWebPage);
 </section>
 
 <script>
-  var faoximaPanelTypeMap = <?php echo json_encode($panelTypeMap, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP); ?>;
-  function faoximaChipPickerSync(picker, hiddenAttr, chipAttr) {
+  var senxifyPanelTypeMap = <?php echo json_encode($panelTypeMap, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP); ?>;
+  function senxifyChipPickerSync(picker, hiddenAttr, chipAttr) {
     var hidden = picker.parentElement.querySelector('[' + hiddenAttr + ']');
     if (!hidden) return;
     var values = Array.from(picker.querySelectorAll('.chip.is-active')).map(function (c) { return c.getAttribute('data-value'); });
     hidden.value = values.join(',');
   }
-  function faoximaCategoryPickerSync(picker) {
-    faoximaChipPickerSync(picker, 'data-category-hidden', 'data-category-chip');
+  function senxifyCategoryPickerSync(picker) {
+    senxifyChipPickerSync(picker, 'data-category-hidden', 'data-category-chip');
   }
-  function faoximaPanelPickerSync(picker, clickedChip) {
+  function senxifyPanelPickerSync(picker, clickedChip) {
     var allChip = picker.querySelector('.chip[data-panel-chip][data-value="/all"]');
     if (allChip) {
       if (clickedChip === allChip) {
@@ -229,11 +229,11 @@ unset($adminWebPage);
       var anyActive = Array.from(picker.querySelectorAll('.chip[data-panel-chip]')).some(function (c) { return c.classList.contains('is-active'); });
       if (!anyActive) allChip.classList.add('is-active');
     }
-    faoximaChipPickerSync(picker, 'data-panel-hidden', 'data-panel-chip');
-    faoximaUpdateIpLimitHint('edit');
-    faoximaUpdateHwidLimitHint('edit');
+    senxifyChipPickerSync(picker, 'data-panel-hidden', 'data-panel-chip');
+    senxifyUpdateIpLimitHint('edit');
+    senxifyUpdateHwidLimitHint('edit');
   }
-  function faoximaBindChipPicker(pickerRootSelector, chipSelector, syncFn) {
+  function senxifyBindChipPicker(pickerRootSelector, chipSelector, syncFn) {
     document.querySelectorAll(pickerRootSelector).forEach(function (picker) {
       picker.addEventListener('click', function (ev) {
         var chip = ev.target.closest(chipSelector);
@@ -243,10 +243,10 @@ unset($adminWebPage);
       });
     });
   }
-  faoximaBindChipPicker('[data-category-picker]', '.chip[data-category-chip]', faoximaCategoryPickerSync);
-  faoximaBindChipPicker('[data-panel-picker]', '.chip[data-panel-chip]', faoximaPanelPickerSync);
+  senxifyBindChipPicker('[data-category-picker]', '.chip[data-category-chip]', senxifyCategoryPickerSync);
+  senxifyBindChipPicker('[data-panel-picker]', '.chip[data-panel-chip]', senxifyPanelPickerSync);
 
-  function faoximaUpdateIpLimitHint(prefix) {
+  function senxifyUpdateIpLimitHint(prefix) {
     var hidden = document.getElementById(prefix + '_product_panel_hidden');
     var hint = document.getElementById(prefix + '_product_ip_limit_hint');
     if (!hidden || !hint) return;
@@ -256,7 +256,7 @@ unset($adminWebPage);
       hint.textContent = 'مقدار ۰ به معنی بدون محدودیت است. این مقدار فقط هنگام فروش از یک پنل ثنایی (3x-ui) با حالت توکنی یا Rebecca اعمال می‌شود.';
       return;
     }
-    var type = faoximaPanelTypeMap[value];
+    var type = senxifyPanelTypeMap[value];
     if (type === 'x-ui_single') {
       hint.textContent = 'مقدار ۰ به معنی بدون محدودیت است. این پنل از نوع ثنایی است؛ در حالت توکنی این مقدار اعمال می‌شود.';
       fetch('product.php?ajax=fail2ban_check&panel=' + encodeURIComponent(value), { credentials: 'same-origin' })
@@ -273,7 +273,7 @@ unset($adminWebPage);
       hint.textContent = 'این پنل از نوع ثنایی (3x-ui) یا Rebecca نیست — مقدار محدودیت IP برای آن اعمال نخواهد شد.';
     }
   }
-  function faoximaUpdateHwidLimitHint(prefix) {
+  function senxifyUpdateHwidLimitHint(prefix) {
     var hidden = document.getElementById(prefix + '_product_panel_hidden');
     var hint = document.getElementById(prefix + '_product_hwid_limit_hint');
     if (!hidden || !hint) return;
@@ -283,7 +283,7 @@ unset($adminWebPage);
       hint.textContent = 'تعداد دستگاه‌های مجاز برای اتصال از طریق سابسکریپشن (مخصوص پنل‌های PasarGuard، Remnawave و ثنایی (3x-ui)). مقدار ۰ به معنی بدون محدودیت است.';
       return;
     }
-    var type = faoximaPanelTypeMap[value];
+    var type = senxifyPanelTypeMap[value];
     if (type === 'pasarguard') {
       hint.textContent = 'مقدار ۰ به معنی بدون محدودیت است. این پنل از نوع PasarGuard است؛ این مقدار هنگام ساخت کاربر به پنل ارسال می‌شود.';
     } else if (type === 'remnawave') {
@@ -295,8 +295,8 @@ unset($adminWebPage);
     }
   }
   document.addEventListener('DOMContentLoaded', function () {
-    faoximaUpdateIpLimitHint('edit');
-    faoximaUpdateHwidLimitHint('edit');
+    senxifyUpdateIpLimitHint('edit');
+    senxifyUpdateHwidLimitHint('edit');
   });
 </script>
 </body>

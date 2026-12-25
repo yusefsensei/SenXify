@@ -1,10 +1,10 @@
 <?php
 
-namespace Faoxima\Api\Management;
+namespace SenXify\Api\Management;
 
 use Exception;
-use Faoxima\Api\Runtime\EndpointSupport;
-use FaoximaApiCredential;
+use SenXify\Api\Runtime\EndpointSupport;
+use SenXifyApiCredential;
 use PDO;
 
 final readonly class ManagementRequest
@@ -24,7 +24,7 @@ final readonly class ManagementRequest
         bool $strictAudit = false,
     ): self {
         require_once dirname(__DIR__, 3) . '/lib/ApiCredential.php';
-        if (!FaoximaApiCredential::validHeaders($headers, $credential)) {
+        if (!SenXifyApiCredential::validHeaders($headers, $credential)) {
             EndpointSupport::sendJsonResponse(false, 'token invalid', [], 403);
         }
         $data = json_decode($readBody(), true);
@@ -47,8 +47,8 @@ final readonly class ManagementRequest
     {
         $stmt = $pdo->prepare('INSERT IGNORE INTO logs_api (header, data, time, ip, actions) VALUES (?, ?, ?, ?, ?)');
         $stmt->execute([
-            json_encode(FaoximaApiCredential::redactHeaders($headers)),
-            json_encode(FaoximaApiCredential::redactAuditFields($data)),
+            json_encode(SenXifyApiCredential::redactHeaders($headers)),
+            json_encode(SenXifyApiCredential::redactAuditFields($data)),
             date('Y/m/d H:i:s'),
             $ip ?? ($strict ? null : 'unknown'),
             $data['actions'] ?? ($strict ? null : 'unknown'),

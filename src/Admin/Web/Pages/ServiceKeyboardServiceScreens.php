@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Web\Pages;
+namespace SenXify\Admin\Web\Pages;
 
 use stdClass;
 
@@ -95,7 +95,7 @@ final class ServiceKeyboardServiceScreens
 
         foreach (['tonpay' => 'تون‌پی', 'atlaspay' => 'اطلس‌پی'] as $gateway => $gatewayLabel) {
             $gatewayRows = [];
-            foreach (\Faoxima\Payments\Gateways\Tonpay\Templates::tonpayButtonStyleLabels() as $key => $label) {
+            foreach (\SenXify\Payments\Gateways\Tonpay\Templates::tonpayButtonStyleLabels() as $key => $label) {
                 if ($gateway === 'atlaspay' && $key === 'change_card') { continue; }
                 $gatewayRows[] = [$mkIndividual(['_rxcolor' => 'payment:' . $gateway . ':' . $key], $label, 'tonpay_payment', $key)];
             }

@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Wallet\Balance;
+namespace SenXify\Wallet\Balance;
 
 use PDO;
 use PDOStatement;
@@ -36,8 +36,8 @@ final class Balances
             if ($stmt->rowCount() < 1) {
                 return ['ok' => false, 'reason' => 'insufficient-or-stale', 'new_balance' => null];
             }
-            if (method_exists(\Faoxima\Core\Database\SelectCache::class, 'clearSelectCacheRow')) {
-                \Faoxima\Core\Database\SelectCache::clearSelectCacheRow('user', 'id', $userId);
+            if (method_exists(\SenXify\Core\Database\SelectCache::class, 'clearSelectCacheRow')) {
+                \SenXify\Core\Database\SelectCache::clearSelectCacheRow('user', 'id', $userId);
             }
             $newBal = self::read($pdo, $userId);
             return ['ok' => true, 'reason' => 'charged', 'new_balance' => (float) $newBal];
@@ -61,8 +61,8 @@ final class Balances
                 error_log('balance_atomic_credit: no row updated for user ' . $userId);
                 return false;
             }
-            if (method_exists(\Faoxima\Core\Database\SelectCache::class, 'clearSelectCacheRow')) {
-                \Faoxima\Core\Database\SelectCache::clearSelectCacheRow('user', 'id', $userId);
+            if (method_exists(\SenXify\Core\Database\SelectCache::class, 'clearSelectCacheRow')) {
+                \SenXify\Core\Database\SelectCache::clearSelectCacheRow('user', 'id', $userId);
             }
             return true;
         } catch (Throwable $e) {

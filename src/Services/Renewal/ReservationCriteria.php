@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Services\Renewal;
+namespace SenXify\Services\Renewal;
 
 final class ReservationCriteria
 {
@@ -61,16 +61,16 @@ final class ReservationCriteria
         if (!is_array($snapshot) || empty($snapshot['ok']) || empty($snapshot['exists'])) {
             return $out;
         }
-        $unlimitedTraffic = \Faoxima\Payments\Fulfillment\Claims::int($snapshot['data_limit'] ?? 0) <= 0;
-        $unlimitedTime = empty($snapshot['pending']) && \Faoxima\Payments\Fulfillment\Claims::int($snapshot['expire'] ?? 0) <= 0;
+        $unlimitedTraffic = \SenXify\Payments\Fulfillment\Claims::int($snapshot['data_limit'] ?? 0) <= 0;
+        $unlimitedTime = empty($snapshot['pending']) && \SenXify\Payments\Fulfillment\Claims::int($snapshot['expire'] ?? 0) <= 0;
         if ($unlimitedTraffic) {
-            $out['traffic'] = ['available' => false, 'reason' => \Faoxima\Services\Renewal\RenewalText::rxRenewalText('trigger_unavailable_traffic')];
+            $out['traffic'] = ['available' => false, 'reason' => \SenXify\Services\Renewal\RenewalText::rxRenewalText('trigger_unavailable_traffic')];
         }
         if ($unlimitedTime) {
-            $out['expire'] = ['available' => false, 'reason' => \Faoxima\Services\Renewal\RenewalText::rxRenewalText('trigger_unavailable_expire')];
+            $out['expire'] = ['available' => false, 'reason' => \SenXify\Services\Renewal\RenewalText::rxRenewalText('trigger_unavailable_expire')];
         }
         if ($unlimitedTraffic && $unlimitedTime) {
-            $out['either'] = ['available' => false, 'reason' => \Faoxima\Services\Renewal\RenewalText::rxRenewalText('trigger_unavailable_either')];
+            $out['either'] = ['available' => false, 'reason' => \SenXify\Services\Renewal\RenewalText::rxRenewalText('trigger_unavailable_either')];
         }
         return $out;
     }
@@ -88,9 +88,9 @@ final class ReservationCriteria
             }
         }
         $status = strtolower((string) ($snapshot['status'] ?? ''));
-        $limit = \Faoxima\Payments\Fulfillment\Claims::int($snapshot['data_limit'] ?? 0);
-        $used = \Faoxima\Payments\Fulfillment\Claims::int($snapshot['used_traffic'] ?? 0);
-        $expire = \Faoxima\Payments\Fulfillment\Claims::int($snapshot['expire'] ?? 0);
+        $limit = \SenXify\Payments\Fulfillment\Claims::int($snapshot['data_limit'] ?? 0);
+        $used = \SenXify\Payments\Fulfillment\Claims::int($snapshot['used_traffic'] ?? 0);
+        $expire = \SenXify\Payments\Fulfillment\Claims::int($snapshot['expire'] ?? 0);
         $pending = !empty($snapshot['pending']);
         if (in_array('traffic', $conditions, true) && $limit > 0 && ($used >= $limit || $status === 'limited')) {
             return true;
@@ -157,18 +157,18 @@ final class ReservationCriteria
     {
         $selection = is_array($selection) ? $selection : [];
         $policy = (string) ($selection['policy'] ?? 'reset_all');
-        if (!isset(\Faoxima\Services\Renewal\Plans::renewalPolicies()[$policy])) {
+        if (!isset(\SenXify\Services\Renewal\Plans::renewalPolicies()[$policy])) {
             return ['ok' => false, 'reason' => 'policy_invalid'];
         }
         $conditions = self::reservationNormalizeConditions($selection['conditions'] ?? []);
         if ($conditions === [] && isset($selection['trigger'])) {
             if ((string) $selection['trigger'] === 'immediate') {
-                return ['ok' => true, 'trigger' => 'immediate', 'conditions' => [], 'trigger_at' => null, 'policy' => $policy, 'reset_usage' => !empty($selection['reset_usage']) && \Faoxima\Services\Renewal\Plans::renewalPolicyAllowsUsageReset($policy)];
+                return ['ok' => true, 'trigger' => 'immediate', 'conditions' => [], 'trigger_at' => null, 'policy' => $policy, 'reset_usage' => !empty($selection['reset_usage']) && \SenXify\Services\Renewal\Plans::renewalPolicyAllowsUsageReset($policy)];
             }
             $conditions = self::reservationConditionsFromTrigger((string) $selection['trigger']);
         }
         if ($conditions === []) {
-            return ['ok' => false, 'reason' => 'trigger_unavailable', 'detail' => \Faoxima\Services\Renewal\RenewalText::rxRenewalText('admin_conditions_empty')];
+            return ['ok' => false, 'reason' => 'trigger_unavailable', 'detail' => \SenXify\Services\Renewal\RenewalText::rxRenewalText('admin_conditions_empty')];
         }
         $triggerAt = null;
         if (in_array('date', $conditions, true)) {
@@ -204,7 +204,7 @@ final class ReservationCriteria
             'conditions' => $conditions,
             'trigger_at' => $triggerAt,
             'policy' => $policy,
-            'reset_usage' => !empty($selection['reset_usage']) && \Faoxima\Services\Renewal\Plans::renewalPolicyAllowsUsageReset($policy),
+            'reset_usage' => !empty($selection['reset_usage']) && \SenXify\Services\Renewal\Plans::renewalPolicyAllowsUsageReset($policy),
         ];
     }
 
@@ -213,7 +213,7 @@ final class ReservationCriteria
         $raw = is_array($raw) ? $raw : [];
         $configured = isset($raw['policy']) || isset($raw['conditions']) || isset($raw['default_policy']) || isset($raw['default_trigger']);
         $policy = (string) ($raw['policy'] ?? ($raw['default_policy'] ?? ''));
-        if (!in_array($policy, \Faoxima\Services\Renewal\Reservations::rxReservationAdminPolicies(), true)) {
+        if (!in_array($policy, \SenXify\Services\Renewal\Reservations::rxReservationAdminPolicies(), true)) {
             $policy = 'reset_all';
         }
         if (isset($raw['conditions'])) {

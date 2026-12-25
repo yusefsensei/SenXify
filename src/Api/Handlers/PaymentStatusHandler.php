@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Faoxima\Api\Handlers;
+namespace SenXify\Api\Handlers;
 
 use Throwable;
 
-final class PaymentStatusHandler extends \Faoxima\Api\Handlers\BaseHandler
+final class PaymentStatusHandler extends \SenXify\Api\Handlers\BaseHandler
 {
 
     private const REASON_FA = [
@@ -36,15 +36,15 @@ final class PaymentStatusHandler extends \Faoxima\Api\Handlers\BaseHandler
     {
         $this->requireMethod('GET');
 
-        $orderId = \Faoxima\Api\Runtime\Input::string($this->data, 'order_id');
+        $orderId = \SenXify\Api\Runtime\Input::string($this->data, 'order_id');
         if ($orderId === '') {
-            \Faoxima\Api\Runtime\Response::badRequest('order_id is required');
+            \SenXify\Api\Runtime\Response::badRequest('order_id is required');
         }
 
-        $rxPayCacheKey = \Faoxima\Core\Cache\RedisCache::rx_payment_status_cache_key($orderId, $this->user['id']);
+        $rxPayCacheKey = \SenXify\Core\Cache\RedisCache::rx_payment_status_cache_key($orderId, $this->user['id']);
         [$report, $sbvView] = $this->loadStatusReport($orderId, $rxPayCacheKey);
         if ($report === null) {
-            \Faoxima\Api\Runtime\Response::notFound('Payment not found');
+            \SenXify\Api\Runtime\Response::notFound('Payment not found');
         }
 
         [$report, $sbvView] = $this->refreshStatusReport($orderId, $rxPayCacheKey, $report, $sbvView);
@@ -63,13 +63,13 @@ final class PaymentStatusHandler extends \Faoxima\Api\Handlers\BaseHandler
         if ($invoice !== null && in_array($invoiceStatus, ['active', 'end_of_time', 'end_of_volume', 'sendedwarn', 'send_on_hold'], true)) {
 
             try {
-                $svcHandler = new \Faoxima\Api\Handlers\ServiceHandler($this->user, []);
+                $svcHandler = new \SenXify\Api\Handlers\ServiceHandler($this->user, []);
                 $service = $svcHandler->buildPayloadFromInvoice($invoice);
                 if ($service !== null) {
                     $isServiceReady = true;
                 }
             } catch (Throwable $e) {
-                \Faoxima\Api\Runtime\Logger::userFacing('PaymentStatus buildPayloadFromInvoice failed', [
+                \SenXify\Api\Runtime\Logger::userFacing('PaymentStatus buildPayloadFromInvoice failed', [
                     'order' => $orderId,
                     'err'   => $e->getMessage(),
                 ]);
@@ -116,34 +116,34 @@ final class PaymentStatusHandler extends \Faoxima\Api\Handlers\BaseHandler
         $abangatewayUrl = null;
         if ((string)($report['Payment_Method'] ?? '') === 'abangateway'
             && $paymentStatus !== 'paid'
-            && is_callable([\Faoxima\Payments\Gateways\Abangateway\Client::class, 'payUrlFor'])) {
-            $abangatewayUrl = \Faoxima\Payments\Gateways\Abangateway\Client::payUrlFor((string)($report['dec_not_confirmed'] ?? ''));
+            && is_callable([\SenXify\Payments\Gateways\Abangateway\Client::class, 'payUrlFor'])) {
+            $abangatewayUrl = \SenXify\Payments\Gateways\Abangateway\Client::payUrlFor((string)($report['dec_not_confirmed'] ?? ''));
         }
 
         $tonpayGatewayUrl = trim((string)($report['tonpay_invoice_url'] ?? ''));
-        if ((string)($report['Payment_Method'] ?? '') === 'tonpay' && is_callable([\Faoxima\Payments\Gateways\Tonpay\Client::class, 'selectPaymentUrl'])) {
-            $tonpayGatewayUrl = \Faoxima\Payments\Gateways\Tonpay\Client::selectPaymentUrl($tonpayGatewayUrl, $report['tonpay_web_invoice_url'] ?? '');
+        if ((string)($report['Payment_Method'] ?? '') === 'tonpay' && is_callable([\SenXify\Payments\Gateways\Tonpay\Client::class, 'selectPaymentUrl'])) {
+            $tonpayGatewayUrl = \SenXify\Payments\Gateways\Tonpay\Client::selectPaymentUrl($tonpayGatewayUrl, $report['tonpay_web_invoice_url'] ?? '');
         }
 
         $tonpayCustomView = null;
         if ((string)($report['Payment_Method'] ?? '') === 'tonpay'
             && (string)($report['tonpay_gateway_mode'] ?? '') === 'custom'
-            && is_callable([\Faoxima\Payments\Gateways\Tonpay\Settlement::class, 'publicView'])) {
-            $tonpayCustomView = \Faoxima\Payments\Gateways\Tonpay\Settlement::publicView($report);
+            && is_callable([\SenXify\Payments\Gateways\Tonpay\Settlement::class, 'publicView'])) {
+            $tonpayCustomView = \SenXify\Payments\Gateways\Tonpay\Settlement::publicView($report);
         }
 
         $rialitGatewayUrl = '';
         $rialitMeta = null;
         if ((string)($report['Payment_Method'] ?? '') === 'rialit') {
             $rialitToken = trim((string)($report['rialit_token'] ?? ''));
-            $rialitCreatedAt = is_callable([\Faoxima\Payments\Gateways\Rialit\PaymentOrders::class, 'reportCreatedAt']) ? \Faoxima\Payments\Gateways\Rialit\PaymentOrders::reportCreatedAt($report) : $createdAt;
+            $rialitCreatedAt = is_callable([\SenXify\Payments\Gateways\Rialit\PaymentOrders::class, 'reportCreatedAt']) ? \SenXify\Payments\Gateways\Rialit\PaymentOrders::reportCreatedAt($report) : $createdAt;
             $rialitLinkExpiresAt = $rialitCreatedAt > 0 ? $rialitCreatedAt + 1800 : 0;
             $rialitStatus = strtolower(trim((string)($report['rialit_status'] ?? '')));
-            $rialitLinkAvailable = is_callable([\Faoxima\Payments\Gateways\Rialit\PaymentOrders::class, 'linkAvailable'])
-                ? \Faoxima\Payments\Gateways\Rialit\PaymentOrders::linkAvailable($report)
+            $rialitLinkAvailable = is_callable([\SenXify\Payments\Gateways\Rialit\PaymentOrders::class, 'linkAvailable'])
+                ? \SenXify\Payments\Gateways\Rialit\PaymentOrders::linkAvailable($report)
                 : ($rialitToken !== '' && $paymentStatus !== 'paid' && $rialitLinkExpiresAt > 0 && time() < $rialitLinkExpiresAt);
-            if ($rialitLinkAvailable && is_callable([\Faoxima\Payments\Gateways\Rialit\Client::class, 'paymentUrl'])) {
-                $rialitGatewayUrl = \Faoxima\Payments\Gateways\Rialit\Client::paymentUrl($rialitToken);
+            if ($rialitLinkAvailable && is_callable([\SenXify\Payments\Gateways\Rialit\Client::class, 'paymentUrl'])) {
+                $rialitGatewayUrl = \SenXify\Payments\Gateways\Rialit\Client::paymentUrl($rialitToken);
             }
             $rialitMeta = [
                 'token' => $rialitToken,
@@ -164,12 +164,12 @@ final class PaymentStatusHandler extends \Faoxima\Api\Handlers\BaseHandler
         $tetraminatorMeta = null;
         if ((string)($report['Payment_Method'] ?? '') === 'tetraminator') {
             $tetraminatorPayId = trim((string)($report['tetraminator_pay_id'] ?? ''));
-            $tetraminatorCreatedAt = \Faoxima\Payments\Gateways\Tetraminator\PaymentOrders::reportCreatedAt($report);
-            $tetraminatorLinkExpiresAt = \Faoxima\Payments\Gateways\Tetraminator\PaymentOrders::linkExpiresAt($report);
+            $tetraminatorCreatedAt = \SenXify\Payments\Gateways\Tetraminator\PaymentOrders::reportCreatedAt($report);
+            $tetraminatorLinkExpiresAt = \SenXify\Payments\Gateways\Tetraminator\PaymentOrders::linkExpiresAt($report);
             $tetraminatorStatus = strtolower(trim((string)($report['tetraminator_status'] ?? '')));
-            $tetraminatorLinkAvailable = \Faoxima\Payments\Gateways\Tetraminator\PaymentOrders::linkAvailable($report);
+            $tetraminatorLinkAvailable = \SenXify\Payments\Gateways\Tetraminator\PaymentOrders::linkAvailable($report);
             if ($tetraminatorLinkAvailable) {
-                $tetraminatorGatewayUrl = \Faoxima\Payments\Gateways\Tetraminator\PaymentOrders::paymentUrl($report);
+                $tetraminatorGatewayUrl = \SenXify\Payments\Gateways\Tetraminator\PaymentOrders::paymentUrl($report);
             }
             $tetraminatorMeta = [
                 'pay_id' => $tetraminatorPayId,
@@ -186,17 +186,17 @@ final class PaymentStatusHandler extends \Faoxima\Api\Handlers\BaseHandler
         $atlaspayCustomView = null;
         if ((string)($report['Payment_Method'] ?? '') === 'atlaspay'
             && (string)($report['atlaspay_gateway_mode'] ?? '') === 'custom'
-            && is_callable([\Faoxima\Payments\Gateways\Atlaspay\PaymentOrders::class, 'publicView'])) {
-            $atlaspayCustomView = \Faoxima\Payments\Gateways\Atlaspay\PaymentOrders::publicView($report);
+            && is_callable([\SenXify\Payments\Gateways\Atlaspay\PaymentOrders::class, 'publicView'])) {
+            $atlaspayCustomView = \SenXify\Payments\Gateways\Atlaspay\PaymentOrders::publicView($report);
         }
 
         $atlaspayReceipt = null;
         if ((string)($report['Payment_Method'] ?? '') === 'atlaspay'
-            && is_callable([\Faoxima\Payments\Gateways\Atlaspay\PaymentOrders::class, 'buildState'])) {
-            $atlaspayState = \Faoxima\Payments\Gateways\Atlaspay\PaymentOrders::buildState($report);
+            && is_callable([\SenXify\Payments\Gateways\Atlaspay\PaymentOrders::class, 'buildState'])) {
+            $atlaspayState = \SenXify\Payments\Gateways\Atlaspay\PaymentOrders::buildState($report);
             $atlaspayReceipt = [
                 'url' => $atlaspayState['receipt_url'],
-                'message' => $atlaspayState['receipt_url'] !== '' ? \Faoxima\Payments\Gateways\Atlaspay\BotRuntime::atlaspayReceiptInstructions() : '',
+                'message' => $atlaspayState['receipt_url'] !== '' ? \SenXify\Payments\Gateways\Atlaspay\BotRuntime::atlaspayReceiptInstructions() : '',
                 'expires_at' => $atlaspayState['deadline_at'],
             ];
         }
@@ -225,19 +225,19 @@ final class PaymentStatusHandler extends \Faoxima\Api\Handlers\BaseHandler
             'atlaspay_receipt' => $atlaspayReceipt,
             'rialit'           => $rialitMeta,
             'tetraminator'     => $tetraminatorMeta,
-            'fulfillment'      => ($sbvView !== null && method_exists(\Faoxima\Payments\Receipts\ReceiptRuntime::class, 'rx_sbv_fulfillment_outcome')) ? \Faoxima\Payments\Receipts\Recovery::fulfillmentOutcome(\Faoxima\Api\Runtime\Db::pdo(), $orderId) : null,
+            'fulfillment'      => ($sbvView !== null && method_exists(\SenXify\Payments\Receipts\ReceiptRuntime::class, 'rx_sbv_fulfillment_outcome')) ? \SenXify\Payments\Receipts\Recovery::fulfillmentOutcome(\SenXify\Api\Runtime\Db::pdo(), $orderId) : null,
             'gateway_url'      => $rialitGatewayUrl ?: ($tetraminatorGatewayUrl ?: (trim((string)($report['tronado_payment_url'] ?? '')) ?: ($tonpayGatewayUrl ?: (trim((string)($report['cubepay_payment_link'] ?? '')) ?: (trim((string)($report['blupal_payment_link'] ?? '')) ?: (trim((string)($report['atlaspay_payment_url'] ?? '')) ?: (trim((string)($report['tetrapay_payment_link'] ?? '')) ?: $abangatewayUrl))))))),
         ];
 
-        \Faoxima\Api\Runtime\Response::ok($payload);
+        \SenXify\Api\Runtime\Response::ok($payload);
     }
 
 
     private function loadStatusReport(string $orderId, string $rxPayCacheKey): array
     {
         $report = null;
-        if (method_exists(\Faoxima\Core\Cache\RedisCache::class, 'rx_redis_is_active') && \Faoxima\Core\Cache\RedisCache::rx_redis_is_active()) {
-            $rxPayCached = \Faoxima\Core\Cache\RedisCache::rx_redis_get($rxPayCacheKey);
+        if (method_exists(\SenXify\Core\Cache\RedisCache::class, 'rx_redis_is_active') && \SenXify\Core\Cache\RedisCache::rx_redis_is_active()) {
+            $rxPayCached = \SenXify\Core\Cache\RedisCache::rx_redis_get($rxPayCacheKey);
             if ($rxPayCached !== null) {
                 $rxPayDecoded = json_decode($rxPayCached, true);
                 if (is_array($rxPayDecoded)
@@ -248,19 +248,19 @@ final class PaymentStatusHandler extends \Faoxima\Api\Handlers\BaseHandler
             }
         }
 
-        $sbvView = method_exists(\Faoxima\Payments\Receipts\ReceiptRuntime::class, 'rx_sbv_public_view') ? \Faoxima\Payments\Receipts\ReceiptOrders::publicView(\Faoxima\Api\Runtime\Db::pdo(), $orderId) : null;
+        $sbvView = method_exists(\SenXify\Payments\Receipts\ReceiptRuntime::class, 'rx_sbv_public_view') ? \SenXify\Payments\Receipts\ReceiptOrders::publicView(\SenXify\Api\Runtime\Db::pdo(), $orderId) : null;
         if ($report === null) {
-            $report = \Faoxima\Api\Runtime\Db::fetchOne(
+            $report = \SenXify\Api\Runtime\Db::fetchOne(
                 'SELECT * FROM Payment_report WHERE id_order = :o AND id_user = :u AND ' . ($sbvView !== null ? '1 = 1' : '(source = \'miniapp\' OR (Payment_Method = \'tonpay\' AND tonpay_gateway_mode = \'custom\') OR (Payment_Method = \'atlaspay\' AND atlaspay_gateway_mode = \'custom\') OR Payment_Method = \'rialit\' OR Payment_Method = \'tetraminator\')') . ' LIMIT 1',
                 [
                     ':o' => $orderId,
                     ':u' => (string)$this->user['id'],
                 ]
             );
-            if (is_array($report) && method_exists(\Faoxima\Core\Cache\RedisCache::class, 'rx_redis_is_active') && \Faoxima\Core\Cache\RedisCache::rx_redis_is_active()) {
+            if (is_array($report) && method_exists(\SenXify\Core\Cache\RedisCache::class, 'rx_redis_is_active') && \SenXify\Core\Cache\RedisCache::rx_redis_is_active()) {
                 $rxPayEncoded = json_encode($report, JSON_UNESCAPED_UNICODE);
                 if ($rxPayEncoded !== false) {
-                    \Faoxima\Core\Cache\RedisCache::rx_redis_set($rxPayCacheKey, $rxPayEncoded, 3);
+                    \SenXify\Core\Cache\RedisCache::rx_redis_set($rxPayCacheKey, $rxPayEncoded, 3);
                 }
             }
         }
@@ -270,49 +270,49 @@ final class PaymentStatusHandler extends \Faoxima\Api\Handlers\BaseHandler
     private function refreshStatusReport(string $orderId, string $rxPayCacheKey, $report, $sbvView): array
     {
         if ($sbvView !== null && (string) ($report['id_user'] ?? '') === (string) $this->user['id']) {
-            $sbvPayment = \Faoxima\Payments\Receipts\ReceiptOrders::get(\Faoxima\Api\Runtime\Db::pdo(), $orderId);
+            $sbvPayment = \SenXify\Payments\Receipts\ReceiptOrders::get(\SenXify\Api\Runtime\Db::pdo(), $orderId);
             if (is_array($sbvPayment) && (string) $sbvPayment['state'] === 'matched' && !empty($sbvPayment['deposit_id'])) {
                 try {
                     $autoload = dirname(__DIR__, 3) . '/vendor/autoload.php';
                     if (is_file($autoload)) {
                         require_once $autoload;
                     }
-                    \Faoxima\Payments\Gateways\GatewayRuntime::rxEnsurePaymentRuntime();
-                    \Faoxima\Payments\Gateways\Tronado\Runtime::rxPaymentV2PrepareContext();
-                    \Faoxima\Payments\Receipts\Recovery::processDeposit(\Faoxima\Api\Runtime\Db::pdo(), (int) $sbvPayment['deposit_id'], dirname(__DIR__, 3) . '/images.jpg');
+                    \SenXify\Payments\Gateways\GatewayRuntime::rxEnsurePaymentRuntime();
+                    \SenXify\Payments\Gateways\Tronado\Runtime::rxPaymentV2PrepareContext();
+                    \SenXify\Payments\Receipts\Recovery::processDeposit(\SenXify\Api\Runtime\Db::pdo(), (int) $sbvPayment['deposit_id'], dirname(__DIR__, 3) . '/images.jpg');
                 } catch (Throwable $e) {
-                    \Faoxima\Payments\Receipts\Settings::log('SBV_STATUS_RECOVER_FAILED', $e->getMessage(), ['id_order' => $orderId]);
+                    \SenXify\Payments\Receipts\Settings::log('SBV_STATUS_RECOVER_FAILED', $e->getMessage(), ['id_order' => $orderId]);
                 }
-                $report = \Faoxima\Api\Runtime\Db::fetchOne(
+                $report = \SenXify\Api\Runtime\Db::fetchOne(
                     'SELECT * FROM Payment_report WHERE id_order = :o AND id_user = :u LIMIT 1',
                     [':o' => $orderId, ':u' => (string) $this->user['id']]
                 );
                 if ($report === null) {
-                    \Faoxima\Api\Runtime\Response::notFound('Payment not found');
+                    \SenXify\Api\Runtime\Response::notFound('Payment not found');
                 }
-                $sbvView = \Faoxima\Payments\Receipts\ReceiptOrders::publicView(\Faoxima\Api\Runtime\Db::pdo(), $orderId);
-                if (method_exists(\Faoxima\Core\Cache\RedisCache::class, 'rx_redis_del')) {
-                    \Faoxima\Core\Cache\RedisCache::rx_redis_del($rxPayCacheKey);
+                $sbvView = \SenXify\Payments\Receipts\ReceiptOrders::publicView(\SenXify\Api\Runtime\Db::pdo(), $orderId);
+                if (method_exists(\SenXify\Core\Cache\RedisCache::class, 'rx_redis_del')) {
+                    \SenXify\Core\Cache\RedisCache::rx_redis_del($rxPayCacheKey);
                 }
             }
         }
 
-        if ((string) ($report['Payment_Method'] ?? '') === 'tetraminator' && method_exists(\Faoxima\Payments\Gateways\Tetraminator\BotRuntime::class, 'tetraminatorPollThrottled')) {
-            $fresh = \Faoxima\Payments\Gateways\Tetraminator\BotRuntime::tetraminatorPollThrottled($orderId, (string) $this->user['id']);
+        if ((string) ($report['Payment_Method'] ?? '') === 'tetraminator' && method_exists(\SenXify\Payments\Gateways\Tetraminator\BotRuntime::class, 'tetraminatorPollThrottled')) {
+            $fresh = \SenXify\Payments\Gateways\Tetraminator\BotRuntime::tetraminatorPollThrottled($orderId, (string) $this->user['id']);
             if (is_array($fresh)) {
                 $report = $fresh;
             }
-            if (method_exists(\Faoxima\Core\Cache\RedisCache::class, 'rx_redis_del')) {
-                \Faoxima\Core\Cache\RedisCache::rx_redis_del($rxPayCacheKey);
+            if (method_exists(\SenXify\Core\Cache\RedisCache::class, 'rx_redis_del')) {
+                \SenXify\Core\Cache\RedisCache::rx_redis_del($rxPayCacheKey);
             }
         }
-        if ((string) ($report['Payment_Method'] ?? '') === 'rialit' && method_exists(\Faoxima\Payments\Gateways\Rialit\BotRuntime::class, 'rialitPollThrottled')) {
-            $fresh = \Faoxima\Payments\Gateways\Rialit\BotRuntime::rialitPollThrottled($orderId, (string) $this->user['id']);
+        if ((string) ($report['Payment_Method'] ?? '') === 'rialit' && method_exists(\SenXify\Payments\Gateways\Rialit\BotRuntime::class, 'rialitPollThrottled')) {
+            $fresh = \SenXify\Payments\Gateways\Rialit\BotRuntime::rialitPollThrottled($orderId, (string) $this->user['id']);
             if (is_array($fresh)) {
                 $report = $fresh;
             }
-            if (method_exists(\Faoxima\Core\Cache\RedisCache::class, 'rx_redis_del')) {
-                \Faoxima\Core\Cache\RedisCache::rx_redis_del($rxPayCacheKey);
+            if (method_exists(\SenXify\Core\Cache\RedisCache::class, 'rx_redis_del')) {
+                \SenXify\Core\Cache\RedisCache::rx_redis_del($rxPayCacheKey);
             }
         }
         return [$report, $sbvView];
@@ -344,7 +344,7 @@ final class PaymentStatusHandler extends \Faoxima\Api\Handlers\BaseHandler
 
 
         foreach ($candidateUsernames as $username) {
-            $invoice = \Faoxima\Api\Runtime\Db::fetchOne(
+            $invoice = \SenXify\Api\Runtime\Db::fetchOne(
                 'SELECT * FROM invoice WHERE id_user = :u AND username = :n LIMIT 1',
                 [':u' => $this->user['id'], ':n' => $username]
             );
@@ -352,7 +352,7 @@ final class PaymentStatusHandler extends \Faoxima\Api\Handlers\BaseHandler
         }
 
 
-        $invoice = \Faoxima\Api\Runtime\Db::fetchOne(
+        $invoice = \SenXify\Api\Runtime\Db::fetchOne(
             'SELECT * FROM invoice WHERE id_user = :u AND id_invoice = :i LIMIT 1',
             [':u' => $this->user['id'], ':i' => $orderId]
         );

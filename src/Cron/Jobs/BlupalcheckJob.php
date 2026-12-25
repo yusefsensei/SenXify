@@ -1,10 +1,10 @@
 <?php
 
-namespace Faoxima\Cron\Jobs;
+namespace SenXify\Cron\Jobs;
 
-use Faoxima\Cron\Runtime\PaymentJob;
-use Faoxima\Cron\Services\BlupalPoller;
-use Faoxima\Payments\Gateways\Blupal\Client;
+use SenXify\Cron\Runtime\PaymentJob;
+use SenXify\Cron\Services\BlupalPoller;
+use SenXify\Payments\Gateways\Blupal\Client;
 
 final class BlupalcheckJob
 {

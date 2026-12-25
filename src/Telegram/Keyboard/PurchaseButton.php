@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Telegram\Keyboard;
+namespace SenXify\Telegram\Keyboard;
 
 /**
  * Handler stage. Inherited by value: none.
@@ -15,7 +15,7 @@ final class PurchaseButton
         $keyboard_buy = json_encode([
                 'inline_keyboard' => [
                     [
-                        ['text' => \Faoxima\Telegram\Support\MessageTemplates::plain('service_btn_buy_subscription'), 'callback_data' => 'buy'],
+                        ['text' => \SenXify\Telegram\Support\MessageTemplates::plain('service_btn_buy_subscription'), 'callback_data' => 'buy'],
                     ],
                 ]
             ]);

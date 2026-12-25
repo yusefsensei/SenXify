@@ -4,7 +4,7 @@ set -e
 APP_DIR="/var/www/senxify"
 cd "$APP_DIR"
 
-export FAOXIMA_DOCKER_ENV=1
+export SENXIFY_DOCKER_ENV=1
 
 PHP_RUNTIME_USER=$(grep -hE '^[[:space:]]*user[[:space:]]*=' /usr/local/etc/php-fpm.d/*.conf | tail -n1 | sed -E 's/^[^=]*=[[:space:]]*//; s/[[:space:]]*(;.*)?$//')
 PHP_RUNTIME_GROUP=$(grep -hE '^[[:space:]]*group[[:space:]]*=' /usr/local/etc/php-fpm.d/*.conf | tail -n1 | sed -E 's/^[^=]*=[[:space:]]*//; s/[[:space:]]*(;.*)?$//')

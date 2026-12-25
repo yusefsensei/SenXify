@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Faoxima\Api\Endpoints;
+namespace SenXify\Api\Endpoints;
 
 /**
  * Handler stage. Inherited by value: none.
@@ -97,7 +97,7 @@ final class Uiactionlog
 
         $ok = @file_put_contents($logFile, $line . PHP_EOL, FILE_APPEND | LOCK_EX);
         if ($ok === false) {
-            error_log('[faoxima-uiactionlog fallback] ' . $line);
+            error_log('[senxify-uiactionlog fallback] ' . $line);
         }
 
         echo json_encode(['ok' => true]);

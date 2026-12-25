@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Telegram;
+namespace SenXify\Admin\Telegram;
 
 final class AgentCashbackKeyboards
 {
@@ -223,7 +223,7 @@ final class AgentCashbackKeyboards
     public static function rx_cashbackScopeKeyboardRows($callbackPrefix, array $selectedScopes)
     {
         $rows = [];
-        foreach (\Faoxima\Cashback\Eligibility::cashbackScopeOptionMap() as $scopeKey => $label) {
+        foreach (\SenXify\Cashback\Eligibility::cashbackScopeOptionMap() as $scopeKey => $label) {
             $isSelected = in_array($scopeKey, $selectedScopes, true);
             $checkIcon = $isSelected ? '✅' : '❌';
             $rows[] = [[
@@ -231,7 +231,7 @@ final class AgentCashbackKeyboards
                 'callback_data' => $callbackPrefix . 'toggle#' . $scopeKey,
             ]];
         }
-        $allSelected = count(array_diff(\Faoxima\Cashback\Eligibility::cashbackScopeDefault(), $selectedScopes)) === 0 && count($selectedScopes) === count(\Faoxima\Cashback\Eligibility::cashbackScopeDefault());
+        $allSelected = count(array_diff(\SenXify\Cashback\Eligibility::cashbackScopeDefault(), $selectedScopes)) === 0 && count($selectedScopes) === count(\SenXify\Cashback\Eligibility::cashbackScopeDefault());
         $rows[] = [[
             'text' => $allSelected ? '👥 همه موارد ✅' : '👥 همه موارد',
             'callback_data' => $callbackPrefix . 'all',
@@ -246,6 +246,6 @@ final class AgentCashbackKeyboards
     public static function rx_cashbackEligibleForKey($cashbackKey, $userRegisterTs, $idInvoice = null, $userId = null, $currentOrderId = null)
     {
         global $pdo;
-        return \Faoxima\Cashback\Eligibility::cashbackEligibleForKey($pdo, $cashbackKey, $userRegisterTs, $idInvoice, $userId, $currentOrderId);
+        return \SenXify\Cashback\Eligibility::cashbackEligibleForKey($pdo, $cashbackKey, $userRegisterTs, $idInvoice, $userId, $currentOrderId);
     }
 }

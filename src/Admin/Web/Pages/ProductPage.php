@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Web\Pages;
+namespace SenXify\Admin\Web\Pages;
 
 use PDO;
 
@@ -14,10 +14,10 @@ final class ProductPage
             $stmtF->execute([':n' => $panelName]);
             $panelRow = $stmtF->fetch(PDO::FETCH_ASSOC) ?: null;
         }
-        if (!$panelRow || $panelRow['type'] !== 'x-ui_single' || !method_exists(\Faoxima\Services\Panels\Drivers\XuiSingle::class, 'xui_panel_uses_token') || !\Faoxima\Services\Panels\Drivers\XuiSingle::xui_panel_uses_token($panelRow)) {
+        if (!$panelRow || $panelRow['type'] !== 'x-ui_single' || !method_exists(\SenXify\Services\Panels\Drivers\XuiSingle::class, 'xui_panel_uses_token') || !\SenXify\Services\Panels\Drivers\XuiSingle::xui_panel_uses_token($panelRow)) {
             return ['ok' => false, 'message' => 'not_applicable'];
         }
-        $status = \Faoxima\Services\Panels\Drivers\XuiSingle::xui_fail2ban_status($panelRow);
+        $status = \SenXify\Services\Panels\Drivers\XuiSingle::xui_fail2ban_status($panelRow);
         if (empty($status['status'])) {
             return ['ok' => false, 'message' => 'unreachable'];
         }
@@ -49,7 +49,7 @@ final class ProductPage
             $prodParams[':pq4'] = $prodLike;
         }
 
-        $pg = \Faoxima\Admin\Web\Support\Pagination::fx_paginate($pdo, "SELECT COUNT(*) FROM product WHERE $prodWhereSql", $prodParams, 5, query: $queryParams);
+        $pg = \SenXify\Admin\Web\Support\Pagination::fx_paginate($pdo, "SELECT COUNT(*) FROM product WHERE $prodWhereSql", $prodParams, 5, query: $queryParams);
         $query = $pdo->prepare("SELECT * FROM product WHERE $prodWhereSql ORDER BY (position = 0) ASC, position ASC, id ASC LIMIT :perPage OFFSET :offset");
         foreach ($prodParams as $k => $v) $query->bindValue($k, $v, PDO::PARAM_STR);
         $query->bindValue(':perPage', $pg['perPage'], PDO::PARAM_INT);
@@ -57,8 +57,8 @@ final class ProductPage
         $query->execute();
         $listinvoice = $query->fetchAll();
 
-        \Faoxima\Admin\Web\Support\Ordering::fx_order_ensure_schema($pdo, 'panel');
-        \Faoxima\Admin\Web\Support\Ordering::fx_order_ensure_schema($pdo, 'category');
+        \SenXify\Admin\Web\Support\Ordering::fx_order_ensure_schema($pdo, 'panel');
+        \SenXify\Admin\Web\Support\Ordering::fx_order_ensure_schema($pdo, 'category');
         $query = $pdo->prepare("SELECT * FROM marzban_panel ORDER BY (position = 0) ASC, position ASC, id ASC");
         $query->execute();
         $listpanel = $query->fetchAll();
@@ -79,7 +79,7 @@ final class ProductPage
     {
         $randomString = bin2hex(random_bytes(2));
 
-        $product_count = \Faoxima\Core\Database\Db::select("product", "*", "name_product", $nameProduct, "count");
+        $product_count = \SenXify\Core\Database\Db::select("product", "*", "name_product", $nameProduct, "count");
         if ($product_count != 0) {
             return "<script>
 alert('محصول از قبل وجود دارد'); window.location.href='product.php';

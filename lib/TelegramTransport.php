@@ -131,8 +131,8 @@ final class FxTelegramCallbackScope
             CURLOPT_HTTPHEADER => ['Expect:', 'Content-Type: application/x-www-form-urlencoded'],
             CURLOPT_POSTFIELDS => http_build_query(['callback_query_id' => $context->id, 'cache_time' => 1], '', '&', PHP_QUERY_RFC3986),
         ]);
-        if (function_exists('faoxima_apply_curl_proxy')) {
-            faoxima_apply_curl_proxy($ch, 'telegram');
+        if (function_exists('senxify_apply_curl_proxy')) {
+            senxify_apply_curl_proxy($ch, 'telegram');
         }
         return $ch;
     }

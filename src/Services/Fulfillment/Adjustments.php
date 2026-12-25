@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Services\Fulfillment;
+namespace SenXify\Services\Fulfillment;
 
 final class Adjustments
 {
@@ -15,12 +15,12 @@ final class Adjustments
     public static function extraVolumeTarget(array $before, $volumeGb): array
     {
         $volume = (float) $volumeGb;
-        return ['data_limit' => $volume == 0 ? 0 : \Faoxima\Payments\Fulfillment\Claims::int($before['data_limit'] ?? 0) + (int) round($volume * RX_PF_GIB)];
+        return ['data_limit' => $volume == 0 ? 0 : \SenXify\Payments\Fulfillment\Claims::int($before['data_limit'] ?? 0) + (int) round($volume * RX_PF_GIB)];
     }
 
     public static function extraTimeTarget(array $before, $days, int $now): array
     {
-        $timeOld = \Faoxima\Payments\Fulfillment\Claims::int($before['expire'] ?? 0);
+        $timeOld = \SenXify\Payments\Fulfillment\Claims::int($before['expire'] ?? 0);
         $timeOld = ($now - $timeOld > 0) ? $now : $timeOld;
         $days = (float) $days;
         return ['expire' => $days == 0 ? 0 : $timeOld + (int) round($days * 86400)];

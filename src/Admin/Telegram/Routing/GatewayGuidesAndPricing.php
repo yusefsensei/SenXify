@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Telegram\Routing;
+namespace SenXify\Admin\Telegram\Routing;
 
 /**
  * Handler stage. Inherited by value: $CartManage, $abangateway, $adminExecution, $adminrulecheck, $atlaspay, $backadmin, $blupal, $caption, $cubepay, $from_id, $photo, $photoid, $text, $user, $variza, $video, $videoid.
@@ -31,7 +31,7 @@ final class GatewayGuidesAndPricing
         $video,
         $videoid
     ) {
-        if (!isset($adminExecution) || !$adminExecution instanceof \Faoxima\Admin\Security\TelegramAccess) {
+        if (!isset($adminExecution) || !$adminExecution instanceof \SenXify\Admin\Security\TelegramAccess) {
             return;
         }
 
@@ -73,7 +73,7 @@ final class GatewayGuidesAndPricing
         }
         $adminRouteMatched = true;
 
-        return \Faoxima\Admin\Telegram\Handlers\GatewayGuidesAndPricing::handle(
+        return \SenXify\Admin\Telegram\Handlers\GatewayGuidesAndPricing::handle(
             CartManage: $CartManage ?? null,
             abangateway: $abangateway ?? null,
             adminAction: $adminAction ?? null,

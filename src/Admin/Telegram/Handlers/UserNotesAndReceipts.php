@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Telegram\Handlers;
+namespace SenXify\Admin\Telegram\Handlers;
 
 use PDO;
 
@@ -37,15 +37,15 @@ final class UserNotesAndReceipts
         $update,
         &$user
     ) {
-        if (!isset($adminExecution) || !$adminExecution instanceof \Faoxima\Admin\Security\TelegramAccess) {
+        if (!isset($adminExecution) || !$adminExecution instanceof \SenXify\Admin\Security\TelegramAccess) {
             return;
         }
 
         switch ($adminAction) {
         case 1:
-            \Faoxima\Telegram\Conversation\ConversationData::savedata("save", "data_limit_reset", $text);
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, " 🗒 یادداشت را برای محصول ارسال کنید.این یادداشت در پیش فاکتور کاربر نشان داده می شود.", $backadmin, 'HTML');
-            \Faoxima\Telegram\Navigation\Steps::step('endstep', $from_id);
+            \SenXify\Telegram\Conversation\ConversationData::savedata("save", "data_limit_reset", $text);
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, " 🗒 یادداشت را برای محصول ارسال کنید.این یادداشت در پیش فاکتور کاربر نشان داده می شود.", $backadmin, 'HTML');
+            \SenXify\Telegram\Navigation\Steps::step('endstep', $from_id);
             break;
         case 2:
             $userdata = json_decode($user['Processing_value'], true);
@@ -66,11 +66,11 @@ final class UserNotesAndReceipts
             $stmt->bindParam(':note', $text, PDO::PARAM_STR);
             $stmt->bindParam(':hide_panel', $varhide_panel, PDO::PARAM_STR);
             $stmt->execute();
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['Product']['SaveProduct'], $shopkeyboard, 'HTML');
-            \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['Product']['SaveProduct'], $shopkeyboard, 'HTML');
+            \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
             break;
         case 3:
-            $list_admin = \Faoxima\Core\Database\Db::select("admin", "*", null, null, "fetchAll");
+            $list_admin = \SenXify\Core\Database\Db::select("admin", "*", null, null, "fetchAll");
             $keyboardadmin = ['inline_keyboard' => []];
             foreach ($list_admin as $admin) {
                 $adminId = isset($admin['id_admin']) ? trim($admin['id_admin']) : '';
@@ -90,33 +90,33 @@ final class UserNotesAndReceipts
                 ['text' => "🏠 منوی مدیریت", 'callback_data' => "adm_hub_main"],
             ];
             $keyboardadmin = json_encode($keyboardadmin);
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📌 در بخش زیر می توانید لیست ادمین ها را مشاهده کنید همچنین با زدن دکمه ضربدر می توانید یک ادمین را حذف کنید", $keyboardadmin, 'HTML');
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📌 در بخش زیر می توانید لیست ادمین ها را مشاهده کنید همچنین با زدن دکمه ضربدر می توانید یک ادمین را حذف کنید", $keyboardadmin, 'HTML');
             break;
         case 4:
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['users']['selectoption'], $adminPanelsMenu, 'HTML');
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['users']['selectoption'], $adminPanelsMenu, 'HTML');
             break;
         case 5:
-            \Faoxima\Telegram\Navigation\Steps::step('channelhub', $from_id);
+            \SenXify\Telegram\Navigation\Steps::step('channelhub', $from_id);
             if (isset($user) && is_array($user)) {
                 $user['step'] = 'channelhub';
             }
-            if (method_exists(\Faoxima\Telegram\Navigation\NavParents::class, 'rxNavSetState')) {
-                \Faoxima\Telegram\Navigation\NavParents::rxNavSetState($from_id, 'channelhub');
+            if (method_exists(\SenXify\Telegram\Navigation\NavParents::class, 'rxNavSetState')) {
+                \SenXify\Telegram\Navigation\NavParents::rxNavSetState($from_id, 'channelhub');
             }
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['users']['selectoption'], $adminChannelMenu, 'HTML');
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['users']['selectoption'], $adminChannelMenu, 'HTML');
             break;
         case 6:
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['users']['selectoption'], $adminUsersMenu, 'HTML');
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['users']['selectoption'], $adminUsersMenu, 'HTML');
             break;
         case 7:
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['users']['selectoption'], $setting_panel, 'HTML');
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['users']['selectoption'], $setting_panel, 'HTML');
             break;
         case 8:
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['users']['selectoption'], $supportcenter, 'HTML');
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['users']['selectoption'], $supportcenter, 'HTML');
             break;
         case 9:
             $order_id = $dataget[1];
-            $Payment_report = \Faoxima\Core\Database\Db::select("Payment_report", "*", "id_order", $order_id, "select");
+            $Payment_report = \SenXify\Core\Database\Db::select("Payment_report", "*", "id_order", $order_id, "select");
             if ($Payment_report == false) {
                 telegram('answerCallbackQuery', array(
                     'callback_query_id' => $callback_query_id,
@@ -145,11 +145,11 @@ final class UserNotesAndReceipts
             $countpay = $stmt->rowCount();
             $typepay = explode('|', $Payment_report['id_invoice']);
             if ($countpay > 0 and !in_array($typepay[0], ['getconfigafterpay', 'getextenduser', 'getextravolumeuser', 'getextratimeuser'])) {
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "⚠️ برای تأیید درخواست‌های کاربر، ابتدا رسیدهای خرید یا تمدید اشتراک را بررسی و تأیید کنید. سپس رسید شارژ کیف پول را تأیید کنید. ", null, 'HTML');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "⚠️ برای تأیید درخواست‌های کاربر، ابتدا رسیدهای خرید یا تمدید اشتراک را بررسی و تأیید کنید. سپس رسید شارژ کیف پول را تأیید کنید. ", null, 'HTML');
                 return;
             }
             $format_price_cart = number_format($Payment_report['price']);
-            $Balance_id = \Faoxima\Core\Database\Db::select("user", "*", "id", $Payment_report['id_user'], "select");
+            $Balance_id = \SenXify\Core\Database\Db::select("user", "*", "id", $Payment_report['id_user'], "select");
             if ($Payment_report['payment_Status'] == "paid" || $Payment_report['payment_Status'] == "reject") {
                 telegram('answerCallbackQuery', array(
                     'callback_query_id' => $callback_query_id,
@@ -161,14 +161,14 @@ final class UserNotesAndReceipts
 👤 شناسه کاربر: <code>{$Balance_id['id']}</code>
 🛒 کد پیگیری پرداخت: {$Payment_report['id_order']}
 ⚜️ نام کاربری: @{$Balance_id['username']}
-💎 موجودی بعد از تایید : " . \Faoxima\Core\Support\Formatting::rxFormatToman($Balance_id['Balance']) . "
+💎 موجودی بعد از تایید : " . \SenXify\Core\Support\Formatting::rxFormatToman($Balance_id['Balance']) . "
 💸 مبلغ پرداختی: $format_price_cart تومان
 ";
                 Editmessagetext($_receipt_chat_id, $_receipt_msg_id, $textconfrom, $Confirm_pay, 'HTML', $_receipt_thread_id > 0 ? $_receipt_thread_id : null);
                 return;
             }
 
-            $rxConfirmResult = \Faoxima\Payments\Receipts\ReceiptActions::rxReceiptConfirm($order_id, ['actor_id' => $from_id, 'actor_label' => (string) $from_id]);
+            $rxConfirmResult = \SenXify\Payments\Receipts\ReceiptActions::rxReceiptConfirm($order_id, ['actor_id' => $from_id, 'actor_label' => (string) $from_id]);
 
             if (!$rxConfirmResult['ok']) {
                 $rxConfirmReason = (string) ($rxConfirmResult['reason'] ?? '');
@@ -211,7 +211,7 @@ final class UserNotesAndReceipts
             break;
         case 10:
             $id_order = $datagetr[1];
-            $Payment_report = \Faoxima\Core\Database\Db::select("Payment_report", "*", "id_order", $id_order, "select");
+            $Payment_report = \SenXify\Core\Database\Db::select("Payment_report", "*", "id_order", $id_order, "select");
             if ($Payment_report == false) {
                 telegram('answerCallbackQuery', array(
                     'callback_query_id' => $callback_query_id,
@@ -244,8 +244,8 @@ final class UserNotesAndReceipts
                 ));
                 return;
             }
-            \Faoxima\Core\Database\Db::update("user", "Processing_value", $Payment_report['id_user'], "id", $from_id);
-            \Faoxima\Core\Database\Db::update("user", "Processing_value_one", $id_order, "id", $from_id);
+            \SenXify\Core\Database\Db::update("user", "Processing_value", $Payment_report['id_user'], "id", $from_id);
+            \SenXify\Core\Database\Db::update("user", "Processing_value_one", $id_order, "id", $from_id);
 
             $_reject_reason_kb = json_encode([
                 'inline_keyboard' => [
@@ -260,14 +260,14 @@ final class UserNotesAndReceipts
             if (!empty($callback_query_id)) {
                 telegram('answerCallbackQuery', ['callback_query_id' => $callback_query_id, 'cache_time' => 1]);
             }
-            \Faoxima\Core\Database\Db::update("user", "Processing_value_four", $_receipt_chat_id . ':' . $_receipt_msg_id . ':' . $_receipt_thread_id, "id", $from_id);
-            \Faoxima\Telegram\Navigation\Steps::step('reject-dec', $from_id);
+            \SenXify\Core\Database\Db::update("user", "Processing_value_four", $_receipt_chat_id . ':' . $_receipt_msg_id . ':' . $_receipt_thread_id, "id", $from_id);
+            \SenXify\Telegram\Navigation\Steps::step('reject-dec', $from_id);
             break;
         case 11:
             $id_order = $datagetc[1];
             $_receipt_chat_id = $update['callback_query']['message']['chat']['id'] ?? $from_id;
-            $Payment_report = \Faoxima\Core\Database\Db::select("Payment_report", "*", "id_order", $id_order, "select");
-            \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+            $Payment_report = \SenXify\Core\Database\Db::select("Payment_report", "*", "id_order", $id_order, "select");
+            \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
             telegram('answerCallbackQuery', array(
                 'callback_query_id' => $callback_query_id,
                 'text' => "لغو شد",
@@ -278,7 +278,7 @@ final class UserNotesAndReceipts
                 Editmessagetext($_receipt_chat_id, $message_id, "❌ تراکنش حذف شده است", null);
                 return;
             }
-            \Faoxima\Core\Database\Db::update("Payment_report", "payment_Status", "waiting", "id_order", $id_order);
+            \SenXify\Core\Database\Db::update("Payment_report", "payment_Status", "waiting", "id_order", $id_order);
             $_reject_cancel_kb = json_encode([
                 'inline_keyboard' => [
                     [
@@ -294,7 +294,7 @@ final class UserNotesAndReceipts
             $_reject_cancel_text = "🔁 رد رسید لغو شد. رسید دوباره در انتظار بررسی است.
 
 🛒 کد پیگیری پرداخت: {$id_order}
-💰 مبلغ پرداخت : " . \Faoxima\Core\Support\Formatting::rxFormatToman($Payment_report['price']) . "
+💰 مبلغ پرداخت : " . \SenXify\Core\Support\Formatting::rxFormatToman($Payment_report['price']) . "
 👤 ایدی عددی کاربر: {$Payment_report['id_user']}";
             Editmessagetext($_receipt_chat_id, $message_id, $_reject_cancel_text, $_reject_cancel_kb);
             break;

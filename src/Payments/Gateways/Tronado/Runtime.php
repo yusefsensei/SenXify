@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Payments\Gateways\Tronado;
+namespace SenXify\Payments\Gateways\Tronado;
 
 use ManagePanel;
 
@@ -173,14 +173,14 @@ final class Runtime
     public static function trnado($order_id, $price)
     {
         global $domainhosts;
-        return \Faoxima\Payments\Gateways\Tronado\Client::createPayment($domainhosts, $order_id, $price);
+        return \SenXify\Payments\Gateways\Tronado\Client::createPayment($domainhosts, $order_id, $price);
     }
 
     public static function rxPaymentV2PrepareContext()
     {
         global $datatextbot, $textbotlang, $setting, $ManagePanel;
         if (!is_array($setting ?? null)) {
-            $setting = \Faoxima\Core\Database\Db::select("setting", "*");
+            $setting = \SenXify\Core\Database\Db::select("setting", "*");
         }
         if (!is_array($datatextbot ?? null)) {
             $datatextbot = [
@@ -190,7 +190,7 @@ final class Runtime
                 'textselectlocation' => '',
                 'text_wgdashboard' => '',
             ];
-            $rows = \Faoxima\Core\Database\Db::select("textbot", "*", null, null, "fetchAll");
+            $rows = \SenXify\Core\Database\Db::select("textbot", "*", null, null, "fetchAll");
             if (is_array($rows)) {
                 foreach ($rows as $row) {
                     if (array_key_exists($row['id_text'], $datatextbot) || (is_string($row['text']) && trim($row['text']) !== '')) {
@@ -199,13 +199,13 @@ final class Runtime
                 }
             }
         }
-        if (!is_array($textbotlang ?? null) && method_exists(\Faoxima\Telegram\Conversation\ConversationData::class, 'languagechange')) {
-            $textbotlang = \Faoxima\Telegram\Conversation\ConversationData::languagechange(dirname(__DIR__, 4) . '/text.json');
+        if (!is_array($textbotlang ?? null) && method_exists(\SenXify\Telegram\Conversation\ConversationData::class, 'languagechange')) {
+            $textbotlang = \SenXify\Telegram\Conversation\ConversationData::languagechange(dirname(__DIR__, 4) . '/text.json');
         }
         if (!is_object($ManagePanel ?? null) && class_exists('ManagePanel')) {
             $ManagePanel = new ManagePanel();
         }
-        if (!method_exists(\Faoxima\Payments\Settlement\ConfirmationFunctions::class, 'payment_confirm_paid')) {
+        if (!method_exists(\SenXify\Payments\Settlement\ConfirmationFunctions::class, 'payment_confirm_paid')) {
             require_once dirname(__DIR__, 4) . '/src/bootstrap.php';
         }
         return $setting;
@@ -216,13 +216,13 @@ final class Runtime
         global $setting;
         $channel = is_array($setting ?? null) ? (string) ($setting['Channel_Report'] ?? '') : '';
         if ($channel === '') {
-            $row = \Faoxima\Core\Database\Db::select('setting', 'Channel_Report', null, null, 'select');
+            $row = \SenXify\Core\Database\Db::select('setting', 'Channel_Report', null, null, 'select');
             $channel = is_array($row) ? (string) ($row['Channel_Report'] ?? '') : '';
         }
         if ($channel === '' || !function_exists('telegram')) {
             return;
         }
-        $threadRow = \Faoxima\Core\Database\Db::select("topicid", "idreport", "report", "paymentreport", "select");
+        $threadRow = \SenXify\Core\Database\Db::select("topicid", "idreport", "report", "paymentreport", "select");
         $payload = ['chat_id' => $channel, 'text' => $text, 'parse_mode' => 'HTML'];
         if (is_array($threadRow) && !empty($threadRow['idreport'])) {
             $payload['message_thread_id'] = $threadRow['idreport'];
@@ -233,7 +233,7 @@ final class Runtime
     public static function rxStarsHandleSuccessfulPayment(array $update)
     {
         global $pdo, $setting;
-        return \Faoxima\Payments\Gateways\Stars\Settlement::starsHandleSuccessfulPayment($pdo, $setting, $update);
+        return \SenXify\Payments\Gateways\Stars\Settlement::starsHandleSuccessfulPayment($pdo, $setting, $update);
     }
 
     public static function tronadoAdminMaskSecret($secret)
@@ -269,12 +269,12 @@ final class Runtime
 
     public static function tronadoAdminSetupText()
     {
-        $apiRow = \Faoxima\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "apiternado", "select");
+        $apiRow = \SenXify\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "apiternado", "select");
         $apiKey = is_array($apiRow) ? trim((string) ($apiRow['ValuePay'] ?? '')) : '';
-        $signRow = \Faoxima\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "ipnsigningkeytronado", "select");
+        $signRow = \SenXify\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "ipnsigningkeytronado", "select");
         $signKey = is_array($signRow) ? trim((string) ($signRow['ValuePay'] ?? '')) : '';
         $setup = self::tronadoCallbackSetup();
-        $e = [\Faoxima\Payments\Settlement\GatewayFlows::class, 'paymentV2Escape'];
+        $e = [\SenXify\Payments\Settlement\GatewayFlows::class, 'paymentV2Escape'];
 
         $lines = ["📘 <b>راهنمای اتصال ترونادو</b>", ''];
         $lines[] = $apiKey === ''

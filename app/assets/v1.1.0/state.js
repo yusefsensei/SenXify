@@ -1,5 +1,5 @@
-const TOKEN_KEY = 'faoxima.token';
-const buyDraftKey = 'faoxima.buyDraft';
+const TOKEN_KEY = 'senxify.token';
+const buyDraftKey = 'senxify.buyDraft';
 
 const memory = {
     user: null,

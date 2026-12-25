@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-if (!defined('FAOXIMA_SKIP_BOTAPI_ROUTER')) {
-    define('FAOXIMA_SKIP_BOTAPI_ROUTER', true);
+if (!defined('SENXIFY_SKIP_BOTAPI_ROUTER')) {
+    define('SENXIFY_SKIP_BOTAPI_ROUTER', true);
 }
 
 ob_start();
@@ -26,14 +26,14 @@ register_shutdown_function(static function () {
     $fatal = [E_ERROR, E_PARSE, E_COMPILE_ERROR, E_CORE_ERROR, E_USER_ERROR];
     if (is_array($err) && in_array($err['type'], $fatal, true)) {
         @error_log('[verify] fatal: ' . $err['message'] . ' @ ' . (string)$err['file'] . ':' . (int)$err['line']);
-        \Faoxima\Api\Runtime\EndpointSupport::__verify_emit(500, [
+        \SenXify\Api\Runtime\EndpointSupport::__verify_emit(500, [
             'status' => false,
             'msg'    => 'Internal server error',
             'token'  => null,
         ]);
         return;
     }
-    \Faoxima\Api\Runtime\EndpointSupport::__verify_emit(500, [
+    \SenXify\Api\Runtime\EndpointSupport::__verify_emit(500, [
         'status' => false,
         'msg'    => 'verify.php finished without emitting a response',
         'token'  => null,
@@ -48,16 +48,16 @@ try {
     }
     ob_start();
 
-    \Faoxima\Api\Handlers\VerifyHandler::run();
+    \SenXify\Api\Handlers\VerifyHandler::run();
 
-    \Faoxima\Api\Runtime\EndpointSupport::__verify_emit(500, [
+    \SenXify\Api\Runtime\EndpointSupport::__verify_emit(500, [
         'status' => false,
         'msg'    => 'VerifyHandler::run returned without responding',
         'token'  => null,
     ]);
 } catch (Throwable $e) {
     @error_log('[verify] exception: ' . $e->getMessage() . ' @ ' . $e->getFile() . ':' . $e->getLine());
-    \Faoxima\Api\Runtime\EndpointSupport::__verify_emit(500, [
+    \SenXify\Api\Runtime\EndpointSupport::__verify_emit(500, [
         'status' => false,
         'msg'    => 'Internal server error',
         'token'  => null,

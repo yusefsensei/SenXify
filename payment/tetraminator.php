@@ -43,15 +43,15 @@ if (!($pdo instanceof PDO)) {
     return;
 }
 
-$setting = \Faoxima\Core\Database\Db::select('setting', '*');
+$setting = \SenXify\Core\Database\Db::select('setting', '*');
 if (class_exists('ManagePanel')) {
     $ManagePanel = new ManagePanel();
 }
 
 try {
-    $tetraminatorOutcome = \Faoxima\Payments\Gateways\Tetraminator\Recovery::handleCallback($pdo, $setting, $tetraminatorToken);
+    $tetraminatorOutcome = \SenXify\Payments\Gateways\Tetraminator\Recovery::handleCallback($pdo, $setting, $tetraminatorToken);
 } catch (Throwable $e) {
-    \Faoxima\Payments\Gateways\Tetraminator\Client::logEvent('TETRAMINATOR_WEBHOOK_FAILED', $e->getMessage());
+    \SenXify\Payments\Gateways\Tetraminator\Client::logEvent('TETRAMINATOR_WEBHOOK_FAILED', $e->getMessage());
     http_response_code(500);
     echo 'failed';
     return;

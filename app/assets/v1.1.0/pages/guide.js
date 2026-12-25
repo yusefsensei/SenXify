@@ -93,6 +93,57 @@ const CATEGORIES = [
     { key: 'faq', icon: 'quiz', label: 'سؤالات متداول' },
 ];
 
+function formatChannelSubtitle(link) {
+    const m = /^https:\/\/(?:t\.me|telegram\.me)\/([A-Za-z0-9_]{3,64})\/?$/i.exec(link);
+    if (m) return '@' + m[1];
+    return link.replace(/^https?:\/\//i, '').replace(/\/+$/, '');
+}
+
+function resolveOfficialChannel() {
+    let name = '';
+    let link = '';
+    let hasCfgChannel = false;
+    try {
+        const cfgBrand = (window.__APP_CONFIG__ && window.__APP_CONFIG__.brand) || {};
+        if (typeof cfgBrand.channel_name === 'string' || typeof cfgBrand.channel_link === 'string') {
+            hasCfgChannel = true;
+            name = String(cfgBrand.channel_name || '').trim();
+            link = String(cfgBrand.channel_link || '').trim();
+        }
+    } catch (_) { }
+    if (!hasCfgChannel) {
+        try {
+            const raw = localStorage.getItem('senxify.brand');
+            if (raw) {
+                const parsed = JSON.parse(raw);
+                if (parsed && typeof parsed.channel_name === 'string') name = parsed.channel_name.trim();
+                if (parsed && typeof parsed.channel_link === 'string') link = parsed.channel_link.trim();
+            }
+        } catch (_) { }
+    }
+    if (!name || !/^https:\/\//i.test(link)) return null;
+    return { name, link, subtitle: formatChannelSubtitle(link) };
+}
+
+function renderOfficialChannelCard(ch) {
+    if (!ch) return '';
+    return `
+        <section aria-label="${escapeHtml(ch.name)}" class="bg-surface-container border border-primary/40 rounded-xl p-gutter-lg flex flex-wrap items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md min-w-0">
+                <div class="w-11 h-11 rounded-lg bg-primary text-on-primary flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-title-md">campaign</span>
+                </div>
+                <div class="flex flex-col min-w-0">
+                    <h3 data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface break-words">${escapeHtml(ch.name)}</h3>
+                    <span dir="ltr" data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant text-right truncate">${escapeHtml(ch.subtitle)}</span>
+                </div>
+            </div>
+            <a href="${escapeHtml(ch.link)}" target="_blank" rel="noopener noreferrer" class="px-gutter-md py-gutter-sm rounded-md bg-primary text-on-primary font-label text-label-md whitespace-nowrap">
+                عضویت و پشتیبانی
+            </a>
+        </section>`;
+}
+
 export async function guide(view) {
     view.innerHTML = `
         <div class="relative min-h-[884px] max-w-[525px] mx-auto bg-gradient-to-b from-primary-container/35 via-background to-background px-page-margin pt-gutter-lg pb-28 flex flex-col gap-gutter-lg">
@@ -137,20 +188,7 @@ export async function guide(view) {
                 </div>
             </section>
 
-            <section aria-label="کانال و پشتیبانی ShadowV2ray" class="bg-surface-container border border-primary/40 rounded-xl p-gutter-lg flex items-center justify-between gap-gutter-md">
-                <div class="flex items-center gap-gutter-md">
-                    <div class="w-11 h-11 rounded-lg bg-primary text-on-primary flex items-center justify-center">
-                        <span class="material-symbols-outlined text-title-md">campaign</span>
-                    </div>
-                    <div class="flex flex-col">
-                        <h3 data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">کانال رسمی ShadowV2ray</h3>
-                        <span dir="ltr" data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant text-right">@Shadow_V2rayVpn</span>
-                    </div>
-                </div>
-                <a href="https://t.me/Shadow_V2rayVpn" target="_blank" rel="noopener noreferrer" class="px-gutter-md py-gutter-sm rounded-md bg-primary text-on-primary font-label text-label-md whitespace-nowrap">
-                    عضویت و پشتیبانی
-                </a>
-            </section>
+            <div id="guide-official-channel-slot"${resolveOfficialChannel() ? '' : ' hidden'}>${renderOfficialChannelCard(resolveOfficialChannel())}</div>
 
             <section aria-label="کانال توسعه‌دهنده Yusef Sensei" class="bg-surface-container border border-primary/40 rounded-xl p-gutter-lg flex flex-wrap items-center justify-between gap-gutter-md">
                 <div class="flex items-center gap-gutter-md">
@@ -241,6 +279,15 @@ export async function guide(view) {
         });
     });
 
+    const channelSlot = view.querySelector('#guide-official-channel-slot');
+    const syncOfficialChannel = () => {
+        if (!channelSlot || !channelSlot.isConnected) return;
+        const ch = resolveOfficialChannel();
+        channelSlot.innerHTML = renderOfficialChannelCard(ch);
+        channelSlot.hidden = !ch;
+    };
+    window.addEventListener('senxify:brand-updated', syncOfficialChannel);
+
     render();
 
     try {
@@ -269,4 +316,8 @@ export async function guide(view) {
     } catch (_) {
         // Static reference questions stay available when help.json cannot be fetched.
     }
+
+    return () => {
+        window.removeEventListener('senxify:brand-updated', syncOfficialChannel);
+    };
 }

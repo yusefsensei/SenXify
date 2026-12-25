@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Telegram\Routing;
+namespace SenXify\Admin\Telegram\Routing;
 
 /**
  * Handler stage. Inherited by value: $adminExecution, $adminrulecheck, $atlaspay, $atlaspayMode, $backadmin, $callback_query_id, $caption, $datain, $domainhosts, $from_id, $pdo, $photo, $photoid, $rialit, $text, $textbotlang, $user, $video, $videoid.
@@ -36,7 +36,7 @@ final class RialitAndGatewayCredentials
         $video,
         $videoid
     ) {
-        if (!isset($adminExecution) || !$adminExecution instanceof \Faoxima\Admin\Security\TelegramAccess) {
+        if (!isset($adminExecution) || !$adminExecution instanceof \SenXify\Admin\Security\TelegramAccess) {
             return;
         }
 
@@ -100,7 +100,7 @@ final class RialitAndGatewayCredentials
         }
         $adminRouteMatched = true;
 
-        return \Faoxima\Admin\Telegram\Handlers\RialitAndGatewayCredentials::handle(
+        return \SenXify\Admin\Telegram\Handlers\RialitAndGatewayCredentials::handle(
             adminAction: $adminAction ?? null,
             adminExecution: $adminExecution ?? null,
             atlaspay: $atlaspay ?? null,

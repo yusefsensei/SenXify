@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Telegram\Handlers;
+namespace SenXify\Telegram\Handlers;
 
 use Throwable;
 
@@ -38,16 +38,16 @@ final class LegacyAdditionalTraffic
         switch ($telegramRoute) {
         case 'legacy_traffic_start':
             $usernamepanel = $dataget[1];
-            $locations = \Faoxima\Core\Database\Db::select("marzban_panel", "*", "code_panel", $dataget[2], "select");
+            $locations = \SenXify\Core\Database\Db::select("marzban_panel", "*", "code_panel", $dataget[2], "select");
             $location = $locations['name_panel'];
             $eextraprice = json_decode($locations['priceextravolume'], true);
-            $extrapricevalue = \Faoxima\Orders\Pricing\ExchangePricing::fxAdjustBaseToman($eextraprice[$user['agent']], $locations, 'extra_volume');
-            \Faoxima\Core\Database\Db::update("user", "Processing_value", $usernamepanel, "id", $from_id);
-            \Faoxima\Core\Database\Db::update("user", "Processing_value_one", $location, "id", $from_id);
+            $extrapricevalue = \SenXify\Orders\Pricing\ExchangePricing::fxAdjustBaseToman($eextraprice[$user['agent']], $locations, 'extra_volume');
+            \SenXify\Core\Database\Db::update("user", "Processing_value", $usernamepanel, "id", $from_id);
+            \SenXify\Core\Database\Db::update("user", "Processing_value_one", $location, "id", $from_id);
 
             $textextra = sprintf($textbotlang['users']['Extra_volume']['enterextravolume'], $extrapricevalue);
             sendmessage($from_id, $textextra, $backuser, 'HTML');
-            \Faoxima\Telegram\Navigation\Steps::step('getvolumeextras', $from_id);
+            \SenXify\Telegram\Navigation\Steps::step('getvolumeextras', $from_id);
             break;
         case 'legacy_traffic_amount':
             if (!isset($update['message']) && empty($text)) { return; }
@@ -59,12 +59,12 @@ final class LegacyAdditionalTraffic
                 sendmessage($from_id, $textbotlang['users']['Extra_volume']['invalidprice'], $backuser, 'HTML');
                 return;
             }
-            $marzban_list_get = \Faoxima\Core\Database\Db::select("marzban_panel", "*", "name_panel", $user['Processing_value_one'], "select");
+            $marzban_list_get = \SenXify\Core\Database\Db::select("marzban_panel", "*", "name_panel", $user['Processing_value_one'], "select");
             $eextraprice = json_decode($marzban_list_get['priceextravolume'], true);
-            $extrapricevalue = \Faoxima\Orders\Pricing\ExchangePricing::fxAdjustBaseToman($eextraprice[$user['agent']], $marzban_list_get, 'extra_volume');
+            $extrapricevalue = \SenXify\Orders\Pricing\ExchangePricing::fxAdjustBaseToman($eextraprice[$user['agent']], $marzban_list_get, 'extra_volume');
             $priceextra = $extrapricevalue * $text;
-            $priceextra = \Faoxima\Orders\Pricing\ExchangePricing::fxFinalizeAmount($priceextra, $marzban_list_get, 'extra_volume');
-            \Faoxima\Orders\Pricing\ExchangePricing::fxQuoteStoreServer($from_id, \Faoxima\Orders\Pricing\ExchangePricing::fxQuoteContextKey('extra_volume_external', (string) $user['Processing_value'] . '|' . (string) $user['Processing_value_one']), $priceextra, $marzban_list_get, 'extra_volume', ['qty' => (int) $text]);
+            $priceextra = \SenXify\Orders\Pricing\ExchangePricing::fxFinalizeAmount($priceextra, $marzban_list_get, 'extra_volume');
+            \SenXify\Orders\Pricing\ExchangePricing::fxQuoteStoreServer($from_id, \SenXify\Orders\Pricing\ExchangePricing::fxQuoteContextKey('extra_volume_external', (string) $user['Processing_value'] . '|' . (string) $user['Processing_value_one']), $priceextra, $marzban_list_get, 'extra_volume', ['qty' => (int) $text]);
             $keyboardsetting = json_encode([
                 'inline_keyboard' => [
                     [
@@ -76,23 +76,23 @@ final class LegacyAdditionalTraffic
             $extrapricevalues = number_format($extrapricevalue, 0);
             $textextra = sprintf($textbotlang['users']['Extra_volume']['extravolumeinvoice'], $extrapricevalues, $priceextra, $text);
             sendmessage($from_id, $textextra, $keyboardsetting, 'HTML');
-            \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+            \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
             break;
         case 'legacy_traffic_confirm':
             $volume = $dataget[1];
-            $fxExternalPanel = \Faoxima\Core\Database\Db::select("marzban_panel", "*", "name_panel", $user['Processing_value_one'], "select");
+            $fxExternalPanel = \SenXify\Core\Database\Db::select("marzban_panel", "*", "name_panel", $user['Processing_value_one'], "select");
             if (!is_array($fxExternalPanel)) {
                 sendmessage($from_id, $textbotlang['users']['stateus']['error'], null, 'html');
                 return;
             }
-            $fxExternalUnit = \Faoxima\Orders\Pricing\ExchangePricing::fxAdjustBaseToman(json_decode((string) $fxExternalPanel['priceextravolume'], true)[$user['agent']] ?? null, $fxExternalPanel, 'extra_volume');
-            $fxExternalVerify = \Faoxima\Orders\Pricing\ExchangePricing::fxExtraQuoteVerify($from_id, \Faoxima\Orders\Pricing\ExchangePricing::fxQuoteContextKey('extra_volume_external', (string) $user['Processing_value'] . '|' . (string) $user['Processing_value_one']), $fxExternalUnit, $volume, $fxExternalPanel, 'extra_volume');
+            $fxExternalUnit = \SenXify\Orders\Pricing\ExchangePricing::fxAdjustBaseToman(json_decode((string) $fxExternalPanel['priceextravolume'], true)[$user['agent']] ?? null, $fxExternalPanel, 'extra_volume');
+            $fxExternalVerify = \SenXify\Orders\Pricing\ExchangePricing::fxExtraQuoteVerify($from_id, \SenXify\Orders\Pricing\ExchangePricing::fxQuoteContextKey('extra_volume_external', (string) $user['Processing_value'] . '|' . (string) $user['Processing_value_one']), $fxExternalUnit, $volume, $fxExternalPanel, 'extra_volume');
             if ($fxExternalVerify['status'] === 'missing') {
                 sendmessage($from_id, $textbotlang['users']['stateus']['error'], null, 'html');
                 return;
             }
             if ($fxExternalVerify['status'] === 'changed') {
-                sendmessage($from_id, \Faoxima\Orders\Pricing\ExchangePricing::fxPriceChangedText($fxExternalVerify['amount']), json_encode(['inline_keyboard' => [[['text' => $textbotlang['users']['Extra_volume']['extracheck'], 'callback_data' => 'confirmaextras_' . $fxExternalVerify['amount']]]]]), 'HTML');
+                sendmessage($from_id, \SenXify\Orders\Pricing\ExchangePricing::fxPriceChangedText($fxExternalVerify['amount']), json_encode(['inline_keyboard' => [[['text' => $textbotlang['users']['Extra_volume']['extracheck'], 'callback_data' => 'confirmaextras_' . $fxExternalVerify['amount']]]]]), 'HTML');
                 return;
             }
             $fxExternalQty = $fxExternalVerify['qty'];
@@ -103,11 +103,11 @@ final class LegacyAdditionalTraffic
                 sendmessage($from_id, $textbotlang['users']['stateus']['error'], null, 'HTML');
                 return;
             }
-            if (\Faoxima\Orders\Checkout\Checkout::availableForUser($user) < $volume && $user['agent'] != "n2") {
-                $marzbandirectpay = \Faoxima\Services\Panels\PanelFeatures::panel_feature_enabled($user['Processing_value_one'], 'directbuy') ? "ondirectbuy" : "offdirectbuy";
+            if (\SenXify\Orders\Checkout\Checkout::availableForUser($user) < $volume && $user['agent'] != "n2") {
+                $marzbandirectpay = \SenXify\Services\Panels\PanelFeatures::panel_feature_enabled($user['Processing_value_one'], 'directbuy') ? "ondirectbuy" : "offdirectbuy";
                 if ($marzbandirectpay == "offdirectbuy") {
-                    $minbalance = number_format(json_decode(\Faoxima\Core\Database\Db::select("PaySetting", "*", "NamePay", "minbalance", "select")['ValuePay'], true)[$user['agent']]);
-                    $maxbalance = number_format(json_decode(\Faoxima\Core\Database\Db::select("PaySetting", "*", "NamePay", "maxbalance", "select")['ValuePay'], true)[$user['agent']]);
+                    $minbalance = number_format(json_decode(\SenXify\Core\Database\Db::select("PaySetting", "*", "NamePay", "minbalance", "select")['ValuePay'], true)[$user['agent']]);
+                    $maxbalance = number_format(json_decode(\SenXify\Core\Database\Db::select("PaySetting", "*", "NamePay", "maxbalance", "select")['ValuePay'], true)[$user['agent']]);
                     $bakinfos = json_encode([
                         'inline_keyboard' => [
                             [
@@ -116,7 +116,7 @@ final class LegacyAdditionalTraffic
                         ]
                     ]);
                     Editmessagetext($from_id, $message_id, sprintf($textbotlang['users']['Balance']['insufficientbalance'], $minbalance, $maxbalance), $bakinfos, 'HTML');
-                    \Faoxima\Telegram\Navigation\Steps::step('getprice', $from_id);
+                    \SenXify\Telegram\Navigation\Steps::step('getprice', $from_id);
                     return;
                 } else {
                     if (intval($user['pricediscount']) != 0) {
@@ -124,12 +124,12 @@ final class LegacyAdditionalTraffic
                         $volume = $volume - $result;
                         sendmessage($from_id, sprintf($textbotlang['users']['Discount']['discountapplied'], $user['pricediscount']), null, 'HTML');
                     }
-                    $volume = \Faoxima\Orders\Pricing\ExchangePricing::fxFinalizeAmount($volume, $fxExternalPanel, 'extra_volume');
-                    $Balance_prim = $volume - \Faoxima\Orders\Checkout\Checkout::availableForUser($user);
-                    \Faoxima\Core\Database\Db::update("user", "Processing_value", $Balance_prim, "id", $from_id);
-                    \Faoxima\Core\Database\Db::update("user", "Processing_value_tow", "", "id", $from_id);
+                    $volume = \SenXify\Orders\Pricing\ExchangePricing::fxFinalizeAmount($volume, $fxExternalPanel, 'extra_volume');
+                    $Balance_prim = $volume - \SenXify\Orders\Checkout\Checkout::availableForUser($user);
+                    \SenXify\Core\Database\Db::update("user", "Processing_value", $Balance_prim, "id", $from_id);
+                    \SenXify\Core\Database\Db::update("user", "Processing_value_tow", "", "id", $from_id);
                     sendmessage($from_id, $textbotlang['users']['sell']['None-credit'], $step_payment, 'HTML');
-                    \Faoxima\Telegram\Navigation\Steps::step('get_step_payment', $from_id);
+                    \SenXify\Telegram\Navigation\Steps::step('get_step_payment', $from_id);
                     return;
                 }
             }
@@ -139,22 +139,22 @@ final class LegacyAdditionalTraffic
                     return;
                 }
             }
-            $marzban_list_get = \Faoxima\Core\Database\Db::select("marzban_panel", "*", "name_panel", $user['Processing_value_one'], "select");
+            $marzban_list_get = \SenXify\Core\Database\Db::select("marzban_panel", "*", "name_panel", $user['Processing_value_one'], "select");
             if ($marzban_list_get == false) {
                 sendmessage($from_id, $textbotlang['users']['stateus']['error'], null, 'html');
                 return;
             }
             $eextraprice = json_decode($marzban_list_get['priceextravolume'], true);
-            $extrapricevalue = \Faoxima\Orders\Pricing\ExchangePricing::fxAdjustBaseToman($eextraprice[$user['agent']], $marzban_list_get, 'extra_volume');
+            $extrapricevalue = \SenXify\Orders\Pricing\ExchangePricing::fxAdjustBaseToman($eextraprice[$user['agent']], $marzban_list_get, 'extra_volume');
             deletemessage($from_id, $message_id);
             if (intval($user['pricediscount']) != 0) {
                 $result = ($volume * $user['pricediscount']) / 100;
                 $volume = $volume - $result;
                 sendmessage($from_id, sprintf($textbotlang['users']['Discount']['discountapplied'], $user['pricediscount']), null, 'HTML');
             }
-            $volume = \Faoxima\Orders\Pricing\ExchangePricing::fxFinalizeAmount($volume, $marzban_list_get, 'extra_volume');
+            $volume = \SenXify\Orders\Pricing\ExchangePricing::fxFinalizeAmount($volume, $marzban_list_get, 'extra_volume');
 
-            $before = \Faoxima\Services\Fulfillment\ProviderState::panelSnapshot(
+            $before = \SenXify\Services\Fulfillment\ProviderState::panelSnapshot(
                 $ManagePanel, (string) $marzban_list_get['name_panel'], $targetUsername, (string) ($marzban_list_get['type'] ?? '')
             );
             $data_limit_new = $fxExternalQty ?? (intval($volume) / intval($extrapricevalue));
@@ -166,17 +166,17 @@ final class LegacyAdditionalTraffic
                 'kind' => 'volume',
                 'amount' => $data_limit_new,
                 'discount_code' => '',
-                'before' => empty($before['exists']) ? null : \Faoxima\Services\Fulfillment\ProviderState::limits($before),
-                'target' => !empty($before['exists']) ? \Faoxima\Services\Fulfillment\Adjustments::extraVolumeTarget($before, $data_limit_new) : null,
+                'before' => empty($before['exists']) ? null : \SenXify\Services\Fulfillment\ProviderState::limits($before),
+                'target' => !empty($before['exists']) ? \SenXify\Services\Fulfillment\Adjustments::extraVolumeTarget($before, $data_limit_new) : null,
                 'wallet_state' => 'charged',
             ];
-            $reservation = \Faoxima\Services\Fulfillment\WalletExtensions::reserve(
+            $reservation = \SenXify\Services\Fulfillment\WalletExtensions::reserve(
                 $pdo, ['id' => $from_id] + $user, $targetUsername, $order, 'extra_not_user', (float) $volume, (string) $user['agent'], 'خرید حجم اضافه'
             );
             if (empty($reservation['ok'])) {
                 if (!empty($reservation['blocking_operation'])) {
                     try {
-                        \Faoxima\Services\Fulfillment\WalletExtensions::reconcileUncertain(
+                        \SenXify\Services\Fulfillment\WalletExtensions::reconcileUncertain(
                             $pdo, (string) $from_id, $reservation['blocking_operation'], $ManagePanel, $marzban_list_get
                         );
                     } catch (Throwable $error) {
@@ -187,18 +187,18 @@ final class LegacyAdditionalTraffic
                 return;
             }
             $Balance_Low_user = $reservation['new_balance'];
-            $execution = \Faoxima\Services\Fulfillment\WalletExtensions::applyReserved(
+            $execution = \SenXify\Services\Fulfillment\WalletExtensions::applyReserved(
                 $pdo, $reservation['id'], (string) $from_id, $order, $ManagePanel, $marzban_list_get, $targetUsername, $data_limit_new
             );
             $extra_volume = is_array($execution['result']) ? $execution['result'] : ['status' => false];
             $order = $execution['order'];
             if ($execution['outcome'] !== 'applied') {
                 if ($execution['outcome'] === 'refundable') {
-                    \Faoxima\Services\Fulfillment\WalletExtensions::refund(
+                    \SenXify\Services\Fulfillment\WalletExtensions::refund(
                         $pdo, $reservation['id'], ['id' => $from_id], $order, (float) $volume, $extra_volume, 'بازگشت وجه خرید حجم اضافه'
                     );
                 }
-                $extra_volume['msg'] = \Faoxima\Services\Panels\PanelMessages::rx_panel_error_text($extra_volume['msg'] ?? null, $extra_volume['detail'] ?? null);
+                $extra_volume['msg'] = \SenXify\Services\Panels\PanelMessages::rx_panel_error_text($extra_volume['msg'] ?? null, $extra_volume['detail'] ?? null);
                 $textreports = "خطای خرید حجم اضافه
 <blockquote>نام پنل : {$user['Processing_value_one']}</blockquote>
 <blockquote>نام کاربری سرویس : {$user['Processing_value']}</blockquote>
@@ -214,7 +214,7 @@ final class LegacyAdditionalTraffic
                 }
                 return;
             }
-            if (!\Faoxima\Services\Fulfillment\WalletExtensions::complete(
+            if (!\SenXify\Services\Fulfillment\WalletExtensions::complete(
                 $pdo, $reservation['id'], (string) $from_id, $order, [], $extra_volume
             )) {
                 sendmessage($from_id, $textbotlang['users']['stateus']['error'], null, 'HTML');
@@ -239,8 +239,8 @@ final class LegacyAdditionalTraffic
                     'parse_mode' => "HTML"
                 ]);
             }
-            if (method_exists(\Faoxima\Telegram\Support\Texts::class, 'faoxima_public_purchase_log_event')) {
-                \Faoxima\Telegram\Support\Texts::faoxima_public_purchase_log_event('volume_topup', [
+            if (method_exists(\SenXify\Telegram\Support\Texts::class, 'senxify_public_purchase_log_event')) {
+                \SenXify\Telegram\Support\Texts::senxify_public_purchase_log_event('volume_topup', [
                     'user_id' => $from_id,
                     'amount'  => $volumes,
                     'price'   => number_format((float)$volume),

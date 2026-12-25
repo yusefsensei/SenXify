@@ -1,6 +1,6 @@
 <?php
 
-final class FaoximaWebhookAuth
+final class SenXifyWebhookAuth
 {
     public static function secret(string $botToken, bool $useOverride = true): string
     {
@@ -11,7 +11,7 @@ final class FaoximaWebhookAuth
             }
             if (is_string($configured) && $configured !== '') return $configured;
         }
-        return $botToken === '' ? '' : hash('sha256', $botToken . '_faoxima_webhook_secret');
+        return $botToken === '' ? '' : hash('sha256', $botToken . '_senxify_webhook_secret');
     }
 
     public static function valid(string $botToken, bool $useOverride = true): bool

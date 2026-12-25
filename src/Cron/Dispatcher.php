@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Cron;
+namespace SenXify\Cron;
 
 use Throwable;
 use mysqli;
@@ -21,8 +21,8 @@ ignore_user_abort(true);
 @ini_set('memory_limit', '128M');
 
 date_default_timezone_set('Asia/Tehran');
-if (!defined('FAOXIMA_LAZY_MYSQLI')) {
-    define('FAOXIMA_LAZY_MYSQLI', true);
+if (!defined('SENXIFY_LAZY_MYSQLI')) {
+    define('SENXIFY_LAZY_MYSQLI', true);
 }
 if (function_exists('putenv') && !preg_match('/(^|,)\s*putenv\s*(,|$)/', strtolower((string) ini_get('disable_functions')))) {
     @putenv('TZ=Asia/Tehran');
@@ -30,12 +30,12 @@ if (function_exists('putenv') && !preg_match('/(^|,)\s*putenv\s*(,|$)/', strtolo
 
 
 $rxWake = (getenv('RX_CRON_WAKE') === '1') || (isset($_GET['wake']) && $_GET['wake'] === '1');
-if (!$rxWake && method_exists(\Faoxima\Cron\Health\HealthRun::class, 'rx_cron_health_orch_begin')) {
-    \Faoxima\Cron\Health\HealthRun::rx_cron_health_orch_begin();
+if (!$rxWake && method_exists(\SenXify\Cron\Health\HealthRun::class, 'rx_cron_health_orch_begin')) {
+    \SenXify\Cron\Health\HealthRun::rx_cron_health_orch_begin();
 }
 $rxHealthStage = static function (string $name, string $state): void {
-    if (method_exists(\Faoxima\Cron\Health\HealthRun::class, 'rx_cron_health_orch_stage')) {
-        \Faoxima\Cron\Health\HealthRun::rx_cron_health_orch_stage($name, $state);
+    if (method_exists(\SenXify\Cron\Health\HealthRun::class, 'rx_cron_health_orch_stage')) {
+        \SenXify\Cron\Health\HealthRun::rx_cron_health_orch_stage($name, $state);
     }
 };
 
@@ -70,7 +70,7 @@ try {
 } catch (Throwable $e) {
     $rxInternalAuthToken = hash('sha256', uniqid('', true) . microtime(true) . getmypid());
 }
-\Faoxima\Cron\Runtime\CronRuntime::rx_cron_auth_issue($rxInternalAuthFile, $rxInternalAuthToken);
+\SenXify\Cron\Runtime\CronRuntime::rx_cron_auth_issue($rxInternalAuthFile, $rxInternalAuthToken);
 register_shutdown_function(static function () use ($lockHandle) {
     @flock($lockHandle, LOCK_UN);
     @fclose($lockHandle);
@@ -130,14 +130,14 @@ if (function_exists('mysqli_close') && isset($GLOBALS['conn']) && $GLOBALS['conn
 }
 
 
-$buildCronUrl = \Faoxima\Cron\Dispatch\Host::resolveBaseUrl($domainhosts);
+$buildCronUrl = \SenXify\Cron\Dispatch\Host::resolveBaseUrl($domainhosts);
 $root = dirname(__DIR__, 2);
 
 if (!defined('APP_ROOT_PATH')) {
     define('APP_ROOT_PATH', dirname((dirname(__DIR__, 2) . '/cron')));
 }
 
-$pdo = \Faoxima\Core\Database\Db::runtimeReady() ? \Faoxima\Core\Database\Db::getDatabaseConnection() : null;
+$pdo = \SenXify\Core\Database\Db::runtimeReady() ? \SenXify\Core\Database\Db::getDatabaseConnection() : null;
 if (!($pdo instanceof PDO)) {
     $rxHealthStage('db', 'failed');
     echo "SKIP (db unavailable)\n";
@@ -147,29 +147,29 @@ $rxHealthStage('db', 'ok');
 
 $runtimeState = [];
 try {
-    $runtimeState = \Faoxima\Core\Cron\Schedules::loadCronRuntimeState($pdo);
+    $runtimeState = \SenXify\Core\Cron\Schedules::loadCronRuntimeState($pdo);
 } catch (Throwable $e) {
     $runtimeState = [];
 }
 
-$rxHealthTrace = \Faoxima\Cron\Health\HealthRun::rx_cron_health_orch_attach_db($pdo);
+$rxHealthTrace = \SenXify\Cron\Health\HealthRun::rx_cron_health_orch_attach_db($pdo);
 
-\Faoxima\Cron\Dispatch\Host::sweepStaleRuntime($root);
+\SenXify\Cron\Dispatch\Host::sweepStaleRuntime($root);
 
-$plan = \Faoxima\Cron\Dispatch\Host::workerPlan($root);
+$plan = \SenXify\Cron\Dispatch\Host::workerPlan($root);
 $rxSharedProfile = $plan['sharedProfile'];
 $rxTaskMaxAttempts = 3;
 $rxTaskDispatchLease = 120;
 $rxTaskStateEnabled = false;
 try {
-    $rxTaskStateEnabled = \Faoxima\Cron\Runtime\TaskState::rx_cron_task_ensure_table($pdo);
+    $rxTaskStateEnabled = \SenXify\Cron\Runtime\TaskState::rx_cron_task_ensure_table($pdo);
 } catch (Throwable $e) {
     $rxTaskStateEnabled = false;
 }
 
 $now = time();
 if (!$rxWake) {
-    \Faoxima\Cron\Dispatch\Planner::runMaintenance($pdo, $now, (int) date('G', $now), $runtimeState);
+    \SenXify\Cron\Dispatch\Planner::runMaintenance($pdo, $now, (int) date('G', $now), $runtimeState);
 }
 
 $rxIsCli = (php_sapi_name() === 'cli');
@@ -178,8 +178,8 @@ if (is_file($rxLegacyLoopbackFlag)) {
     @unlink($rxLegacyLoopbackFlag);
 }
 
-$planner = new \Faoxima\Cron\Dispatch\Planner($pdo, $root, $runtimeState, $plan['jobHours'], $plan['jobWorkerCounts'], $rxTaskStateEnabled, $rxTaskMaxAttempts, $rxTaskDispatchLease, $buildCronUrl, $now);
-$delivery = new \Faoxima\Cron\Dispatch\Delivery($pdo, $rxInternalAuthToken, $rxIsCli, $rxSharedProfile, $buildCronUrl, $rxTaskDispatchLease, $rxTaskMaxAttempts, $plan['maxConcurrency'], $rxReleaseScheduler);
+$planner = new \SenXify\Cron\Dispatch\Planner($pdo, $root, $runtimeState, $plan['jobHours'], $plan['jobWorkerCounts'], $rxTaskStateEnabled, $rxTaskMaxAttempts, $rxTaskDispatchLease, $buildCronUrl, $now);
+$delivery = new \SenXify\Cron\Dispatch\Delivery($pdo, $rxInternalAuthToken, $rxIsCli, $rxSharedProfile, $buildCronUrl, $rxTaskDispatchLease, $rxTaskMaxAttempts, $plan['maxConcurrency'], $rxReleaseScheduler);
 
 if ($rxWake && $rxTaskStateEnabled) {
     $planner->observeQueue();
@@ -190,13 +190,13 @@ if ($rxWake && $rxTaskStateEnabled) {
 $delivery->deliver($planner, $rxTaskStateEnabled, $now);
 
 if (!empty($rxHealthTrace['traced'])) {
-    \Faoxima\Cron\Health\HealthRun::rx_cron_health_orch_diagnostics($pdo);
+    \SenXify\Cron\Health\HealthRun::rx_cron_health_orch_diagnostics($pdo);
 }
 try {
     if (!empty($rxHealthTrace['active']) && !function_exists('telegram') && is_readable(APP_ROOT_PATH . '/botapi.php')) {
         require_once APP_ROOT_PATH . '/botapi.php';
     }
-    \Faoxima\Cron\Health\HealthRun::rx_cron_health_orch_complete($pdo, !empty($rxHealthTrace['active']));
+    \SenXify\Cron\Health\HealthRun::rx_cron_health_orch_complete($pdo, !empty($rxHealthTrace['active']));
 } catch (Throwable $e) {
 }
 

@@ -1,9 +1,9 @@
 <?php
 
-namespace Faoxima\Admin\Web\Pages;
+namespace SenXify\Admin\Web\Pages;
 
-use Faoxima\Admin\Web\Support\TextbotSavePlanner;
-use Faoxima\Core\Database\TextbotTemporary;
+use SenXify\Admin\Web\Support\TextbotSavePlanner;
+use SenXify\Core\Database\TextbotTemporary;
 use PDO;
 
 final class TextbotTemporaryRequest
@@ -104,7 +104,7 @@ final class TextbotTemporaryRequest
     {
         $rejected = [];
         foreach ($plan['edgeRejected'] as $key) {
-            $rejected[(string) $key] = ['code' => 'edge', 'message' => \Faoxima\Admin\Web\Support\TextbotEdge::fx_textbot_edge_error_message()];
+            $rejected[(string) $key] = ['code' => 'edge', 'message' => \SenXify\Admin\Web\Support\TextbotEdge::fx_textbot_edge_error_message()];
         }
         foreach ($plan['tonpayErrors'] as $key => $issue) {
             $rejected[(string) $key] = ['code' => 'invalid', 'message' => (string) $issue];

@@ -154,7 +154,7 @@ if ($dbname !== '' && $usernamedb !== '') {
         rx_cleanup_installer($rxInstallerDir, 'config_bootstrap');
     }
     $dbhostResolved = $dbhost !== '' ? $dbhost : 'localhost';
-    if (!defined('FAOXIMA_LAZY_MYSQLI') || FAOXIMA_LAZY_MYSQLI !== true) {
+    if (!defined('SENXIFY_LAZY_MYSQLI') || SENXIFY_LAZY_MYSQLI !== true) {
         $connect = rx_connect_mysqli($dbhostResolved, $usernamedb, $passworddb, $dbname);
         if ($connect instanceof mysqli) {
             @mysqli_set_charset($connect, 'utf8mb4');

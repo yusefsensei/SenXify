@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Telegram\Bootstrap;
+namespace SenXify\Admin\Telegram\Bootstrap;
 
 final class RuntimeHelpers
 {
@@ -156,7 +156,7 @@ HTML;
         $cells  = 10;
         $filled = $total > 0 ? (int) floor(($sent / $total) * $cells) : 0;
         $bar    = str_repeat('█', $filled) . str_repeat('░', max(0, $cells - $filled));
-        $isPaused = method_exists(\Faoxima\Admin\Broadcast\BroadcastQueue::class, 'rx_broadcast_is_paused') && \Faoxima\Admin\Broadcast\BroadcastQueue::rx_broadcast_is_paused($status['status'] ?? '');
+        $isPaused = method_exists(\SenXify\Admin\Broadcast\BroadcastQueue::class, 'rx_broadcast_is_paused') && \SenXify\Admin\Broadcast\BroadcastQueue::rx_broadcast_is_paused($status['status'] ?? '');
         $t  = $isPaused
             ? "⏸️ <b>عملیات ارسال پیام موقتاً متوقف شده است</b>\n"
             : "⏳ <b>یک عملیات ارسال پیام در حال انجام است</b>\n";
@@ -184,7 +184,7 @@ HTML;
             $t .= "⏱ زمان سپری‌شده : <code>" . gmdate('H:i:s', $elapsed) . "</code>\n";
         }
         if ($isPaused && is_array($status['info'] ?? null)) {
-            $t .= \Faoxima\Admin\Broadcast\BroadcastQueue::rx_broadcast_pause_text($status['info']);
+            $t .= \SenXify\Admin\Broadcast\BroadcastQueue::rx_broadcast_pause_text($status['info']);
         }
         $t .= "\n🕒 آخرین بروزرسانی : <code>" . date('H:i:s') . "</code>";
         $t .= "\n💡 برای دیدن آخرین آمار روی «🔄 بروزرسانی» بزنید.";
@@ -193,8 +193,8 @@ HTML;
 
     public static function nm_buildBroadcastStatusKeyboard($status = null) {
         $rows = [];
-        if (is_array($status) && !empty($status['token']) && method_exists(\Faoxima\Admin\Broadcast\BroadcastQueue::class, 'rx_broadcast_is_paused') && \Faoxima\Admin\Broadcast\BroadcastQueue::rx_broadcast_is_paused($status['status'] ?? '')) {
-            $rows[] = [\Faoxima\Admin\Broadcast\BroadcastQueue::rx_broadcast_resume_button((string) $status['token'])];
+        if (is_array($status) && !empty($status['token']) && method_exists(\SenXify\Admin\Broadcast\BroadcastQueue::class, 'rx_broadcast_is_paused') && \SenXify\Admin\Broadcast\BroadcastQueue::rx_broadcast_is_paused($status['status'] ?? '')) {
+            $rows[] = [\SenXify\Admin\Broadcast\BroadcastQueue::rx_broadcast_resume_button((string) $status['token'])];
         }
         $rows[] = [['text' => "🔄 بروزرسانی",       'callback_data' => 'broadcast_status_refresh']];
         $rows[] = [['text' => "❌ لغو عملیات",       'callback_data' => 'cancel_sendmessage']];

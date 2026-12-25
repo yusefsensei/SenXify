@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Web\Pages;
+namespace SenXify\Admin\Web\Pages;
 
 use PDO;
 
@@ -18,7 +18,10 @@ final class ShopsettingsRequestHelpers
                 $new = isset($post['f_' . $key]) ? $f['on'] : $f['off'];
             } else {
                 if (!array_key_exists('f_' . $key, $post)) continue;
-                $new = (string)$post['f_' . $key];
+                $new = trim((string)$post['f_' . $key]);
+                if ($key === 'brand_channel_link' && $new !== '') {
+                    $new = \SenXify\Api\Handlers\BrandHandler::normalizeChannelLink($new);
+                }
             }
 
             if ((string)$cur === (string)$new) continue;
@@ -37,7 +40,7 @@ final class ShopsettingsRequestHelpers
     return $savedCount;
 }
 
-    public static function faoxima_shop_is_on($cur, $on, $off) {
+    public static function senxify_shop_is_on($cur, $on, $off) {
     if ((string)$cur === (string)$on)  return true;
     if ((string)$cur === (string)$off) return false;
     return in_array(strtolower(trim((string)$cur)), ['1','on','true','yes'], true);

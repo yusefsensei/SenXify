@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Web\Pages;
+namespace SenXify\Admin\Web\Pages;
 
 use PDO;
 
@@ -25,8 +25,8 @@ final class FilenamingRequest
             exit;
         }
 
-        $fnCsrf = \Faoxima\Admin\Web\Support\Csrf::fx_csrf_token();
-        $fnMaster = \Faoxima\Services\Delivery\FileNaming::rxFileNamingEnabled(true);
+        $fnCsrf = \SenXify\Admin\Web\Support\Csrf::fx_csrf_token();
+        $fnMaster = \SenXify\Services\Delivery\FileNaming::rxFileNamingEnabled(true);
         header('Cache-Control: no-store');
 
         return true;

@@ -2,22 +2,22 @@
 
 declare(strict_types=1);
 
-namespace Faoxima\Api\Handlers;
+namespace SenXify\Api\Handlers;
 
 use ManagePanel;
 use Throwable;
 
-final class InvoicesHandler extends \Faoxima\Api\Handlers\BaseHandler
+final class InvoicesHandler extends \SenXify\Api\Handlers\BaseHandler
 {
     public function handle(): void
     {
         $this->requireMethod('GET');
 
-        $limit = \Faoxima\Api\Runtime\Input::intRange($this->data, 'limit', 1, 10, 10);
-        $page  = \Faoxima\Api\Runtime\Input::intMin($this->data, 'page', 1, 1);
+        $limit = \SenXify\Api\Runtime\Input::intRange($this->data, 'limit', 1, 10, 10);
+        $page  = \SenXify\Api\Runtime\Input::intMin($this->data, 'page', 1, 1);
         $offset = ($page - 1) * $limit;
 
-        $search = \Faoxima\Api\Runtime\Input::nullableString($this->data, 'q');
+        $search = \SenXify\Api\Runtime\Input::nullableString($this->data, 'q');
 
         $where = "id_user = :user_id
                   AND (Status = 'active' OR Status = 'end_of_time' OR Status = 'end_of_volume'
@@ -30,7 +30,7 @@ final class InvoicesHandler extends \Faoxima\Api\Handlers\BaseHandler
             $params[':search'] = '%' . $search . '%';
         }
 
-        $totalItems = (int) \Faoxima\Api\Runtime\Db::fetchScalar(
+        $totalItems = (int) \SenXify\Api\Runtime\Db::fetchScalar(
             "SELECT COUNT(*) FROM invoice WHERE {$where}",
             $params
         );
@@ -39,7 +39,7 @@ final class InvoicesHandler extends \Faoxima\Api\Handlers\BaseHandler
         $params[':limit']  = $limit;
         $params[':offset'] = $offset;
 
-        $rows = \Faoxima\Api\Runtime\Db::fetchAll(
+        $rows = \SenXify\Api\Runtime\Db::fetchAll(
             "SELECT * FROM invoice
               WHERE {$where}
            ORDER BY time_sell DESC
@@ -58,8 +58,8 @@ final class InvoicesHandler extends \Faoxima\Api\Handlers\BaseHandler
                 $placeholders[] = $ph;
                 $queuedParams[$ph] = $uname;
             }
-            $queuedRows = \Faoxima\Api\Runtime\Db::fetchAll(
-                "SELECT DISTINCT username FROM queued_renewal WHERE status IN (" . \Faoxima\Services\Renewal\ReservationStore::unresolvedSql() . ") AND username IN (" . implode(',', $placeholders) . ")",
+            $queuedRows = \SenXify\Api\Runtime\Db::fetchAll(
+                "SELECT DISTINCT username FROM queued_renewal WHERE status IN (" . \SenXify\Services\Renewal\ReservationStore::unresolvedSql() . ") AND username IN (" . implode(',', $placeholders) . ")",
                 $queuedParams
             );
             foreach ($queuedRows as $qr) {
@@ -81,25 +81,25 @@ final class InvoicesHandler extends \Faoxima\Api\Handlers\BaseHandler
 
                 if ($st === 'expired' || ($exp > 0 && $exp <= time())) {
                     if (($row['Status'] ?? '') !== 'end_of_time') {
-                        \Faoxima\Core\Database\Db::update('invoice', 'Status', 'end_of_time', 'id_invoice', $row['id_invoice']);
+                        \SenXify\Core\Database\Db::update('invoice', 'Status', 'end_of_time', 'id_invoice', $row['id_invoice']);
                         $row['Status'] = 'end_of_time';
                     }
                     $row['status'] = 'end_of_time';
                 } elseif ($st === 'limited' || ($dl > 0.0 && $ut >= $dl)) {
                     if (($row['Status'] ?? '') !== 'end_of_volume') {
-                        \Faoxima\Core\Database\Db::update('invoice', 'Status', 'end_of_volume', 'id_invoice', $row['id_invoice']);
+                        \SenXify\Core\Database\Db::update('invoice', 'Status', 'end_of_volume', 'id_invoice', $row['id_invoice']);
                         $row['Status'] = 'end_of_volume';
                     }
                     $row['status'] = 'end_of_volume';
                 } elseif ($st === 'on_hold') {
                     if (($row['Status'] ?? '') !== 'send_on_hold') {
-                        \Faoxima\Core\Database\Db::update('invoice', 'Status', 'send_on_hold', 'id_invoice', $row['id_invoice']);
+                        \SenXify\Core\Database\Db::update('invoice', 'Status', 'send_on_hold', 'id_invoice', $row['id_invoice']);
                         $row['Status'] = 'send_on_hold';
                     }
                     $row['status'] = 'send_on_hold';
                 } elseif ($st === 'disabled') {
                     if (($row['Status'] ?? '') !== 'disablebyadmin' && ($row['Status'] ?? '') !== 'disabled') {
-                        \Faoxima\Core\Database\Db::update('invoice', 'Status', 'disabled', 'id_invoice', $row['id_invoice']);
+                        \SenXify\Core\Database\Db::update('invoice', 'Status', 'disabled', 'id_invoice', $row['id_invoice']);
                         $row['Status'] = 'disabled';
                     }
                     $row['status'] = $row['Status'];
@@ -130,31 +130,31 @@ final class InvoicesHandler extends \Faoxima\Api\Handlers\BaseHandler
                                 $liveSt = 'limited';
                                 $liveData['status'] = 'limited';
                             }
-                            \Faoxima\Core\Database\Db::update('invoice', 'user_info', json_encode($liveData, JSON_UNESCAPED_UNICODE), 'id_invoice', $row['id_invoice']);
+                            \SenXify\Core\Database\Db::update('invoice', 'user_info', json_encode($liveData, JSON_UNESCAPED_UNICODE), 'id_invoice', $row['id_invoice']);
                             if ($liveSt === 'expired') {
-                                \Faoxima\Core\Database\Db::update('invoice', 'Status', 'end_of_time', 'id_invoice', $row['id_invoice']);
+                                \SenXify\Core\Database\Db::update('invoice', 'Status', 'end_of_time', 'id_invoice', $row['id_invoice']);
                                 $row['Status'] = 'end_of_time';
                                 $row['status'] = 'end_of_time';
                             } elseif ($liveSt === 'limited') {
-                                \Faoxima\Core\Database\Db::update('invoice', 'Status', 'end_of_volume', 'id_invoice', $row['id_invoice']);
+                                \SenXify\Core\Database\Db::update('invoice', 'Status', 'end_of_volume', 'id_invoice', $row['id_invoice']);
                                 $row['Status'] = 'end_of_volume';
                                 $row['status'] = 'end_of_volume';
                             } elseif ($liveSt === 'on_hold') {
-                                \Faoxima\Core\Database\Db::update('invoice', 'Status', 'send_on_hold', 'id_invoice', $row['id_invoice']);
+                                \SenXify\Core\Database\Db::update('invoice', 'Status', 'send_on_hold', 'id_invoice', $row['id_invoice']);
                                 $row['Status'] = 'send_on_hold';
                                 $row['status'] = 'send_on_hold';
                             } else {
-                                \Faoxima\Core\Database\Db::update('invoice', 'Status', 'end_of_time', 'id_invoice', $row['id_invoice']);
+                                \SenXify\Core\Database\Db::update('invoice', 'Status', 'end_of_time', 'id_invoice', $row['id_invoice']);
                                 $row['Status'] = 'end_of_time';
                                 $row['status'] = 'end_of_time';
                             }
                         } else {
-                            \Faoxima\Core\Database\Db::update('invoice', 'Status', 'end_of_time', 'id_invoice', $row['id_invoice']);
+                            \SenXify\Core\Database\Db::update('invoice', 'Status', 'end_of_time', 'id_invoice', $row['id_invoice']);
                             $row['Status'] = 'end_of_time';
                             $row['status'] = 'end_of_time';
                         }
                     } catch (Throwable $e) {
-                        \Faoxima\Core\Database\Db::update('invoice', 'Status', 'end_of_time', 'id_invoice', $row['id_invoice']);
+                        \SenXify\Core\Database\Db::update('invoice', 'Status', 'end_of_time', 'id_invoice', $row['id_invoice']);
                         $row['Status'] = 'end_of_time';
                         $row['status'] = 'end_of_time';
                     }
@@ -165,12 +165,12 @@ final class InvoicesHandler extends \Faoxima\Api\Handlers\BaseHandler
                 $row['status'] = $row['Status'] ?? 'active';
             }
             $row['has_queued_renewal'] = isset($queuedUsernames[(string)$row['username']]);
-            $row['display_username'] = \Faoxima\Services\Panels\Drivers\Guard::guardDisplayUsername((string)$row['username'], (string)($row['Service_location'] ?? ''));
+            $row['display_username'] = \SenXify\Services\Panels\Drivers\Guard::guardDisplayUsername((string)$row['username'], (string)($row['Service_location'] ?? ''));
         }
         unset($row);
 
 
-        \Faoxima\Api\Runtime\Response::ok([
+        \SenXify\Api\Runtime\Response::ok([
             'items'       => $rows,
             'total'       => $totalItems,
             'total_pages' => $totalPages,

@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Telegram\Conversation;
+namespace SenXify\Telegram\Conversation;
 
 /**
  * Handler stage. Inherited by value: $Chat_type, $admin_ids, $callback_query_id, $confrimrolls, $datatextbot, $domainhosts, $from_id, $keyboard, $message_id, $pdo, $setting, $textbotlang, $username.
@@ -28,7 +28,7 @@ final class Onboarding
         &$user,
         $username
     ) {
-        return \Faoxima\Telegram\Conversation\UserOnboarding::run(
+        return \SenXify\Telegram\Conversation\UserOnboarding::run(
             $pdo, $connect, $text, $datain, $user, $from_id, $username, $admin_ids,
             $callback_query_id ?? null, $message_id, $Chat_type, $domainhosts ?? null,
             $setting, $datatextbot, $textbotlang, $keyboard, $confrimrolls,

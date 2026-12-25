@@ -4,8 +4,8 @@ require_once __DIR__ . '/../src/bootstrap.php';
 $adminWebPage = 'account_layout.php';
 
 // legacy runtime bootstrap (global scope): session settings, config.php, ad_boot.php and library loads
-if (!defined('FAOXIMA_SKIP_BOTAPI_ROUTER')) {
-    define('FAOXIMA_SKIP_BOTAPI_ROUTER', true);
+if (!defined('SENXIFY_SKIP_BOTAPI_ROUTER')) {
+    define('SENXIFY_SKIP_BOTAPI_ROUTER', true);
 }
 
 ini_set('session.cookie_samesite', 'Lax');
@@ -19,7 +19,7 @@ if (!@include_once __DIR__ . '/lib/ad_boot.php') { http_response_code(503); head
 require_once __DIR__ . '/../jdf.php';
 require_once __DIR__ . '/../function.php';
 
-if (\Faoxima\Admin\Web\Pages\AccountLayoutRequest::handle(
+if (\SenXify\Admin\Web\Pages\AccountLayoutRequest::handle(
         ALLOWED_STYLES: $ALLOWED_STYLES,
         btn: $btn,
         buttons: $buttons,
@@ -43,8 +43,8 @@ unset($adminWebPage);
 <html lang="fa" dir="rtl" data-theme="dark" data-color="blue">
 <head>
     <script>
-    (function(){try{document.documentElement.setAttribute('data-theme','dark'); localStorage.setItem('faoxima_theme','dark');
-    var c=localStorage.getItem('faoxima_color');
+    (function(){try{document.documentElement.setAttribute('data-theme','dark'); localStorage.setItem('senxify_theme','dark');
+    var c=localStorage.getItem('senxify_color');
     if(c)document.documentElement.setAttribute('data-color',c);}catch(e){}})();
     </script>
     <meta charset="utf-8">
@@ -147,11 +147,11 @@ unset($adminWebPage);
     </div>
     <div class="kb-actions">
         <a class="btn btn-outline btn-sm" href="index.php">
-            <?php echo \Faoxima\Admin\Web\Support\Icons::icon('arrow-right', 'svg-icon svg-sm'); ?>
+            <?php echo \SenXify\Admin\Web\Support\Icons::icon('arrow-right', 'svg-icon svg-sm'); ?>
             <span>بازگشت</span>
         </a>
         <button type="button" id="acc-reset" class="btn btn-soft-warning btn-sm">
-            <?php echo \Faoxima\Admin\Web\Support\Icons::icon('rotate-left', 'svg-icon svg-sm'); ?>
+            <?php echo \SenXify\Admin\Web\Support\Icons::icon('rotate-left', 'svg-icon svg-sm'); ?>
             <span>بازگشت به پیش‌فرض</span>
         </button>
     </div>
@@ -162,7 +162,7 @@ unset($adminWebPage);
     <div class="kb-hero">
         <div class="kb-hero__text">
             <h1>
-                <?php echo \Faoxima\Admin\Web\Support\Icons::icon('wallet', 'svg-icon svg-lg'); ?>
+                <?php echo \SenXify\Admin\Web\Support\Icons::icon('wallet', 'svg-icon svg-lg'); ?>
                 چیدمان دکمه‌های حساب کاربری
             </h1>
             <p>
@@ -180,7 +180,7 @@ unset($adminWebPage);
         <div id="kb-rows" class="kb-rows" aria-live="polite"></div>
 
         <button id="kb-add-row" class="kb-add-row" type="button">
-            <?php echo \Faoxima\Admin\Web\Support\Icons::icon('plus', 'svg-icon'); ?>
+            <?php echo \SenXify\Admin\Web\Support\Icons::icon('plus', 'svg-icon'); ?>
             <span>افزودن ردیف جدید</span>
         </button>
     </div>
@@ -188,7 +188,7 @@ unset($adminWebPage);
     <div class="card">
         <div class="card__head">
             <div class="card__title">
-                <?php echo \Faoxima\Admin\Web\Support\Icons::icon('eye', 'svg-icon svg-md'); ?>
+                <?php echo \SenXify\Admin\Web\Support\Icons::icon('eye', 'svg-icon svg-md'); ?>
                 <span>پیش‌نمایش در تلگرام</span>
             </div>
         </div>
@@ -201,7 +201,7 @@ unset($adminWebPage);
     <div class="card">
         <div class="card__head">
             <div class="card__title">
-                <?php echo \Faoxima\Admin\Web\Support\Icons::icon('circle-info', 'svg-icon svg-md'); ?>
+                <?php echo \SenXify\Admin\Web\Support\Icons::icon('circle-info', 'svg-icon svg-md'); ?>
                 <span>دکمه‌های پنهان</span>
             </div>
         </div>
@@ -218,7 +218,7 @@ unset($adminWebPage);
     <div class="kb-modal__box">
         <form id="kb-edit-form">
             <div class="kb-modal__head" id="kb-modal-title">
-                <?php echo \Faoxima\Admin\Web\Support\Icons::icon('pen-to-square'); ?>
+                <?php echo \SenXify\Admin\Web\Support\Icons::icon('pen-to-square'); ?>
                 <span id="kb-modal-title-text">ویرایش دکمه</span>
             </div>
             <div class="kb-modal__body">
@@ -270,11 +270,11 @@ unset($adminWebPage);
             </div>
             <div class="kb-modal__foot">
                 <button type="button" id="kb-cancel" class="btn btn-outline btn-sm">
-                    <?php echo \Faoxima\Admin\Web\Support\Icons::icon('xmark', 'svg-icon svg-sm'); ?>
+                    <?php echo \SenXify\Admin\Web\Support\Icons::icon('xmark', 'svg-icon svg-sm'); ?>
                     <span>انصراف</span>
                 </button>
                 <button type="submit" id="kb-save" class="btn btn-primary btn-sm">
-                    <?php echo \Faoxima\Admin\Web\Support\Icons::icon('check', 'svg-icon svg-sm'); ?>
+                    <?php echo \SenXify\Admin\Web\Support\Icons::icon('check', 'svg-icon svg-sm'); ?>
                     <span>ذخیره دکمه</span>
                 </button>
             </div>

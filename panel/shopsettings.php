@@ -4,13 +4,13 @@ require_once __DIR__ . '/../src/bootstrap.php';
 $adminWebPage = 'shopsettings.php';
 
 // legacy runtime bootstrap (global scope): session settings, config.php, ad_boot.php and library loads
-if (!defined('FAOXIMA_SKIP_BOTAPI_ROUTER')) {
-    define('FAOXIMA_SKIP_BOTAPI_ROUTER', true);
+if (!defined('SENXIFY_SKIP_BOTAPI_ROUTER')) {
+    define('SENXIFY_SKIP_BOTAPI_ROUTER', true);
 }
 
 
-if (!defined('FAOXIMA_SKIP_BOTAPI_ROUTER')) {
-    define('FAOXIMA_SKIP_BOTAPI_ROUTER', true);
+if (!defined('SENXIFY_SKIP_BOTAPI_ROUTER')) {
+    define('SENXIFY_SKIP_BOTAPI_ROUTER', true);
 }
 ini_set('session.cookie_samesite', 'Lax');
 ini_set('session.cookie_httponly', '1');
@@ -18,7 +18,7 @@ session_start();
 require_once __DIR__ . '/../config.php';
 if (!@include_once __DIR__ . '/lib/ad_boot.php') { http_response_code(503); header('Retry-After: 3600'); exit; }
 
-if (\Faoxima\Admin\Web\Pages\ShopsettingsRequest::handle(
+if (\SenXify\Admin\Web\Pages\ShopsettingsRequest::handle(
         SHOP_GROUPS: $SHOP_GROUPS,
         _csrf: $_csrf,
         pdo: $pdo ?? null,
@@ -59,7 +59,7 @@ unset($adminWebPage);
             <div class="page-head">
                 <div>
                     <div class="page-head__title">
-                        <?php echo \Faoxima\Admin\Web\Support\Icons::icon('package', 'svg-icon svg-lg'); ?>
+                        <?php echo \SenXify\Admin\Web\Support\Icons::icon('package', 'svg-icon svg-lg'); ?>
                         قابلیت‌های فروشگاه
                     </div>
                     <div class="page-head__sub">قابلیت‌های نمایش و خرید فروشگاه — مطابق منوی «🛒 وضعیت قابلیت‌های فروشگاه» در ربات</div>
@@ -68,14 +68,14 @@ unset($adminWebPage);
 
             <?php if ($tableMissing): ?>
                 <div class="alert alert-warning">
-                    <?php echo \Faoxima\Admin\Web\Support\Icons::icon('circle-exclamation', 'svg-icon'); ?>
+                    <?php echo \SenXify\Admin\Web\Support\Icons::icon('circle-exclamation', 'svg-icon'); ?>
                     <span>جدول <code>shopSetting</code> در دیتابیس هنوز ساخته نشده. لطفاً یک‌بار از این صفحه خارج شده و دوباره وارد شوید — جدول به‌صورت خودکار ساخته می‌شود.</span>
                 </div>
             <?php endif; ?>
 
             <?php if ($showSaved): ?>
                 <div class="alert <?php echo $savedNum > 0 ? 'alert-success' : 'alert-warning'; ?>">
-                    <?php echo \Faoxima\Admin\Web\Support\Icons::icon($savedNum > 0 ? 'circle-check' : 'circle-exclamation', 'svg-icon'); ?>
+                    <?php echo \SenXify\Admin\Web\Support\Icons::icon($savedNum > 0 ? 'circle-check' : 'circle-exclamation', 'svg-icon'); ?>
                     <span>
                         <?php echo $savedNum > 0 ? ($savedNum . ' تغییر ذخیره شد.') : 'هیچ تغییری انجام نشد.'; ?>
                     </span>
@@ -91,7 +91,7 @@ unset($adminWebPage);
                             <div class="card">
                                 <div class="card__head">
                                     <div class="card__title">
-                                        <?php echo \Faoxima\Admin\Web\Support\Icons::icon($group['icon'], 'svg-icon svg-md'); ?>
+                                        <?php echo \SenXify\Admin\Web\Support\Icons::icon($group['icon'], 'svg-icon svg-md'); ?>
                                         <span><?php echo htmlspecialchars($group['title'], ENT_QUOTES, 'UTF-8'); ?></span>
                                     </div>
                                 </div>
@@ -108,9 +108,15 @@ unset($adminWebPage);
                                             <?php if ($f['type'] === 'toggle'): ?>
                                                 <label class="switch" title="<?php echo htmlspecialchars($key); ?>">
                                                     <input type="checkbox" id="<?php echo $idAttr; ?>" name="<?php echo $idAttr; ?>"
-                                                        <?php echo \Faoxima\Admin\Web\Pages\ShopsettingsRequestHelpers::faoxima_shop_is_on($cur, $f['on'], $f['off']) ? 'checked' : ''; ?>>
+                                                        <?php echo \SenXify\Admin\Web\Pages\ShopsettingsRequestHelpers::senxify_shop_is_on($cur, $f['on'], $f['off']) ? 'checked' : ''; ?>>
                                                     <span class="switch__slot"></span>
                                                 </label>
+                                            <?php elseif ($f['type'] === 'text'): ?>
+                                                <input type="text" id="<?php echo $idAttr; ?>" name="<?php echo $idAttr; ?>"
+                                                    value="<?php echo htmlspecialchars((string)$cur, ENT_QUOTES, 'UTF-8'); ?>"
+                                                    placeholder="<?php echo htmlspecialchars($f['placeholder'] ?? '', ENT_QUOTES, 'UTF-8'); ?>"
+                                                    dir="<?php echo htmlspecialchars($f['dir'] ?? 'rtl', ENT_QUOTES, 'UTF-8'); ?>"
+                                                    style="min-width:220px;">
                                             <?php else: ?>
                                                 <input type="number" id="<?php echo $idAttr; ?>" name="<?php echo $idAttr; ?>"
                                                     value="<?php echo htmlspecialchars((string)$cur, ENT_QUOTES); ?>"
@@ -126,11 +132,11 @@ unset($adminWebPage);
 
                     <div class="save-bar">
                         <button type="reset" class="btn btn-outline">
-                            <?php echo \Faoxima\Admin\Web\Support\Icons::icon('rotate-left', 'svg-icon svg-sm'); ?>
+                            <?php echo \SenXify\Admin\Web\Support\Icons::icon('rotate-left', 'svg-icon svg-sm'); ?>
                             <span>بازنشانی</span>
                         </button>
                         <button type="submit" class="btn btn-primary">
-                            <?php echo \Faoxima\Admin\Web\Support\Icons::icon('check', 'svg-icon svg-sm'); ?>
+                            <?php echo \SenXify\Admin\Web\Support\Icons::icon('check', 'svg-icon svg-sm'); ?>
                             <span>ذخیره</span>
                         </button>
                     </div>

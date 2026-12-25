@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Telegram\Keyboard;
+namespace SenXify\Telegram\Keyboard;
 
 final class LayoutFunctions
 {
@@ -139,7 +139,7 @@ final class LayoutFunctions
                         } elseif (isset($textbotlang['users']['backbtn']) && $bText === $textbotlang['users']['backbtn']) {
                             $cb = 'backuser';
                         }
-                        $btn['callback_data'] = method_exists(\Faoxima\Telegram\Keyboard\LayoutFunctions::class, 'rx_safeCallbackData')
+                        $btn['callback_data'] = method_exists(\SenXify\Telegram\Keyboard\LayoutFunctions::class, 'rx_safeCallbackData')
                             ? self::rx_safeCallbackData($cb, $bText)
                             : (strlen($cb) <= 64 ? $cb : substr($cb, 0, 64));
                     }

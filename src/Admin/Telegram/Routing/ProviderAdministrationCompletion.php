@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Telegram\Routing;
+namespace SenXify\Admin\Telegram\Routing;
 
 /**
  * Handler stage. Inherited by value: $activeUsers, $active_users, $adminExecution, $from_id, $json_list_marzban_panel, $optionGuard, $optionJovad, $optionManualsale, $optionMarzban, $optionPasarGuard, $optionRebecca, $optionX_ui_single, $option_remnawave, $optionwg, $pasarguardCredsMissing, $pasarguardTestRes, $pdo, $rebeccaServiceLine, $serverStatusBlock, $textbotlang, $user.
@@ -37,7 +37,7 @@ final class ProviderAdministrationCompletion
         &$totalUsers,
         $user
     ) {
-        if (!isset($adminExecution) || !$adminExecution instanceof \Faoxima\Admin\Security\TelegramAccess) {
+        if (!isset($adminExecution) || !$adminExecution instanceof \SenXify\Admin\Security\TelegramAccess) {
             return;
         }
 
@@ -55,7 +55,7 @@ final class ProviderAdministrationCompletion
         }
         $adminRouteMatched = true;
 
-        return \Faoxima\Admin\Telegram\Handlers\ProviderAdministrationCompletion::handle(
+        return \SenXify\Admin\Telegram\Handlers\ProviderAdministrationCompletion::handle(
             activeUsers: $activeUsers ?? null,
             active_users: $active_users ?? null,
             adminAction: $adminAction ?? null,

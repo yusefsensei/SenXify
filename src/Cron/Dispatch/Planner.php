@@ -1,10 +1,10 @@
 <?php
 
-namespace Faoxima\Cron\Dispatch;
+namespace SenXify\Cron\Dispatch;
 
-use Faoxima\Core\Cron\Schedules;
-use Faoxima\Cron\Runtime\TaskQueue;
-use Faoxima\Cron\Runtime\TaskState;
+use SenXify\Core\Cron\Schedules;
+use SenXify\Cron\Runtime\TaskQueue;
+use SenXify\Cron\Runtime\TaskState;
 use PDO;
 use RuntimeException;
 use Throwable;
@@ -52,9 +52,9 @@ final class Planner
     public static function runMaintenance(PDO $pdo, int $now, int $hour, array &$runtimeState): void
     {
         try {
-            \Faoxima\Core\Database\TextbotTemporary::enforceExpiry($pdo, true);
+            \SenXify\Core\Database\TextbotTemporary::enforceExpiry($pdo, true);
             if ($hour === 3) {
-                \Faoxima\Core\Database\TextbotTemporary::purge($pdo);
+                \SenXify\Core\Database\TextbotTemporary::purge($pdo);
             }
         } catch (Throwable $e) {
         }
@@ -102,7 +102,7 @@ final class Planner
     public function reportMissingScript(string $key, string $script): void
     {
         $script = ltrim($script, '/');
-        $marker = rtrim(sys_get_temp_dir(), '/' . DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR . 'faoxima_cron_missing_' . md5($this->root . '/cron|' . $key . '|' . $script);
+        $marker = rtrim(sys_get_temp_dir(), '/' . DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR . 'senxify_cron_missing_' . md5($this->root . '/cron|' . $key . '|' . $script);
         if (is_file($marker) && (time() - (int) @filemtime($marker)) < 86400) {
             return;
         }

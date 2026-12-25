@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Payments\Gateways\Rialit;
+namespace SenXify\Payments\Gateways\Rialit;
 
 use PDO;
 use Throwable;
@@ -31,7 +31,7 @@ final class WebhookQueue
     public static function storeWebhookEvent($runtimePdo, $eventId, $eventType, $token, $orderId, $payload): array
     {
         $pdo = $runtimePdo;
-        if (!($pdo instanceof PDO) || !\Faoxima\Payments\Gateways\Rialit\BotRuntime::rialitEnsureWebhookSchema($pdo)) {
+        if (!($pdo instanceof PDO) || !\SenXify\Payments\Gateways\Rialit\BotRuntime::rialitEnsureWebhookSchema($pdo)) {
             return ['ok' => false, 'duplicate' => false, 'message' => 'schema_unavailable'];
         }
         $eventId = trim((string) $eventId);
@@ -55,7 +55,7 @@ final class WebhookQueue
             ]);
             return ['ok' => true, 'duplicate' => $stmt->rowCount() === 0, 'message' => ''];
         } catch (Throwable $e) {
-            \Faoxima\Payments\Gateways\Rialit\Client::logEvent('RIALIT_WEBHOOK_STORE_FAILED', $e->getMessage(), ['event_id' => $eventId]);
+            \SenXify\Payments\Gateways\Rialit\Client::logEvent('RIALIT_WEBHOOK_STORE_FAILED', $e->getMessage(), ['event_id' => $eventId]);
             return ['ok' => false, 'duplicate' => false, 'message' => 'store_failed'];
         }
     }
@@ -71,10 +71,10 @@ final class WebhookQueue
     {
         $pdo = $runtimePdo;
         $stats = ['processed' => 0, 'completed' => 0, 'retry' => 0, 'failed' => 0];
-        if (!($pdo instanceof PDO) || !\Faoxima\Payments\Gateways\Rialit\BotRuntime::rialitEnsureWebhookSchema($pdo)) {
+        if (!($pdo instanceof PDO) || !\SenXify\Payments\Gateways\Rialit\BotRuntime::rialitEnsureWebhookSchema($pdo)) {
             return $stats;
         }
-        $rxPaymentWindow = defined('RX_CRON_INIT_LOADED') ? \Faoxima\Payments\Fulfillment\PaymentPolicy::cronWindowSql() : '1=1';
+        $rxPaymentWindow = defined('RX_CRON_INIT_LOADED') ? \SenXify\Payments\Fulfillment\PaymentPolicy::cronWindowSql() : '1=1';
         $limit = max(1, min(100, (int) $limit));
         $now = time();
         try {
@@ -89,11 +89,11 @@ final class WebhookQueue
             $stmt->execute([$now]);
             $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
         } catch (Throwable $e) {
-            \Faoxima\Payments\Gateways\Rialit\Client::logEvent('RIALIT_WEBHOOK_SELECT_FAILED', $e->getMessage());
+            \SenXify\Payments\Gateways\Rialit\Client::logEvent('RIALIT_WEBHOOK_SELECT_FAILED', $e->getMessage());
             return $stats;
         }
         foreach ((array) $rows as $row) {
-            if (method_exists(\Faoxima\Cron\Runtime\CronRuntime::class, 'rx_cron_time_up') && \Faoxima\Cron\Runtime\CronRuntime::rx_cron_time_up()) {
+            if (method_exists(\SenXify\Cron\Runtime\CronRuntime::class, 'rx_cron_time_up') && \SenXify\Cron\Runtime\CronRuntime::rx_cron_time_up()) {
                 break;
             }
             $stats['processed']++;
@@ -110,7 +110,7 @@ final class WebhookQueue
                 $stats['failed']++;
                 continue;
             }
-            $result = \Faoxima\Payments\Gateways\Rialit\Recovery::verifyPayment($runtimePdo, $runtimeSetting, $orderId, ['source' => 'webhook', 'token' => $token]);
+            $result = \SenXify\Payments\Gateways\Rialit\Recovery::verifyPayment($runtimePdo, $runtimeSetting, $orderId, ['source' => 'webhook', 'token' => $token]);
             $state = (string) ($result['state'] ?? 'error');
             if ((string) ($row['event_type'] ?? '') === 'payment.paid' && in_array($state, ['pending','expired','cancelled'], true)) {
                 $state = 'retry';
@@ -132,7 +132,7 @@ final class WebhookQueue
                 } catch (Throwable $e) {
                 }
                 $stats['failed']++;
-                \Faoxima\Payments\Gateways\Rialit\Client::logEvent('RIALIT_WEBHOOK_EVENT_FAILED', 'Rialit webhook event could not be verified', [
+                \SenXify\Payments\Gateways\Rialit\Client::logEvent('RIALIT_WEBHOOK_EVENT_FAILED', 'Rialit webhook event could not be verified', [
                     'event_id' => $eventId,
                     'order_id' => $orderId,
                     'state' => $state,
@@ -146,7 +146,7 @@ final class WebhookQueue
                 } catch (Throwable $e) {
                 }
                 $stats['failed']++;
-                \Faoxima\Payments\Gateways\Rialit\Client::logEvent('RIALIT_WEBHOOK_EVENT_EXHAUSTED', 'Rialit webhook event reached the retry limit', [
+                \SenXify\Payments\Gateways\Rialit\Client::logEvent('RIALIT_WEBHOOK_EVENT_EXHAUSTED', 'Rialit webhook event reached the retry limit', [
                     'event_id' => $eventId,
                     'order_id' => $orderId,
                     'state' => $state,
@@ -170,7 +170,7 @@ final class WebhookQueue
         if (!($pdo instanceof PDO)) {
             return $stats;
         }
-        $rxPaymentWindow = defined('RX_CRON_INIT_LOADED') ? \Faoxima\Payments\Fulfillment\PaymentPolicy::cronWindowSql() : '1=1';
+        $rxPaymentWindow = defined('RX_CRON_INIT_LOADED') ? \SenXify\Payments\Fulfillment\PaymentPolicy::cronWindowSql() : '1=1';
         $limit = max(1, min(100, (int) $limit));
         $now = time();
         try {
@@ -198,11 +198,11 @@ final class WebhookQueue
             ]);
             $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
         } catch (Throwable $e) {
-            \Faoxima\Payments\Gateways\Rialit\Client::logEvent('RIALIT_POLL_SELECT_FAILED', $e->getMessage());
+            \SenXify\Payments\Gateways\Rialit\Client::logEvent('RIALIT_POLL_SELECT_FAILED', $e->getMessage());
             return $stats;
         }
         foreach ((array) $rows as $row) {
-            if (method_exists(\Faoxima\Cron\Runtime\CronRuntime::class, 'rx_cron_time_up') && \Faoxima\Cron\Runtime\CronRuntime::rx_cron_time_up()) {
+            if (method_exists(\SenXify\Cron\Runtime\CronRuntime::class, 'rx_cron_time_up') && \SenXify\Cron\Runtime\CronRuntime::rx_cron_time_up()) {
                 break;
             }
             $orderId = (string) ($row['id_order'] ?? '');
@@ -210,8 +210,8 @@ final class WebhookQueue
                 continue;
             }
             $stats['checked']++;
-            \Faoxima\Payments\Gateways\Rialit\PaymentOrders::updateColumns($runtimePdo, $orderId, ['rialit_last_checked_at' => time()], false);
-            $result = \Faoxima\Payments\Gateways\Rialit\Recovery::verifyPayment($runtimePdo, $runtimeSetting, $orderId, ['source' => 'poll']);
+            \SenXify\Payments\Gateways\Rialit\PaymentOrders::updateColumns($runtimePdo, $orderId, ['rialit_last_checked_at' => time()], false);
+            $result = \SenXify\Payments\Gateways\Rialit\Recovery::verifyPayment($runtimePdo, $runtimeSetting, $orderId, ['source' => 'poll']);
             $state = (string) ($result['state'] ?? '');
             if ($state === 'paid') {
                 $stats['paid']++;
@@ -225,10 +225,10 @@ final class WebhookQueue
     public static function recoverPaidOrders($runtimePdo, $limit = 10): int
     {
         $pdo = $runtimePdo;
-        if (!($pdo instanceof PDO) || !method_exists(\Faoxima\Payments\Fulfillment\FulfillmentRuntime::class, 'rx_pf_recover')) {
+        if (!($pdo instanceof PDO) || !method_exists(\SenXify\Payments\Fulfillment\FulfillmentRuntime::class, 'rx_pf_recover')) {
             return 0;
         }
-        $rxPaymentWindow = defined('RX_CRON_INIT_LOADED') ? \Faoxima\Payments\Fulfillment\PaymentPolicy::cronWindowSql() : '1=1';
+        $rxPaymentWindow = defined('RX_CRON_INIT_LOADED') ? \SenXify\Payments\Fulfillment\PaymentPolicy::cronWindowSql() : '1=1';
         $limit = max(1, min(50, (int) $limit));
         try {
             $stmt = $pdo->query(
@@ -250,15 +250,15 @@ final class WebhookQueue
         }
         $recovered = 0;
         foreach ((array) $rows as $orderId) {
-            if (method_exists(\Faoxima\Cron\Runtime\CronRuntime::class, 'rx_cron_time_up') && \Faoxima\Cron\Runtime\CronRuntime::rx_cron_time_up()) {
+            if (method_exists(\SenXify\Cron\Runtime\CronRuntime::class, 'rx_cron_time_up') && \SenXify\Cron\Runtime\CronRuntime::rx_cron_time_up()) {
                 break;
             }
-            $result = \Faoxima\Payments\Fulfillment\Recovery::recover($runtimePdo, (string) $orderId);
+            $result = \SenXify\Payments\Fulfillment\Recovery::recover($runtimePdo, (string) $orderId);
             $status = (string) ($result['status'] ?? '');
             if ($status === 'claimed' || $status === 'reconcile') {
                 $token = (string) ($result['token'] ?? '');
-                if ($token !== '' && is_callable([\Faoxima\Services\Fulfillment\Delivery::class, 'runClaimed'])) {
-                    \Faoxima\Services\Fulfillment\Delivery::runClaimed($runtimePdo, (string) $orderId, $token, dirname(__DIR__, 4) . '/images.jpg', 'waiting');
+                if ($token !== '' && is_callable([\SenXify\Services\Fulfillment\Delivery::class, 'runClaimed'])) {
+                    \SenXify\Services\Fulfillment\Delivery::runClaimed($runtimePdo, (string) $orderId, $token, dirname(__DIR__, 4) . '/images.jpg', 'waiting');
                 }
             }
             if (in_array($status, ['claimed', 'reconcile', 'finalized'], true)) {
@@ -271,7 +271,7 @@ final class WebhookQueue
     public static function pruneWebhookEvents($runtimePdo): void
     {
         $pdo = $runtimePdo;
-        if (!($pdo instanceof PDO) || !\Faoxima\Payments\Gateways\Rialit\BotRuntime::rialitEnsureWebhookSchema($pdo)) {
+        if (!($pdo instanceof PDO) || !\SenXify\Payments\Gateways\Rialit\BotRuntime::rialitEnsureWebhookSchema($pdo)) {
             return;
         }
         try {

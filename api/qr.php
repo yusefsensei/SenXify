@@ -24,11 +24,11 @@ if (is_file($__qrRootDir . '/config.php') && is_file($__qrRootDir . '/function.p
     @require_once $__qrRootDir . '/config.php';
     @require_once $__qrRootDir . '/function.php';
 }
-if (method_exists(\Faoxima\Telegram\Support\InfoCardRenderer::class, 'isQrDisabled') && \Faoxima\Telegram\Support\InfoCardRenderer::isQrDisabled()) {
+if (method_exists(\SenXify\Telegram\Support\InfoCardRenderer::class, 'isQrDisabled') && \SenXify\Telegram\Support\InfoCardRenderer::isQrDisabled()) {
     http_response_code(404);
     exit;
-} elseif (!method_exists(\Faoxima\Telegram\Support\InfoCardRenderer::class, 'isQrDisabled') && \Faoxima\Core\Database\Db::runtimeReady()) {
-    $__qrDisRow = \Faoxima\Core\Database\Db::select("shopSetting", "*", "Namevalue", "qr_disabled", "select");
+} elseif (!method_exists(\SenXify\Telegram\Support\InfoCardRenderer::class, 'isQrDisabled') && \SenXify\Core\Database\Db::runtimeReady()) {
+    $__qrDisRow = \SenXify\Core\Database\Db::select("shopSetting", "*", "Namevalue", "qr_disabled", "select");
     if (is_array($__qrDisRow) && ((string)($__qrDisRow['value'] ?? '0')) === '1') {
         http_response_code(404);
         exit;
@@ -65,7 +65,7 @@ foreach ($autoloadCandidates as $auto) {
 
 require_once __DIR__ . '/../src/bootstrap.php';
 
-return \Faoxima\Api\Endpoints\Qr::handle(
+return \SenXify\Api\Endpoints\Qr::handle(
     bBoost: $bBoost ?? null,
     c: $c,
     cur: $cur,

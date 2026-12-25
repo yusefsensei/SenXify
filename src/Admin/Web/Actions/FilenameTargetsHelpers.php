@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Web\Actions;
+namespace SenXify\Admin\Web\Actions;
 
 use PDO;
 
@@ -43,7 +43,7 @@ final class FilenameTargetsHelpers
         if ($ext === '' || $ext === 'sub' || $ext === 'text') {
             continue;
         }
-        $key = \Faoxima\Services\Delivery\FileNaming::rxFileNamingKeyRecord($row['id'] ?? 0);
+        $key = \SenXify\Services\Delivery\FileNaming::rxFileNamingKeyRecord($row['id'] ?? 0);
         if ($key === '') {
             continue;
         }
@@ -58,7 +58,7 @@ final class FilenameTargetsHelpers
             'label' => $label,
             'owner' => $owner,
             'basis' => 'record',
-            'hint' => \Faoxima\Services\Delivery\FileNaming::rxFileNamingBasisLabel('record'),
+            'hint' => \SenXify\Services\Delivery\FileNaming::rxFileNamingBasisLabel('record'),
             'ext' => $ext,
             'protocol' => $ext === 'conf' ? 'wireguard' : ($ext === 'ovpn' ? 'openvpn' : ''),
             'source' => 'manual',
@@ -79,7 +79,7 @@ final class FilenameTargetsHelpers
         'label' => (string) ($descriptor['label'] ?? ''),
         'owner' => '',
         'basis' => $basis,
-        'hint' => \Faoxima\Services\Delivery\FileNaming::rxFileNamingBasisLabel($basis),
+        'hint' => \SenXify\Services\Delivery\FileNaming::rxFileNamingBasisLabel($basis),
         'ext' => (string) ($descriptor['ext'] ?? 'conf'),
         'protocol' => (string) ($descriptor['protocol'] ?? ''),
         'source' => (string) ($descriptor['source'] ?? ''),

@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Core\Http;
+namespace SenXify\Core\Http;
 
 /**
  * Small curl wrapper used by the panel drivers (headers, bearer/API-key/cookie authentication, timeouts, JSON bodies).
@@ -51,9 +51,9 @@ class CurlRequest {
 
     private function execute($method, $data = null) {
         if (!$this->timeout) {
-            $this->timeout = \Faoxima\Services\Panels\PanelHttp::faoxima_panel_timeout();
+            $this->timeout = \SenXify\Services\Panels\PanelHttp::senxify_panel_timeout();
         }
-        $connectTimeout = \Faoxima\Services\Panels\PanelHttp::faoxima_panel_connect_timeout($this->timeout);
+        $connectTimeout = \SenXify\Services\Panels\PanelHttp::senxify_panel_connect_timeout($this->timeout);
         $requestMethod = strtoupper((string)$method);
         $idempotent = in_array($requestMethod, ['GET', 'HEAD'], true);
         $maxAttempts = $idempotent ? 2 : 1;
@@ -74,12 +74,12 @@ class CurlRequest {
         curl_setopt($ch, CURLOPT_TCP_KEEPIDLE, 60);
         curl_setopt($ch, CURLOPT_TCP_KEEPINTVL, 30);
 
-        foreach (\Faoxima\Services\Panels\PanelHttp::faoxima_curl_tls_options() as $tlsOption => $tlsValue) {
+        foreach (\SenXify\Services\Panels\PanelHttp::senxify_curl_tls_options() as $tlsOption => $tlsValue) {
             curl_setopt($ch, $tlsOption, $tlsValue);
         }
 
-        if (function_exists('faoxima_apply_curl_proxy')) {
-            faoxima_apply_curl_proxy($ch, 'panel');
+        if (function_exists('senxify_apply_curl_proxy')) {
+            senxify_apply_curl_proxy($ch, 'panel');
         }
 
         $finalHeaders = $this->prepareHeaders();
@@ -114,7 +114,7 @@ class CurlRequest {
             $host = parse_url($this->url, PHP_URL_HOST);
             $port = parse_url($this->url, PHP_URL_PORT);
             $dedupKey = 'curlerr|' . ($host ?: $this->url) . ':' . ($port ?: '') . '|' . $lastError;
-            \Faoxima\Services\Panels\PanelHttp::faoxima_dedup_error_log(
+            \SenXify\Services\Panels\PanelHttp::senxify_dedup_error_log(
                 $dedupKey,
                 sprintf('CurlRequest error calling %s: %s (HTTP code: %s)', $this->url, $lastError, var_export($httpCode, true))
             );
@@ -136,7 +136,7 @@ class CurlRequest {
             $host = parse_url($this->url, PHP_URL_HOST);
             $port = parse_url($this->url, PHP_URL_PORT);
             $dedupKey = 'curlhttp|' . ($host ?: $this->url) . ':' . ($port ?: '') . '|' . $httpCode;
-            \Faoxima\Services\Panels\PanelHttp::faoxima_dedup_error_log(
+            \SenXify\Services\Panels\PanelHttp::senxify_dedup_error_log(
                 $dedupKey,
                 sprintf('CurlRequest call to %s returned HTTP code %s', $this->url, var_export($httpCode, true))
             );

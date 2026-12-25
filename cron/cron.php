@@ -2,4 +2,4 @@
 
 require_once dirname(__DIR__) . '/src/bootstrap.php';
 
-return \Faoxima\Cron\Dispatcher::run();
+return \SenXify\Cron\Dispatcher::run();

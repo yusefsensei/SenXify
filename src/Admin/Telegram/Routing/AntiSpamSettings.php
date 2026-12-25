@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Telegram\Routing;
+namespace SenXify\Admin\Telegram\Routing;
 
 /**
  * Handler stage. Inherited by value: $backadmin, $callback_query_id, $datain, $keyboardadmin, $text, $update, $user.
@@ -27,7 +27,7 @@ final class AntiSpamSettings
         $update,
         $user
     ) {
-        if (!isset($adminExecution) || !$adminExecution instanceof \Faoxima\Admin\Security\TelegramAccess) {
+        if (!isset($adminExecution) || !$adminExecution instanceof \SenXify\Admin\Security\TelegramAccess) {
             return;
         }
 
@@ -61,7 +61,7 @@ final class AntiSpamSettings
         }
         $adminRouteMatched = true;
 
-        return \Faoxima\Admin\Telegram\Handlers\AntiSpamSettings::handle(
+        return \SenXify\Admin\Telegram\Handlers\AntiSpamSettings::handle(
             adminAction: $adminAction,
             adminExecution: $adminExecution,
             adminrulecheck: $adminrulecheck,

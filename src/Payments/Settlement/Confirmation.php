@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Payments\Settlement;
+namespace SenXify\Payments\Settlement;
 
 use PDO;
 use Throwable;
@@ -11,7 +11,7 @@ final class Confirmation
     public static function recordPaid($runtimePdo, PDO $pdo, string $orderId): array
     {
         if (!$pdo->inTransaction()) {
-            if (!\Faoxima\Payments\Fulfillment\Schema::ensureSchema($runtimePdo)) {
+            if (!\SenXify\Payments\Fulfillment\Schema::ensureSchema($runtimePdo)) {
                 return ['ok' => false, 'reason' => 'schema_unavailable'];
             }
         }
@@ -28,8 +28,8 @@ final class Confirmation
                 $pdo->exec('SAVEPOINT ' . $savepoint);
             }
 
-            if (is_callable([\Faoxima\Payments\Fulfillment\Store::class, 'lockPayment'])) {
-                $report = \Faoxima\Payments\Fulfillment\Store::lockPayment($pdo, $orderId);
+            if (is_callable([\SenXify\Payments\Fulfillment\Store::class, 'lockPayment'])) {
+                $report = \SenXify\Payments\Fulfillment\Store::lockPayment($pdo, $orderId);
             } else {
                 $stmt = $pdo->prepare("SELECT * FROM Payment_report WHERE id_order = ? ORDER BY id ASC LIMIT 1 FOR UPDATE");
                 $stmt->execute([$orderId]);
@@ -39,7 +39,7 @@ final class Confirmation
             if (!is_array($report)) {
                 throw new RuntimeException('report_missing');
             }
-            if (defined('RX_CRON_INIT_LOADED') && (!is_callable([\Faoxima\Payments\Fulfillment\PaymentPolicy::class, 'cronPaymentAllowed']) || !\Faoxima\Payments\Fulfillment\PaymentPolicy::cronPaymentAllowed($report))) {
+            if (defined('RX_CRON_INIT_LOADED') && (!is_callable([\SenXify\Payments\Fulfillment\PaymentPolicy::class, 'cronPaymentAllowed']) || !\SenXify\Payments\Fulfillment\PaymentPolicy::cronPaymentAllowed($report))) {
                 throw new RuntimeException('cron_window_elapsed');
             }
             $currentStatus = strtolower(trim((string)($report['payment_Status'] ?? '')));
@@ -73,7 +73,7 @@ final class Confirmation
                 $record = $pdo->prepare("SELECT id FROM payment_fulfillment WHERE id_order = ? LIMIT 1 FOR UPDATE");
                 $record->execute([$orderId]);
                 if ($record->fetchColumn() === false) {
-                    $operationType = \Faoxima\Payments\Fulfillment\Claims::operationType($report['id_invoice'] ?? '');
+                    $operationType = \SenXify\Payments\Fulfillment\Claims::operationType($report['id_invoice'] ?? '');
                     $paymentId = isset($report['id']) && is_numeric($report['id']) ? (int)$report['id'] : null;
                     $ins = $pdo->prepare(
                         "INSERT INTO payment_fulfillment
@@ -118,17 +118,17 @@ final class Confirmation
     {
         $deliveryStatus = $wasDelivered ? 'already_completed' : 'unknown';
         $delivered = $wasDelivered;
-        if (!$wasDelivered && method_exists(\Faoxima\Payments\Gateways\GatewayRuntime::class, 'DirectPayment')) {
+        if (!$wasDelivered && method_exists(\SenXify\Payments\Gateways\GatewayRuntime::class, 'DirectPayment')) {
             $imagePath = (dirname(__DIR__, 3) . '/lib') . '/../images.jpeg';
             if (!is_file($imagePath)) {
                 $imagePath = (dirname(__DIR__, 3) . '/lib') . '/../images.jpg';
             }
             try {
-                $delivery = \Faoxima\Payments\Gateways\GatewayRuntime::DirectPayment($report['id_order'], $imagePath);
+                $delivery = \SenXify\Payments\Gateways\GatewayRuntime::DirectPayment($report['id_order'], $imagePath);
                 if (is_array($delivery)) {
                     $deliveryStatus = (string)($delivery['status'] ?? 'unknown');
-                    $delivered = is_callable([\Faoxima\Services\Fulfillment\Delivery::class, 'deliveryCompleted'])
-                        ? \Faoxima\Services\Fulfillment\Delivery::deliveryCompleted($deliveryStatus)
+                    $delivered = is_callable([\SenXify\Services\Fulfillment\Delivery::class, 'deliveryCompleted'])
+                        ? \SenXify\Services\Fulfillment\Delivery::deliveryCompleted($deliveryStatus)
                         : ($deliveryStatus === 'completed' || $deliveryStatus === 'already_completed');
                 }
             } catch (Throwable $e) {
@@ -160,16 +160,16 @@ final class Confirmation
         if (!is_array($report)) {
             return ['ok' => false, 'reason' => 'report missing'];
         }
-        if (is_callable([\Faoxima\Payments\Fulfillment\Store::class, 'clearCache'])) {
-            \Faoxima\Payments\Fulfillment\Store::clearCache(['Payment_report']);
-        } elseif (method_exists(\Faoxima\Core\Database\SelectCache::class, 'clearSelectCache')) {
-            \Faoxima\Core\Database\SelectCache::clearSelectCache('Payment_report');
+        if (is_callable([\SenXify\Payments\Fulfillment\Store::class, 'clearCache'])) {
+            \SenXify\Payments\Fulfillment\Store::clearCache(['Payment_report']);
+        } elseif (method_exists(\SenXify\Core\Database\SelectCache::class, 'clearSelectCache')) {
+            \SenXify\Core\Database\SelectCache::clearSelectCache('Payment_report');
         }
-        if (method_exists(\Faoxima\Core\Cache\RedisCache::class, 'rx_redis_del') && isset($report['id_user'])) {
-            \Faoxima\Core\Cache\RedisCache::rx_redis_del(\Faoxima\Core\Cache\RedisCache::rx_payment_status_cache_key($orderId, $report['id_user']));
+        if (method_exists(\SenXify\Core\Cache\RedisCache::class, 'rx_redis_del') && isset($report['id_user'])) {
+            \SenXify\Core\Cache\RedisCache::rx_redis_del(\SenXify\Core\Cache\RedisCache::rx_payment_status_cache_key($orderId, $report['id_user']));
         }
 
-        if (method_exists(\Faoxima\Payments\Crypto\ManualCrypto::class, 'crypto_record_verified_hash')) {
+        if (method_exists(\SenXify\Payments\Crypto\ManualCrypto::class, 'crypto_record_verified_hash')) {
             $methodLower = strtolower((string)($report['Payment_Method'] ?? ''));
             if (in_array($methodLower, ['plisio', 'nowpayment', 'digitaltron', 'arze digital offline'], true)) {
                 $srcMap = [
@@ -178,26 +178,26 @@ final class Confirmation
                     'digitaltron' => 'nowpayment_ipn',
                     'arze digital offline' => 'manual_admin',
                 ];
-                \Faoxima\Payments\Crypto\ManualCrypto::crypto_record_verified_hash($orderId, $srcMap[$methodLower] ?? 'gateway_ipn');
+                \SenXify\Payments\Crypto\ManualCrypto::crypto_record_verified_hash($orderId, $srcMap[$methodLower] ?? 'gateway_ipn');
             }
         }
 
         [$deliveryStatus, $delivered] = self::attemptDelivery($orderId, $report, $wasDelivered);
 
         $userId = (string)($report['id_user'] ?? '');
-        $balanceUser = \Faoxima\Core\Database\Db::select('user', '*', 'id', $userId, 'select');
+        $balanceUser = \SenXify\Core\Database\Db::select('user', '*', 'id', $userId, 'select');
         if (!is_array($balanceUser)) {
             $balanceUser = ['id' => $userId, 'username' => '—', 'Balance' => 0];
         }
 
         $cashbackAmount = $delivered
-            ? \Faoxima\Payments\Settlement\Cashback::applyCashback($runtimePdo, $report, $balanceUser, $cashbackKey)
+            ? \SenXify\Payments\Settlement\Cashback::applyCashback($runtimePdo, $report, $balanceUser, $cashbackKey)
             : 0;
         if ($cashbackAmount > 0) {
             if (function_exists('sendmessage')) {
                 sendmessage(
                     $balanceUser['id'],
-                    "🎁 کاربر عزیز مبلغ " . \Faoxima\Core\Support\Formatting::rxFormatToman($cashbackAmount) . " تومان به عنوان هدیه واریز به حساب شما واریز گردید.",
+                    "🎁 کاربر عزیز مبلغ " . \SenXify\Core\Support\Formatting::rxFormatToman($cashbackAmount) . " تومان به عنوان هدیه واریز به حساب شما واریز گردید.",
                     null,
                     'HTML'
                 );
@@ -218,7 +218,7 @@ final class Confirmation
         $textReport = "💵 پرداخت جدید\n" .
             "<blockquote>- 👤 نام کاربری کاربر : @{$usernameEsc}</blockquote>\n" .
             "<blockquote>- 👤 آیدی عددی کاربر : {$rlm}<code>{$userIdEsc}</code></blockquote>\n" .
-            "<blockquote>- 💸 مبلغ تراکنش " . \Faoxima\Core\Support\Formatting::rxFormatToman($report['price'] ?? 0) . "</blockquote>\n";
+            "<blockquote>- 💸 مبلغ تراکنش " . \SenXify\Core\Support\Formatting::rxFormatToman($report['price'] ?? 0) . "</blockquote>\n";
         if ($linkLabel !== '' && $linkUrl !== '') {
             $textReport .= "<blockquote>- 🔗 <a href=\"{$linkUrl}\">{$linkLabel}</a></blockquote>\n";
         }
@@ -255,7 +255,7 @@ final class Confirmation
 
     public static function markUnsettledTerminal($pdo, string $orderId, string $target): ?array
     {
-        $report = \Faoxima\Core\Database\Db::select('Payment_report', '*', 'id_order', $orderId, 'select');
+        $report = \SenXify\Core\Database\Db::select('Payment_report', '*', 'id_order', $orderId, 'select');
         if (!is_array($report)) return null;
         $status = strtolower((string)($report['payment_Status'] ?? ''));
         if ($status === 'paid' || $status === 'cancelled' || !($pdo instanceof PDO)) return null;
@@ -269,11 +269,11 @@ final class Confirmation
         if ($stmt->rowCount() < 1) {
             return null;
         }
-        if (method_exists(\Faoxima\Core\Database\SelectCache::class, 'clearSelectCache')) {
-            \Faoxima\Core\Database\SelectCache::clearSelectCache('Payment_report');
+        if (method_exists(\SenXify\Core\Database\SelectCache::class, 'clearSelectCache')) {
+            \SenXify\Core\Database\SelectCache::clearSelectCache('Payment_report');
         }
-        if (method_exists(\Faoxima\Core\Cache\RedisCache::class, 'rx_redis_del') && isset($report['id_user'])) {
-            \Faoxima\Core\Cache\RedisCache::rx_redis_del(\Faoxima\Core\Cache\RedisCache::rx_payment_status_cache_key($orderId, $report['id_user']));
+        if (method_exists(\SenXify\Core\Cache\RedisCache::class, 'rx_redis_del') && isset($report['id_user'])) {
+            \SenXify\Core\Cache\RedisCache::rx_redis_del(\SenXify\Core\Cache\RedisCache::rx_payment_status_cache_key($orderId, $report['id_user']));
         }
         return $report;
     }
@@ -295,7 +295,7 @@ final class Confirmation
                      . "اگر هنوز تأیید نشد، با پشتیبانی تماس بگیرید.";
 
         $text = ($textExpire !== null && trim($textExpire) !== '') ? $textExpire : $defaultText;
-        $kb   = \Faoxima\Payments\Settlement\ConfirmationFunctions::rx_payment_retry_kb();
+        $kb   = \SenXify\Payments\Settlement\ConfirmationFunctions::rx_payment_retry_kb();
         telegram('sendmessage', array_filter([
             'chat_id'      => (string)$report['id_user'],
             'text'         => $text,

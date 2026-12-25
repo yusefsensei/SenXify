@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Payments\Receipts;
+namespace SenXify\Payments\Receipts;
 
 use PDO;
 use Throwable;
@@ -76,8 +76,8 @@ final class Cancellation
                     $refuse = 'receipt_delivered';
                 }
             }
-            if ($refuse === null && is_callable([\Faoxima\Payments\Receipts\ReceiptOrders::class, 'cancelGuard'])) {
-                $refuse = \Faoxima\Payments\Receipts\ReceiptOrders::cancelGuard($runtimePdo, $pdo, $orderId, $reason, $targetStatus);
+            if ($refuse === null && is_callable([\SenXify\Payments\Receipts\ReceiptOrders::class, 'cancelGuard'])) {
+                $refuse = \SenXify\Payments\Receipts\ReceiptOrders::cancelGuard($runtimePdo, $pdo, $orderId, $reason, $targetStatus);
             }
             if ($refuse !== null) {
                 if ($ownTx) $pdo->rollBack();
@@ -133,12 +133,12 @@ final class Cancellation
             return ['ok' => false, 'reason' => 'db_error'];
         }
 
-        if (method_exists(\Faoxima\Core\Database\SelectCache::class, 'clearSelectCache')) {
-            \Faoxima\Core\Database\SelectCache::clearSelectCache('Payment_report');
-            if ($invoiceInvalidated) \Faoxima\Core\Database\SelectCache::clearSelectCache('invoice');
+        if (method_exists(\SenXify\Core\Database\SelectCache::class, 'clearSelectCache')) {
+            \SenXify\Core\Database\SelectCache::clearSelectCache('Payment_report');
+            if ($invoiceInvalidated) \SenXify\Core\Database\SelectCache::clearSelectCache('invoice');
         }
-        if (method_exists(\Faoxima\Core\Cache\RedisCache::class, 'rx_redis_del')) {
-            \Faoxima\Core\Cache\RedisCache::rx_redis_del(\Faoxima\Core\Cache\RedisCache::rx_payment_status_cache_key($orderId, $userId));
+        if (method_exists(\SenXify\Core\Cache\RedisCache::class, 'rx_redis_del')) {
+            \SenXify\Core\Cache\RedisCache::rx_redis_del(\SenXify\Core\Cache\RedisCache::rx_payment_status_cache_key($orderId, $userId));
         }
 
         return ['ok' => true, 'status' => $targetStatus, 'invoice_invalidated' => $invoiceInvalidated, 'report' => $row];
@@ -231,8 +231,8 @@ final class Cancellation
                     $toUnpaid->execute([':o' => $orderId]);
                     if ($toUnpaid->rowCount() === 1) $out['unpaid']++;
                 }
-                if (method_exists(\Faoxima\Core\Cache\RedisCache::class, 'rx_redis_del')) {
-                    \Faoxima\Core\Cache\RedisCache::rx_redis_del(\Faoxima\Core\Cache\RedisCache::rx_payment_status_cache_key($orderId, $row['id_user']));
+                if (method_exists(\SenXify\Core\Cache\RedisCache::class, 'rx_redis_del')) {
+                    \SenXify\Core\Cache\RedisCache::rx_redis_del(\SenXify\Core\Cache\RedisCache::rx_payment_status_cache_key($orderId, $row['id_user']));
                 }
             } catch (Throwable $e) {
                 $out['failed']++;
@@ -241,8 +241,8 @@ final class Cancellation
                 }
             }
         }
-        if (($out['waiting'] + $out['unpaid']) > 0 && method_exists(\Faoxima\Core\Database\SelectCache::class, 'clearSelectCache')) {
-            \Faoxima\Core\Database\SelectCache::clearSelectCache('Payment_report');
+        if (($out['waiting'] + $out['unpaid']) > 0 && method_exists(\SenXify\Core\Database\SelectCache::class, 'clearSelectCache')) {
+            \SenXify\Core\Database\SelectCache::clearSelectCache('Payment_report');
         }
         return $out;
     }
@@ -251,11 +251,11 @@ final class Cancellation
     {
         $pdo = $runtimePdo;
         if (!($pdo instanceof PDO)) return false;
-        if (method_exists(\Faoxima\Payments\Receipts\ReceiptRuntime::class, 'rx_sbv_is_verify_order') && \Faoxima\Payments\Receipts\ReceiptOrders::isVerifyOrder($runtimePdo, $orderId)) return false;
-        $stmt = $pdo->prepare("DELETE FROM Payment_report WHERE id_order = :id_order AND " . \Faoxima\Payments\Receipts\ManualReview::receiptScopeSql());
+        if (method_exists(\SenXify\Payments\Receipts\ReceiptRuntime::class, 'rx_sbv_is_verify_order') && \SenXify\Payments\Receipts\ReceiptOrders::isVerifyOrder($runtimePdo, $orderId)) return false;
+        $stmt = $pdo->prepare("DELETE FROM Payment_report WHERE id_order = :id_order AND " . \SenXify\Payments\Receipts\ManualReview::receiptScopeSql());
         $stmt->bindValue(':id_order', $orderId, PDO::PARAM_STR);
         $stmt->execute();
-        if (method_exists(\Faoxima\Core\Database\SelectCache::class, 'clearSelectCache')) \Faoxima\Core\Database\SelectCache::clearSelectCache('Payment_report');
+        if (method_exists(\SenXify\Core\Database\SelectCache::class, 'clearSelectCache')) \SenXify\Core\Database\SelectCache::clearSelectCache('Payment_report');
         return $stmt->rowCount() > 0;
     }
 }

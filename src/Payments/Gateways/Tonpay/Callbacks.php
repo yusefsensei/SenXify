@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Payments\Gateways\Tonpay;
+namespace SenXify\Payments\Gateways\Tonpay;
 
 use ManagePanel;
 
@@ -40,8 +40,8 @@ final class Callbacks
         $matchesStandardKey = false;
         $matchesCustomKey = false;
         if ($providedApiKey !== null) {
-            $configuredApiKey = is_callable([\Faoxima\Payments\Gateways\Tonpay\Client::class, 'apiKey']) ? \Faoxima\Payments\Gateways\Tonpay\Client::apiKey() : '';
-            $configuredCustomKey = is_callable([\Faoxima\Payments\Gateways\Tonpay\CustomClient::class, 'apiKey']) ? \Faoxima\Payments\Gateways\Tonpay\CustomClient::apiKey() : '';
+            $configuredApiKey = is_callable([\SenXify\Payments\Gateways\Tonpay\Client::class, 'apiKey']) ? \SenXify\Payments\Gateways\Tonpay\Client::apiKey() : '';
+            $configuredCustomKey = is_callable([\SenXify\Payments\Gateways\Tonpay\CustomClient::class, 'apiKey']) ? \SenXify\Payments\Gateways\Tonpay\CustomClient::apiKey() : '';
             $matchesStandardKey = $configuredApiKey !== '' && hash_equals($configuredApiKey, $providedApiKey);
             $matchesCustomKey = $configuredCustomKey !== '' && hash_equals($configuredCustomKey, $providedApiKey);
             if (!$matchesStandardKey && !$matchesCustomKey) {
@@ -123,11 +123,11 @@ final class Callbacks
         }
 
         if ($isCustomInvoice) {
-            $check = is_callable([\Faoxima\Payments\Gateways\Tonpay\CustomClient::class, 'checkInvoice']) ? \Faoxima\Payments\Gateways\Tonpay\CustomClient::checkInvoice($invoiceId) : null;
+            $check = is_callable([\SenXify\Payments\Gateways\Tonpay\CustomClient::class, 'checkInvoice']) ? \SenXify\Payments\Gateways\Tonpay\CustomClient::checkInvoice($invoiceId) : null;
         } else {
-            $check = is_callable([\Faoxima\Payments\Gateways\Tonpay\Client::class, 'checkInvoice']) ? \Faoxima\Payments\Gateways\Tonpay\Client::checkInvoice($invoiceId) : null;
+            $check = is_callable([\SenXify\Payments\Gateways\Tonpay\Client::class, 'checkInvoice']) ? \SenXify\Payments\Gateways\Tonpay\Client::checkInvoice($invoiceId) : null;
         }
-        if (is_callable([\Faoxima\Payments\Gateways\Tonpay\RateLimit::class, 'isRateLimited']) && \Faoxima\Payments\Gateways\Tonpay\RateLimit::isRateLimited($check)) {
+        if (is_callable([\SenXify\Payments\Gateways\Tonpay\RateLimit::class, 'isRateLimited']) && \SenXify\Payments\Gateways\Tonpay\RateLimit::isRateLimited($check)) {
             self::tonpay_log_event('TONPAY_CHECK_RATE_LIMITED', 'Server-side check deferred by rate limit; payment not confirmed', [
                 'order_id' => $orderId,
                 'invoice_id' => $invoiceId,
@@ -145,7 +145,7 @@ final class Callbacks
             exit('Verification failed');
         }
         if ($isCustomInvoice) {
-            \Faoxima\Payments\Gateways\Tonpay\Settlement::applyRemote($pdo, $Payment_report, $check);
+            \SenXify\Payments\Gateways\Tonpay\Settlement::applyRemote($pdo, $Payment_report, $check);
         }
         $remoteStatusLower = strtolower((string) ($check['status'] ?? ''));
         if ($isCustomInvoice && in_array($remoteStatusLower, ['action_required_less', 'action_required_more'], true)) {
@@ -164,14 +164,14 @@ final class Callbacks
                 'status' => $check['status'] ?? null,
             ]);
             $keepReviewOpen = $isCustomInvoice && strtolower((string) ($check['status'] ?? '')) === 'rejected';
-            if (is_callable([\Faoxima\Payments\Gateways\Tonpay\Client::class, 'syncTerminalStatus']) && !$keepReviewOpen) {
-                \Faoxima\Payments\Gateways\Tonpay\Client::syncTerminalStatus($pdo, $orderId, $check['status'] ?? '');
+            if (is_callable([\SenXify\Payments\Gateways\Tonpay\Client::class, 'syncTerminalStatus']) && !$keepReviewOpen) {
+                \SenXify\Payments\Gateways\Tonpay\Client::syncTerminalStatus($pdo, $orderId, $check['status'] ?? '');
             }
             exit('Not paid');
         }
 
-        if (!\Faoxima\Payments\Gateways\Tonpay\Client::amountsMatch($check['request_amount'] ?? null, $Payment_report['price'] ?? null)) {
-            \Faoxima\Payments\Gateways\Tonpay\Client::logAmountMismatch('callback', $orderId, $invoiceId, $Payment_report['price'] ?? null, $check['request_amount'] ?? null);
+        if (!\SenXify\Payments\Gateways\Tonpay\Client::amountsMatch($check['request_amount'] ?? null, $Payment_report['price'] ?? null)) {
+            \SenXify\Payments\Gateways\Tonpay\Client::logAmountMismatch('callback', $orderId, $invoiceId, $Payment_report['price'] ?? null, $check['request_amount'] ?? null);
             http_response_code(409);
             exit('Amount mismatch');
         }
@@ -188,10 +188,10 @@ final class Callbacks
         $creditAmount = $finalAmount;
 
         if ($isCustomInvoice && $Payment_report['payment_Status'] == "cancelled") {
-            \Faoxima\Payments\Gateways\Tonpay\Settlement::reopenCancelledForConfirmation($pdo, $orderId);
+            \SenXify\Payments\Gateways\Tonpay\Settlement::reopenCancelledForConfirmation($pdo, $orderId);
         }
 
-        if (!\Faoxima\Payments\Settlement\CallbackClaims::claimResumableOnline($connect, $orderId, $Payment_report)) {
+        if (!\SenXify\Payments\Settlement\CallbackClaims::claimResumableOnline($connect, $orderId, $Payment_report)) {
             self::tonpay_log_event('TONPAY_DUPLICATE', 'Duplicate or already-paid callback ignored', [
                 'order_id' => $orderId,
             ]);
@@ -199,7 +199,7 @@ final class Callbacks
         }
 
         if ($isCustomInvoice) {
-            \Faoxima\Payments\Gateways\Tonpay\Settlement::updateColumns($pdo, $orderId, ['tonpay_remote_status' => 'completed', 'tonpay_local_state' => 'completed'], false);
+            \SenXify\Payments\Gateways\Tonpay\Settlement::updateColumns($pdo, $orderId, ['tonpay_remote_status' => 'completed', 'tonpay_local_state' => 'completed'], false);
         }
 
         echo "پرداخت با موفقیت انجام شد";
@@ -207,7 +207,7 @@ final class Callbacks
         $setting = mysqli_fetch_assoc(mysqli_query($connect, "SELECT * FROM setting"));
         $price = $Payment_report['price'];
 
-        $datatextbotget = \Faoxima\Core\Database\Db::select("textbot", "*", null, null, "fetchAll");
+        $datatextbotget = \SenXify\Core\Database\Db::select("textbot", "*", null, null, "fetchAll");
         $datatxtbot = array();
         foreach ($datatextbotget as $row) {
             $datatxtbot[] = array(
@@ -227,11 +227,11 @@ final class Callbacks
                 $datatextbot[$item['id_text']] = $item['text'];
             }
         }
-        $textbotlang = \Faoxima\Telegram\Conversation\ConversationData::languagechange('../text.json');
+        $textbotlang = \SenXify\Telegram\Conversation\ConversationData::languagechange('../text.json');
 
-        $settled = \Faoxima\Payments\Settlement\CallbackClaims::settleDelivery(
-            $pdo, (string) $orderId, $Payment_report, [\Faoxima\Payments\Gateways\GatewayRuntime::class, 'DirectPayment'], '../images.jpg', 'chashbacktonpay', 'هدیه بازگشت وجه تون‌پی',
-            static fn ($key) => \Faoxima\Core\Database\Db::select('PaySetting', 'ValuePay', 'NamePay', $key, 'select')['ValuePay'] ?? null
+        $settled = \SenXify\Payments\Settlement\CallbackClaims::settleDelivery(
+            $pdo, (string) $orderId, $Payment_report, [\SenXify\Payments\Gateways\GatewayRuntime::class, 'DirectPayment'], '../images.jpg', 'chashbacktonpay', 'هدیه بازگشت وجه تون‌پی',
+            static fn ($key) => \SenXify\Core\Database\Db::select('PaySetting', 'ValuePay', 'NamePay', $key, 'select')['ValuePay'] ?? null
         );
         $Balance_id = $settled['customer'];
         if (!is_array($Balance_id)) {
@@ -244,19 +244,19 @@ final class Callbacks
         $Balance_id ??= ['id' => $Payment_report['id_user'] ?? '', 'username' => '—', 'Balance' => 0];
         $result = $settled['cashback'];
         if ($result !== null) {
-            $text_report = "🎁 کاربر عزیز مبلغ " . \Faoxima\Core\Support\Formatting::rxFormatToman($result) . " تومان به عنوان هدیه واریز به حساب شما واریز گردید.";
+            $text_report = "🎁 کاربر عزیز مبلغ " . \SenXify\Core\Support\Formatting::rxFormatToman($result) . " تومان به عنوان هدیه واریز به حساب شما واریز گردید.";
             sendmessage($Balance_id['id'], $text_report, null, 'HTML');
         }
 
-        $paymentreports = \Faoxima\Core\Database\Db::select("topicid", "idreport", "report", "paymentreport", "select")['idreport'];
+        $paymentreports = \SenXify\Core\Database\Db::select("topicid", "idreport", "report", "paymentreport", "select")['idreport'];
         $usernameEsc = htmlspecialchars((string) $Balance_id['username'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
         $userIdEsc = htmlspecialchars((string) $Balance_id['id'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
         $rlm = "\xE2\x80\x8F";
-        $rxFmtPrice = \Faoxima\Core\Support\Formatting::rxFormatToman($price);
-        $rxFmtCreditAmount = \Faoxima\Core\Support\Formatting::rxFormatToman($creditAmount);
+        $rxFmtPrice = \SenXify\Core\Support\Formatting::rxFormatToman($price);
+        $rxFmtCreditAmount = \SenXify\Core\Support\Formatting::rxFormatToman($creditAmount);
         $rxFeeLine = $isCustomInvoice
             ? "
-<blockquote>- 🧾 کارمزد تون‌پی : " . \Faoxima\Core\Support\Formatting::rxFormatToman(max(0, $creditAmount - (float) $price)) . " تومان (به کیف پول اضافه نشد)</blockquote>"
+<blockquote>- 🧾 کارمزد تون‌پی : " . \SenXify\Core\Support\Formatting::rxFormatToman(max(0, $creditAmount - (float) $price)) . " تومان (به کیف پول اضافه نشد)</blockquote>"
             : '';
         $text_reportpayment = "💵 پرداخت جدید
 <blockquote>- 👤 نام کاربری کاربر : @{$usernameEsc}</blockquote>

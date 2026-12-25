@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Services\Panels;
+namespace SenXify\Services\Panels;
 
 /**
  * Additional traffic and additional time purchases applied to an existing service.
@@ -11,7 +11,7 @@ trait PanelExtras
     function extra_volume($username_account, $code_panel, $limit_volume_new, $rxTarget = null)
     {
         $panel = $this->loadPanel($code_panel, "code_panel");
-        $invoice = \Faoxima\Core\Database\Db::select("invoice", "*", "username", $username_account, "select");
+        $invoice = \SenXify\Core\Database\Db::select("invoice", "*", "username", $username_account, "select");
         if ($panel == false) {
             return array(
                 'status' => false,
@@ -35,24 +35,24 @@ trait PanelExtras
         $inbound_id = isset($panel['inboundid']) ? $panel['inboundid'] : 1;
         $inbounds = is_string($panel['inbounds']) ? json_decode($panel['inbounds']) : "{}";
         if ($panel['type'] != "WGDashboard") {
-            \Faoxima\Core\Database\Db::update("invoice", 'user_info', null, "username", $username_account);
+            \SenXify\Core\Database\Db::update("invoice", 'user_info', null, "username", $username_account);
         }
-        \Faoxima\Core\Database\Db::update("invoice", 'uuid', null, "username", $username_account);
-        \Faoxima\Core\Database\Db::update("invoice", 'Status', "active", "username", $username_account);
+        \SenXify\Core\Database\Db::update("invoice", 'uuid', null, "username", $username_account);
+        \SenXify\Core\Database\Db::update("invoice", 'Status', "active", "username", $username_account);
         if ($panel['type'] == "remnawave") {
             global $pdo;
-            $local = \Faoxima\Services\Panels\Drivers\Remnawave::remnawave_find_user($username_account);
+            $local = \SenXify\Services\Panels\Drivers\Remnawave::remnawave_find_user($username_account);
             if ($local === null || empty($local['panel_user_id'])) {
                 return array('status' => false, 'msg' => 'remnawave user not found');
             }
-            $mgr = \Faoxima\Services\Panels\Drivers\Remnawave::remnawave_manager_for($panel['name_panel']);
+            $mgr = \SenXify\Services\Panels\Drivers\Remnawave::remnawave_manager_for($panel['name_panel']);
             if ($mgr === null) {
                 return array('status' => false, 'msg' => 'Panel Not Found');
             }
             $res = $mgr->addVolume($local['panel_user_id'], (int) $new_limit, $pdo);
             $rxSuccess = !empty($res['ok']);
             if ($rxSuccess) {
-                \Faoxima\Services\Fulfillment\DeliveryState::notificationCycleReset($invoice['id_invoice'], array('volume_cycle'), array('volume', 'volume_report'));
+                \SenXify\Services\Fulfillment\DeliveryState::notificationCycleReset($invoice['id_invoice'], array('volume_cycle'), array('volume', 'volume_report'));
             }
             return array('status' => $rxSuccess);
         }
@@ -104,14 +104,14 @@ trait PanelExtras
                 ),
             );
         } elseif ($panel['type'] == "WGDashboard") {
-            $allowResponse = \Faoxima\Services\Panels\Drivers\WgDashboard::allowAccessPeers($panel['name_panel'], $username_account);
+            $allowResponse = \SenXify\Services\Panels\Drivers\WgDashboard::allowAccessPeers($panel['name_panel'], $username_account);
             if (isset($allowResponse['status']) && $allowResponse['status'] === false) {
                 return array(
                     'status' => false,
                     'msg' => isset($allowResponse['msg']) ? $allowResponse['msg'] : ''
                 );
             }
-            $datauser = \Faoxima\Services\Panels\Drivers\WgDashboard::get_userwg($username_account, $panel['name_panel']);
+            $datauser = \SenXify\Services\Panels\Drivers\WgDashboard::get_userwg($username_account, $panel['name_panel']);
             if (isset($datauser['status']) && $datauser['status'] === false && !isset($datauser['id'])) {
                 return array(
                     'status' => false,
@@ -129,7 +129,7 @@ trait PanelExtras
                 $datam = array(
                     "Job" => $datauser['jobs'][$count],
                 );
-                $deleteJob = \Faoxima\Services\Panels\Drivers\WgDashboard::deletejob($panel['name_panel'], $datam);
+                $deleteJob = \SenXify\Services\Panels\Drivers\WgDashboard::deletejob($panel['name_panel'], $datam);
                 if (isset($deleteJob['status']) && $deleteJob['status'] === false) {
                     return array(
                         'status' => false,
@@ -145,21 +145,21 @@ trait PanelExtras
                     );
                 }
             }
-            $log = \Faoxima\Services\Panels\Drivers\WgDashboard::setjob($panel['name_panel'], "total_data", $new_limit / pow(1024, 3), $datauser['id']);
+            $log = \SenXify\Services\Panels\Drivers\WgDashboard::setjob($panel['name_panel'], "total_data", $new_limit / pow(1024, 3), $datauser['id']);
             if (isset($log['status']) && $log['status'] === false) {
                 return array(
                     'status' => false,
                     'msg' => isset($log['msg']) ? $log['msg'] : ''
                 );
             }
-            \Faoxima\Services\Fulfillment\DeliveryState::notificationCycleReset($invoice['id_invoice'], array('volume_cycle'), array('volume', 'volume_report'));
+            \SenXify\Services\Fulfillment\DeliveryState::notificationCycleReset($invoice['id_invoice'], array('volume_cycle'), array('volume', 'volume_report'));
             return array(
                 'status' => true,
                 'data' => $log
             );
         } elseif ($panel['type'] == "guard") {
             $serviceIdsSource = isset($user_info['service_ids']) ? $user_info['service_ids'] : ($panel['guard_service_ids'] ?? null);
-            $serviceResult = \Faoxima\Services\Panels\Drivers\Guard::guardResolveServiceIds($panel['name_panel'], $serviceIdsSource);
+            $serviceResult = \SenXify\Services\Panels\Drivers\Guard::guardResolveServiceIds($panel['name_panel'], $serviceIdsSource);
             if ($serviceResult['status'] === false) {
                 return array(
                     'status' => false,
@@ -175,10 +175,10 @@ trait PanelExtras
                 'data_limit' => $new_limit,
             );
         } elseif ($panel['type'] == "jovadpanel") {
-            $extra_volume = \Faoxima\Services\Panels\Drivers\JovadPanel::jovadpanelAddVolume($panel, (string) $username_account, (int) $new_limit);
+            $extra_volume = \SenXify\Services\Panels\Drivers\JovadPanel::jovadpanelAddVolume($panel, (string) $username_account, (int) $new_limit);
             $rxSuccess = !empty($extra_volume['status']);
             if ($rxSuccess) {
-                \Faoxima\Services\Fulfillment\DeliveryState::notificationCycleReset($invoice['id_invoice'], array('volume_cycle'), array('volume', 'volume_report'));
+                \SenXify\Services\Fulfillment\DeliveryState::notificationCycleReset($invoice['id_invoice'], array('volume_cycle'), array('volume', 'volume_report'));
             }
             return array(
                 'status' => $rxSuccess,
@@ -193,7 +193,7 @@ trait PanelExtras
                 'msg' => $extra_volume['msg'] ?? null
             );
         }
-        \Faoxima\Services\Fulfillment\DeliveryState::notificationCycleReset($invoice['id_invoice'], array('volume_cycle'), array('volume', 'volume_report'));
+        \SenXify\Services\Fulfillment\DeliveryState::notificationCycleReset($invoice['id_invoice'], array('volume_cycle'), array('volume', 'volume_report'));
         return $extra_volume;
     }
 
@@ -201,7 +201,7 @@ trait PanelExtras
     function extra_time($username_account, $code_panel, $limit_time_new, $rxTarget = null)
     {
         $panel = $this->loadPanel($code_panel, "code_panel");
-        $invoice = \Faoxima\Core\Database\Db::select("invoice", "*", "username", $username_account, "select");
+        $invoice = \SenXify\Core\Database\Db::select("invoice", "*", "username", $username_account, "select");
         if ($panel == false) {
             return array(
                 'status' => false,
@@ -226,24 +226,24 @@ trait PanelExtras
         $inbound_id = isset($panel['inboundid']) ? $panel['inboundid'] : 1;
         $inbounds = is_string($panel['inbounds']) ? json_decode($panel['inbounds']) : "{}";
         if ($panel['type'] != "WGDashboard") {
-            \Faoxima\Core\Database\Db::update("invoice", 'user_info', null, "username", $username_account);
+            \SenXify\Core\Database\Db::update("invoice", 'user_info', null, "username", $username_account);
         }
-        \Faoxima\Core\Database\Db::update("invoice", 'uuid', null, "username", $username_account);
-        \Faoxima\Core\Database\Db::update("invoice", 'Status', "active", "username", $username_account);
+        \SenXify\Core\Database\Db::update("invoice", 'uuid', null, "username", $username_account);
+        \SenXify\Core\Database\Db::update("invoice", 'Status', "active", "username", $username_account);
         if ($panel['type'] == "remnawave") {
             global $pdo;
-            $local = \Faoxima\Services\Panels\Drivers\Remnawave::remnawave_find_user($username_account);
+            $local = \SenXify\Services\Panels\Drivers\Remnawave::remnawave_find_user($username_account);
             if ($local === null || empty($local['panel_user_id'])) {
                 return array('status' => false, 'msg' => 'remnawave user not found');
             }
-            $mgr = \Faoxima\Services\Panels\Drivers\Remnawave::remnawave_manager_for($panel['name_panel']);
+            $mgr = \SenXify\Services\Panels\Drivers\Remnawave::remnawave_manager_for($panel['name_panel']);
             if ($mgr === null) {
                 return array('status' => false, 'msg' => 'Panel Not Found');
             }
-            $res = $mgr->extendUser($local['panel_user_id'], \Faoxima\Services\Panels\Drivers\Remnawave::remnawave_iso_from_timestamp($new_limit), $pdo);
+            $res = $mgr->extendUser($local['panel_user_id'], \SenXify\Services\Panels\Drivers\Remnawave::remnawave_iso_from_timestamp($new_limit), $pdo);
             $rxSuccess = !empty($res['ok']);
             if ($rxSuccess) {
-                \Faoxima\Services\Fulfillment\DeliveryState::notificationCycleReset($invoice['id_invoice'], array('time_cycle'), array('time', 'time_report'));
+                \SenXify\Services\Fulfillment\DeliveryState::notificationCycleReset($invoice['id_invoice'], array('time_cycle'), array('time', 'time_report'));
             }
             return array('status' => $rxSuccess);
         }
@@ -296,14 +296,14 @@ trait PanelExtras
                 ),
             );
         } elseif ($panel['type'] == "WGDashboard") {
-            $allowResponse = \Faoxima\Services\Panels\Drivers\WgDashboard::allowAccessPeers($panel['name_panel'], $username_account);
+            $allowResponse = \SenXify\Services\Panels\Drivers\WgDashboard::allowAccessPeers($panel['name_panel'], $username_account);
             if (isset($allowResponse['status']) && $allowResponse['status'] === false) {
                 return array(
                     'status' => false,
                     'msg' => isset($allowResponse['msg']) ? $allowResponse['msg'] : ''
                 );
             }
-            $datauser = \Faoxima\Services\Panels\Drivers\WgDashboard::get_userwg($username_account, $panel['name_panel']);
+            $datauser = \SenXify\Services\Panels\Drivers\WgDashboard::get_userwg($username_account, $panel['name_panel']);
             if (isset($datauser['status']) && $datauser['status'] === false && !isset($datauser['id'])) {
                 return array(
                     'status' => false,
@@ -321,7 +321,7 @@ trait PanelExtras
                 $datam = array(
                     "Job" => $datauser['jobs'][$count],
                 );
-                $deleteJob = \Faoxima\Services\Panels\Drivers\WgDashboard::deletejob($panel['name_panel'], $datam);
+                $deleteJob = \SenXify\Services\Panels\Drivers\WgDashboard::deletejob($panel['name_panel'], $datam);
                 if (isset($deleteJob['status']) && $deleteJob['status'] === false) {
                     return array(
                         'status' => false,
@@ -329,21 +329,21 @@ trait PanelExtras
                     );
                 }
             }
-            $log = \Faoxima\Services\Panels\Drivers\WgDashboard::setjob($panel['name_panel'], "date", date('Y-m-d H:i:s', $new_limit), $datauser['id']);
+            $log = \SenXify\Services\Panels\Drivers\WgDashboard::setjob($panel['name_panel'], "date", date('Y-m-d H:i:s', $new_limit), $datauser['id']);
             if (isset($log['status']) && $log['status'] === false) {
                 return array(
                     'status' => false,
                     'msg' => isset($log['msg']) ? $log['msg'] : ''
                 );
             }
-            \Faoxima\Services\Fulfillment\DeliveryState::notificationCycleReset($invoice['id_invoice'], array('time_cycle'), array('time', 'time_report'));
+            \SenXify\Services\Fulfillment\DeliveryState::notificationCycleReset($invoice['id_invoice'], array('time_cycle'), array('time', 'time_report'));
             return array(
                 'status' => true,
                 'data' => $log
             );
         } elseif ($panel['type'] == "guard") {
             $serviceIdsSource = isset($user_info['service_ids']) ? $user_info['service_ids'] : ($panel['guard_service_ids'] ?? null);
-            $serviceResult = \Faoxima\Services\Panels\Drivers\Guard::guardResolveServiceIds($panel['name_panel'], $serviceIdsSource);
+            $serviceResult = \SenXify\Services\Panels\Drivers\Guard::guardResolveServiceIds($panel['name_panel'], $serviceIdsSource);
             if ($serviceResult['status'] === false) {
                 return array(
                     'status' => false,
@@ -351,7 +351,7 @@ trait PanelExtras
                 );
             }
             $data = array(
-                "limit_expire" => \Faoxima\Services\Panels\Drivers\Guard::guardNormalizeExpire($new_limit),
+                "limit_expire" => \SenXify\Services\Panels\Drivers\Guard::guardNormalizeExpire($new_limit),
                 "service_ids" => $serviceResult['service_ids']
             );
         } elseif ($panel['type'] == "rebecca") {
@@ -359,10 +359,10 @@ trait PanelExtras
                 'expire' => $new_limit,
             );
         } elseif ($panel['type'] == "jovadpanel") {
-            $extra_time = \Faoxima\Services\Panels\Drivers\JovadPanel::jovadpanelAddTime($panel, (string) $username_account, (int) $new_limit);
+            $extra_time = \SenXify\Services\Panels\Drivers\JovadPanel::jovadpanelAddTime($panel, (string) $username_account, (int) $new_limit);
             $rxSuccess = !empty($extra_time['status']);
             if ($rxSuccess) {
-                \Faoxima\Services\Fulfillment\DeliveryState::notificationCycleReset($invoice['id_invoice'], array('time_cycle'), array('time', 'time_report'));
+                \SenXify\Services\Fulfillment\DeliveryState::notificationCycleReset($invoice['id_invoice'], array('time_cycle'), array('time', 'time_report'));
             }
             return array(
                 'status' => $rxSuccess,
@@ -377,7 +377,7 @@ trait PanelExtras
                 'msg' => $extra_time['msg'] ?? null
             );
         }
-        \Faoxima\Services\Fulfillment\DeliveryState::notificationCycleReset($invoice['id_invoice'], array('time_cycle'), array('time', 'time_report'));
+        \SenXify\Services\Fulfillment\DeliveryState::notificationCycleReset($invoice['id_invoice'], array('time_cycle'), array('time', 'time_report'));
         return $extra_time;
     }
 }

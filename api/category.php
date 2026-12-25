@@ -7,7 +7,7 @@ require_once __DIR__ . '/../botapi.php';
 
 require_once __DIR__ . '/../src/bootstrap.php';
 
-return \Faoxima\Api\Endpoints\Category::handle(
+return \SenXify\Api\Endpoints\Category::handle(
     APIKEY: $APIKEY ?? null,
     buyreport: $buyreport,
     errorreport: $errorreport,

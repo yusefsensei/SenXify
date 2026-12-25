@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Services\Fulfillment;
+namespace SenXify\Services\Fulfillment;
 
 use PDO;
 use Throwable;
@@ -31,9 +31,9 @@ final class WalletTopUp
         } else {
             $__wlCategory = 'topup_gateway';
         }
-        $rxCredit = \Faoxima\Wallet\Ledger\FulfillmentCredit::walletCredit($pdo, $order_id, $rxToken, $Payment_report['id_user'], $__creditAmount, $__wlCategory, $__pm);
+        $rxCredit = \SenXify\Wallet\Ledger\FulfillmentCredit::walletCredit($pdo, $order_id, $rxToken, $Payment_report['id_user'], $__creditAmount, $__wlCategory, $__pm);
         if ($rxCredit === 'already_completed') {
-            return \Faoxima\Payments\Fulfillment\Claims::result('already_completed', 'wallet_already_credited');
+            return \SenXify\Payments\Fulfillment\Claims::result('already_completed', 'wallet_already_credited');
         }
         if ($rxCredit !== 'credited') {
             if (function_exists('rx_log_event')) {
@@ -45,21 +45,21 @@ final class WalletTopUp
                 ]);
             }
             if ($rxCredit === 'not_owner' || $rxCredit === 'invalid_state') {
-                return \Faoxima\Payments\Fulfillment\Claims::result('already_processing', 'wallet_' . $rxCredit);
+                return \SenXify\Payments\Fulfillment\Claims::result('already_processing', 'wallet_' . $rxCredit);
             }
-            return \Faoxima\Payments\Fulfillment\Settlement::abort($pdo, $order_id, $rxToken, 'wallet_credit_failed', true);
+            return \SenXify\Payments\Fulfillment\Settlement::abort($pdo, $order_id, $rxToken, 'wallet_credit_failed', true);
         }
-        \Faoxima\Core\Database\Db::update("Payment_report", "at_updated", date('Y/m/d H:i:s'), "id_order", $Payment_report['id_order']);
-        \Faoxima\Core\Database\Db::update("user", "Processing_value_four", "", "id", $Payment_report['id_user']);
+        \SenXify\Core\Database\Db::update("Payment_report", "at_updated", date('Y/m/d H:i:s'), "id_order", $Payment_report['id_order']);
+        \SenXify\Core\Database\Db::update("user", "Processing_value_four", "", "id", $Payment_report['id_user']);
 
         $__chargeDiscountCode = trim((string)($Payment_report['discount_code'] ?? ''));
         $__chargeDiscountAlreadyConsumed = (string)($Payment_report['discount_consumed'] ?? '') === '1';
-        if ($__chargeDiscountCode !== '' && !$__chargeDiscountAlreadyConsumed && class_exists('Faoxima\Orders\Discounts\DiscountRules')) {
-            \Faoxima\Core\Database\Db::update("Payment_report", "discount_consumed", "1", "id_order", $Payment_report['id_order']);
-            \Faoxima\Orders\Discounts\DiscountRules::markSellUsed($pdo, $__chargeDiscountCode, $Balance_id);
+        if ($__chargeDiscountCode !== '' && !$__chargeDiscountAlreadyConsumed && class_exists('SenXify\Orders\Discounts\DiscountRules')) {
+            \SenXify\Core\Database\Db::update("Payment_report", "discount_consumed", "1", "id_order", $Payment_report['id_order']);
+            \SenXify\Orders\Discounts\DiscountRules::markSellUsed($pdo, $__chargeDiscountCode, $Balance_id);
             $__priceBefore = (float)($Payment_report['price_before_discount'] ?? 0);
             $__discountAmt = (float)($Payment_report['discount_amount'] ?? 0);
-            \Faoxima\Orders\Discounts\DiscountRules::logOrderDiscount($pdo, [
+            \SenXify\Orders\Discounts\DiscountRules::logOrderDiscount($pdo, [
                 'id_user' => $Payment_report['id_user'],
                 'code' => $__chargeDiscountCode,
                 'kind' => 'sell',
@@ -73,7 +73,7 @@ final class WalletTopUp
         }
         $format_price_cart = number_format($__paidAmount, 0);
         if ($Payment_report['Payment_Method'] == "cart to cart" or $Payment_report['Payment_Method'] == "arze digital offline") {
-            $rxFmtBalanceBeforeTopup = \Faoxima\Core\Support\Formatting::rxFormatToman($Balance_id['Balance']);
+            $rxFmtBalanceBeforeTopup = \SenXify\Core\Support\Formatting::rxFormatToman($Balance_id['Balance']);
             $textconfrom = "⭕️ یک پرداخت جدید انجام شده است
 افزایش موجودی.
 👤 شناسه کاربر: <code>{$Balance_id['id']}</code>
@@ -88,13 +88,13 @@ final class WalletTopUp
         sendmessage($Payment_report['id_user'], "💎 کاربر گرامی مبلغ {$__creditFmt} تومان به کیف پول شما واریز گردید با تشکراز پرداخت شما.
 
 🛒 کد پیگیری شما: {$Payment_report['id_order']}", null, 'HTML');
-        if (method_exists(\Faoxima\Telegram\Support\Texts::class, 'faoxima_public_purchase_log_event')) {
-            \Faoxima\Telegram\Support\Texts::faoxima_public_purchase_log_event('wallet_deposit', [
+        if (method_exists(\SenXify\Telegram\Support\Texts::class, 'senxify_public_purchase_log_event')) {
+            \SenXify\Telegram\Support\Texts::senxify_public_purchase_log_event('wallet_deposit', [
                 'user_id' => $Payment_report['id_user'],
                 'amount'  => $__creditFmt,
                 'price'   => $__creditFmt,
             ], $setting);
         }
-        return \Faoxima\Payments\Fulfillment\Claims::result('completed');
+        return \SenXify\Payments\Fulfillment\Claims::result('completed');
     }
 }

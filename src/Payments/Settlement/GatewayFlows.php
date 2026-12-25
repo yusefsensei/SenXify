@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Payments\Settlement;
+namespace SenXify\Payments\Settlement;
 
 use PDO;
 use Throwable;
@@ -29,8 +29,8 @@ final class GatewayFlows
         try {
             $stmt = $pdo->prepare("UPDATE Payment_report SET " . implode(', ', $sets) . " WHERE id_order = ?");
             $stmt->execute($params);
-            if (method_exists(\Faoxima\Core\Database\SelectCache::class, 'clearSelectCacheRow')) {
-                \Faoxima\Core\Database\SelectCache::clearSelectCacheRow('Payment_report', 'id_order', (string) $orderId);
+            if (method_exists(\SenXify\Core\Database\SelectCache::class, 'clearSelectCacheRow')) {
+                \SenXify\Core\Database\SelectCache::clearSelectCacheRow('Payment_report', 'id_order', (string) $orderId);
             }
             return $stmt->rowCount() > 0;
         } catch (Throwable $e) {

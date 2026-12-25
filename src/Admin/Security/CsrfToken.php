@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Faoxima\Admin\Security;
+namespace SenXify\Admin\Security;
 
 final class CsrfToken
 {

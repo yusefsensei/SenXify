@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Telegram\Handlers\Gateways;
+namespace SenXify\Telegram\Handlers\Gateways;
 
 /**
  * Handler stage. Inherited by value: $connect, $datatextbot, $errorreport, $from_id, $keyboard, $setting, $textbotlang, $user, $username.
@@ -29,27 +29,27 @@ final class Zarinpal
                     sendmessage($from_id, $textbotlang['users']['Balance']['zarinpal'], null, 'HTML');
                     return;
                 }
-                $mainbalance = \Faoxima\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "minbalancezarinpal", "select")['ValuePay'];
-                $maxbalance = \Faoxima\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "maxbalancezarinpal", "select")['ValuePay'];
+                $mainbalance = \SenXify\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "minbalancezarinpal", "select")['ValuePay'];
+                $maxbalance = \SenXify\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "maxbalancezarinpal", "select")['ValuePay'];
                 if ($user['Processing_value'] < $mainbalance || $user['Processing_value'] > $maxbalance) {
                     $mainbalance = number_format($mainbalance);
                     $maxbalance = number_format($maxbalance);
                     sendmessage($from_id, sprintf($datatextbot['dyn_errors_min_max_deposit_amount'] ?? "❌ حداقل مبلغ واریزی این روش پرداخت باید %s و حداکثر %s تومان باشد", $mainbalance, $maxbalance), null, 'HTML');
                     return;
                 }
-                $rxPendingGw = \Faoxima\Payments\Settlement\PendingInvoices::findPendingGatewayInvoice($from_id, 'zarinpal');
+                $rxPendingGw = \SenXify\Payments\Settlement\PendingInvoices::findPendingGatewayInvoice($from_id, 'zarinpal');
                 if ($rxPendingGw !== null) {
-                    \Faoxima\Payments\Settlement\PendingInvoices::rx_send_pending_gateway_invoice_notice($from_id, $message_id, $rxPendingGw, 'zarinpal');
+                    \SenXify\Payments\Settlement\PendingInvoices::rx_send_pending_gateway_invoice_notice($from_id, $message_id, $rxPendingGw, 'zarinpal');
                     return;
                 }
                 deletemessage($from_id, $message_id);
                 sendmessage($from_id, $textbotlang['users']['Balance']['linkpayments'], $keyboard, 'HTML');
                 $randomString = bin2hex(random_bytes(5));
-                $pay = \Faoxima\Payments\Gateways\GatewayRuntime::createPayZarinpal($user['Processing_value'], $randomString);
+                $pay = \SenXify\Payments\Gateways\GatewayRuntime::createPayZarinpal($user['Processing_value'], $randomString);
                 if ($pay['data']['code'] != 100) {
                     $text_error = json_encode($pay['errors']);
                     sendmessage($from_id, $textbotlang['users']['Balance']['errorLinkPayment'], $keyboard, 'HTML');
-                    \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+                    \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
                     $ErrorsLinkPayment = "⭕️ خطا در ساخت لینک زرین پال
 <blockquote>✍️ دلیل خطا : $text_error</blockquote>
 
@@ -80,14 +80,14 @@ final class Zarinpal
                     ]
                 ]);
                 $price_format = number_format($user['Processing_value'], 0);
-                $textnowpayments = \Faoxima\Telegram\Support\MessageTemplates::get('payment_invoice_created_zarinpal', ['order_id' => $randomString, 'price' => $price_format]);
-                $gethelp = \Faoxima\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "helpzarinpal", "select")['ValuePay'];
+                $textnowpayments = \SenXify\Telegram\Support\MessageTemplates::get('payment_invoice_created_zarinpal', ['order_id' => $randomString, 'price' => $price_format]);
+                $gethelp = \SenXify\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "helpzarinpal", "select")['ValuePay'];
                 if ($gethelp != 2) {
                     $data = json_decode($gethelp, true);
-                    \Faoxima\Telegram\Support\FeatureFunctionsHelpers::rxSendPaymentGuide($from_id, $data);
+                    \SenXify\Telegram\Support\FeatureFunctionsHelpers::rxSendPaymentGuide($from_id, $data);
                 }
                 $message_id = sendmessage($from_id, $textnowpayments, $paymentkeyboard, 'HTML');
-                \Faoxima\Payments\Settlement\PendingInvoices::updatePaymentMessageId($message_id, $randomString);
+                \SenXify\Payments\Settlement\PendingInvoices::updatePaymentMessageId($message_id, $randomString);
 
         return true;
     }

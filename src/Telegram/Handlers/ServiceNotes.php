@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Telegram\Handlers;
+namespace SenXify\Telegram\Handlers;
 
 /**
  * Handler stage. Inherited by value: $Response, $dataget, $from_id, $keyboard, $message_id, $otherreport, $setting, $telegramRoute, $textbotlang, $update, $user.
@@ -28,7 +28,7 @@ final class ServiceNotes
         switch ($telegramRoute) {
         case 'note_start':
             $id_invoice = $dataget[1];
-            $rxNoteCheck = \Faoxima\Core\Database\Db::select("invoice", "id_user", "id_invoice", $id_invoice, "select");
+            $rxNoteCheck = \SenXify\Core\Database\Db::select("invoice", "id_user", "id_invoice", $id_invoice, "select");
             if (!is_array($rxNoteCheck) || (string)($rxNoteCheck['id_user'] ?? '') !== (string)$from_id) {
                 if (function_exists('rx_log_event')) {
                     rx_log_event('INVOICE_OWNERSHIP_DENIED', 'Handler changenote on non-owned invoice', [
@@ -37,7 +37,7 @@ final class ServiceNotes
                 }
                 return;
             }
-            \Faoxima\Core\Database\Db::update("user", "Processing_value", $id_invoice, "id", $from_id);
+            \SenXify\Core\Database\Db::update("user", "Processing_value", $id_invoice, "id", $from_id);
             $backinfoss = json_encode([
                 'inline_keyboard' => [
                     [
@@ -46,16 +46,16 @@ final class ServiceNotes
                 ]
             ]);
             Editmessagetext($from_id, $message_id, $textbotlang['users']['note']['SendNote'], $backinfoss);
-            \Faoxima\Telegram\Navigation\Steps::step("getnotedit", $from_id);
+            \SenXify\Telegram\Navigation\Steps::step("getnotedit", $from_id);
             break;
         case 'note_save':
             if (!isset($update['message']) && empty($text)) { return; }
-            $invoice = \Faoxima\Core\Database\Db::select("invoice", "*", "id_invoice", $user['Processing_value'], "select");
+            $invoice = \SenXify\Core\Database\Db::select("invoice", "*", "id_invoice", $user['Processing_value'], "select");
             if (strlen($text) > 150) {
                 sendmessage($from_id, $textbotlang['users']['note']['ErrorLongNote'], $keyboard, "html");
                 return;
             }
-            $text = \Faoxima\Core\Support\Formatting::sanitizeUserName($text);
+            $text = \SenXify\Core\Support\Formatting::sanitizeUserName($text);
             $id_invoice = $user['Processing_value'];
             $backinfoss = json_encode([
                 'inline_keyboard' => [
@@ -64,9 +64,9 @@ final class ServiceNotes
                     ]
                 ]
             ]);
-            \Faoxima\Core\Database\Db::update("invoice", "note", $text, "id_invoice", $id_invoice);
+            \SenXify\Core\Database\Db::update("invoice", "note", $text, "id_invoice", $id_invoice);
             sendmessage($from_id, $textbotlang['users']['note']['changednote'], $backinfoss, "html");
-            \Faoxima\Telegram\Navigation\Steps::step("home", $from_id);
+            \SenXify\Telegram\Navigation\Steps::step("home", $from_id);
             $timejalali = jdate('Y/m/d H:i:s');
             $textreport = "📌  یک کاربر یادداشت سرویس خود را تغییر داد.
 

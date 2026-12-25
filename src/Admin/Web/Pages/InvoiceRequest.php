@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Web\Pages;
+namespace SenXify\Admin\Web\Pages;
 
 use PDO;
 
@@ -41,10 +41,10 @@ final class InvoiceRequest
             return;
         }
 
-        \Faoxima\Admin\Web\Support\Csrf::fx_csrf_guard();
+        \SenXify\Admin\Web\Support\Csrf::fx_csrf_guard();
 
         $invQ = trim((string)($_GET['q'] ?? ''));
-        $df = \Faoxima\Admin\Web\Support\DateFilter::fx_date_filter_resolve();
+        $df = \SenXify\Admin\Web\Support\DateFilter::fx_date_filter_resolve();
         $invStatusOptions = [
             'unpaid'        => 'در انتظار پرداخت',
             'active'        => 'فعال',
@@ -57,13 +57,13 @@ final class InvoiceRequest
             'removebyuser'  => 'حذف توسط کاربر',
             'removebyadmin' => 'حذف توسط ادمین',
         ];
-        $invStatus = \Faoxima\Admin\Web\Support\StatusFilter::fx_status_filter_current();
-        $invAf = \Faoxima\Admin\Web\Support\ExtraFilter::fx_amount_filter_resolve();
-        $invProduct = \Faoxima\Admin\Web\Support\ExtraFilter::fx_extra_text_param('product');
-        $invLocation = \Faoxima\Admin\Web\Support\ExtraFilter::fx_extra_text_param('location', 300);
+        $invStatus = \SenXify\Admin\Web\Support\StatusFilter::fx_status_filter_current();
+        $invAf = \SenXify\Admin\Web\Support\ExtraFilter::fx_amount_filter_resolve();
+        $invProduct = \SenXify\Admin\Web\Support\ExtraFilter::fx_extra_text_param('product');
+        $invLocation = \SenXify\Admin\Web\Support\ExtraFilter::fx_extra_text_param('location', 300);
         $invPmatchRaw = $_GET['pmatch'] ?? '';
         $invPmatch = $invPmatchRaw === 'exact' ? 'exact' : '';
-        $invExtraKeep = array_merge(\Faoxima\Admin\Web\Support\ExtraFilter::fx_amount_filter_keep($invAf), [
+        $invExtraKeep = array_merge(\SenXify\Admin\Web\Support\ExtraFilter::fx_amount_filter_keep($invAf), [
             'product' => $invProduct !== '' ? $invProduct : null,
             'pmatch' => $invPmatch !== '' ? $invPmatch : null,
             'location' => $invLocation !== '' ? $invLocation : null,
@@ -73,7 +73,7 @@ final class InvoiceRequest
         $invDeleteBlocked = !is_string($invPmatchRaw) || ($invPmatchRaw !== '' && $invPmatch === '');
         foreach (['min_price', 'max_price'] as $invAk) {
             $invAv = $_GET[$invAk] ?? '';
-            if (!is_string($invAv) || (trim($invAv) !== '' && \Faoxima\Admin\Web\Support\ExtraFilter::fx_amount_param($invAk) === null)) $invDeleteBlocked = true;
+            if (!is_string($invAv) || (trim($invAv) !== '' && \SenXify\Admin\Web\Support\ExtraFilter::fx_amount_param($invAk) === null)) $invDeleteBlocked = true;
         }
         foreach (['product' => 200, 'location' => 300] as $invTk => $invTmax) {
             $invTv = $_GET[$invTk] ?? '';
@@ -99,8 +99,8 @@ final class InvoiceRequest
             $whereParams[':dfrom'] = $df['from'];
             $whereParams[':dto'] = $df['to'];
         }
-        $whereSql .= \Faoxima\Admin\Web\Support\StatusFilter::fx_status_filter_sql('Status', $invStatus, $invStatusOptions, $whereParams, ':statusVal');
-        $whereSql .= \Faoxima\Admin\Web\Support\ExtraFilter::fx_amount_filter_sql('price_product', $invAf, $whereParams, 'am');
+        $whereSql .= \SenXify\Admin\Web\Support\StatusFilter::fx_status_filter_sql('Status', $invStatus, $invStatusOptions, $whereParams, ':statusVal');
+        $whereSql .= \SenXify\Admin\Web\Support\ExtraFilter::fx_amount_filter_sql('price_product', $invAf, $whereParams, 'am');
         if ($invProduct !== '' && $invPmatch === 'exact') {
             $whereSql .= ' AND name_product = :xprod';
             $whereParams[':xprod'] = $invProduct;
@@ -116,19 +116,19 @@ final class InvoiceRequest
         $invStatusActive = $invStatus !== '' && isset($invStatusOptions[$invStatus]);
         if ($invStatus !== '' && !$invStatusActive) $invDeleteBlocked = true;
         $invFilterActive = $invQ !== '' || $df['active'] || $invStatusActive || $invAf['active'] || $invProduct !== '' || $invLocation !== '';
-        $invDateKeep = \Faoxima\Admin\Web\Support\BulkDelete::fx_filter_delete_date_params('', $df['active']);
+        $invDateKeep = \SenXify\Admin\Web\Support\BulkDelete::fx_filter_delete_date_params('', $df['active']);
         $invFilterParams = array_merge(['q' => $invQ !== '' ? $invQ : null, 'status' => $invStatusActive ? $invStatus : null], $invDateKeep, $invExtraKeep);
         $invExtraCriteria = array_filter([
             'مبلغ' => $invAf['label'],
             'محصول' => $invProduct !== '' ? ($invPmatch === 'exact' ? $invProduct . ' (تطابق دقیق)' : $invProduct) : '',
             'لوکیشن' => $invLocation,
         ], function ($v) { return $v !== ''; });
-        $invFilterCriteria = array_merge(\Faoxima\Admin\Web\Support\BulkDelete::fx_filter_delete_criteria($invStatusActive ? $invStatusOptions[$invStatus] : '', $df, $invQ), $invExtraCriteria);
+        $invFilterCriteria = array_merge(\SenXify\Admin\Web\Support\BulkDelete::fx_filter_delete_criteria($invStatusActive ? $invStatusOptions[$invStatus] : '', $df, $invQ), $invExtraCriteria);
         $invDeleteNote = ($invTestScope ? 'حذف فقط به رکوردهای فاکتور «سرویس تست» مطابق فیلتر محدود است. ' : '')
             . 'این عملیات فقط رکوردهای سفارش (تاریخچه فاکتور) را از پایگاه داده ربات حذف می‌کند و هیچ اکانت یا کانفیگی از پنل خارجی حذف نمی‌شود.';
-        if (\Faoxima\Admin\Web\Support\BulkDelete::fx_filter_delete_requested()) {
-            $fdRes = ($invFilterActive && !$invDeleteBlocked) ? \Faoxima\Admin\Web\Support\BulkDelete::fx_filter_delete_where($pdo, 'invoice', $whereSql, $whereParams) : [0, 0];
-            \Faoxima\Admin\Web\Support\BulkDelete::fx_filter_delete_redirect('invoice.php', $invFilterParams, (int)$fdRes[0], (int)$fdRes[1], '', !empty($fdRes[2]));
+        if (\SenXify\Admin\Web\Support\BulkDelete::fx_filter_delete_requested()) {
+            $fdRes = ($invFilterActive && !$invDeleteBlocked) ? \SenXify\Admin\Web\Support\BulkDelete::fx_filter_delete_where($pdo, 'invoice', $whereSql, $whereParams) : [0, 0];
+            \SenXify\Admin\Web\Support\BulkDelete::fx_filter_delete_redirect('invoice.php', $invFilterParams, (int)$fdRes[0], (int)$fdRes[1], '', !empty($fdRes[2]));
         }
 
         if (!empty($_POST['action']) && $_POST['action'] === 'bulk_delete') {
@@ -139,15 +139,15 @@ final class InvoiceRequest
             $invBulkFailed = false;
             $deletedCount = 0;
             try {
-                $deletedCount = \Faoxima\Admin\Web\Support\BulkDelete::fx_bulk_delete_ids($pdo, 'invoice', 'id_invoice', $requestedIds, false);
+                $deletedCount = \SenXify\Admin\Web\Support\BulkDelete::fx_bulk_delete_ids($pdo, 'invoice', 'id_invoice', $requestedIds, false);
             } catch (\Throwable $e) {
-                \Faoxima\Admin\Web\Support\BulkDelete::fx_delete_log_error('bulk_delete', 'invoice', $e);
+                \SenXify\Admin\Web\Support\BulkDelete::fx_delete_log_error('bulk_delete', 'invoice', $e);
                 $invBulkFailed = true;
             }
-            \Faoxima\Admin\Web\Support\BulkDelete::fx_bulk_delete_redirect('invoice.php', count($requestedIds), $deletedCount, '', $invBulkKeep, $invBulkFailed);
+            \SenXify\Admin\Web\Support\BulkDelete::fx_bulk_delete_redirect('invoice.php', count($requestedIds), $deletedCount, '', $invBulkKeep, $invBulkFailed);
         }
 
-        $pg = \Faoxima\Admin\Web\Support\Pagination::fx_paginate($pdo, "SELECT COUNT(*) FROM invoice WHERE $whereSql", $whereParams, 5);
+        $pg = \SenXify\Admin\Web\Support\Pagination::fx_paginate($pdo, "SELECT COUNT(*) FROM invoice WHERE $whereSql", $whereParams, 5);
 
         $query = $pdo->prepare("SELECT * FROM invoice WHERE $whereSql ORDER BY id_invoice DESC LIMIT :perPage OFFSET :offset");
         foreach ($whereParams as $k => $v) $query->bindValue($k, $v, is_int($v) ? PDO::PARAM_INT : PDO::PARAM_STR);

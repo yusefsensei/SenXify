@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Orders\Pricing;
+namespace SenXify\Orders\Pricing;
 
 final class AdminCustomDuration
 {
@@ -9,6 +9,6 @@ final class AdminCustomDuration
     global $text, $datain, $user, $from_id, $adminrulecheck, $callback_query_id, $update, $pdo;
 
     require_once dirname(__DIR__, 3) . '/src/bootstrap.php';
-    return \Faoxima\Admin\Telegram\Conversation\CustomDuration::handle($text, $datain, $user, $from_id, $adminrulecheck, $callback_query_id, $update, $pdo);
+    return \SenXify\Admin\Telegram\Conversation\CustomDuration::handle($text, $datain, $user, $from_id, $adminrulecheck, $callback_query_id, $update, $pdo);
 }
 }

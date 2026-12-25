@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Payments\Gateways\Blupal;
+namespace SenXify\Payments\Gateways\Blupal;
 
 use ManagePanel;
 
@@ -83,7 +83,7 @@ final class Callbacks
             exit(json_encode(['received' => true]));
         }
 
-        $check = is_callable([\Faoxima\Payments\Gateways\Blupal\Client::class, 'checkInvoice']) ? \Faoxima\Payments\Gateways\Blupal\Client::checkInvoice($invoiceId) : null;
+        $check = is_callable([\SenXify\Payments\Gateways\Blupal\Client::class, 'checkInvoice']) ? \SenXify\Payments\Gateways\Blupal\Client::checkInvoice($invoiceId) : null;
         if (!is_array($check) || (int) ($check['invoice_id'] ?? 0) !== (int) $invoiceId) {
             self::blupal_log_event('BLUPAL_CHECK_MISMATCH', 'Server-side check did not confirm this invoice', [
                 'order_id' => $orderId,
@@ -100,7 +100,7 @@ final class Callbacks
 
         $blupalStatus = (string) ($check['status'] ?? '');
         if (in_array($blupalStatus, ['EXPIRED', 'CANCELED'], true)) {
-            \Faoxima\Payments\Settlement\ConfirmationFunctions::payment_mark_expired($orderId);
+            \SenXify\Payments\Settlement\ConfirmationFunctions::payment_mark_expired($orderId);
             http_response_code(200);
             exit(json_encode(['received' => true]));
         }
@@ -109,7 +109,7 @@ final class Callbacks
             exit(json_encode(['received' => true]));
         }
 
-        $amount = \Faoxima\Payments\Gateways\Blupal\Client::reconcileCallbackAmount($check, $Payment_report['price']);
+        $amount = \SenXify\Payments\Gateways\Blupal\Client::reconcileCallbackAmount($check, $Payment_report['price']);
         if ($amount['status'] === 'mismatch') {
             self::blupal_log_event('BLUPAL_AMOUNT_MISMATCH', 'Verified amount does not match stored order amount', [
                 'order_id' => $orderId,
@@ -134,15 +134,15 @@ final class Callbacks
         $payerCard = trim((string) ($check['payer_card'] ?? ''));
         $payerBank = trim((string) ($check['payer_bank_name'] ?? ''));
 
-        $paymentReportsThreadId = \Faoxima\Core\Database\Db::select("topicid", "idreport", "report", "paymentreport", "select")['idreport'] ?? null;
+        $paymentReportsThreadId = \SenXify\Core\Database\Db::select("topicid", "idreport", "report", "paymentreport", "select")['idreport'] ?? null;
 
         $extra = [
             'method'      => 'blupal',
             'thread_id'   => $paymentReportsThreadId,
-            'extra_lines' => \Faoxima\Payments\Settlement\ConfirmationFunctions::rx_blupal_confirmation_lines($creditAmountToman, $payerName, $payerCard, $payerBank),
+            'extra_lines' => \SenXify\Payments\Settlement\ConfirmationFunctions::rx_blupal_confirmation_lines($creditAmountToman, $payerName, $payerCard, $payerBank),
         ];
 
-        $result = \Faoxima\Payments\Settlement\Confirmation::confirmPaid($pdo, $setting, $orderId, 'chashbackblupal', $extra);
+        $result = \SenXify\Payments\Settlement\Confirmation::confirmPaid($pdo, $setting, $orderId, 'chashbackblupal', $extra);
         if (empty($result['ok'])) {
             self::blupal_log_event('BLUPAL_CONFIRM_SKIPPED', 'payment_confirm_paid did not apply (duplicate or race)', [
                 'order_id' => $orderId,

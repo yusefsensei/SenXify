@@ -4,13 +4,13 @@ require_once __DIR__ . '/../src/bootstrap.php';
 $adminWebPage = 'index.php';
 
 // legacy runtime bootstrap (global scope): session settings, config.php, ad_boot.php and library loads
-if (!defined('FAOXIMA_SKIP_BOTAPI_ROUTER')) {
-    define('FAOXIMA_SKIP_BOTAPI_ROUTER', true);
+if (!defined('SENXIFY_SKIP_BOTAPI_ROUTER')) {
+    define('SENXIFY_SKIP_BOTAPI_ROUTER', true);
 }
 
 
-if (!defined('FAOXIMA_SKIP_BOTAPI_ROUTER')) {
-    define('FAOXIMA_SKIP_BOTAPI_ROUTER', true);
+if (!defined('SENXIFY_SKIP_BOTAPI_ROUTER')) {
+    define('SENXIFY_SKIP_BOTAPI_ROUTER', true);
 }
 
 register_shutdown_function(static function () {
@@ -56,14 +56,14 @@ if (!@include_once __DIR__ . '/lib/ad_boot.php') { http_response_code(503); head
 require_once __DIR__ . '/lib/csrf.php';
 require_once __DIR__ . '/../jdf.php';
 
-if (\Faoxima\Admin\Web\Pages\IndexRequest::handle(
+if (\SenXify\Admin\Web\Pages\IndexRequest::handle(
         pdo: $pdo ?? null,
         result: $result
     ) !== true) {
     unset($adminWebPage);
     return;
 }
-if (\Faoxima\Admin\Web\Pages\DashboardCharts::handle(
+if (\SenXify\Admin\Web\Pages\DashboardCharts::handle(
         adminWebPage: $adminWebPage ?? null,
         cat: $cat,
         cfg: $cfg,
@@ -83,7 +83,7 @@ if (\Faoxima\Admin\Web\Pages\DashboardCharts::handle(
     unset($adminWebPage);
     return;
 }
-if (\Faoxima\Admin\Web\Pages\DashboardRevenue::handle(
+if (\SenXify\Admin\Web\Pages\DashboardRevenue::handle(
         activity: $activity,
         adminWebPage: $adminWebPage ?? null,
         catData: $catData,
@@ -105,7 +105,7 @@ if (\Faoxima\Admin\Web\Pages\DashboardRevenue::handle(
     unset($adminWebPage);
     return;
 }
-if (\Faoxima\Admin\Web\Pages\DashboardReportViewData::handle(
+if (\SenXify\Admin\Web\Pages\DashboardReportViewData::handle(
         activity: $activity,
         adminWebPage: $adminWebPage ?? null,
         catData: $catData ?? null,
@@ -151,14 +151,14 @@ unset($adminWebPage);
             <div class="page-head">
                 <div>
                     <div class="page-head__title">
-                        <?php echo \Faoxima\Admin\Web\Support\Icons::icon('grid', 'svg-icon svg-lg'); ?>
+                        <?php echo \SenXify\Admin\Web\Support\Icons::icon('grid', 'svg-icon svg-lg'); ?>
                         داشبورد
                     </div>
                     <div class="page-head__sub"><?php echo function_exists('jdate') ? jdate('l، j F Y') : date('Y/m/d'); ?></div>
                 </div>
                 <div class="chip-row">
-                    <a href="invoice.php" class="chip"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('receipt', 'svg-icon svg-sm'); ?><span>سفارشات</span></a>
-                    <a href="reports.php" class="chip"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('chart-bar', 'svg-icon svg-sm'); ?><span>گزارش‌ها</span></a>
+                    <a href="invoice.php" class="chip"><?php echo \SenXify\Admin\Web\Support\Icons::icon('receipt', 'svg-icon svg-sm'); ?><span>سفارشات</span></a>
+                    <a href="reports.php" class="chip"><?php echo \SenXify\Admin\Web\Support\Icons::icon('chart-bar', 'svg-icon svg-sm'); ?><span>گزارش‌ها</span></a>
                 </div>
             </div>
 
@@ -169,9 +169,9 @@ unset($adminWebPage);
                             <span class="stat-card__label">تعداد کل کاربران</span>
                             
                         </div>
-                        <span class="stat-card__icon icon-blue"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('users', 'svg-icon'); ?></span>
+                        <span class="stat-card__icon icon-blue"><?php echo \SenXify\Admin\Web\Support\Icons::icon('users', 'svg-icon'); ?></span>
                     </div>
-                    <div class="stat-card__metric"><span class="stat-card__value" data-count="<?php echo (int)$resultcount; ?>"><?php echo number_format($resultcount); ?></span><?php echo \Faoxima\Admin\Web\Pages\IndexRequestHelpers::faoxima_trend_pill($newUsersWeek > 0 ? 1 : 0, '+' . number_format($newUsersWeek) . ' این هفته'); ?></div>
+                    <div class="stat-card__metric"><span class="stat-card__value" data-count="<?php echo (int)$resultcount; ?>"><?php echo number_format($resultcount); ?></span><?php echo \SenXify\Admin\Web\Pages\IndexRequestHelpers::senxify_trend_pill($newUsersWeek > 0 ? 1 : 0, '+' . number_format($newUsersWeek) . ' این هفته'); ?></div>
                 </div>
 
                 <div class="stat-card observe-in">
@@ -180,9 +180,9 @@ unset($adminWebPage);
                             <span class="stat-card__label">تعداد کل سفارشات</span>
                             
                         </div>
-                        <span class="stat-card__icon icon-rose"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('cart-check-round', 'svg-icon'); ?></span>
+                        <span class="stat-card__icon icon-rose"><?php echo \SenXify\Admin\Web\Support\Icons::icon('cart-check-round', 'svg-icon'); ?></span>
                     </div>
-                    <div class="stat-card__metric"><span class="stat-card__value" data-count="<?php echo (int)$resultcontsell; ?>"><?php echo number_format($resultcontsell); ?></span><?php echo \Faoxima\Admin\Web\Pages\IndexRequestHelpers::faoxima_trend_pill($ordTrend); ?></div>
+                    <div class="stat-card__metric"><span class="stat-card__value" data-count="<?php echo (int)$resultcontsell; ?>"><?php echo number_format($resultcontsell); ?></span><?php echo \SenXify\Admin\Web\Pages\IndexRequestHelpers::senxify_trend_pill($ordTrend); ?></div>
                 </div>
 
                 <div class="stat-card observe-in">
@@ -193,7 +193,7 @@ unset($adminWebPage);
                         </div>
                         <span class="stat-card__icon icon-green"><svg class="svg-icon" viewBox="0 0 1024 1024" aria-hidden="true"><g fill="currentColor" stroke="none"><path d="M136.948 908.811c5.657 0 10.24-4.583 10.24-10.24V610.755c0-5.657-4.583-10.24-10.24-10.24h-81.92a10.238 10.238 0 00-10.24 10.24v287.816c0 5.657 4.583 10.24 10.24 10.24h81.92zm0 40.96h-81.92c-28.278 0-51.2-22.922-51.2-51.2V610.755c0-28.278 22.922-51.2 51.2-51.2h81.92c28.278 0 51.2 22.922 51.2 51.2v287.816c0 28.278-22.922 51.2-51.2 51.2zm278.414-40.96c5.657 0 10.24-4.583 10.24-10.24V551.322c0-5.657-4.583-10.24-10.24-10.24h-81.92a10.238 10.238 0 00-10.24 10.24v347.249c0 5.657 4.583 10.24 10.24 10.24h81.92zm0 40.96h-81.92c-28.278 0-51.2-22.922-51.2-51.2V551.322c0-28.278 22.922-51.2 51.2-51.2h81.92c28.278 0 51.2 22.922 51.2 51.2v347.249c0 28.278-22.922 51.2-51.2 51.2zm278.414-40.342c5.657 0 10.24-4.583 10.24-10.24V492.497c0-5.651-4.588-10.24-10.24-10.24h-81.92c-5.652 0-10.24 4.589-10.24 10.24v406.692c0 5.657 4.583 10.24 10.24 10.24h81.92zm0 40.96h-81.92c-28.278 0-51.2-22.922-51.2-51.2V492.497c0-28.271 22.924-51.2 51.2-51.2h81.92c28.276 0 51.2 22.929 51.2 51.2v406.692c0 28.278-22.922 51.2-51.2 51.2zm278.414-40.958c5.657 0 10.24-4.583 10.24-10.24V441.299c0-5.657-4.583-10.24-10.24-10.24h-81.92a10.238 10.238 0 00-10.24 10.24v457.892c0 5.657 4.583 10.24 10.24 10.24h81.92zm0 40.96h-81.92c-28.278 0-51.2-22.922-51.2-51.2V441.299c0-28.278 22.922-51.2 51.2-51.2h81.92c28.278 0 51.2 22.922 51.2 51.2v457.892c0 28.278-22.922 51.2-51.2 51.2zm-6.205-841.902C677.379 271.088 355.268 367.011 19.245 387.336c-11.29.683-19.889 10.389-19.206 21.679s10.389 19.889 21.679 19.206c342.256-20.702 670.39-118.419 964.372-284.046 9.854-5.552 13.342-18.041 7.79-27.896s-18.041-13.342-27.896-7.79z"/><path d="M901.21 112.64l102.39.154c11.311.017 20.494-9.138 20.511-20.449s-9.138-20.494-20.449-20.511l-102.39-.154c-11.311-.017-20.494 9.138-20.511 20.449s9.138 20.494 20.449 20.511z"/><path d="M983.151 92.251l-.307 101.827c-.034 11.311 9.107 20.508 20.418 20.542s20.508-9.107 20.542-20.418l.307-101.827c.034-11.311-9.107-20.508-20.418-20.542s-20.508 9.107-20.542 20.418z"/></g></svg></span>
                     </div>
-                    <div class="stat-card__metric"><span class="stat-card__value" data-count="<?php echo (int)$total_income; ?>" ><?php echo number_format($total_income); ?></span><small class="stat-card__currency">تومان</small><?php echo \Faoxima\Admin\Web\Pages\IndexRequestHelpers::faoxima_trend_pill($incTrend); ?></div>
+                    <div class="stat-card__metric"><span class="stat-card__value" data-count="<?php echo (int)$total_income; ?>" ><?php echo number_format($total_income); ?></span><small class="stat-card__currency">تومان</small><?php echo \SenXify\Admin\Web\Pages\IndexRequestHelpers::senxify_trend_pill($incTrend); ?></div>
                 </div>
 
                 <div class="stat-card observe-in">
@@ -202,9 +202,9 @@ unset($adminWebPage);
                             <span class="stat-card__label">کاربران جدید (۲۴ ساعت)</span>
                             
                         </div>
-                        <span class="stat-card__icon icon-purple"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('user-plus', 'svg-icon'); ?></span>
+                        <span class="stat-card__icon icon-purple"><?php echo \SenXify\Admin\Web\Support\Icons::icon('user-plus', 'svg-icon'); ?></span>
                     </div>
-                    <div class="stat-card__metric"><span class="stat-card__value" data-count="<?php echo (int)$resultcountday; ?>"><?php echo number_format($resultcountday); ?></span><?php echo \Faoxima\Admin\Web\Pages\IndexRequestHelpers::faoxima_trend_pill($u24Trend); ?></div>
+                    <div class="stat-card__metric"><span class="stat-card__value" data-count="<?php echo (int)$resultcountday; ?>"><?php echo number_format($resultcountday); ?></span><?php echo \SenXify\Admin\Web\Pages\IndexRequestHelpers::senxify_trend_pill($u24Trend); ?></div>
                 </div>
             </div>
 
@@ -263,7 +263,7 @@ unset($adminWebPage);
                         <div class="activity-list" id="dashActivity">
                             <?php foreach ($activity as $act): ?>
                                 <div class="activity-item">
-                                    <span class="activity-ico <?php echo $act['ico']; ?>"><?php echo \Faoxima\Admin\Web\Support\Icons::icon($act['icon'], 'svg-icon'); ?></span>
+                                    <span class="activity-ico <?php echo $act['ico']; ?>"><?php echo \SenXify\Admin\Web\Support\Icons::icon($act['icon'], 'svg-icon'); ?></span>
                                     <div class="activity-body">
                                         <div class="activity-event-head"><b><?php echo htmlspecialchars($act['title'], ENT_QUOTES, 'UTF-8'); ?></b><time datetime="<?php echo htmlspecialchars(date('c', (int)$act['t']), ENT_QUOTES, 'UTF-8'); ?>"><?php echo strtr(date('H:i', (int)$act['t']), ['0'=>'۰','1'=>'۱','2'=>'۲','3'=>'۳','4'=>'۴','5'=>'۵','6'=>'۶','7'=>'۷','8'=>'۸','9'=>'۹']); ?></time></div>
                                         <small><?php echo htmlspecialchars($act['sub'], ENT_QUOTES, 'UTF-8'); ?></small>
@@ -275,7 +275,7 @@ unset($adminWebPage);
                     <?php else: ?>
                         <div class="mdt-empty">فعالیتی در ۲۴ ساعت گذشته ثبت نشده است</div>
                     <?php endif; ?>
-                    <div class="activity-foot"><a href="reports.php"><span>مشاهدهٔ همهٔ گزارش‌ها</span><?php echo \Faoxima\Admin\Web\Support\Icons::icon('arrow-left', 'svg-icon svg-sm'); ?></a></div>
+                    <div class="activity-foot"><a href="reports.php"><span>مشاهدهٔ همهٔ گزارش‌ها</span><?php echo \SenXify\Admin\Web\Support\Icons::icon('arrow-left', 'svg-icon svg-sm'); ?></a></div>
                 </div>
             </div>
 
@@ -301,10 +301,10 @@ unset($adminWebPage);
             <div class="panel observe-in orders-panel">
                 <div class="panel__head">
                     <div class="orders-heading">
-                        <span class="orders-heading__icon" aria-hidden="true"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('cart-check-round', 'svg-icon'); ?></span>
+                        <span class="orders-heading__icon" aria-hidden="true"><?php echo \SenXify\Admin\Web\Support\Icons::icon('cart-check-round', 'svg-icon'); ?></span>
                         <div><div class="panel__title">آخرین سفارشات</div><div class="panel__sub">سفارش‌های ثبت‌شده در ۲۴ ساعت اخیر</div></div>
                     </div>
-                    <a href="invoice.php" class="btn btn-sm orders-all"><span>همهٔ سفارش‌ها</span><?php echo \Faoxima\Admin\Web\Support\Icons::icon('arrow-left', 'svg-icon svg-sm'); ?></a>
+                    <a href="invoice.php" class="btn btn-sm orders-all"><span>همهٔ سفارش‌ها</span><?php echo \SenXify\Admin\Web\Support\Icons::icon('arrow-left', 'svg-icon svg-sm'); ?></a>
                 </div>
                 <?php if (!empty($latestOrders)): ?>
                 <div class="table-wrap" style="overflow-x:auto;">
@@ -320,15 +320,15 @@ unset($adminWebPage);
                         </thead>
                         <tbody>
                             <?php foreach ($latestOrders as $od):
-                                list($stLabel, $stClass) = \Faoxima\Admin\Web\Pages\IndexRequestHelpers::faoxima_status_badge((string)($od['status'] ?? ''));
+                                list($stLabel, $stClass) = \SenXify\Admin\Web\Pages\IndexRequestHelpers::senxify_status_badge((string)($od['status'] ?? ''));
                                 $oTime = (int)($od['time_sell'] ?? 0);
                             ?>
                             <tr data-detail-row data-detail-title="<?php echo htmlspecialchars((string)(!empty($od['username']) ? $od['username'] : ($od['id_user'] ?? '')), ENT_QUOTES, 'UTF-8'); ?>">
-                                <td data-label="کاربر" data-summary="1"><div class="order-person"><span class="order-person__icon" aria-hidden="true"><?php echo \Faoxima\Admin\Web\Support\Icons::icon('users', 'svg-icon svg-sm'); ?></span><span class="order-cell"><b dir="auto"><?php echo htmlspecialchars((string)(!empty($od['username']) ? $od['username'] : ($od['id_user'] ?? '')), ENT_QUOTES, 'UTF-8'); ?></b><small>شناسه: <bdi><?php echo htmlspecialchars((string)($od['id_user'] ?? '—'), ENT_QUOTES, 'UTF-8'); ?></bdi></small></span></div></td>
+                                <td data-label="کاربر" data-summary="1"><div class="order-person"><span class="order-person__icon" aria-hidden="true"><?php echo \SenXify\Admin\Web\Support\Icons::icon('users', 'svg-icon svg-sm'); ?></span><span class="order-cell"><b dir="auto"><?php echo htmlspecialchars((string)(!empty($od['username']) ? $od['username'] : ($od['id_user'] ?? '')), ENT_QUOTES, 'UTF-8'); ?></b><small>شناسه: <bdi><?php echo htmlspecialchars((string)($od['id_user'] ?? '—'), ENT_QUOTES, 'UTF-8'); ?></bdi></small></span></div></td>
                                 <td data-label="محصول" data-summary="1"><div class="order-cell"><b><?php echo htmlspecialchars((string)($od['name_product'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></b><small>سفارش <bdi>#<?php echo htmlspecialchars((string)($od['id_invoice'] ?? '—'), ENT_QUOTES, 'UTF-8'); ?></bdi></small></div></td>
                                 <td data-label="مبلغ"><span class="order-amount"><bdi><?php echo strtr(number_format((float)($od['price_product'] ?? 0)), ['0'=>'۰','1'=>'۱','2'=>'۲','3'=>'۳','4'=>'۴','5'=>'۵','6'=>'۶','7'=>'۷','8'=>'۸','9'=>'۹']); ?></bdi> <small class="currency-unit">تومان</small></span></td>
                                 <td data-label="وضعیت" data-summary="1"><span class="badge order-status <?php echo $stClass; ?>"><?php echo htmlspecialchars($stLabel, ENT_QUOTES, 'UTF-8'); ?></span></td>
-                                <td data-label="تاریخ"><div class="order-cell order-date"><span dir="ltr"><?php echo $oTime > 0 ? (function_exists('jdate') ? jdate('Y/m/d', $oTime) : date('Y/m/d', $oTime)) : '—'; ?></span><?php if ($oTime > 0): ?><small><?php echo \Faoxima\Admin\Web\Support\Icons::icon('clock', 'svg-icon svg-xs'); ?><span dir="ltr"><?php echo strtr(date('H:i', $oTime), ['0'=>'۰','1'=>'۱','2'=>'۲','3'=>'۳','4'=>'۴','5'=>'۵','6'=>'۶','7'=>'۷','8'=>'۸','9'=>'۹']); ?></span></small><?php endif; ?></div></td>
+                                <td data-label="تاریخ"><div class="order-cell order-date"><span dir="ltr"><?php echo $oTime > 0 ? (function_exists('jdate') ? jdate('Y/m/d', $oTime) : date('Y/m/d', $oTime)) : '—'; ?></span><?php if ($oTime > 0): ?><small><?php echo \SenXify\Admin\Web\Support\Icons::icon('clock', 'svg-icon svg-xs'); ?><span dir="ltr"><?php echo strtr(date('H:i', $oTime), ['0'=>'۰','1'=>'۱','2'=>'۲','3'=>'۳','4'=>'۴','5'=>'۵','6'=>'۶','7'=>'۷','8'=>'۸','9'=>'۹']); ?></span></small><?php endif; ?></div></td>
                             </tr>
                             <?php endforeach; ?>
                         </tbody>
@@ -485,7 +485,7 @@ unset($adminWebPage);
     if (customApply) customApply.addEventListener('click', applyCustom);
     if (customInput) customInput.addEventListener('keydown', function(e){ if (e.key === 'Enter') { e.preventDefault(); applyCustom(); } });
 
-    document.addEventListener('faoxima:themechange', function(){ buildAll(); });
+    document.addEventListener('senxify:themechange', function(){ buildAll(); });
 
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', buildAll);
     else buildAll();

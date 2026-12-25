@@ -1,11 +1,11 @@
 <?php
 
-namespace Faoxima\Cron\Services;
+namespace SenXify\Cron\Services;
 
-use Faoxima\Cron\Runtime\PollRun;
-use Faoxima\Payments\Fulfillment\PaymentPolicy;
-use Faoxima\Payments\Gateways\Blupal\Client;
-use Faoxima\Payments\Settlement\ConfirmationFunctions;
+use SenXify\Cron\Runtime\PollRun;
+use SenXify\Payments\Fulfillment\PaymentPolicy;
+use SenXify\Payments\Gateways\Blupal\Client;
+use SenXify\Payments\Settlement\ConfirmationFunctions;
 use PDO;
 
 final class BlupalPoller

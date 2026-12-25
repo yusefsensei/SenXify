@@ -1,13 +1,13 @@
 <?php
 
-namespace Faoxima\Cron\Services;
+namespace SenXify\Cron\Services;
 
-use Faoxima\Core\Database\Db;
-use Faoxima\Cron\Runtime\CronRuntime;
-use Faoxima\Cron\Runtime\TaskState;
-use Faoxima\Services\Panels\Drivers\Rebecca;
-use Faoxima\Services\Panels\Drivers\XuiSingle;
-use Faoxima\Telegram\Support\Texts;
+use SenXify\Core\Database\Db;
+use SenXify\Cron\Runtime\CronRuntime;
+use SenXify\Cron\Runtime\TaskState;
+use SenXify\Services\Panels\Drivers\Rebecca;
+use SenXify\Services\Panels\Drivers\XuiSingle;
+use SenXify\Telegram\Support\Texts;
 use PDO;
 use Throwable;
 
@@ -101,7 +101,7 @@ final class IpLimitNotifier
         if (empty($summary['status'])) {
             return;
         }
-        $summary = Texts::faoxima_cap_ip_summary($summary, $limit);
+        $summary = Texts::senxify_cap_ip_summary($summary, $limit);
 
         $current = is_array($summary['raw'] ?? null) ? array_values($summary['raw']) : [];
         $previous = json_decode((string) ($invoice['ip_last_seen'] ?? ''), true);
@@ -112,7 +112,7 @@ final class IpLimitNotifier
         $added = array_values(array_diff($current, $previous));
 
         if (!empty($previous) && !empty($dropped) && !empty($added)) {
-            $text = \Faoxima\Telegram\Support\MessageTemplates::get('notify_ip_dropped', [], ['ips' => implode(', ', $dropped)]);
+            $text = \SenXify\Telegram\Support\MessageTemplates::get('notify_ip_dropped', [], ['ips' => implode(', ', $dropped)]);
             sendmessage($invoice['id_user'], $text, null, 'HTML');
         }
 

@@ -12,7 +12,7 @@ if (!headers_sent()) {
     header('Cache-Control: no-store, max-age=0');
 }
 
-if (!is_callable([\Faoxima\Payments\Gateways\Rialit\Access::class, 'webhookAllowed'])) {
+if (!is_callable([\SenXify\Payments\Gateways\Rialit\Access::class, 'webhookAllowed'])) {
     http_response_code(503);
     echo 'unavailable';
     return;
@@ -24,9 +24,9 @@ if (strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? '')) !== 'POST') {
     return;
 }
 
-$clientIp = \Faoxima\Payments\Gateways\Rialit\Access::clientIp($pdo);
-if (!\Faoxima\Payments\Gateways\Rialit\Access::webhookAllowed($pdo, $clientIp)) {
-    \Faoxima\Payments\Gateways\Rialit\Client::logEvent('RIALIT_WEBHOOK_FORBIDDEN_IP', 'Rialit webhook rejected from an untrusted address', [
+$clientIp = \SenXify\Payments\Gateways\Rialit\Access::clientIp($pdo);
+if (!\SenXify\Payments\Gateways\Rialit\Access::webhookAllowed($pdo, $clientIp)) {
+    \SenXify\Payments\Gateways\Rialit\Client::logEvent('RIALIT_WEBHOOK_FORBIDDEN_IP', 'Rialit webhook rejected from an untrusted address', [
         'client_ip' => $clientIp,
         'remote_addr' => $_SERVER['REMOTE_ADDR'] ?? '',
     ]);
@@ -38,7 +38,7 @@ if (!\Faoxima\Payments\Gateways\Rialit\Access::webhookAllowed($pdo, $clientIp)) 
 $rawBody = file_get_contents('php://input');
 $data = json_decode((string) $rawBody, true);
 if (!is_array($data)) {
-    \Faoxima\Payments\Gateways\Rialit\Client::logEvent('RIALIT_WEBHOOK_BAD_BODY', 'Rialit webhook body was not valid JSON', [
+    \SenXify\Payments\Gateways\Rialit\Client::logEvent('RIALIT_WEBHOOK_BAD_BODY', 'Rialit webhook body was not valid JSON', [
         'remote_ip' => $clientIp,
         'body_excerpt' => substr((string) $rawBody, 0, 200),
     ]);
@@ -50,7 +50,7 @@ if (!is_array($data)) {
 $bodyType = isset($data['type']) && is_scalar($data['type']) ? trim((string) $data['type']) : '';
 $headerType = isset($_SERVER['HTTP_X_RIALIT_EVENT']) ? trim((string) $_SERVER['HTTP_X_RIALIT_EVENT']) : '';
 if ($bodyType !== '' && $headerType !== '' && $bodyType !== $headerType) {
-    \Faoxima\Payments\Gateways\Rialit\Client::logEvent('RIALIT_WEBHOOK_TYPE_MISMATCH', 'Rialit webhook event header did not match the body', [
+    \SenXify\Payments\Gateways\Rialit\Client::logEvent('RIALIT_WEBHOOK_TYPE_MISMATCH', 'Rialit webhook event header did not match the body', [
         'body_type' => $bodyType,
         'header_type' => $headerType,
     ]);
@@ -63,7 +63,7 @@ $eventType = $bodyType !== '' ? $bodyType : $headerType;
 $bodyEventId = isset($data['event_id']) && is_scalar($data['event_id']) ? trim((string) $data['event_id']) : '';
 $deliveryId = isset($_SERVER['HTTP_X_RIALIT_DELIVERY']) ? trim((string) $_SERVER['HTTP_X_RIALIT_DELIVERY']) : '';
 if ($bodyEventId !== '' && $deliveryId !== '' && $bodyEventId !== $deliveryId) {
-    \Faoxima\Payments\Gateways\Rialit\Client::logEvent('RIALIT_WEBHOOK_DELIVERY_MISMATCH', 'Rialit delivery header did not match the body event id', [
+    \SenXify\Payments\Gateways\Rialit\Client::logEvent('RIALIT_WEBHOOK_DELIVERY_MISMATCH', 'Rialit delivery header did not match the body event id', [
         'body_event_id' => $bodyEventId,
         'delivery' => $deliveryId,
     ]);
@@ -73,7 +73,7 @@ if ($bodyEventId !== '' && $deliveryId !== '' && $bodyEventId !== $deliveryId) {
 }
 $eventId = $deliveryId !== '' ? $deliveryId : $bodyEventId;
 if ($eventId === '' || !preg_match('/^[A-Za-z0-9\-_.:]{1,64}$/', $eventId)) {
-    \Faoxima\Payments\Gateways\Rialit\Client::logEvent('RIALIT_WEBHOOK_BAD_EVENT_ID', 'Rialit webhook event id was missing or invalid', [
+    \SenXify\Payments\Gateways\Rialit\Client::logEvent('RIALIT_WEBHOOK_BAD_EVENT_ID', 'Rialit webhook event id was missing or invalid', [
         'has_delivery' => $deliveryId !== '' ? 'yes' : 'no',
     ]);
     http_response_code(400);
@@ -88,7 +88,7 @@ if ($eventType === 'webhook.test') {
 }
 
 if (!in_array($eventType, ['payment.paid', 'payment.expired', 'payment.cancelled'], true)) {
-    \Faoxima\Payments\Gateways\Rialit\Client::logEvent('RIALIT_WEBHOOK_UNKNOWN_TYPE', 'Rialit webhook used an unsupported event type', [
+    \SenXify\Payments\Gateways\Rialit\Client::logEvent('RIALIT_WEBHOOK_UNKNOWN_TYPE', 'Rialit webhook used an unsupported event type', [
         'event_type' => $eventType,
         'event_id' => $eventId,
     ]);
@@ -101,7 +101,7 @@ $dataObj = isset($data['data']) && is_array($data['data']) ? $data['data'] : [];
 $token = isset($dataObj['id']) && is_scalar($dataObj['id']) ? trim((string) $dataObj['id']) : '';
 $orderId = isset($dataObj['order_id']) && is_scalar($dataObj['order_id']) ? trim((string) $dataObj['order_id']) : '';
 if ($token === '' || !preg_match('/^[A-Za-z0-9]{1,64}$/', $token) || $orderId === '' || strlen($orderId) > 64) {
-    \Faoxima\Payments\Gateways\Rialit\Client::logEvent('RIALIT_WEBHOOK_BAD_REFERENCE', 'Rialit webhook lacked a usable payment reference', [
+    \SenXify\Payments\Gateways\Rialit\Client::logEvent('RIALIT_WEBHOOK_BAD_REFERENCE', 'Rialit webhook lacked a usable payment reference', [
         'event_id' => $eventId,
         'event_type' => $eventType,
     ]);
@@ -111,9 +111,9 @@ if ($token === '' || !preg_match('/^[A-Za-z0-9]{1,64}$/', $token) || $orderId ==
 }
 
 $payload = json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-$store = \Faoxima\Payments\Gateways\Rialit\WebhookQueue::storeWebhookEvent($pdo, $eventId, $eventType, $token, $orderId, is_string($payload) ? $payload : '');
+$store = \SenXify\Payments\Gateways\Rialit\WebhookQueue::storeWebhookEvent($pdo, $eventId, $eventType, $token, $orderId, is_string($payload) ? $payload : '');
 if (empty($store['ok'])) {
-    \Faoxima\Payments\Gateways\Rialit\Client::logEvent('RIALIT_WEBHOOK_PERSIST_FAILED', 'Rialit webhook event could not be persisted', [
+    \SenXify\Payments\Gateways\Rialit\Client::logEvent('RIALIT_WEBHOOK_PERSIST_FAILED', 'Rialit webhook event could not be persisted', [
         'event_id' => $eventId,
         'order_id' => $orderId,
         'reason' => (string) ($store['message'] ?? ''),

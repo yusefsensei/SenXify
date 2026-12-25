@@ -1,10 +1,10 @@
 <?php
 
-namespace Faoxima\Services\Fulfillment;
+namespace SenXify\Services\Fulfillment;
 
-use Faoxima\Orders\Discounts\SellDiscounts;
-use Faoxima\Wallet\Balance\Balances;
-use Faoxima\Wallet\Ledger\Ledger;
+use SenXify\Orders\Discounts\SellDiscounts;
+use SenXify\Wallet\Balance\Balances;
+use SenXify\Wallet\Ledger\Ledger;
 use PDO;
 use RuntimeException;
 use Throwable;
@@ -262,7 +262,7 @@ final class WalletExtensions
 
     private static function finish(PDO $pdo, int $row, string $user, array $order, array $result, string $expected): bool
     {
-        return \Faoxima\Payments\Fulfillment\Store::tx($pdo, static function (PDO $pdo) use ($row, $user, $order, $result, $expected) {
+        return \SenXify\Payments\Fulfillment\Store::tx($pdo, static function (PDO $pdo) use ($row, $user, $order, $result, $expected) {
             $settle = $pdo->prepare("UPDATE service_other SET value = ?, output = ?, status = 'done'
                 WHERE id = ? AND id_user = ? AND status = 'pending' AND value = ?");
             if (!$settle->execute([

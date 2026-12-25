@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Web\Pages;
+namespace SenXify\Admin\Web\Pages;
 
 use PDO;
 
@@ -35,11 +35,11 @@ final class AccountLayoutRequest
         }
 
         $ALLOWED_STYLES = ['default', 'none', 'primary', 'success', 'danger'];
-        $registry = \Faoxima\Telegram\Presentation\AccountLayout::rx_account_button_registry();
+        $registry = \SenXify\Telegram\Presentation\AccountLayout::rx_account_button_registry();
 
         $readStyleState = function () {
             $useDefaults = true;
-            $row = \Faoxima\Core\Database\Db::select("setting", "keyboard_styles_all", null, null, "select", ['cache' => false]);
+            $row = \SenXify\Core\Database\Db::select("setting", "keyboard_styles_all", null, null, "select", ['cache' => false]);
             $decoded = (is_array($row) && !empty($row['keyboard_styles_all'])) ? json_decode($row['keyboard_styles_all'], true) : null;
             if (!is_array($decoded)) {
                 $decoded = [];
@@ -77,7 +77,7 @@ final class AccountLayoutRequest
             }
 
             if (($payload['action'] ?? '') === 'reset') {
-                \Faoxima\Core\Database\Db::update("setting", "account_keyboard_layout", '', null, null);
+                \SenXify\Core\Database\Db::update("setting", "account_keyboard_layout", '', null, null);
                 echo json_encode(['ok' => true]);
                 exit;
             }
@@ -133,8 +133,8 @@ final class AccountLayoutRequest
             }
             $allStyles['account'] = $account;
 
-            \Faoxima\Core\Database\Db::update("setting", "account_keyboard_layout", \Faoxima\Telegram\Presentation\AccountLayout::rx_account_layout_encode($layoutRows), null, null);
-            \Faoxima\Core\Database\Db::update("setting", "keyboard_styles_all", json_encode($allStyles, JSON_UNESCAPED_UNICODE), null, null);
+            \SenXify\Core\Database\Db::update("setting", "account_keyboard_layout", \SenXify\Telegram\Presentation\AccountLayout::rx_account_layout_encode($layoutRows), null, null);
+            \SenXify\Core\Database\Db::update("setting", "keyboard_styles_all", json_encode($allStyles, JSON_UNESCAPED_UNICODE), null, null);
             echo json_encode(['ok' => true]);
             exit;
         }
@@ -144,7 +144,7 @@ final class AccountLayoutRequest
 
         $textbotMap = [];
         try {
-            $textbotRows = \Faoxima\Core\Database\Db::select("textbot", "*", null, null, "fetchAll");
+            $textbotRows = \SenXify\Core\Database\Db::select("textbot", "*", null, null, "fetchAll");
             if (is_array($textbotRows)) {
                 foreach ($textbotRows as $row) {
                     if (isset($row['id_text']) && isset($row['text']) && $row['text'] !== '') {
@@ -191,9 +191,9 @@ final class AccountLayoutRequest
             ];
         }
 
-        $layoutRaw = \Faoxima\Core\Database\Db::select("setting", "account_keyboard_layout", null, null, "select", ['cache' => false]);
+        $layoutRaw = \SenXify\Core\Database\Db::select("setting", "account_keyboard_layout", null, null, "select", ['cache' => false]);
         $layoutRaw = is_array($layoutRaw) ? trim((string) ($layoutRaw['account_keyboard_layout'] ?? '')) : '';
-        $layoutRows = $layoutRaw === '' ? \Faoxima\Telegram\Presentation\AccountLayout::rx_account_default_layout() : \Faoxima\Telegram\Presentation\AccountLayout::rx_account_layout_normalize($layoutRaw);
+        $layoutRows = $layoutRaw === '' ? \SenXify\Telegram\Presentation\AccountLayout::rx_account_default_layout() : \SenXify\Telegram\Presentation\AccountLayout::rx_account_layout_normalize($layoutRaw);
 
         return true;
     }

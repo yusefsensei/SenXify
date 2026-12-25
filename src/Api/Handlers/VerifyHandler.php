@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Faoxima\Api\Handlers;
+namespace SenXify\Api\Handlers;
 
 use PDO;
 use InvalidArgumentException;
@@ -16,11 +16,11 @@ final class VerifyHandler
         global $APIKEY;
 
         if (!is_string($APIKEY) || $APIKEY === '') {
-            \Faoxima\Api\Runtime\Logger::critical('Bot APIKEY is not configured');
+            \SenXify\Api\Runtime\Logger::critical('Bot APIKEY is not configured');
             self::sendVerifyError(500, 'Server is not configured (missing bot token)');
         }
 
-        $candidates = \Faoxima\Api\Runtime\Auth::collectInitDataCandidates();
+        $candidates = \SenXify\Api\Runtime\Auth::collectInitDataCandidates();
         if (empty($candidates)) {
             self::sendVerifyError(400, 'Telegram init data is missing or invalid');
         }
@@ -29,7 +29,7 @@ final class VerifyHandler
         $lastException = null;
         foreach ($candidates as $candidate) {
             try {
-                $userData = \Faoxima\Api\Runtime\Auth::validateInitData($candidate, $APIKEY);
+                $userData = \SenXify\Api\Runtime\Auth::validateInitData($candidate, $APIKEY);
                 break;
             } catch (InvalidArgumentException $e) {
                 $lastException = $e;
@@ -43,16 +43,16 @@ final class VerifyHandler
         if ($userData === null) {
             $message = $lastException ? $lastException->getMessage() : 'Telegram init data is missing or invalid';
             $status = $lastException instanceof RuntimeException ? 403 : 400;
-            \Faoxima\Api\Runtime\Logger::warn('initData verification failed', ['msg' => $message]);
+            \SenXify\Api\Runtime\Logger::warn('initData verification failed', ['msg' => $message]);
             self::sendVerifyError($status, $message);
         }
 
         $userId = (int)$userData['id'];
-        $userRecord = \Faoxima\Core\Database\Db::select('user', '*', 'id', $userId, 'select');
+        $userRecord = \SenXify\Core\Database\Db::select('user', '*', 'id', $userId, 'select');
         if (empty($userRecord)) {
             $userRecord = self::autoRegisterUser($userId, $userData);
             if (empty($userRecord) || !is_array($userRecord)) {
-                \Faoxima\Api\Runtime\Logger::warn('Auto-registration failed for miniapp user', ['tg_id' => $userId]);
+                \SenXify\Api\Runtime\Logger::warn('Auto-registration failed for miniapp user', ['tg_id' => $userId]);
                 self::sendVerifyError(500, 'Failed to register user');
             }
         }
@@ -70,13 +70,13 @@ final class VerifyHandler
 
         try {
             $existingToken = (string)($userRecord['token'] ?? '');
-            $token = $existingToken !== '' ? $existingToken : \Faoxima\Api\Runtime\Auth::issueToken($userId);
+            $token = $existingToken !== '' ? $existingToken : \SenXify\Api\Runtime\Auth::issueToken($userId);
         } catch (Throwable $e) {
-            \Faoxima\Api\Runtime\Logger::exception($e, 'Failed to issue token');
+            \SenXify\Api\Runtime\Logger::exception($e, 'Failed to issue token');
             self::sendVerifyError(500, 'Failed to generate session token');
         }
 
-        \Faoxima\Api\Runtime\Logger::debug('User verified', ['user_id' => $userId]);
+        \SenXify\Api\Runtime\Logger::debug('User verified', ['user_id' => $userId]);
 
         self::emit(200, [
             'status' => true,
@@ -90,7 +90,7 @@ final class VerifyHandler
         global $setting;
 
         if (!is_array($setting)) {
-            $setting = \Faoxima\Core\Database\Db::select('setting', '*', null, null, 'select');
+            $setting = \SenXify\Core\Database\Db::select('setting', '*', null, null, 'select');
         }
         if (!is_array($setting)) {
             $setting = [];
@@ -98,23 +98,23 @@ final class VerifyHandler
 
         $GLOBALS['from_id'] = $userId;
 
-        $isAdmin = \Faoxima\Api\Runtime\Auth::isMiniAppAdministrator($userId);
+        $isAdmin = \SenXify\Api\Runtime\Auth::isMiniAppAdministrator($userId);
 
         if (!$isAdmin) {
-            $channelsId = \Faoxima\Core\Database\Db::select('channels', 'link', null, null, 'FETCH_COLUMN', ['cache' => false]);
+            $channelsId = \SenXify\Core\Database\Db::select('channels', 'link', null, null, 'FETCH_COLUMN', ['cache' => false]);
             if (is_array($channelsId) && count($channelsId) > 0) {
                 $checkFailed = [];
-                $missing = \Faoxima\Admin\Telegram\ChannelNavigation::channelForUser($channelsId, $userId, $checkFailed);
+                $missing = \SenXify\Admin\Telegram\ChannelNavigation::channelForUser($channelsId, $userId, $checkFailed);
                 if (is_array($missing) && count($missing) === 0 && !empty($checkFailed)) {
                     self::sendVerifyError(503, 'بررسی عضویت در کانال در حال حاضر با خطا مواجه شد؛ لطفاً چند لحظه دیگر دوباره تلاش کنید.');
                 }
                 if (is_array($missing) && count($missing) > 0) {
                     if (($userRecord['joinchannel'] ?? '') === 'active') {
-                        \Faoxima\Core\Database\Db::update('user', 'joinchannel', '0', 'id', $userId);
+                        \SenXify\Core\Database\Db::update('user', 'joinchannel', '0', 'id', $userId);
                     }
                     $list = [];
                     foreach ($missing as $chan) {
-                        $row = \Faoxima\Core\Database\Db::select('channels', '*', 'link', $chan, 'select', ['cache' => false]);
+                        $row = \SenXify\Core\Database\Db::select('channels', '*', 'link', $chan, 'select', ['cache' => false]);
                         $title = is_array($row) && !empty($row['remark']) ? (string)$row['remark'] : (string)$chan;
                         $link  = is_array($row) && !empty($row['linkjoin']) ? (string)$row['linkjoin'] : ('https://t.me/' . ltrim((string)$chan, '@'));
                         $list[] = ['title' => $title, 'link' => $link];
@@ -126,7 +126,7 @@ final class VerifyHandler
                     ];
                 }
                 if (($userRecord['joinchannel'] ?? '') !== 'active') {
-                    \Faoxima\Core\Database\Db::update('user', 'joinchannel', 'active', 'id', $userId);
+                    \SenXify\Core\Database\Db::update('user', 'joinchannel', 'active', 'id', $userId);
                     $userRecord['joinchannel'] = 'active';
                 }
             }
@@ -154,15 +154,15 @@ final class VerifyHandler
         global $pdo, $setting;
 
         if (!($pdo instanceof PDO)) {
-            \Faoxima\Api\Runtime\Logger::critical('Cannot auto-register miniapp user: database connection unavailable');
+            \SenXify\Api\Runtime\Logger::critical('Cannot auto-register miniapp user: database connection unavailable');
             return null;
         }
 
         if (!is_array($setting)) {
-            $setting = \Faoxima\Core\Database\Db::select('setting', '*', null, null, 'select');
+            $setting = \SenXify\Core\Database\Db::select('setting', '*', null, null, 'select');
         }
         if (!is_array($setting)) {
-            \Faoxima\Api\Runtime\Logger::critical('Cannot auto-register miniapp user: settings unavailable');
+            \SenXify\Api\Runtime\Logger::critical('Cannot auto-register miniapp user: settings unavailable');
             return null;
         }
 
@@ -192,20 +192,20 @@ final class VerifyHandler
             $stmt->bindValue(':processing_value_four', $initialProcessingValueFour);
             $stmt->execute();
         } catch (Throwable $e) {
-            \Faoxima\Api\Runtime\Logger::exception($e, 'Auto-registration insert failed');
+            \SenXify\Api\Runtime\Logger::exception($e, 'Auto-registration insert failed');
             return null;
         }
 
-        if (method_exists(\Faoxima\Core\Database\SelectCache::class, 'clearSelectCache')) {
-            \Faoxima\Core\Database\SelectCache::clearSelectCache('user');
+        if (method_exists(\SenXify\Core\Database\SelectCache::class, 'clearSelectCache')) {
+            \SenXify\Core\Database\SelectCache::clearSelectCache('user');
         }
 
-        $userRecord = \Faoxima\Core\Database\Db::select('user', '*', 'id', $userId, 'select', ['cache' => false]);
+        $userRecord = \SenXify\Core\Database\Db::select('user', '*', 'id', $userId, 'select', ['cache' => false]);
         if (empty($userRecord) || !is_array($userRecord)) {
             return null;
         }
 
-        \Faoxima\Api\Runtime\Logger::debug('Auto-registered new miniapp user', ['tg_id' => $userId]);
+        \SenXify\Api\Runtime\Logger::debug('Auto-registered new miniapp user', ['tg_id' => $userId]);
         return $userRecord;
     }
 
@@ -220,8 +220,8 @@ final class VerifyHandler
 
     private static function emit(int $http, array $payload): void
     {
-        if (method_exists(\Faoxima\Api\Runtime\EndpointSupport::class, '__verify_emit')) {
-            \Faoxima\Api\Runtime\EndpointSupport::__verify_emit($http, $payload);
+        if (method_exists(\SenXify\Api\Runtime\EndpointSupport::class, '__verify_emit')) {
+            \SenXify\Api\Runtime\EndpointSupport::__verify_emit($http, $payload);
             exit;
         }
 

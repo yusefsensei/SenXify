@@ -14,7 +14,7 @@ try {
 if(!isset($token)){
     echo "ERROR!";
 }
-$nameloc = \Faoxima\Core\Database\Db::select("invoice","*","id_invoice",$token,"select");
+$nameloc = \SenXify\Core\Database\Db::select("invoice","*","id_invoice",$token,"select");
 $DataUserOut = $ManagePanel->DataUser($nameloc['Service_location'],$nameloc['username']);
 $config = "";
 foreach ($DataUserOut['links'] as $Links){

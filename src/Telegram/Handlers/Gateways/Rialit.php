@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Telegram\Handlers\Gateways;
+namespace SenXify\Telegram\Handlers\Gateways;
 
 use PDO;
 use Throwable;
@@ -27,7 +27,7 @@ final class Rialit
         $textbotlang,
         $user
     ) {
-        [$rialitMin, $rialitMax] = is_callable([\Faoxima\Payments\Gateways\Rialit\Client::class, 'amountRange']) ? \Faoxima\Payments\Gateways\Rialit\Client::amountRange($pdo) : [50000, 10000000];
+        [$rialitMin, $rialitMax] = is_callable([\SenXify\Payments\Gateways\Rialit\Client::class, 'amountRange']) ? \SenXify\Payments\Gateways\Rialit\Client::amountRange($pdo) : [50000, 10000000];
                 $rxRialitAmount = (int) $user['Processing_value'];
                 if ($rxRialitAmount < $rialitMin || $rxRialitAmount > $rialitMax) {
                     sendmessage($from_id, sprintf($datatextbot['dyn_errors_min_max_deposit_amount'] ?? "❌ حداقل مبلغ واریزی این روش پرداخت باید %s و حداکثر %s تومان باشد", number_format($rialitMin), number_format($rialitMax)), null, 'HTML');
@@ -37,11 +37,11 @@ final class Rialit
                     sendmessage($from_id, $textbotlang['users']['Balance']['errorLinkPayment'], $keyboard, 'HTML');
                     return;
                 }
-                $rxRialitInitLock = 'faoxima_payment_init_' . $from_id . '_rialit';
+                $rxRialitInitLock = 'senxify_payment_init_' . $from_id . '_rialit';
                 $rxRialitLockStatement = $pdo->prepare('SELECT GET_LOCK(?, 5)');
                 $rxRialitLockStatement->execute([$rxRialitInitLock]);
                 if ((int) $rxRialitLockStatement->fetchColumn() !== 1) {
-                    sendmessage($from_id, \Faoxima\Telegram\Support\MessageTemplates::get('payment_rialit_processing'), null, 'HTML');
+                    sendmessage($from_id, \SenXify\Telegram\Support\MessageTemplates::get('payment_rialit_processing'), null, 'HTML');
                     return;
                 }
                 register_shutdown_function(static function () use ($pdo, $rxRialitInitLock): void {
@@ -54,7 +54,7 @@ final class Rialit
                 $rxRialitChargeParts = explode('|', (string) ($user['Processing_value_four'] ?? ''));
                 $rxRialitChargeCode = ($rxRialitChargeParts[0] ?? '') === 'chg' ? (string) ($rxRialitChargeParts[2] ?? '') : '';
                 $rxRialitBeforeDiscount = $rxRialitChargeCode !== '' ? (float) ($rxRialitChargeParts[3] ?? 0) : 0;
-                $rxRialitCheckout = method_exists(\Faoxima\Orders\Checkout\CheckoutRuntime::class, 'rx_ck_find_for_key') ? \Faoxima\Orders\Checkout\Checkout::findForKey($pdo, $from_id, $rxRialitInvoice) : null;
+                $rxRialitCheckout = method_exists(\SenXify\Orders\Checkout\CheckoutRuntime::class, 'rx_ck_find_for_key') ? \SenXify\Orders\Checkout\Checkout::findForKey($pdo, $from_id, $rxRialitInvoice) : null;
                 $rxRialitContext = [
                     'checkout_id' => (string) ($rxRialitCheckout['checkout_id'] ?? ''),
                     'charge_bonus' => $__chargeBonus,
@@ -62,20 +62,20 @@ final class Rialit
                     'discount_amount' => $rxRialitChargeCode !== '' ? $__chargeBonus : 0,
                     'price_before_discount' => $rxRialitBeforeDiscount,
                 ];
-                $rxRialitPending = is_callable([\Faoxima\Payments\Gateways\Rialit\PaymentOrders::class, 'findPendingForUser']) ? \Faoxima\Payments\Gateways\Rialit\PaymentOrders::findPendingForUser($pdo, $from_id, $rxRialitInvoice, $rxRialitAmount, $rxRialitContext) : null;
+                $rxRialitPending = is_callable([\SenXify\Payments\Gateways\Rialit\PaymentOrders::class, 'findPendingForUser']) ? \SenXify\Payments\Gateways\Rialit\PaymentOrders::findPendingForUser($pdo, $from_id, $rxRialitInvoice, $rxRialitAmount, $rxRialitContext) : null;
                 if ($rxRialitPending !== null && trim((string) ($rxRialitPending['rialit_token'] ?? '')) !== '') {
                     $rxRialitOrder = (string) $rxRialitPending['id_order'];
-                    $rxRialitFresh = method_exists(\Faoxima\Payments\Gateways\Rialit\BotRuntime::class, 'rialitPollThrottled') ? \Faoxima\Payments\Gateways\Rialit\BotRuntime::rialitPollThrottled($rxRialitOrder, $from_id) : null;
+                    $rxRialitFresh = method_exists(\SenXify\Payments\Gateways\Rialit\BotRuntime::class, 'rialitPollThrottled') ? \SenXify\Payments\Gateways\Rialit\BotRuntime::rialitPollThrottled($rxRialitOrder, $from_id) : null;
                     if (is_array($rxRialitFresh)) {
                         $rxRialitPending = $rxRialitFresh;
                     }
-                    $rxRialitView = \Faoxima\Payments\Gateways\Rialit\BotRuntime::rialitBotPaymentView($rxRialitPending);
+                    $rxRialitView = \SenXify\Payments\Gateways\Rialit\BotRuntime::rialitBotPaymentView($rxRialitPending);
                     $message_id = sendmessage($from_id, $rxRialitView['text'], $rxRialitView['keyboard'], 'HTML');
-                    \Faoxima\Payments\Settlement\PendingInvoices::updatePaymentMessageId($message_id, $rxRialitOrder);
+                    \SenXify\Payments\Settlement\PendingInvoices::updatePaymentMessageId($message_id, $rxRialitOrder);
                     return;
                 }
-                if ($rxRialitPending === null && !\Faoxima\Payments\Gateways\Rialit\Client::enabled($pdo)) {
-                    sendmessage($from_id, \Faoxima\Telegram\Support\MessageTemplates::get('payment_rialit_gateway_disabled'), $keyboard, 'HTML');
+                if ($rxRialitPending === null && !\SenXify\Payments\Gateways\Rialit\Client::enabled($pdo)) {
+                    sendmessage($from_id, \SenXify\Telegram\Support\MessageTemplates::get('payment_rialit_gateway_disabled'), $keyboard, 'HTML');
                     return;
                 }
                 deletemessage($from_id, $message_id);
@@ -93,40 +93,40 @@ final class Rialit
                     $stmt->bind_param("sssssssiisdd", $from_id, $randomString, $dateacc, $rxRialitAmount, $payment_Status, $Payment_Method, $rxRialitInvoice, $rxRialitCreatedAt, $__chargeBonus, $rxRialitChargeCode, $rxRialitDiscountAmount, $rxRialitBeforeDiscount);
                     $stmt->execute();
                     if ($rxRialitContext['checkout_id'] !== '') {
-                        \Faoxima\Orders\Checkout\Checkout::attachPayment($pdo, $rxRialitContext['checkout_id'], $randomString, 'rialit');
+                        \SenXify\Orders\Checkout\Checkout::attachPayment($pdo, $rxRialitContext['checkout_id'], $randomString, 'rialit');
                     }
                 }
-                if (!\Faoxima\Payments\Gateways\Rialit\PaymentOrders::markCreated($pdo, $randomString, $rxRialitAmount, (int) $from_id)) {
+                if (!\SenXify\Payments\Gateways\Rialit\PaymentOrders::markCreated($pdo, $randomString, $rxRialitAmount, (int) $from_id)) {
                     sendmessage($from_id, $textbotlang['users']['Balance']['errorLinkPayment'], $keyboard, 'HTML');
                     return;
                 }
-                $payment = \Faoxima\Payments\Gateways\Rialit\Client::createPayment($pdo, $randomString, $rxRialitAmount, (int) $from_id);
+                $payment = \SenXify\Payments\Gateways\Rialit\Client::createPayment($pdo, $randomString, $rxRialitAmount, (int) $from_id);
                 if (!is_array($payment) || (isset($payment['success']) && $payment['success'] === false)) {
                     $rxRialitErrorCode = is_array($payment) ? (string) ($payment['error_code'] ?? '') : '';
-                    \Faoxima\Core\Database\Db::update("Payment_report", "dec_not_confirmed", "rialit_create_failed:" . $rxRialitErrorCode, "id_order", $randomString);
+                    \SenXify\Core\Database\Db::update("Payment_report", "dec_not_confirmed", "rialit_create_failed:" . $rxRialitErrorCode, "id_order", $randomString);
                     sendmessage($from_id, $textbotlang['users']['Balance']['errorLinkPayment'], $keyboard, 'HTML');
-                    \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+                    \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
                     return;
                 }
-                if (!\Faoxima\Payments\Gateways\Rialit\PaymentOrders::storePayment($pdo, $randomString, $payment)) {
-                    \Faoxima\Core\Database\Db::update("Payment_report", "dec_not_confirmed", "rialit_store_failed", "id_order", $randomString);
+                if (!\SenXify\Payments\Gateways\Rialit\PaymentOrders::storePayment($pdo, $randomString, $payment)) {
+                    \SenXify\Core\Database\Db::update("Payment_report", "dec_not_confirmed", "rialit_store_failed", "id_order", $randomString);
                     sendmessage($from_id, $textbotlang['users']['Balance']['errorLinkPayment'], $keyboard, 'HTML');
-                    \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+                    \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
                     return;
                 }
-                if (strtolower((string) ($payment['status'] ?? '')) === 'paid' && method_exists(\Faoxima\Payments\Gateways\Rialit\BotRuntime::class, 'rialitVerifyPayment')) {
-                    \Faoxima\Payments\Gateways\Rialit\BotRuntime::rialitVerifyPayment($randomString, ['source' => 'bot_init']);
+                if (strtolower((string) ($payment['status'] ?? '')) === 'paid' && method_exists(\SenXify\Payments\Gateways\Rialit\BotRuntime::class, 'rialitVerifyPayment')) {
+                    \SenXify\Payments\Gateways\Rialit\BotRuntime::rialitVerifyPayment($randomString, ['source' => 'bot_init']);
                 }
-                $rxRialitStored = \Faoxima\Payments\Gateways\Rialit\PaymentOrders::fetchReport($pdo, $randomString);
-                if ($rxRialitStored === null || !\Faoxima\Payments\Gateways\Rialit\PaymentOrders::linkAvailable($rxRialitStored)) {
+                $rxRialitStored = \SenXify\Payments\Gateways\Rialit\PaymentOrders::fetchReport($pdo, $randomString);
+                if ($rxRialitStored === null || !\SenXify\Payments\Gateways\Rialit\PaymentOrders::linkAvailable($rxRialitStored)) {
                     if ($rxRialitStored !== null) {
-                        $rxRialitView = \Faoxima\Payments\Gateways\Rialit\BotRuntime::rialitBotPaymentView($rxRialitStored);
+                        $rxRialitView = \SenXify\Payments\Gateways\Rialit\BotRuntime::rialitBotPaymentView($rxRialitStored);
                         $message_id = sendmessage($from_id, $rxRialitView['text'], $rxRialitView['keyboard'], 'HTML');
-                        \Faoxima\Payments\Settlement\PendingInvoices::updatePaymentMessageId($message_id, $randomString);
+                        \SenXify\Payments\Settlement\PendingInvoices::updatePaymentMessageId($message_id, $randomString);
                     }
                     return;
                 }
-                $rxRialitUrl = \Faoxima\Payments\Gateways\Rialit\Client::paymentUrl((string) $payment['token']);
+                $rxRialitUrl = \SenXify\Payments\Gateways\Rialit\Client::paymentUrl((string) $payment['token']);
                 $paymentkeyboard = json_encode([
                     'inline_keyboard' => [
                         [
@@ -137,8 +137,8 @@ final class Rialit
                     ]
                 ]);
                 $pricetoman = number_format($rxRialitAmount, 0);
-                $textnowpayments = \Faoxima\Telegram\Support\MessageTemplates::get('payment_invoice_created_rialit', ['tracking_code' => $randomString, 'amount' => $pricetoman]);
-                $gethelp = \Faoxima\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "helprialit", "select")['ValuePay'];
+                $textnowpayments = \SenXify\Telegram\Support\MessageTemplates::get('payment_invoice_created_rialit', ['tracking_code' => $randomString, 'amount' => $pricetoman]);
+                $gethelp = \SenXify\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "helprialit", "select")['ValuePay'];
                 if ($gethelp != 2) {
                     $data = json_decode($gethelp, true);
                     if (is_array($data) && ($data['type'] ?? '') == "text") {
@@ -150,7 +150,7 @@ final class Rialit
                     }
                 }
                 $message_id = sendmessage($from_id, $textnowpayments, $paymentkeyboard, 'HTML');
-                \Faoxima\Payments\Settlement\PendingInvoices::updatePaymentMessageId($message_id, $randomString);
+                \SenXify\Payments\Settlement\PendingInvoices::updatePaymentMessageId($message_id, $randomString);
 
         return true;
     }

@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Keyboard;
+namespace SenXify\Admin\Keyboard;
 
 
 /**
@@ -53,7 +53,7 @@ final class SupportRoleAndReferrals
             ],
             'resize_keyboard' => true
         ]);
-        $rxAffiliatesSettingsRow = \Faoxima\Core\Database\Db::select("affiliates", "*", null, null, "select");
+        $rxAffiliatesSettingsRow = \SenXify\Core\Database\Db::select("affiliates", "*", null, null, "select");
         $rxAffiliatesMenuMode = (is_array($rxAffiliatesSettingsRow) && ($rxAffiliatesSettingsRow['menu_keyboard_mode'] ?? '') === 'inline_menu') ? 'inline_menu' : 'reply_menu';
 
         $affiliatesReplyRows = [

@@ -1,8 +1,8 @@
 <?php
 
-namespace Faoxima\Telegram\Support;
+namespace SenXify\Telegram\Support;
 
-use FaoximaWebhookAuth;
+use SenXifyWebhookAuth;
 use Throwable;
 
 final class Transport
@@ -12,7 +12,7 @@ final class Transport
         global $APIKEY, $ApiToken;
         require_once REFACTORED_LEGACY_ROOT . '/lib/WebhookAuth.php';
         $child = isset($ApiToken) && $ApiToken !== '';
-        return FaoximaWebhookAuth::secret((string) ($child ? $ApiToken : ($APIKEY ?? '')), !$child);
+        return SenXifyWebhookAuth::secret((string) ($child ? $ApiToken : ($APIKEY ?? '')), !$child);
     }
 
     public static function verifyTelegramWebhookSecretToken()
@@ -70,7 +70,7 @@ final class Transport
     {
         $value = (string) $value;
         $rows = array();
-        if (\Faoxima\Core\Support\Formatting::rx_copy_text_fits($value)) {
+        if (\SenXify\Core\Support\Formatting::rx_copy_text_fits($value)) {
             $rows[] = array(array(
                 'text' => $label !== null ? $label : '📋 کپی',
                 'copy_text' => array('text' => $value),
@@ -148,7 +148,7 @@ final class Transport
                 unset($params['parse_mode']);
                 continue;
             }
-            $class = method_exists(\Faoxima\Admin\Broadcast\BroadcastQueue::class, 'rx_broadcast_classify') ? \Faoxima\Admin\Broadcast\BroadcastQueue::rx_broadcast_classify($response) : ['temporary' => false, 'manual' => true];
+            $class = method_exists(\SenXify\Admin\Broadcast\BroadcastQueue::class, 'rx_broadcast_classify') ? \SenXify\Admin\Broadcast\BroadcastQueue::rx_broadcast_classify($response) : ['temporary' => false, 'manual' => true];
             if (empty($class['temporary']) || !empty($class['manual']) || $attempt >= $maxAttempts) {
                 break;
             }

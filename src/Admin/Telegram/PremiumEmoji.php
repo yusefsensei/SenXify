@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Telegram;
+namespace SenXify\Admin\Telegram;
 
 use PDO;
 use PDOException;
@@ -94,8 +94,8 @@ final class PremiumEmoji
 
     [$msg, $kb] = self::rxPremiumEmojiPanelView($rows, $page, (string)($setting['premium_emoji_status'] ?? '0'));
     global $callback_query_id, $message_id;
-    if (method_exists(\Faoxima\Telegram\Navigation\NavParents::class, 'rxNavSetState')) {
-        \Faoxima\Telegram\Navigation\NavParents::rxNavSetState($from_id, 'premium_emoji');
+    if (method_exists(\SenXify\Telegram\Navigation\NavParents::class, 'rxNavSetState')) {
+        \SenXify\Telegram\Navigation\NavParents::rxNavSetState($from_id, 'premium_emoji');
     }
     $kbJson = json_encode($kb, JSON_UNESCAPED_UNICODE);
     $isCallback = !empty($callback_query_id) && !empty($message_id);
@@ -193,7 +193,7 @@ final class PremiumEmoji
     if ($raw === $backMenu) {
         return 'panel';
     }
-    $clean = method_exists(\Faoxima\Telegram\Support\AdminInput::class, 'rx_cleanEmojiAndSymbols') ? \Faoxima\Telegram\Support\AdminInput::rx_cleanEmojiAndSymbols($raw) : mb_strtolower($raw, 'UTF-8');
+    $clean = method_exists(\SenXify\Telegram\Support\AdminInput::class, 'rx_cleanEmojiAndSymbols') ? \SenXify\Telegram\Support\AdminInput::rx_cleanEmojiAndSymbols($raw) : mb_strtolower($raw, 'UTF-8');
     if ($clean === '') {
         return null;
     }
@@ -213,11 +213,11 @@ final class PremiumEmoji
 }
 
     public static function rxPremiumEmojiResetState($from_id) {
-    if (\Faoxima\Core\Database\Db::runtimeReady()) {
-        \Faoxima\Core\Database\Db::update("user", "Processing_value", "0", "id", $from_id);
+    if (\SenXify\Core\Database\Db::runtimeReady()) {
+        \SenXify\Core\Database\Db::update("user", "Processing_value", "0", "id", $from_id);
     }
-    if (method_exists(\Faoxima\Telegram\Navigation\Steps::class, 'step')) {
-        \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+    if (method_exists(\SenXify\Telegram\Navigation\Steps::class, 'step')) {
+        \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
     }
 }
 
@@ -368,13 +368,13 @@ final class PremiumEmoji
             ]);
             return false;
         }
-        \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $errorMessage, $errorKeyboard, 'HTML');
+        \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $errorMessage, $errorKeyboard, 'HTML');
         return false;
     }
     $items = is_array($fetched['items'] ?? null) ? $fetched['items'] : [];
     $total = count($items);
     if ($total === 0) {
-        \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📭 این پک هیچ ایموجی سفارشی قابل نمایشی ندارد.", $errorKeyboard, 'HTML');
+        \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📭 این پک هیچ ایموجی سفارشی قابل نمایشی ندارد.", $errorKeyboard, 'HTML');
         return false;
     }
     $pageSize = 10;
@@ -436,7 +436,7 @@ final class PremiumEmoji
             'cache_time' => 0,
         ]);
     } elseif (empty($response['ok']) && !$unchanged) {
-        \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, '❌ نمایش پک ناموفق بود؛ لینک را دوباره ارسال کنید.', $errorKeyboard, 'HTML');
+        \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, '❌ نمایش پک ناموفق بود؛ لینک را دوباره ارسال کنید.', $errorKeyboard, 'HTML');
     }
     return !empty($response['ok']) || $unchanged;
 }

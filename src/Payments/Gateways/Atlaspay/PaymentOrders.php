@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Payments\Gateways\Atlaspay;
+namespace SenXify\Payments\Gateways\Atlaspay;
 
 use PDO;
 use Throwable;
@@ -99,13 +99,13 @@ final class PaymentOrders
         try {
             $stmt = $pdo->prepare($sql);
             $stmt->execute($params);
-            if (method_exists(\Faoxima\Core\Database\SelectCache::class, 'clearSelectCacheRow')) {
-                \Faoxima\Core\Database\SelectCache::clearSelectCacheRow('Payment_report', 'id_order', (string) $orderId);
+            if (method_exists(\SenXify\Core\Database\SelectCache::class, 'clearSelectCacheRow')) {
+                \SenXify\Core\Database\SelectCache::clearSelectCacheRow('Payment_report', 'id_order', (string) $orderId);
             }
-            if (method_exists(\Faoxima\Core\Cache\RedisCache::class, 'rx_redis_del')) {
-                $owner = \Faoxima\Core\Database\Db::select('Payment_report', 'id_user', 'id_order', (string) $orderId, 'select');
+            if (method_exists(\SenXify\Core\Cache\RedisCache::class, 'rx_redis_del')) {
+                $owner = \SenXify\Core\Database\Db::select('Payment_report', 'id_user', 'id_order', (string) $orderId, 'select');
                 if (is_array($owner)) {
-                    \Faoxima\Core\Cache\RedisCache::rx_redis_del(\Faoxima\Core\Cache\RedisCache::rx_payment_status_cache_key($orderId, ($owner['id_user'] ?? '')));
+                    \SenXify\Core\Cache\RedisCache::rx_redis_del(\SenXify\Core\Cache\RedisCache::rx_payment_status_cache_key($orderId, ($owner['id_user'] ?? '')));
                 }
             }
             return $stmt->rowCount();
@@ -139,13 +139,13 @@ final class PaymentOrders
             $stmt->execute($params);
             $changed = $stmt->rowCount() > 0;
             if ($changed) {
-                if (method_exists(\Faoxima\Core\Database\SelectCache::class, 'clearSelectCacheRow')) {
-                    \Faoxima\Core\Database\SelectCache::clearSelectCacheRow('Payment_report', 'id_order', (string) $orderId);
+                if (method_exists(\SenXify\Core\Database\SelectCache::class, 'clearSelectCacheRow')) {
+                    \SenXify\Core\Database\SelectCache::clearSelectCacheRow('Payment_report', 'id_order', (string) $orderId);
                 }
-                if (method_exists(\Faoxima\Core\Cache\RedisCache::class, 'rx_redis_del')) {
-                    $owner = \Faoxima\Core\Database\Db::select('Payment_report', 'id_user', 'id_order', (string) $orderId, 'select');
+                if (method_exists(\SenXify\Core\Cache\RedisCache::class, 'rx_redis_del')) {
+                    $owner = \SenXify\Core\Database\Db::select('Payment_report', 'id_user', 'id_order', (string) $orderId, 'select');
                     if (is_array($owner)) {
-                        \Faoxima\Core\Cache\RedisCache::rx_redis_del(\Faoxima\Core\Cache\RedisCache::rx_payment_status_cache_key($orderId, ($owner['id_user'] ?? '')));
+                        \SenXify\Core\Cache\RedisCache::rx_redis_del(\SenXify\Core\Cache\RedisCache::rx_payment_status_cache_key($orderId, ($owner['id_user'] ?? '')));
                     }
                 }
             }
@@ -173,8 +173,8 @@ final class PaymentOrders
             );
             $stmt->execute(array_merge([(string) $state, (string) $orderId], array_map('strval', $statuses), [(string) $state]));
             $changed = $stmt->rowCount() > 0;
-            if ($changed && method_exists(\Faoxima\Core\Database\SelectCache::class, 'clearSelectCacheRow')) {
-                \Faoxima\Core\Database\SelectCache::clearSelectCacheRow('Payment_report', 'id_order', (string) $orderId);
+            if ($changed && method_exists(\SenXify\Core\Database\SelectCache::class, 'clearSelectCacheRow')) {
+                \SenXify\Core\Database\SelectCache::clearSelectCacheRow('Payment_report', 'id_order', (string) $orderId);
             }
             return $changed;
         } catch (Throwable $e) {
@@ -197,7 +197,7 @@ final class PaymentOrders
 
     public static function gatewayTitle()
     {
-        $stored = method_exists(\Faoxima\Telegram\Support\Texts::class, 'faoxima_textbot_get') ? (string) \Faoxima\Telegram\Support\Texts::faoxima_textbot_get('atlaspay', '') : '';
+        $stored = method_exists(\SenXify\Telegram\Support\Texts::class, 'senxify_textbot_get') ? (string) \SenXify\Telegram\Support\Texts::senxify_textbot_get('atlaspay', '') : '';
         $name = preg_replace('/^[\s\x{200B}-\x{200F}\x{202A}-\x{202E}\x{FEFF}]+|[\s\x{200B}-\x{200F}\x{202A}-\x{202E}\x{FEFF}]+$/u', '', $stored);
         if (!is_string($name) || $name === '' || $name === '🌐 اطلس‌پی') {
             return ATLASPAY_CUSTOM_DEFAULT_TITLE;
@@ -275,8 +275,8 @@ final class PaymentOrders
         }
 
         $open = in_array($phase, self::openPhases(), true);
-        $paymentLink = \Faoxima\Payments\Gateways\Atlaspay\CustomClient::validReceiptUrl($report['atlaspay_payment_url'] ?? '');
-        $receiptLink = \Faoxima\Payments\Gateways\Atlaspay\BotRuntime::atlaspayReceiptBotUrl($report['atlaspay_receipt_url'] ?? '');
+        $paymentLink = \SenXify\Payments\Gateways\Atlaspay\CustomClient::validReceiptUrl($report['atlaspay_payment_url'] ?? '');
+        $receiptLink = \SenXify\Payments\Gateways\Atlaspay\BotRuntime::atlaspayReceiptBotUrl($report['atlaspay_receipt_url'] ?? '');
         $receiptAvailable = $open && $phase === 'awaiting_payment';
         $cardVisible = $phase === 'awaiting_payment';
 
@@ -285,7 +285,7 @@ final class PaymentOrders
             'tracking_code' => (string) (($report['atlaspay_tracking_code'] ?? '') !== '' ? $report['atlaspay_tracking_code'] : ($report['id_order'] ?? '')),
             'purchase_kind' => self::purchaseKind((string) ($report['id_invoice'] ?? '')),
             'phase' => $phase,
-            'phase_label' => \Faoxima\Payments\Gateways\Atlaspay\BotRuntime::atlaspayCustomPhaseLabel($phase),
+            'phase_label' => \SenXify\Payments\Gateways\Atlaspay\BotRuntime::atlaspayCustomPhaseLabel($phase),
             'remote_status' => $remote,
             'now' => $now,
             'request_amount' => $price,
@@ -294,7 +294,7 @@ final class PaymentOrders
             'card_number' => $cardVisible ? $card : '',
             'card_name' => $cardVisible ? (string) ($report['atlaspay_card_name'] ?? '') : '',
             'bank_name' => $cardVisible ? (string) ($report['atlaspay_bank_name'] ?? '') : '',
-            'card_complete' => $cardVisible && \Faoxima\Payments\Gateways\Atlaspay\CustomClient::cardIsComplete($card),
+            'card_complete' => $cardVisible && \SenXify\Payments\Gateways\Atlaspay\CustomClient::cardIsComplete($card),
             'created_at' => $createdAt,
             'deadline_at' => $deadlineAt,
             'remaining' => $deadlineAt > 0 ? max(0, $deadlineAt - $now) : 0,
@@ -318,11 +318,11 @@ final class PaymentOrders
         $reason = $state['phase'] === 'rejected' ? $state['reason'] : '';
         $state['messages'] = [
             'status' => self::phaseDetail($state['phase'], $reason),
-            'amount_warning' => sprintf(\Faoxima\Payments\Gateways\Atlaspay\BotRuntime::atlaspayCustomAmountWarningTemplate(), 'کپی مبلغ'),
-            'card_only_warning' => \Faoxima\Payments\Gateways\Atlaspay\BotRuntime::atlaspayCustomCardOnlyWarning(),
-            'receipt' => $state['receipt_url'] !== '' ? \Faoxima\Payments\Gateways\Atlaspay\BotRuntime::atlaspayReceiptInstructions() : '',
+            'amount_warning' => sprintf(\SenXify\Payments\Gateways\Atlaspay\BotRuntime::atlaspayCustomAmountWarningTemplate(), 'کپی مبلغ'),
+            'card_only_warning' => \SenXify\Payments\Gateways\Atlaspay\BotRuntime::atlaspayCustomCardOnlyWarning(),
+            'receipt' => $state['receipt_url'] !== '' ? \SenXify\Payments\Gateways\Atlaspay\BotRuntime::atlaspayReceiptInstructions() : '',
         ];
-        $state['button_styles'] = \Faoxima\Payments\Gateways\Tonpay\Templates::tonpayButtonStyleMap();
+        $state['button_styles'] = \SenXify\Payments\Gateways\Tonpay\Templates::tonpayButtonStyleMap();
         $state['gateway_title'] = self::gatewayTitle();
         unset($state['reason']);
         return $state;

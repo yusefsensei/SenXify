@@ -1,13 +1,13 @@
 <?php
 
-namespace Faoxima\Cron\Services;
+namespace SenXify\Cron\Services;
 
-use Faoxima\Core\Database\Db;
-use Faoxima\Cron\Runtime\CronRuntime;
-use Faoxima\Cron\Runtime\TaskState;
-use Faoxima\Services\Panels\Drivers\Marzban;
-use Faoxima\Services\Panels\Drivers\PasarGuard;
-use Faoxima\Services\Panels\Drivers\Rebecca;
+use SenXify\Core\Database\Db;
+use SenXify\Cron\Runtime\CronRuntime;
+use SenXify\Cron\Runtime\TaskState;
+use SenXify\Services\Panels\Drivers\Marzban;
+use SenXify\Services\Panels\Drivers\PasarGuard;
+use SenXify\Services\Panels\Drivers\Rebecca;
 use PDO;
 
 final class OnHoldNotifier
@@ -113,7 +113,7 @@ final class OnHoldNotifier
         if ($stmt->rowCount() != 0) {
             return;
         }
-        $text = \Faoxima\Telegram\Support\MessageTemplates::get('notify_on_hold_reminder', ['username' => $username, 'days' => $setting['on_hold_day'], 'support' => $setting['id_support']]);
+        $text = \SenXify\Telegram\Support\MessageTemplates::get('notify_on_hold_reminder', ['username' => $username, 'days' => $setting['on_hold_day'], 'support' => $setting['id_support']]);
         sendmessage($invoice['id_user'], $text, null, 'HTML');
         Db::update("invoice", "Status", "send_on_hold", "username", $username);
     }

@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Web\Pages;
+namespace SenXify\Admin\Web\Pages;
 
 use PDO;
 
@@ -40,9 +40,9 @@ final class TextbotRequest
         &$values,
         &$visibleRows
     ) {
-        $textDefaults = ['text_custom_price_summary' => \Faoxima\Orders\Pricing\CustomDuration::fx_custom_price_text_default()];
-        $textDefaults += array_intersect_key(\Faoxima\Payments\Gateways\Tonpay\Templates::tonpayTemplateDefaults(), array_flip(['dyn_atlaspay_bot_receipt_button', 'dyn_atlaspay_bot_receipt_instructions']));
-        $textDefaults += \Faoxima\Telegram\Support\MessageTemplates::defaults();
+        $textDefaults = ['text_custom_price_summary' => \SenXify\Orders\Pricing\CustomDuration::fx_custom_price_text_default()];
+        $textDefaults += array_intersect_key(\SenXify\Payments\Gateways\Tonpay\Templates::tonpayTemplateDefaults(), array_flip(['dyn_atlaspay_bot_receipt_button', 'dyn_atlaspay_bot_receipt_instructions']));
+        $textDefaults += \SenXify\Telegram\Support\MessageTemplates::defaults();
 
         $query = $pdo->prepare("SELECT * FROM admin WHERE username=:username");
         $query->bindValue(":username", $_SESSION["user"] ?? '', PDO::PARAM_STR);
@@ -53,13 +53,13 @@ final class TextbotRequest
             exit;
         }
 
-        \Faoxima\Admin\Web\Support\Csrf::fx_csrf_guard();
+        \SenXify\Admin\Web\Support\Csrf::fx_csrf_guard();
 
         $adminName = (string) ($adminRow['username'] ?? $_SESSION['user']);
-        \Faoxima\Core\Database\TextbotTemporary::ensureSchema($pdo);
-        \Faoxima\Core\Database\TextbotTemporary::enforceExpiry($pdo, true);
-        if (\Faoxima\Admin\Web\Pages\TextbotTemporaryRequest::isTemporaryRequest()) {
-            \Faoxima\Admin\Web\Pages\TextbotTemporaryRequest::handle($pdo, $adminName, $textDefaults);
+        \SenXify\Core\Database\TextbotTemporary::ensureSchema($pdo);
+        \SenXify\Core\Database\TextbotTemporary::enforceExpiry($pdo, true);
+        if (\SenXify\Admin\Web\Pages\TextbotTemporaryRequest::isTemporaryRequest()) {
+            \SenXify\Admin\Web\Pages\TextbotTemporaryRequest::handle($pdo, $adminName, $textDefaults);
         }
 
 
@@ -79,26 +79,26 @@ final class TextbotRequest
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $action = $_POST['_action'] ?? '';
 
-            if (in_array($action, ['add', 'delete'], true) && \Faoxima\Core\Database\TextbotTemporary::activeSession($pdo) !== null) {
+            if (in_array($action, ['add', 'delete'], true) && \SenXify\Core\Database\TextbotTemporary::activeSession($pdo) !== null) {
                 $flash['err'] = 'تا پایان یا ثبت نشست ذخیره موقت، افزودن و حذف کلید امکان‌پذیر نیست.';
                 $action = '';
             }
 
             if ($action === 'save') {
-                $payload = \Faoxima\Admin\Web\Support\TextbotSavePlanner::parsePayload($_POST['_text_payload'] ?? null);
+                $payload = \SenXify\Admin\Web\Support\TextbotSavePlanner::parsePayload($_POST['_text_payload'] ?? null);
                 if ($payload === null) {
                     $_SESSION['textbot_save_error'] = 'داده‌های فرم کامل یا معتبر نیستند؛ تغییری ذخیره نشد. صفحه را تازه کنید و دوباره ذخیره کنید.';
                     header('Location: textbot.php');
                     exit;
                 }
-                $activeSession = \Faoxima\Core\Database\TextbotTemporary::activeSession($pdo);
+                $activeSession = \SenXify\Core\Database\TextbotTemporary::activeSession($pdo);
                 if ($activeSession !== null && (string) $activeSession['admin'] !== $adminName) {
                     $_SESSION['textbot_save_error'] = 'یک نشست ذخیره موقت متعلق به مدیر دیگری فعال است؛ تا پایان آن امکان ذخیره وجود ندارد.';
                     header('Location: textbot.php');
                     exit;
                 }
-                $cur = \Faoxima\Admin\Web\Support\TextbotSavePlanner::currentRows($pdo, $textDefaults);
-                $plan = \Faoxima\Admin\Web\Support\TextbotSavePlanner::plan($payload, $cur, $pdo);
+                $cur = \SenXify\Admin\Web\Support\TextbotSavePlanner::currentRows($pdo, $textDefaults);
+                $plan = \SenXify\Admin\Web\Support\TextbotSavePlanner::plan($payload, $cur, $pdo);
                 $edgeRejected = $plan['edgeRejected'];
                 $tonpayTemplateErrors = $plan['tonpayErrors'];
                 $richRejected = $plan['richRejected'];
@@ -111,7 +111,7 @@ final class TextbotRequest
                 if ($activeSession !== null) {
                     $sessionRev = isset($_POST['_temp_rev']) && ctype_digit((string) $_POST['_temp_rev']) ? (int) $_POST['_temp_rev'] : -1;
                     $sessionRef = isset($_POST['_temp_session']) && ctype_digit((string) $_POST['_temp_session']) ? (int) $_POST['_temp_session'] : 0;
-                    $committed = \Faoxima\Core\Database\TextbotTemporary::commit($pdo, $adminName, $sessionRef, $sessionRev, \Faoxima\Admin\Web\Support\TextbotSavePlanner::rowsOf($plan['units']));
+                    $committed = \SenXify\Core\Database\TextbotTemporary::commit($pdo, $adminName, $sessionRef, $sessionRev, \SenXify\Admin\Web\Support\TextbotSavePlanner::rowsOf($plan['units']));
                     if (empty($committed['ok'])) {
                         $_SESSION['textbot_save_error'] = (string) ($committed['message'] ?? 'ثبت دائمی انجام نشد.');
                         header('Location: textbot.php');
@@ -119,7 +119,7 @@ final class TextbotRequest
                     }
                     $updated = count($plan['units']);
                 } else {
-                    $applied = \Faoxima\Admin\Web\Support\TextbotSavePlanner::applyDirect($pdo, $plan['units']);
+                    $applied = \SenXify\Admin\Web\Support\TextbotSavePlanner::applyDirect($pdo, $plan['units']);
                     $updated = $applied['updated'];
                     foreach ($applied['errors'] as $failedKey => $failedMessage) {
                         $richErrors[$failedKey] = $failedMessage;
@@ -129,7 +129,7 @@ final class TextbotRequest
                         $_SESSION['textbot_save_error'] = $applied['detail'];
                     }
                     if ($updated > 0) {
-                        \Faoxima\Core\Database\TextbotTemporary::bustCaches();
+                        \SenXify\Core\Database\TextbotTemporary::bustCaches();
                     }
                 }
                 $redirect = 'textbot.php?saved=' . $updated;
@@ -158,10 +158,10 @@ final class TextbotRequest
                     $errors[] = 'کلید فقط می‌تواند شامل حروف، عدد و آندرلاین باشد (۲ تا ۱۰۰ کاراکتر).';
                 } elseif (mb_strlen($val) > 4000) {
                     $errors[] = 'متن بیش از حد طولانی است (حداکثر ۴۰۰۰ کاراکتر).';
-                } elseif (\Faoxima\Admin\Web\Support\TextbotEdge::fx_textbot_edge_violation($key, $val) !== '') {
-                    $errors[] = \Faoxima\Admin\Web\Support\TextbotEdge::fx_textbot_edge_error_message();
-                } elseif (\Faoxima\Payments\Gateways\Tonpay\Templates::tonpayTemplateValidate($key, $val) !== '') {
-                    $errors[] = \Faoxima\Payments\Gateways\Tonpay\Templates::tonpayTemplateValidate($key, $val);
+                } elseif (\SenXify\Admin\Web\Support\TextbotEdge::fx_textbot_edge_violation($key, $val) !== '') {
+                    $errors[] = \SenXify\Admin\Web\Support\TextbotEdge::fx_textbot_edge_error_message();
+                } elseif (\SenXify\Payments\Gateways\Tonpay\Templates::tonpayTemplateValidate($key, $val) !== '') {
+                    $errors[] = \SenXify\Payments\Gateways\Tonpay\Templates::tonpayTemplateValidate($key, $val);
                 }
 
                 if (!empty($errors)) {
@@ -171,9 +171,9 @@ final class TextbotRequest
                         $ins = $pdo->prepare("INSERT INTO textbot (id_text, text) VALUES (:k, :v)
                                       ON DUPLICATE KEY UPDATE text = VALUES(text)");
                         $ins->execute([':k' => $key, ':v' => $val]);
-                        \Faoxima\Core\Database\SelectCache::faoxima_bust_bot_selectcache('textbot');
-                        if (method_exists(\Faoxima\Core\Database\SelectCache::class, 'clearSelectCache')) {
-                            \Faoxima\Core\Database\SelectCache::clearSelectCache('textbot');
+                        \SenXify\Core\Database\SelectCache::senxify_bust_bot_selectcache('textbot');
+                        if (method_exists(\SenXify\Core\Database\SelectCache::class, 'clearSelectCache')) {
+                            \SenXify\Core\Database\SelectCache::clearSelectCache('textbot');
                         }
                         header('Location: textbot.php?added=' . urlencode($key));
                         exit;
@@ -187,10 +187,10 @@ final class TextbotRequest
                 if ($key !== '') {
                     try {
                         $d = $pdo->prepare("DELETE FROM textbot WHERE id_text = :k OR id_text = :rk");
-                        $d->execute([':k' => $key, ':rk' => \Faoxima\Admin\Web\Support\TextbotEdge::fx_textbot_rich_prefix() . $key]);
-                        \Faoxima\Core\Database\SelectCache::faoxima_bust_bot_selectcache('textbot');
-                        if (method_exists(\Faoxima\Core\Database\SelectCache::class, 'clearSelectCache')) {
-                            \Faoxima\Core\Database\SelectCache::clearSelectCache('textbot');
+                        $d->execute([':k' => $key, ':rk' => \SenXify\Admin\Web\Support\TextbotEdge::fx_textbot_rich_prefix() . $key]);
+                        \SenXify\Core\Database\SelectCache::senxify_bust_bot_selectcache('textbot');
+                        if (method_exists(\SenXify\Core\Database\SelectCache::class, 'clearSelectCache')) {
+                            \SenXify\Core\Database\SelectCache::clearSelectCache('textbot');
                         }
                         header('Location: textbot.php?deleted=' . urlencode($key));
                         exit;
@@ -212,7 +212,7 @@ final class TextbotRequest
 
 
         $presentIds = array_column($rows, 'id_text');
-        foreach (\Faoxima\Core\Database\TextbotTemporary::deletedSnapshots($pdo) as $deletedId => $deletedText) {
+        foreach (\SenXify\Core\Database\TextbotTemporary::deletedSnapshots($pdo) as $deletedId => $deletedText) {
             if (!in_array((string) $deletedId, $presentIds, true)) {
                 $rows[] = ['id_text' => (string) $deletedId, 'text' => $deletedText];
             }
@@ -225,7 +225,7 @@ final class TextbotRequest
         }
         $richStates = [];
         $visibleRows = [];
-        $richPrefix = \Faoxima\Admin\Web\Support\TextbotEdge::fx_textbot_rich_prefix();
+        $richPrefix = \SenXify\Admin\Web\Support\TextbotEdge::fx_textbot_rich_prefix();
         foreach ($rows as $row) {
             $rowId = (string)$row['id_text'];
             if (strpos($rowId, $richPrefix) === 0) {
@@ -237,12 +237,12 @@ final class TextbotRequest
 
         $grouped = [];
         foreach ($visibleRows as $row) {
-            $g = \Faoxima\Admin\Web\Pages\TextbotRequestHelpers::faoxima_text_group((string)$row['id_text']);
+            $g = \SenXify\Admin\Web\Pages\TextbotRequestHelpers::senxify_text_group((string)$row['id_text']);
             if (!isset($grouped[$g])) $grouped[$g] = [];
             $grouped[$g][] = $row;
         }
 
-        $categories = \Faoxima\Admin\Web\Pages\TextbotRequestHelpers::faoxima_text_categories();
+        $categories = \SenXify\Admin\Web\Pages\TextbotRequestHelpers::senxify_text_categories();
         $tabOrder = ['sys', 'srv', 'help', 'fin', 'custom_pricing', 'ref', 'err_general', 'err_purchase', 'tickets', 'wallet_ext', 'tonpay', 'msg_pay_card', 'msg_pay_crypto', 'msg_pay_forapp', 'msg_pay_gateways', 'msg_pay_refund', 'msg_service_buy', 'msg_service_renew', 'msg_service_manage', 'ref_ext', 'misc', 'cron', 'jsontext_users', 'jsontext_admin', 'other'];
         $orderedGrouped = [];
         foreach ($tabOrder as $g) {
@@ -254,7 +254,7 @@ final class TextbotRequest
 
 
 
-        $tempStatus = \Faoxima\Core\Database\TextbotTemporary::status($pdo, $adminName);
+        $tempStatus = \SenXify\Core\Database\TextbotTemporary::status($pdo, $adminName);
         $savedNum = isset($_GET['saved']) ? (int)$_GET['saved'] : -1;
         $addedKey = isset($_GET['added']) ? (string)$_GET['added'] : '';
         $delKey   = isset($_GET['deleted']) ? (string)$_GET['deleted'] : '';

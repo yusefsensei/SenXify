@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Telegram\Handlers;
+namespace SenXify\Telegram\Handlers;
 
 use PDO;
 
@@ -51,7 +51,7 @@ final class ChangeLocation
                 sendmessage($from_id, $datatextbot['dyn_errors_location_change_limit_reached'] ?? "❌ محدودیت تغییر لوکیشن شما به پایان رسیده  است", null, 'html');
                 return;
             }
-            $nameloc = \Faoxima\Core\Database\Db::select("invoice", "*", "id_invoice", $id_invoice, "select");
+            $nameloc = \SenXify\Core\Database\Db::select("invoice", "*", "id_invoice", $id_invoice, "select");
 
             if (!is_array($nameloc) || (string)($nameloc['id_user'] ?? '') !== (string)$from_id) {
                 if (function_exists('rx_log_event')) {
@@ -61,8 +61,8 @@ final class ChangeLocation
                 }
                 return;
             }
-            \Faoxima\Core\Database\Db::update("user", "Processing_value", $nameloc['id_invoice'], "id", $from_id);
-            $marzban_list_get = \Faoxima\Core\Database\Db::select("marzban_panel", "*", "name_panel", $nameloc['Service_location'], "select");
+            \SenXify\Core\Database\Db::update("user", "Processing_value", $nameloc['id_invoice'], "id", $from_id);
+            $marzban_list_get = \SenXify\Core\Database\Db::select("marzban_panel", "*", "name_panel", $nameloc['Service_location'], "select");
             if ($marzban_list_get['changeloc'] == "offchangeloc") {
                 sendmessage($from_id, $datatextbot['dyn_errors_location_change_unavailable'] ?? "❌ این قابلیت درحال حاضر دردسترس نیست.", null, 'html');
                 return;
@@ -75,14 +75,14 @@ final class ChangeLocation
             Editmessagetext($from_id, $message_id, $datatextbot['textselectlocation'], $list_marzban_panel_userschange);
             break;
         case 'location_select':
-            \Faoxima\Core\Database\Db::update("user", "Processing_value_one", $dataget[1], "id", $from_id);
+            \SenXify\Core\Database\Db::update("user", "Processing_value_one", $dataget[1], "id", $from_id);
             $limitchangeloc = json_decode($setting['limitnumber'], true);
             $userlimitlast = $limitchangeloc['all'] - $user['limitchangeloc'];
             $userlimitlastfree = $limitchangeloc['free'] - $user['limitchangeloc'];
             if ($userlimitlastfree < 0)
                 $userlimitlastfree = 0;
-            $Pricechange = \Faoxima\Core\Database\Db::select("marzban_panel", "*", "code_panel", $dataget[1], "select")['priceChangeloc'];
-            $textchange = \Faoxima\Telegram\Support\MessageTemplates::get('service_location_change_confirm', ['price' => \Faoxima\Core\Support\Formatting::rxFormatToman($Pricechange), 'limit_left' => $userlimitlast, 'free_left' => $userlimitlastfree]);
+            $Pricechange = \SenXify\Core\Database\Db::select("marzban_panel", "*", "code_panel", $dataget[1], "select")['priceChangeloc'];
+            $textchange = \SenXify\Telegram\Support\MessageTemplates::get('service_location_change_confirm', ['price' => \SenXify\Core\Support\Formatting::rxFormatToman($Pricechange), 'limit_left' => $userlimitlast, 'free_left' => $userlimitlastfree]);
             $keyboardextend = json_encode([
                 'inline_keyboard' => [
                     [
@@ -97,7 +97,7 @@ final class ChangeLocation
             break;
         case 'location_confirm':
             $id_invoice = $dataget[1];
-            $nameloc = \Faoxima\Core\Database\Db::select("invoice", "*", "id_invoice", $id_invoice, "select");
+            $nameloc = \SenXify\Core\Database\Db::select("invoice", "*", "id_invoice", $id_invoice, "select");
 
             if (!is_array($nameloc) || (string)($nameloc['id_user'] ?? '') !== (string)$from_id) {
                 if (function_exists('rx_log_event')) {
@@ -107,8 +107,8 @@ final class ChangeLocation
                 }
                 return;
             }
-            $marzban_list_get = \Faoxima\Core\Database\Db::select("marzban_panel", "*", "name_panel", $nameloc['Service_location'], "select");
-            $marzban_list_get_new = \Faoxima\Core\Database\Db::select("marzban_panel", "*", "code_panel", $user['Processing_value_one'], "select");
+            $marzban_list_get = \SenXify\Core\Database\Db::select("marzban_panel", "*", "name_panel", $nameloc['Service_location'], "select");
+            $marzban_list_get_new = \SenXify\Core\Database\Db::select("marzban_panel", "*", "code_panel", $user['Processing_value_one'], "select");
             $limitchangeloc = json_decode($setting['limitnumber'], true);
             $limitfree = true;
             if ($user['limitchangeloc'] < $limitchangeloc['free'] and intval($setting['statuslimitchangeloc']) == 1) {
@@ -158,11 +158,11 @@ final class ChangeLocation
             if ($limitfree == false) {
                 $Pricechange = 0;
             }
-            if (\Faoxima\Orders\Checkout\Checkout::availableForUser($user) < $Pricechange && $user['agent'] != "n2" && $limitfree) {
-                $marzbandirectpay = \Faoxima\Services\Panels\PanelFeatures::panel_feature_enabled($nameloc['Service_location'], 'directbuy') ? "ondirectbuy" : "offdirectbuy";
+            if (\SenXify\Orders\Checkout\Checkout::availableForUser($user) < $Pricechange && $user['agent'] != "n2" && $limitfree) {
+                $marzbandirectpay = \SenXify\Services\Panels\PanelFeatures::panel_feature_enabled($nameloc['Service_location'], 'directbuy') ? "ondirectbuy" : "offdirectbuy";
                 if ($marzbandirectpay == "offdirectbuy") {
-                    $minbalance = number_format(json_decode(\Faoxima\Core\Database\Db::select("PaySetting", "*", "NamePay", "minbalance", "select")['ValuePay'], true)[$user['agent']]);
-                    $maxbalance = number_format(json_decode(\Faoxima\Core\Database\Db::select("PaySetting", "*", "NamePay", "maxbalance", "select")['ValuePay'], true)[$user['agent']]);
+                    $minbalance = number_format(json_decode(\SenXify\Core\Database\Db::select("PaySetting", "*", "NamePay", "minbalance", "select")['ValuePay'], true)[$user['agent']]);
+                    $maxbalance = number_format(json_decode(\SenXify\Core\Database\Db::select("PaySetting", "*", "NamePay", "maxbalance", "select")['ValuePay'], true)[$user['agent']]);
                     $bakinfos = json_encode([
                         'inline_keyboard' => [
                             [
@@ -171,7 +171,7 @@ final class ChangeLocation
                         ]
                     ]);
                     Editmessagetext($from_id, $message_id, sprintf($textbotlang['users']['Balance']['insufficientbalance'], $minbalance, $maxbalance), $bakinfos, 'HTML');
-                    \Faoxima\Telegram\Navigation\Steps::step('getprice', $from_id);
+                    \SenXify\Telegram\Navigation\Steps::step('getprice', $from_id);
                     return;
                 } else {
                     if (intval($user['pricediscount']) != 0) {
@@ -180,11 +180,11 @@ final class ChangeLocation
                         sendmessage($from_id, sprintf($textbotlang['users']['Discount']['discountapplied'], $user['pricediscount']), null, 'HTML');
                     }
                     if (intval($Pricechange) != 0) {
-                        $Balance_prim = $Pricechange - \Faoxima\Orders\Checkout\Checkout::availableForUser($user);
-                        \Faoxima\Core\Database\Db::update("user", "Processing_value", $Balance_prim, "id", $from_id);
-                        \Faoxima\Core\Database\Db::update("user", "Processing_value_tow", "", "id", $from_id);
+                        $Balance_prim = $Pricechange - \SenXify\Orders\Checkout\Checkout::availableForUser($user);
+                        \SenXify\Core\Database\Db::update("user", "Processing_value", $Balance_prim, "id", $from_id);
+                        \SenXify\Core\Database\Db::update("user", "Processing_value_tow", "", "id", $from_id);
                         Editmessagetext($from_id, $message_id, $textbotlang['users']['sell']['None-credit'], $step_payment);
-                        \Faoxima\Telegram\Navigation\Steps::step('get_step_payment', $from_id);
+                        \SenXify\Telegram\Navigation\Steps::step('get_step_payment', $from_id);
                         return;
                     }
                 }
@@ -240,14 +240,14 @@ final class ChangeLocation
             $timeDiff = $DataUserOut['expire'] - time();
             $day = $DataUserOut['expire'] ? floor($timeDiff / 86400) . $textbotlang['users']['stateus']['day'] : $textbotlang['users']['stateus']['Unlimited'];
             $output = $DataUserOut['data_limit'] - $DataUserOut['used_traffic'];
-            $RemainingVolume = $DataUserOut['data_limit'] ? \Faoxima\Core\Support\Formatting::formatBytes($output) : "نامحدود";
+            $RemainingVolume = $DataUserOut['data_limit'] ? \SenXify\Core\Support\Formatting::formatBytes($output) : "نامحدود";
             if ($marzban_list_get['url_panel'] == $marzban_list_get_new['url_panel']) {
                 $remove = $ManagePanel->RemoveUser($nameloc['Service_location'], $nameloc['username']);
                 $dataoutput = $ManagePanel->createUser($marzban_list_get_new['name_panel'], "usertest", $DataUserOut['username'], $datac);
             } else {
                 $dataoutput = $ManagePanel->createUser($marzban_list_get_new['name_panel'], "usertest", $DataUserOut['username'], $datac);
                 if ($dataoutput['username'] == null) {
-                    $dataoutput['msg'] = \Faoxima\Services\Panels\PanelMessages::rx_panel_error_text($dataoutput['msg'] ?? null, $dataoutput['detail'] ?? null);
+                    $dataoutput['msg'] = \SenXify\Services\Panels\PanelMessages::rx_panel_error_text($dataoutput['msg'] ?? null, $dataoutput['detail'] ?? null);
                     sendmessage($from_id, $textbotlang['users']['sell']['ErrorConfig'], $keyboard, 'HTML');
                     $texterros = "خطا هنگام تغییر موقعیت سرویس
 <blockquote>دلیل خطا : {$dataoutput['msg']}</blockquote>
@@ -273,34 +273,34 @@ final class ChangeLocation
             }
             if ($marzban_list_get_new['config'] == "onconfig") {
                 if (is_array($dataoutput['configs'])) {
-                    $rxChangelocTextConfigs = method_exists(\Faoxima\Services\Panels\Drivers\JovadPanel::class, 'rxDeliveryTextConfigs') ? \Faoxima\Services\Panels\Drivers\JovadPanel::rxDeliveryTextConfigs($dataoutput['configs']) : $dataoutput['configs'];
+                    $rxChangelocTextConfigs = method_exists(\SenXify\Services\Panels\Drivers\JovadPanel::class, 'rxDeliveryTextConfigs') ? \SenXify\Services\Panels\Drivers\JovadPanel::rxDeliveryTextConfigs($dataoutput['configs']) : $dataoutput['configs'];
                     foreach ($rxChangelocTextConfigs as $configs) {
                         $output_config_link .= "\n" . $configs;
                     }
                 }
             }
             $limitnew = $user['limitchangeloc'] + 1;
-            \Faoxima\Core\Database\Db::update("user", "limitchangeloc", $limitnew, "id", $from_id);
-            $textchangeloc = \Faoxima\Telegram\Support\MessageTemplates::get('service_location_change_success', ['panel' => $marzban_list_get_new['name_panel'], 'username' => $nameloc['username'], 'volume' => $RemainingVolume, 'expire' => $expirationDate, 'days_left' => $day], ['link' => $output_config_link]);
+            \SenXify\Core\Database\Db::update("user", "limitchangeloc", $limitnew, "id", $from_id);
+            $textchangeloc = \SenXify\Telegram\Support\MessageTemplates::get('service_location_change_success', ['panel' => $marzban_list_get_new['name_panel'], 'username' => $nameloc['username'], 'volume' => $RemainingVolume, 'expire' => $expirationDate, 'days_left' => $day], ['link' => $output_config_link]);
             if (intval($Pricechange) != 0) {
                 $__allowNegPc = ($user['agent'] === 'n2') ? (int)($user['maxbuyagent'] ?? 0) : 0;
-                $__chargePc = is_callable([\Faoxima\Wallet\Balance\Balances::class, 'charge']) ? \Faoxima\Wallet\Balance\Balances::charge($pdo, $from_id, $Pricechange, $__allowNegPc) : ['ok' => false];
+                $__chargePc = is_callable([\SenXify\Wallet\Balance\Balances::class, 'charge']) ? \SenXify\Wallet\Balance\Balances::charge($pdo, $from_id, $Pricechange, $__allowNegPc) : ['ok' => false];
                 if (empty($__chargePc['ok'])) {
                     sendmessage($from_id, $datatextbot['dyn_errors_concurrency_insufficient_stock'] ?? "❌ موجودی کافی نیست (تلاش هم‌زمان شناسایی شد). یک بار دیگر تلاش کنید.", null, 'HTML');
                     return;
                 }
                 $Balance_Low_user = $__chargePc['new_balance'];
-                if (is_callable([\Faoxima\Wallet\Ledger\Ledger::class, 'record'])) {
-                    \Faoxima\Wallet\Ledger\Ledger::record($pdo, $from_id, 'debit', $Pricechange, 'service_action', 'تغییر موقعیت سرویس', null, 'invoice', (string)($nameloc['id_invoice'] ?? ''));
+                if (is_callable([\SenXify\Wallet\Ledger\Ledger::class, 'record'])) {
+                    \SenXify\Wallet\Ledger\Ledger::record($pdo, $from_id, 'debit', $Pricechange, 'service_action', 'تغییر موقعیت سرویس', null, 'invoice', (string)($nameloc['id_invoice'] ?? ''));
                 }
             }
-            \Faoxima\Core\Database\Db::update("invoice", "Service_location", $marzban_list_get_new['name_panel'], "username", $nameloc['username']);
+            \SenXify\Core\Database\Db::update("invoice", "Service_location", $marzban_list_get_new['name_panel'], "username", $nameloc['username']);
             if ($marzban_list_get_new['inboundid'] != null) {
-                \Faoxima\Core\Database\Db::update("invoice", "inboundid", $marzban_list_get_new['inboundid'], "username", $nameloc['username']);
+                \SenXify\Core\Database\Db::update("invoice", "inboundid", $marzban_list_get_new['inboundid'], "username", $nameloc['username']);
             }
             Editmessagetext($from_id, $message_id, $textchangeloc, $keyboardextend);
-            $balanceformatsell = number_format(\Faoxima\Core\Database\Db::select("user", "Balance", "id", $from_id, "select")['Balance'], 0);
-            $format_byte = \Faoxima\Core\Support\Formatting::formatBytes($data_limit);
+            $balanceformatsell = number_format(\SenXify\Core\Database\Db::select("user", "Balance", "id", $from_id, "select")['Balance'], 0);
+            $format_byte = \SenXify\Core\Support\Formatting::formatBytes($data_limit);
             $textreport = "
 تغییر موقعیت سرویس
 

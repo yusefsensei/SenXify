@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Cron\Runtime;
+namespace SenXify\Cron\Runtime;
 
 use PDO;
 use RuntimeException;
@@ -9,8 +9,8 @@ final class TaskQueue
 {
     public static function rx_cron_task_enqueue(PDO $pdo, string $jobKey, string $script, int $workers, int $worker, int $scheduledFor, bool $preserveOccurrence = false): int
         {
-            $taskKey = \Faoxima\Cron\Runtime\TaskState::rx_cron_task_key($jobKey, $workers, $worker);
-            if (!\Faoxima\Cron\Runtime\TaskState::rx_cron_catchup_allowed($scheduledFor)) {
+            $taskKey = \SenXify\Cron\Runtime\TaskState::rx_cron_task_key($jobKey, $workers, $worker);
+            if (!\SenXify\Cron\Runtime\TaskState::rx_cron_catchup_allowed($scheduledFor)) {
                 return 0;
             }
             $started = false;
@@ -33,7 +33,7 @@ final class TaskQueue
                     $pdo->commit();
                     return 0;
                 }
-                if ($state === 'pending' && !\Faoxima\Cron\Runtime\TaskState::rx_cron_catchup_allowed($existingFor, $now)) {
+                if ($state === 'pending' && !\SenXify\Cron\Runtime\TaskState::rx_cron_catchup_allowed($existingFor, $now)) {
                     $expire = $pdo->prepare("UPDATE cron_task_state SET state = 'cancelled', outcome = 'failed', token = NULL, lease_expires = 0, next_attempt_at = 0, last_error = 'catchup_window_elapsed' WHERE task_key = ? AND state = 'pending'");
                     $expire->execute([$taskKey]);
                     $state = 'cancelled';
@@ -112,7 +112,7 @@ final class TaskQueue
             $excluded = $deferredJobs ? ' AND job_key NOT IN (' . implode(',', array_fill(0, count($deferredJobs), '?')) . ')' : '';
             $now = time();
             $stmt = $pdo->prepare("SELECT task_key, job_key, script, worker, workers, token, attempts, scheduled_for, job_dispatched_at, next_attempt_at FROM cron_task_state WHERE state = 'pending' AND attempts < ? AND next_attempt_at <= ? AND scheduled_for BETWEEN ? AND ?" . $excluded . " ORDER BY scheduled_for ASC, job_dispatched_at ASC, task_key ASC LIMIT " . $limit);
-            $params = array_merge([max(1, $maxAttempts), $now, $now - \Faoxima\Cron\Runtime\TaskState::rx_cron_catchup_seconds(), $now], $deferredJobs);
+            $params = array_merge([max(1, $maxAttempts), $now, $now - \SenXify\Cron\Runtime\TaskState::rx_cron_catchup_seconds(), $now], $deferredJobs);
             $stmt->execute($params);
             $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
             return is_array($rows) ? $rows : [];
@@ -159,7 +159,7 @@ final class TaskQueue
                     $pdo->rollBack();
                     return null;
                 }
-                if (!\Faoxima\Cron\Runtime\TaskState::rx_cron_catchup_allowed((int) ($row['scheduled_for'] ?? 0), $now)) {
+                if (!\SenXify\Cron\Runtime\TaskState::rx_cron_catchup_allowed((int) ($row['scheduled_for'] ?? 0), $now)) {
                     $expire = $pdo->prepare("UPDATE cron_task_state SET state = 'cancelled', outcome = 'failed', token = NULL, lease_expires = 0, next_attempt_at = 0, last_error = 'catchup_window_elapsed' WHERE task_key = ? AND state = 'pending'");
                     $expire->execute([$taskKey]);
                     $pdo->commit();
@@ -175,7 +175,7 @@ final class TaskQueue
                 $update = $pdo->prepare("UPDATE cron_task_state SET state = 'claimed', outcome = '', token = ?, lease_expires = ?, attempts = attempts + 1, next_attempt_at = 0, job_dispatched_at = ?, updated_at = NOW() WHERE task_key = ?");
                 $update->execute([$token, $now + $leaseSeconds, $now, $taskKey]);
                 $pdo->commit();
-                \Faoxima\Cron\Runtime\TaskState::rx_cron_task_write_marker('claim', $taskKey, $token, '', '', $leaseSeconds, '', 0, (int) $row['scheduled_for']);
+                \SenXify\Cron\Runtime\TaskState::rx_cron_task_write_marker('claim', $taskKey, $token, '', '', $leaseSeconds, '', 0, (int) $row['scheduled_for']);
                 $row['token'] = $token;
                 $row['state'] = 'claimed';
                 $row['lease_expires'] = $now + $leaseSeconds;
@@ -196,7 +196,7 @@ final class TaskQueue
 
     public static function rx_cron_task_release(PDO $pdo, string $taskKey, ?string $token, string $reason = ''): void
         {
-            $live = @fopen(\Faoxima\Cron\Runtime\TaskState::rx_cron_task_runtime_dir() . DIRECTORY_SEPARATOR . 'live_' . sha1($taskKey) . '.lock', 'c');
+            $live = @fopen(\SenXify\Cron\Runtime\TaskState::rx_cron_task_runtime_dir() . DIRECTORY_SEPARATOR . 'live_' . sha1($taskKey) . '.lock', 'c');
             if ($live === false || !@flock($live, LOCK_EX | LOCK_NB)) {
                 if (is_resource($live)) {
                     @fclose($live);
@@ -211,7 +211,7 @@ final class TaskQueue
                 $stmt = $pdo->prepare("UPDATE cron_task_state SET state = 'pending', outcome = 'deferred', token = NULL, lease_expires = 0, next_attempt_at = ?, " . $attemptsSql . "last_error = ?, updated_at = NOW() WHERE task_key = ? AND token = ? AND state = 'claimed'");
                 $stmt->execute([time() + $delay, substr($reason, 0, 250), $taskKey, (string) $token]);
                 if ($stmt->rowCount() === 1) {
-                    @unlink(\Faoxima\Cron\Runtime\TaskState::rx_cron_task_runtime_dir() . DIRECTORY_SEPARATOR . 'claim_' . sha1($taskKey . '|' . (string) $token) . '.json');
+                    @unlink(\SenXify\Cron\Runtime\TaskState::rx_cron_task_runtime_dir() . DIRECTORY_SEPARATOR . 'claim_' . sha1($taskKey . '|' . (string) $token) . '.json');
                 }
             } catch (\Throwable $e) {
                 error_log('[cron:task] claim release failed: ' . get_class($e));
@@ -253,17 +253,17 @@ final class TaskQueue
 
     public static function rx_cron_task_reconcile(PDO $pdo, int $maxAttempts, int $now): void
         {
-            if (!\Faoxima\Cron\Runtime\TaskState::rx_cron_task_scan_markers($pdo, 120, $now)) {
+            if (!\SenXify\Cron\Runtime\TaskState::rx_cron_task_scan_markers($pdo, 120, $now)) {
                 throw new RuntimeException('Cron task completion markers could not be persisted');
             }
             $window = $pdo->prepare("UPDATE cron_task_state SET state = 'cancelled', outcome = 'failed', token = NULL, lease_expires = 0, next_attempt_at = 0, last_error = 'catchup_window_elapsed', updated_at = NOW() WHERE state IN ('pending','claimed') AND scheduled_for < ?");
-            $window->execute([$now - \Faoxima\Cron\Runtime\TaskState::rx_cron_catchup_seconds()]);
+            $window->execute([$now - \SenXify\Cron\Runtime\TaskState::rx_cron_catchup_seconds()]);
             $expired = $pdo->prepare("SELECT task_key, token FROM cron_task_state WHERE state IN ('claimed','running') AND lease_expires < ?");
             $expired->execute([$now]);
             foreach ($expired->fetchAll(PDO::FETCH_ASSOC) as $row) {
                 $key = (string) $row['task_key'];
                 $token = (string) $row['token'];
-                $live = @fopen(\Faoxima\Cron\Runtime\TaskState::rx_cron_task_runtime_dir() . DIRECTORY_SEPARATOR . 'live_' . sha1($key) . '.lock', 'c');
+                $live = @fopen(\SenXify\Cron\Runtime\TaskState::rx_cron_task_runtime_dir() . DIRECTORY_SEPARATOR . 'live_' . sha1($key) . '.lock', 'c');
                 if ($live === false) {
                     continue;
                 }
@@ -274,13 +274,13 @@ final class TaskQueue
                     continue;
                 }
                 try {
-                    if (!\Faoxima\Cron\Runtime\TaskState::rx_cron_task_scan_markers($pdo, 120, $now)) {
+                    if (!\SenXify\Cron\Runtime\TaskState::rx_cron_task_scan_markers($pdo, 120, $now)) {
                         throw new RuntimeException('Cron task completion markers could not be persisted');
                     }
                     $expire = $pdo->prepare("UPDATE cron_task_state SET last_error = IF(state = 'claimed', 'dispatch_lease_expired', 'execution_lease_expired'), next_attempt_at = IF(state = 'claimed', ?, ?), state = 'uncertain', outcome = 'uncertain', lease_expires = 0, updated_at = NOW() WHERE task_key = ? AND token = ? AND state IN ('claimed','running') AND lease_expires < ?");
                     $expire->execute([$now + 300, $now + 1800, $key, $token, $now]);
                     if ($expire->rowCount() === 1) {
-                        @unlink(\Faoxima\Cron\Runtime\TaskState::rx_cron_task_runtime_dir() . DIRECTORY_SEPARATOR . 'claim_' . sha1($key . '|' . $token) . '.json');
+                        @unlink(\SenXify\Cron\Runtime\TaskState::rx_cron_task_runtime_dir() . DIRECTORY_SEPARATOR . 'claim_' . sha1($key . '|' . $token) . '.json');
                     }
                 } finally {
                     @flock($live, LOCK_UN);
@@ -295,7 +295,7 @@ final class TaskQueue
                 if ($key === '' || $token === '') {
                     continue;
                 }
-                $live = @fopen(\Faoxima\Cron\Runtime\TaskState::rx_cron_task_runtime_dir() . DIRECTORY_SEPARATOR . 'live_' . sha1($key) . '.lock', 'c');
+                $live = @fopen(\SenXify\Cron\Runtime\TaskState::rx_cron_task_runtime_dir() . DIRECTORY_SEPARATOR . 'live_' . sha1($key) . '.lock', 'c');
                 if ($live === false) {
                     continue;
                 }
@@ -311,7 +311,7 @@ final class TaskQueue
                         $requeue = $pdo->prepare("UPDATE cron_task_state SET state = 'pending', outcome = 'retryable', token = NULL, lease_expires = 0, next_attempt_at = ?, last_error = 'dispatch_reconciled', updated_at = NOW() WHERE task_key = ? AND token = ? AND state = 'uncertain'");
                         $requeue->execute([$now + 30, $key, $token]);
                     }
-                    @unlink(\Faoxima\Cron\Runtime\TaskState::rx_cron_task_runtime_dir() . DIRECTORY_SEPARATOR . 'claim_' . sha1($key . '|' . $token) . '.json');
+                    @unlink(\SenXify\Cron\Runtime\TaskState::rx_cron_task_runtime_dir() . DIRECTORY_SEPARATOR . 'claim_' . sha1($key . '|' . $token) . '.json');
                 } finally {
                     @flock($live, LOCK_UN);
                     @fclose($live);

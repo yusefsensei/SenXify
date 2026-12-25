@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Users;
+namespace SenXify\Admin\Users;
 
 use PDO;
 
@@ -40,7 +40,7 @@ final class UserDirectory
             $userParams[':uq5'] = $userLike;
         }
 
-        $pg = \Faoxima\Admin\Web\Support\Pagination::fx_paginate($pdo, "SELECT COUNT(*) FROM user WHERE $userWhereSql", $userParams, 5);
+        $pg = \SenXify\Admin\Web\Support\Pagination::fx_paginate($pdo, "SELECT COUNT(*) FROM user WHERE $userWhereSql", $userParams, 5);
         $query = $pdo->prepare("SELECT * FROM user WHERE $userWhereSql ORDER BY $userOrderSql LIMIT :perPage OFFSET :offset");
         foreach ($userParams as $k => $v) $query->bindValue($k, $v, PDO::PARAM_STR);
         $query->bindValue(':perPage', $pg['perPage'], PDO::PARAM_INT);

@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Payments\Fulfillment;
+namespace SenXify\Payments\Fulfillment;
 
 use Throwable;
 use InvalidArgumentException;
@@ -46,13 +46,13 @@ final class PaymentPolicy
             }
             return $tetraminatorCreated > 0 && $tetraminatorCreated <= $now && $tetraminatorCreated >= $now - TETRAMINATOR_RECONCILE_SECONDS;
         }
-        return $created > 0 && $created <= $now && $created >= $now - (method_exists(\Faoxima\Cron\Runtime\TaskState::class, 'rx_cron_catchup_seconds') ? \Faoxima\Cron\Runtime\TaskState::rx_cron_catchup_seconds() : 3600);
+        return $created > 0 && $created <= $now && $created >= $now - (method_exists(\SenXify\Cron\Runtime\TaskState::class, 'rx_cron_catchup_seconds') ? \SenXify\Cron\Runtime\TaskState::rx_cron_catchup_seconds() : 3600);
     }
 
     public static function cronPaymentRecent(array $payment, ?int $now = null, ?int $seconds = null): bool
     {
         $now = $now ?? time();
-        $span = $seconds !== null && $seconds > 0 ? $seconds : (method_exists(\Faoxima\Cron\Runtime\TaskState::class, 'rx_cron_catchup_seconds') ? \Faoxima\Cron\Runtime\TaskState::rx_cron_catchup_seconds() : 3600);
+        $span = $seconds !== null && $seconds > 0 ? $seconds : (method_exists(\SenXify\Cron\Runtime\TaskState::class, 'rx_cron_catchup_seconds') ? \SenXify\Cron\Runtime\TaskState::rx_cron_catchup_seconds() : 3600);
         $raw = trim((string) ($payment['time'] ?? ''));
         if (preg_match('/^[0-9]{10}$/D', $raw)) {
             $created = (int) $raw;
@@ -73,7 +73,7 @@ final class PaymentPolicy
             throw new InvalidArgumentException('Invalid payment table alias');
         }
         $now = time();
-        $span = $seconds !== null && $seconds > 0 ? $seconds : (method_exists(\Faoxima\Cron\Runtime\TaskState::class, 'rx_cron_catchup_seconds') ? \Faoxima\Cron\Runtime\TaskState::rx_cron_catchup_seconds() : 3600);
+        $span = $seconds !== null && $seconds > 0 ? $seconds : (method_exists(\SenXify\Cron\Runtime\TaskState::class, 'rx_cron_catchup_seconds') ? \SenXify\Cron\Runtime\TaskState::rx_cron_catchup_seconds() : 3600);
         $zone = new DateTimeZone('Asia/Tehran');
         $until = (new DateTimeImmutable('@' . $now))->setTimezone($zone)->format('Y-m-d H:i:s');
         $since = (new DateTimeImmutable('@' . ($now - $span)))->setTimezone($zone)->format('Y-m-d H:i:s');

@@ -8,7 +8,7 @@ require_once __DIR__ . '/../panels.php';
 
 require_once __DIR__ . '/../src/bootstrap.php';
 
-return \Faoxima\Api\Endpoints\Payment::handle(
+return \SenXify\Api\Endpoints\Payment::handle(
     APIKEY: $APIKEY ?? null,
     ManagePanel: $ManagePanel,
     errorreport: $errorreport,

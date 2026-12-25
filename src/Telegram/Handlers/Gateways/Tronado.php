@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Telegram\Handlers\Gateways;
+namespace SenXify\Telegram\Handlers\Gateways;
 
 /**
  * Handler stage. Inherited by value: $connect, $datatextbot, $errorreport, $from_id, $keyboard, $pdo, $setting, $textbotlang, $user, $username.
@@ -27,17 +27,17 @@ final class Tronado
         $user,
         $username
     ) {
-        $mainbalanceplisio = \Faoxima\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "minbalanceiranpay2", "select")['ValuePay'];
-                $maxbalanceplisio = \Faoxima\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "maxbalanceiranpay2", "select")['ValuePay'];
+        $mainbalanceplisio = \SenXify\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "minbalanceiranpay2", "select")['ValuePay'];
+                $maxbalanceplisio = \SenXify\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "maxbalanceiranpay2", "select")['ValuePay'];
                 if ($user['Processing_value'] < $mainbalanceplisio || $user['Processing_value'] > $maxbalanceplisio) {
                     $mainbalanceplisio = number_format($mainbalanceplisio);
                     $maxbalanceplisio = number_format($maxbalanceplisio);
                     sendmessage($from_id, sprintf($datatextbot['dyn_errors_min_max_deposit_amount'] ?? "❌ حداقل مبلغ واریزی این روش پرداخت باید %s و حداکثر %s تومان باشد", $mainbalanceplisio, $maxbalanceplisio), null, 'HTML');
                     return;
                 }
-                $rxPendingGw = \Faoxima\Payments\Settlement\PendingInvoices::findPendingGatewayInvoice($from_id, 'Currency Rial 2');
+                $rxPendingGw = \SenXify\Payments\Settlement\PendingInvoices::findPendingGatewayInvoice($from_id, 'Currency Rial 2');
                 if ($rxPendingGw !== null) {
-                    \Faoxima\Payments\Settlement\PendingInvoices::rx_send_pending_gateway_invoice_notice($from_id, $message_id, $rxPendingGw, 'iranpay2');
+                    \SenXify\Payments\Settlement\PendingInvoices::rx_send_pending_gateway_invoice_notice($from_id, $message_id, $rxPendingGw, 'iranpay2');
                     return;
                 }
                 deletemessage($from_id, $message_id);
@@ -50,7 +50,7 @@ final class Tronado
                 $Payment_Method = "Currency Rial 2";
                 $stmt->bind_param("sssssss", $from_id, $randomString, $dateacc, $user['Processing_value'], $payment_Status, $Payment_Method, $invoice);
                 $stmt->execute();
-                $payment = \Faoxima\Payments\Gateways\Tronado\Runtime::trnado($randomString, (float) $user['Processing_value']);
+                $payment = \SenXify\Payments\Gateways\Tronado\Runtime::trnado($randomString, (float) $user['Processing_value']);
 
                 $paymentErrorData = null;
                 if (!is_array($payment)) {
@@ -79,11 +79,11 @@ final class Tronado
                     }
 
                     $text_error = implode("\n", $errorLines);
-                    \Faoxima\Core\Database\Db::update("Payment_report", "payment_Status", "reject", "id_order", $randomString);
-                    \Faoxima\Core\Database\Db::update("Payment_report", "dec_not_confirmed", $text_error, "id_order", $randomString);
+                    \SenXify\Core\Database\Db::update("Payment_report", "payment_Status", "reject", "id_order", $randomString);
+                    \SenXify\Core\Database\Db::update("Payment_report", "dec_not_confirmed", $text_error, "id_order", $randomString);
                     $safeErrorText = htmlspecialchars($text_error, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
                     sendmessage($from_id, $textbotlang['users']['Balance']['errorLinkPayment'], $keyboard, 'HTML');
-                    \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+                    \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
                     $ErrorsLinkPayment = "
                         ⭕️ یک کاربر قصد پرداخت داشت که ساخت لینک پرداخت  با خطا مواجه شده و به کاربر لینک داده نشد
 <blockquote>✍️ دلیل خطا : <pre>$safeErrorText</pre></blockquote>
@@ -102,14 +102,14 @@ final class Tronado
                     return;
                 }
 
-                $paymentToken = is_callable([\Faoxima\Payments\Gateways\Tronado\Client::class, 'extractPaymentToken']) ? \Faoxima\Payments\Gateways\Tronado\Client::extractPaymentToken($payment) : (string) ($payment['Token'] ?? '');
+                $paymentToken = is_callable([\SenXify\Payments\Gateways\Tronado\Client::class, 'extractPaymentToken']) ? \SenXify\Payments\Gateways\Tronado\Client::extractPaymentToken($payment) : (string) ($payment['Token'] ?? '');
                 if ($paymentToken === '') {
                     $text_error = json_encode($payment, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-                    \Faoxima\Core\Database\Db::update("Payment_report", "payment_Status", "reject", "id_order", $randomString);
-                    \Faoxima\Core\Database\Db::update("Payment_report", "dec_not_confirmed", $text_error, "id_order", $randomString);
+                    \SenXify\Core\Database\Db::update("Payment_report", "payment_Status", "reject", "id_order", $randomString);
+                    \SenXify\Core\Database\Db::update("Payment_report", "dec_not_confirmed", $text_error, "id_order", $randomString);
                     $safeErrorText = htmlspecialchars($text_error, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
                     sendmessage($from_id, $textbotlang['users']['Balance']['errorLinkPayment'], $keyboard, 'HTML');
-                    \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+                    \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
                     $ErrorsLinkPayment = "
                         ⭕️ یک کاربر قصد پرداخت داشت که ساخت لینک پرداخت  با خطا مواجه شده و به کاربر لینک داده نشد
 <blockquote>✍️ دلیل خطا : <pre>$safeErrorText</pre></blockquote>
@@ -127,9 +127,9 @@ final class Tronado
                     }
                     return;
                 }
-                \Faoxima\Core\Database\Db::update("Payment_report", "dec_not_confirmed", $paymentToken, "id_order", $randomString);
-                if (is_callable([\Faoxima\Payments\Gateways\Tronado\Settlement::class, 'store'])) {
-                    \Faoxima\Payments\Gateways\Tronado\Settlement::store($pdo, $randomString, $payment);
+                \SenXify\Core\Database\Db::update("Payment_report", "dec_not_confirmed", $paymentToken, "id_order", $randomString);
+                if (is_callable([\SenXify\Payments\Gateways\Tronado\Settlement::class, 'store'])) {
+                    \SenXify\Payments\Gateways\Tronado\Settlement::store($pdo, $randomString, $payment);
                 }
                 $paymentFullUrl = trim((string) ($payment['FullPaymentUrl'] ?? ''));
                 if ($paymentFullUrl === '') {
@@ -143,14 +143,14 @@ final class Tronado
                     ]
                 ]);
                 $pricetoman = number_format($user['Processing_value'], 0);
-                $textnowpayments = \Faoxima\Telegram\Support\MessageTemplates::get('payment_invoice_created_tronado', ['tracking_code' => $randomString, 'amount' => $pricetoman]);
-                $gethelp = \Faoxima\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "helpiranpay2", "select")['ValuePay'];
+                $textnowpayments = \SenXify\Telegram\Support\MessageTemplates::get('payment_invoice_created_tronado', ['tracking_code' => $randomString, 'amount' => $pricetoman]);
+                $gethelp = \SenXify\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "helpiranpay2", "select")['ValuePay'];
                 if ($gethelp != 2) {
                     $data = json_decode($gethelp, true);
-                    \Faoxima\Telegram\Support\FeatureFunctionsHelpers::rxSendPaymentGuide($from_id, $data);
+                    \SenXify\Telegram\Support\FeatureFunctionsHelpers::rxSendPaymentGuide($from_id, $data);
                 }
                 $message_id = sendmessage($from_id, $textnowpayments, $paymentkeyboard, 'HTML');
-                \Faoxima\Payments\Settlement\PendingInvoices::updatePaymentMessageId($message_id, $randomString);
+                \SenXify\Payments\Settlement\PendingInvoices::updatePaymentMessageId($message_id, $randomString);
 
         return true;
     }

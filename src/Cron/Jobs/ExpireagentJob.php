@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Cron\Jobs;
+namespace SenXify\Cron\Jobs;
 
 use PDO;
 
@@ -11,19 +11,19 @@ final class ExpireagentJob
         global $otherreport, $pdo, $setting, $user;
 
 require_once (dirname(__DIR__, 3) . '/cronbot') . '/_init.php';
-\Faoxima\Cron\Runtime\CronRuntime::rx_cron_boot('expireagent', 180);
+\SenXify\Cron\Runtime\CronRuntime::rx_cron_boot('expireagent', 180);
 
 ini_set('error_log', 'error_log');
 require_once (dirname(__DIR__, 3) . '/cronbot') . '/../config.php';
 require_once (dirname(__DIR__, 3) . '/cronbot') . '/../botapi.php';
 require_once (dirname(__DIR__, 3) . '/cronbot') . '/../function.php';
 
-if (!\Faoxima\Cron\Runtime\CronRuntime::rx_cron_db_ready('expireagent')) {
+if (!\SenXify\Cron\Runtime\CronRuntime::rx_cron_db_ready('expireagent')) {
     return;
 }
 
-$setting = \Faoxima\Core\Database\Db::select("setting", "*");
-$otherreport = \Faoxima\Core\Database\Db::select("topicid","idreport","report","otherreport","select")['idreport'];
+$setting = \SenXify\Core\Database\Db::select("setting", "*");
+$otherreport = \SenXify\Core\Database\Db::select("topicid","idreport","report","otherreport","select")['idreport'];
 
 $now = time();
 $stmt = $pdo->prepare("SELECT id, username FROM user WHERE expire IS NOT NULL AND expire < :now ORDER BY expire ASC LIMIT 100");
@@ -53,8 +53,8 @@ foreach ($rows as $user) {
         ]);
     }
 }
-if (method_exists(\Faoxima\Cron\Runtime\TaskState::class, 'rx_cron_task_complete')) {
-    \Faoxima\Cron\Runtime\TaskState::rx_cron_task_complete('expireagent_finished');
+if (method_exists(\SenXify\Cron\Runtime\TaskState::class, 'rx_cron_task_complete')) {
+    \SenXify\Cron\Runtime\TaskState::rx_cron_task_complete('expireagent_finished');
 }
     }
 }

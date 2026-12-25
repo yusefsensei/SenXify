@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Web\Pages;
+namespace SenXify\Admin\Web\Pages;
 
 use PDO;
 
@@ -45,7 +45,7 @@ final class DashboardReportViewData
             foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $r) {
                 $activity[] = ['t' => (int)$r['t'], 'ico' => 'green', 'icon' => 'cart-shopping', 'title' => 'سفارش جدید', 'sub' => trim((string)$r['username'] . ' — ' . (string)$r['name_product'], ' —')];
             }
-            $st = $pdo->prepare("SELECT id_user, price, Payment_Method, `time` AS t FROM Payment_report WHERE " . \Faoxima\Admin\Reporting\Statistics::rx_stats_real_payment_predicate() . " AND `time` >= :s ORDER BY `time` DESC LIMIT 200");
+            $st = $pdo->prepare("SELECT id_user, price, Payment_Method, `time` AS t FROM Payment_report WHERE " . \SenXify\Admin\Reporting\Statistics::rx_stats_real_payment_predicate() . " AND `time` >= :s ORDER BY `time` DESC LIMIT 200");
             $st->bindValue(':s', $since24Str, PDO::PARAM_STR); $st->execute();
             foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $r) {
                 $ts = strtotime(str_replace('/', '-', (string)$r['t']));

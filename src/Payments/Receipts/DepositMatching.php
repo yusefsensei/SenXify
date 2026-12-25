@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Payments\Receipts;
+namespace SenXify\Payments\Receipts;
 
 use PDO;
 use PDOException;
@@ -98,7 +98,7 @@ final class DepositMatching
 
     public static function ingest($runtimePdo, string $providedKey, string $idempotencyKey, string $raw): array
     {
-        $storedKey = \Faoxima\Payments\Receipts\Settings::apiKey($runtimePdo);
+        $storedKey = \SenXify\Payments\Receipts\Settings::apiKey($runtimePdo);
         if ($storedKey === '') {
             return [503, ['ok' => false, 'error' => 'not_configured']];
         }
@@ -106,7 +106,7 @@ final class DepositMatching
             return [401, ['ok' => false, 'error' => 'unauthorized']];
         }
         $now = time();
-        \Faoxima\Payments\Receipts\Settings::settingSet($runtimePdo, 'sbv_last_auth_at', (string) $now);
+        \SenXify\Payments\Receipts\Settings::settingSet($runtimePdo, 'sbv_last_auth_at', (string) $now);
         if (strlen($raw) > RX_SBV_MAX_BODY) {
             return [413, ['ok' => false, 'error' => 'payload_too_large']];
         }
@@ -141,10 +141,10 @@ final class DepositMatching
                 return [422, ['ok' => false, 'error' => 'invalid_amount']];
             }
         }
-        if (!\Faoxima\Payments\Receipts\Settings::ensureSchema($runtimePdo)) {
+        if (!\SenXify\Payments\Receipts\Settings::ensureSchema($runtimePdo)) {
             return [503, ['ok' => false, 'error' => 'storage_unavailable']];
         }
-        $pdo = \Faoxima\Payments\Receipts\Settings::pdo($runtimePdo);
+        $pdo = \SenXify\Payments\Receipts\Settings::pdo($runtimePdo);
         if ($pdo === null) {
             return [503, ['ok' => false, 'error' => 'storage_unavailable']];
         }
@@ -158,13 +158,13 @@ final class DepositMatching
             $fingerprint = hash('sha256', json_encode([$isTest ? 1 : 0, (string) $sender, $body, $receivedMs !== null ? (string) $receivedMs : (string) $receivedAtRaw], JSON_UNESCAPED_UNICODE));
         }
         try {
-            $identityLocks = \Faoxima\Payments\Receipts\ReceiptRetention::identityLock($runtimePdo, $eventId, $fingerprint);
+            $identityLocks = \SenXify\Payments\Receipts\ReceiptRetention::identityLock($runtimePdo, $eventId, $fingerprint);
         } catch (Throwable $e) {
-            \Faoxima\Payments\Receipts\Settings::log('SBV_IDENTITY_LOCK_FAILED', $e->getMessage());
+            \SenXify\Payments\Receipts\Settings::log('SBV_IDENTITY_LOCK_FAILED', $e->getMessage());
             return [503, ['ok' => false, 'error' => 'storage_unavailable']];
         }
         try {
-        if (\Faoxima\Payments\Receipts\ReceiptRetention::deletedIdentityExists($runtimePdo, $eventId, $fingerprint)) {
+        if (\SenXify\Payments\Receipts\ReceiptRetention::deletedIdentityExists($runtimePdo, $eventId, $fingerprint)) {
             return [200, ['ok' => true, 'status' => 'deleted']];
         }
         if ($isTest) {
@@ -218,29 +218,29 @@ final class DepositMatching
                     $dup->execute([$fingerprint]);
                     $dupId = $dup->fetchColumn();
                     if ($dupId !== false) {
-                        \Faoxima\Payments\Receipts\Settings::log('SBV_DUPLICATE_SMS', 'Same SMS received under a different event id', ['deposit_id' => (int) $dupId]);
+                        \SenXify\Payments\Receipts\Settings::log('SBV_DUPLICATE_SMS', 'Same SMS received under a different event id', ['deposit_id' => (int) $dupId]);
                         return [200, ['ok' => true, 'status' => 'duplicate', 'id' => (int) $dupId]];
                     }
                 }
             }
-            \Faoxima\Payments\Receipts\Settings::log('SBV_INGEST_FAILED', $e->getMessage());
+            \SenXify\Payments\Receipts\Settings::log('SBV_INGEST_FAILED', $e->getMessage());
             return [500, ['ok' => false, 'error' => 'storage_failed']];
         } catch (Throwable $e) {
-            \Faoxima\Payments\Receipts\Settings::log('SBV_INGEST_FAILED', $e->getMessage());
+            \SenXify\Payments\Receipts\Settings::log('SBV_INGEST_FAILED', $e->getMessage());
             return [500, ['ok' => false, 'error' => 'storage_failed']];
         }
         return [200, ['ok' => true, 'status' => 'stored', 'id' => $id, 'state' => $state]];
         } catch (Throwable $e) {
-            \Faoxima\Payments\Receipts\Settings::log('SBV_IDENTITY_CHECK_FAILED', $e->getMessage());
+            \SenXify\Payments\Receipts\Settings::log('SBV_IDENTITY_CHECK_FAILED', $e->getMessage());
             return [503, ['ok' => false, 'error' => 'storage_unavailable']];
         } finally {
-            \Faoxima\Payments\Receipts\ReceiptRetention::identityUnlock($runtimePdo, $identityLocks);
+            \SenXify\Payments\Receipts\ReceiptRetention::identityUnlock($runtimePdo, $identityLocks);
         }
     }
 
     public static function tx($runtimePdo, callable $fn)
     {
-        $pdo = \Faoxima\Payments\Receipts\Settings::pdo($runtimePdo);
+        $pdo = \SenXify\Payments\Receipts\Settings::pdo($runtimePdo);
         if ($pdo === null) {
             throw new RuntimeException('pdo_unavailable');
         }
@@ -325,7 +325,7 @@ final class DepositMatching
             });
             return $result;
         } catch (Throwable $e) {
-            \Faoxima\Payments\Receipts\Settings::log('SBV_MATCH_FAILED', $e->getMessage(), ['deposit_id' => $depositId]);
+            \SenXify\Payments\Receipts\Settings::log('SBV_MATCH_FAILED', $e->getMessage(), ['deposit_id' => $depositId]);
             return 'error';
         }
     }
@@ -366,7 +366,7 @@ final class DepositMatching
                 if ($csp === false) {
                     return ['ok' => false, 'reason' => 'order_not_verify'];
                 }
-                $expired = \Faoxima\Payments\Receipts\ReceiptOrders::paymentIsExpired($csp, $pr);
+                $expired = \SenXify\Payments\Receipts\ReceiptOrders::paymentIsExpired($csp, $pr);
                 $cspState = (string) $csp['state'];
                 if ($cspState !== 'open' && !($expired && in_array($cspState, ['review', 'closed'], true))) {
                     return ['ok' => false, 'reason' => 'order_state_' . $cspState];
@@ -409,19 +409,19 @@ final class DepositMatching
                 return ['ok' => true, 'csp' => $csp, 'deposit' => $dep];
             });
         } catch (Throwable $e) {
-            \Faoxima\Payments\Receipts\Settings::log('SBV_LINK_FAILED', $e->getMessage(), ['deposit_id' => $depositId, 'id_order' => $orderId]);
+            \SenXify\Payments\Receipts\Settings::log('SBV_LINK_FAILED', $e->getMessage(), ['deposit_id' => $depositId, 'id_order' => $orderId]);
             return ['ok' => false, 'reason' => 'db_error'];
         }
         if (!empty($out['ok'])) {
-            \Faoxima\Payments\Receipts\ReceiptOrders::audit($runtimePdo, $orderId, $depositId, $actor, 'admin_link', [
+            \SenXify\Payments\Receipts\ReceiptOrders::audit($runtimePdo, $orderId, $depositId, $actor, 'admin_link', [
                 'principal_toman' => (int) $out['csp']['principal_toman'],
                 'fee_toman' => (int) $out['csp']['fee_toman'],
                 'expected_rial' => (int) $out['csp']['payable_rial'],
                 'received_rial' => (int) $out['deposit']['amount_rial'],
                 'outcome' => 'linked',
             ]);
-            if (method_exists(\Faoxima\Core\Cache\RedisCache::class, 'rx_redis_del')) {
-                \Faoxima\Core\Cache\RedisCache::rx_redis_del(\Faoxima\Core\Cache\RedisCache::rx_payment_status_cache_key($orderId, $out['csp']['id_user']));
+            if (method_exists(\SenXify\Core\Cache\RedisCache::class, 'rx_redis_del')) {
+                \SenXify\Core\Cache\RedisCache::rx_redis_del(\SenXify\Core\Cache\RedisCache::rx_payment_status_cache_key($orderId, $out['csp']['id_user']));
             }
         }
         return $out;
@@ -432,7 +432,7 @@ final class DepositMatching
         if (trim($reason) === '') {
             return ['ok' => false, 'reason' => 'reason_required'];
         }
-        $pdo = \Faoxima\Payments\Receipts\Settings::pdo($runtimePdo);
+        $pdo = \SenXify\Payments\Receipts\Settings::pdo($runtimePdo);
         if ($pdo === null) {
             return ['ok' => false, 'reason' => 'db_error'];
         }
@@ -445,14 +445,14 @@ final class DepositMatching
         } catch (Throwable $e) {
             return ['ok' => false, 'reason' => 'db_error'];
         }
-        \Faoxima\Payments\Receipts\ReceiptOrders::audit($runtimePdo, null, $depositId, $actor, 'deposit_dismiss', ['outcome' => 'dismissed', 'reason' => $reason]);
+        \SenXify\Payments\Receipts\ReceiptOrders::audit($runtimePdo, null, $depositId, $actor, 'deposit_dismiss', ['outcome' => 'dismissed', 'reason' => $reason]);
         return ['ok' => true];
     }
 
     public static function reviewQueue($runtimePdo, int $offset, int $limit): array
     {
-        $pdo = \Faoxima\Payments\Receipts\Settings::pdo($runtimePdo);
-        if ($pdo === null || !\Faoxima\Payments\Receipts\Settings::hasSchema($runtimePdo)) {
+        $pdo = \SenXify\Payments\Receipts\Settings::pdo($runtimePdo);
+        if ($pdo === null || !\SenXify\Payments\Receipts\Settings::hasSchema($runtimePdo)) {
             return ['rows' => [], 'total' => 0];
         }
         try {

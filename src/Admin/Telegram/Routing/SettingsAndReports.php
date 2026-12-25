@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Telegram\Routing;
+namespace SenXify\Admin\Telegram\Routing;
 
 /**
  * Handler stage. Inherited by value: $adminExecution, $adminrule, $adminrulecheck, $backadmin, $datain, $datatextbot, $editLinkMatches, $keyboard_stat, $keyboardadmin, $message_id, $otherreport, $pdo, $setting, $textbotlang, $update, $username.
@@ -33,7 +33,7 @@ final class SettingsAndReports
         &$user,
         $username
     ) {
-        if (!isset($adminExecution) || !$adminExecution instanceof \Faoxima\Admin\Security\TelegramAccess) {
+        if (!isset($adminExecution) || !$adminExecution instanceof \SenXify\Admin\Security\TelegramAccess) {
             return;
         }
         
@@ -42,7 +42,7 @@ final class SettingsAndReports
             return true;
         }
         
-        $adminAction = \Faoxima\Admin\Telegram\SettingsReportRoute::select(
+        $adminAction = \SenXify\Admin\Telegram\SettingsReportRoute::select(
             $text, $datain ?? null, $user, $adminrulecheck ?? [], $textbotlang, $dataget, $editLinkMatches,
         );
         if ($adminAction === null) {
@@ -52,19 +52,19 @@ final class SettingsAndReports
         $adminRouteMatched = true;
         
         return match ($adminAction) {
-                1 => \Faoxima\Admin\Telegram\Handlers\SettingsAndReports::promptChannelLink($adminExecution, $user, $editLinkMatches ?? [], $backadmin ?? null),
-                2 => \Faoxima\Admin\Telegram\Handlers\SettingsAndReports::saveChannelLink($adminExecution, $pdo, $user, $text, $channelkeyboard, $update ?? []),
-                3 => \Faoxima\Admin\Telegram\Handlers\SettingsAndReports::promptChannelRemoval($adminExecution, $channelkeyboard, $textbotlang),
-                4 => \Faoxima\Admin\Telegram\Handlers\SettingsAndReports::removeChannel($adminExecution, $pdo, $text, $channelkeyboard, $update ?? [], $textbotlang),
-                5 => \Faoxima\Admin\Telegram\Handlers\SettingsAndReports::promptAdminId($adminExecution, $textbotlang, $backadmin ?? null),
-                6 => \Faoxima\Admin\Telegram\Handlers\SettingsAndReports::acceptAdminId($adminExecution, $text, $update ?? [], $textbotlang, $backadmin ?? null, $adminrule ?? null),
-                7 => \Faoxima\Admin\Telegram\Handlers\SettingsAndReports::saveAdmin($adminExecution, $pdo, $user, $text, $update ?? [], $textbotlang, $backadmin ?? null, $keyboardadmin ?? null, $username ?? null, $setting, $otherreport ?? null),
-                8 => \Faoxima\Admin\Telegram\Handlers\SettingsAndReports::promptUserTestLimit($adminExecution, $dataget ?? [], $textbotlang, $backadmin ?? null),
-                9 => \Faoxima\Admin\Telegram\Handlers\SettingsAndReports::saveUserTestLimit($adminExecution, $user, $text, $update ?? [], $textbotlang, $backadmin ?? null, $keyboardadmin ?? null),
-                10 => \Faoxima\Admin\Telegram\Handlers\SettingsAndReports::promptGlobalTestLimit($adminExecution, $textbotlang, $backadmin ?? null),
-                11 => \Faoxima\Admin\Telegram\Handlers\SettingsAndReports::saveGlobalTestLimit($adminExecution, $text, $update ?? [], $textbotlang, $backadmin ?? null, $keyboardadmin ?? null),
-                12 => \Faoxima\Admin\Telegram\Handlers\SettingsAndReports::showChannels($adminExecution, $user, $channelkeyboard, $textbotlang),
-                13 => \Faoxima\Admin\Telegram\Handlers\SettingsAndReports::reportStatistics($adminExecution, $pdo, $datatextbot, $datain ?? null, $message_id ?? null, $keyboard_stat ?? null),
+                1 => \SenXify\Admin\Telegram\Handlers\SettingsAndReports::promptChannelLink($adminExecution, $user, $editLinkMatches ?? [], $backadmin ?? null),
+                2 => \SenXify\Admin\Telegram\Handlers\SettingsAndReports::saveChannelLink($adminExecution, $pdo, $user, $text, $channelkeyboard, $update ?? []),
+                3 => \SenXify\Admin\Telegram\Handlers\SettingsAndReports::promptChannelRemoval($adminExecution, $channelkeyboard, $textbotlang),
+                4 => \SenXify\Admin\Telegram\Handlers\SettingsAndReports::removeChannel($adminExecution, $pdo, $text, $channelkeyboard, $update ?? [], $textbotlang),
+                5 => \SenXify\Admin\Telegram\Handlers\SettingsAndReports::promptAdminId($adminExecution, $textbotlang, $backadmin ?? null),
+                6 => \SenXify\Admin\Telegram\Handlers\SettingsAndReports::acceptAdminId($adminExecution, $text, $update ?? [], $textbotlang, $backadmin ?? null, $adminrule ?? null),
+                7 => \SenXify\Admin\Telegram\Handlers\SettingsAndReports::saveAdmin($adminExecution, $pdo, $user, $text, $update ?? [], $textbotlang, $backadmin ?? null, $keyboardadmin ?? null, $username ?? null, $setting, $otherreport ?? null),
+                8 => \SenXify\Admin\Telegram\Handlers\SettingsAndReports::promptUserTestLimit($adminExecution, $dataget ?? [], $textbotlang, $backadmin ?? null),
+                9 => \SenXify\Admin\Telegram\Handlers\SettingsAndReports::saveUserTestLimit($adminExecution, $user, $text, $update ?? [], $textbotlang, $backadmin ?? null, $keyboardadmin ?? null),
+                10 => \SenXify\Admin\Telegram\Handlers\SettingsAndReports::promptGlobalTestLimit($adminExecution, $textbotlang, $backadmin ?? null),
+                11 => \SenXify\Admin\Telegram\Handlers\SettingsAndReports::saveGlobalTestLimit($adminExecution, $text, $update ?? [], $textbotlang, $backadmin ?? null, $keyboardadmin ?? null),
+                12 => \SenXify\Admin\Telegram\Handlers\SettingsAndReports::showChannels($adminExecution, $user, $channelkeyboard, $textbotlang),
+                13 => \SenXify\Admin\Telegram\Handlers\SettingsAndReports::reportStatistics($adminExecution, $pdo, $datatextbot, $datain ?? null, $message_id ?? null, $keyboard_stat ?? null),
         };
     }
 }

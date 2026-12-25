@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Services\Renewal;
+namespace SenXify\Services\Renewal;
 
 use PDO;
 use Throwable;
@@ -9,7 +9,7 @@ final class AdminRenewalFlow
 {
     public static function rxArText(string $key, array $vars = []): string
     {
-        return \Faoxima\Services\Renewal\RenewalText::rxRenewalText('adm_' . $key, $vars);
+        return \SenXify\Services\Renewal\RenewalText::rxRenewalText('adm_' . $key, $vars);
     }
 
     public static function rxArEsc($value): string
@@ -59,7 +59,7 @@ final class AdminRenewalFlow
         $draft['ts'] = time();
         $draft['v'] = (int) ($draft['v'] ?? 0) + 1;
         $json = self::rxArDraftEncode($draft);
-        \Faoxima\Core\Database\Db::update("user", "Processing_value", $json, "id", $fromId);
+        \SenXify\Core\Database\Db::update("user", "Processing_value", $json, "id", $fromId);
         if (is_array($user)) {
             $user['Processing_value'] = $json;
         }
@@ -69,17 +69,17 @@ final class AdminRenewalFlow
     public static function rxArDraftClear($fromId): void
     {
         global $user;
-        \Faoxima\Core\Database\Db::update("user", "Processing_value", "0", "id", $fromId);
+        \SenXify\Core\Database\Db::update("user", "Processing_value", "0", "id", $fromId);
         if (is_array($user)) {
             $user['Processing_value'] = "0";
         }
-        \Faoxima\Telegram\Navigation\Steps::step('home', $fromId);
+        \SenXify\Telegram\Navigation\Steps::step('home', $fromId);
     }
 
     public static function rxArDraftResetIfAny($fromId, $user = null): void
     {
         if (is_array($user) && self::rxArDraftLoad($user['Processing_value'] ?? null) !== null) {
-            \Faoxima\Core\Database\Db::update("user", "Processing_value", "0", "id", $fromId);
+            \SenXify\Core\Database\Db::update("user", "Processing_value", "0", "id", $fromId);
         }
     }
 
@@ -144,7 +144,7 @@ final class AdminRenewalFlow
 
     public static function rxArMethods(): array
     {
-        return \Faoxima\Services\Renewal\Plans::renewalAdminBasePolicies();
+        return \SenXify\Services\Renewal\Plans::renewalAdminBasePolicies();
     }
 
     public static function rxArKeepFlags(array $d): array
@@ -158,7 +158,7 @@ final class AdminRenewalFlow
     public static function rxArEligibleProducts(string $panelName): array
     {
         global $pdo;
-        return \Faoxima\Services\Renewal\AdministrativePlans::arEligibleProducts($pdo, $panelName);
+        return \SenXify\Services\Renewal\AdministrativePlans::arEligibleProducts($pdo, $panelName);
     }
 
     public static function rxArFormatNumber($value): string
@@ -183,19 +183,19 @@ final class AdminRenewalFlow
     public static function rxArPackageLabel(array $d): string
     {
         if (($d['mode'] ?? '') === 'product') {
-            $product = \Faoxima\Services\Renewal\AdministrativePlans::arProduct($d);
+            $product = \SenXify\Services\Renewal\AdministrativePlans::arProduct($d);
             if ($product === null) {
                 return self::rxArText('state_unset');
             }
             return self::rxArText('package_product', [
                 'name' => self::rxArEsc($product['name_product']),
-                'volume' => (float) $product['Volume_constraint'] > 0 ? self::rxArFormatNumber($product['Volume_constraint']) . ' ' . \Faoxima\Services\Renewal\RenewalText::rxRenewalText('gb_unit') : \Faoxima\Services\Renewal\RenewalText::rxRenewalText('unlimited'),
-                'days' => (float) $product['Service_time'] > 0 ? self::rxArFormatNumber($product['Service_time']) . ' ' . \Faoxima\Services\Renewal\RenewalText::rxRenewalText('days_unit') : \Faoxima\Services\Renewal\RenewalText::rxRenewalText('unlimited'),
+                'volume' => (float) $product['Volume_constraint'] > 0 ? self::rxArFormatNumber($product['Volume_constraint']) . ' ' . \SenXify\Services\Renewal\RenewalText::rxRenewalText('gb_unit') : \SenXify\Services\Renewal\RenewalText::rxRenewalText('unlimited'),
+                'days' => (float) $product['Service_time'] > 0 ? self::rxArFormatNumber($product['Service_time']) . ' ' . \SenXify\Services\Renewal\RenewalText::rxRenewalText('days_unit') : \SenXify\Services\Renewal\RenewalText::rxRenewalText('unlimited'),
             ]);
         }
         return self::rxArText('package_custom', [
-            'volume' => self::rxArStateLabel((string) ($d['vt'] ?? ''), $d['vg'] ?? 0, \Faoxima\Services\Renewal\RenewalText::rxRenewalText('gb_unit')),
-            'days' => self::rxArStateLabel((string) ($d['dt'] ?? ''), $d['dg'] ?? 0, \Faoxima\Services\Renewal\RenewalText::rxRenewalText('days_unit')),
+            'volume' => self::rxArStateLabel((string) ($d['vt'] ?? ''), $d['vg'] ?? 0, \SenXify\Services\Renewal\RenewalText::rxRenewalText('gb_unit')),
+            'days' => self::rxArStateLabel((string) ($d['dt'] ?? ''), $d['dg'] ?? 0, \SenXify\Services\Renewal\RenewalText::rxRenewalText('days_unit')),
         ]);
     }
 
@@ -251,15 +251,15 @@ final class AdminRenewalFlow
             case 'incomplete':
                 return self::rxArText('incomplete');
             case 'panel_unreachable':
-                return \Faoxima\Services\Renewal\RenewalText::rxRenewalText('reason_panel_unreachable');
+                return \SenXify\Services\Renewal\RenewalText::rxRenewalText('reason_panel_unreachable');
         }
-        return \Faoxima\Services\Renewal\RenewalText::rxRenewalReasonText($reason, $plan);
+        return \SenXify\Services\Renewal\RenewalText::rxRenewalReasonText($reason, $plan);
     }
 
     public static function rxArBuild($managePanel, array $panel, array $d, ?array $snapshot = null): array
     {
         global $pdo;
-        return \Faoxima\Services\Renewal\AdministrativePlans::arBuild($pdo, $managePanel, $panel, $d, $snapshot);
+        return \SenXify\Services\Renewal\AdministrativePlans::arBuild($pdo, $managePanel, $panel, $d, $snapshot);
     }
 
     public static function rxArPreviewText(array $d, array $built): string
@@ -269,30 +269,30 @@ final class AdminRenewalFlow
         $lines[] = self::rxArText('preview_title');
         $lines[] = self::rxArText('service_lines', ['username' => self::rxArEsc($d['u']), 'panel' => self::rxArEsc($d['pn'])]);
         $lines[] = self::rxArText('preview_package', ['value' => self::rxArPackageLabel($d)]);
-        $lines[] = self::rxArText('preview_method', ['label' => self::rxArEsc(\Faoxima\Services\Renewal\RenewalText::rxRenewalPolicyLabel((string) $d['m']))]);
+        $lines[] = self::rxArText('preview_method', ['label' => self::rxArEsc(\SenXify\Services\Renewal\RenewalText::rxRenewalPolicyLabel((string) $d['m']))]);
         if ((string) $built['policy'] !== (string) $d['m']) {
-            $lines[] = self::rxArText('preview_effective', ['label' => self::rxArEsc(\Faoxima\Services\Renewal\RenewalText::rxRenewalPolicyLabel((string) $built['policy']))]);
+            $lines[] = self::rxArText('preview_effective', ['label' => self::rxArEsc(\SenXify\Services\Renewal\RenewalText::rxRenewalPolicyLabel((string) $built['policy']))]);
         }
         $lines[] = self::rxArText('preview_exec_now');
         $lines[] = self::rxArText('preview_free');
         $lines[] = self::rxArText('preview_notify_' . (!empty($d['nf']) ? 'on' : 'off'));
         $lines[] = '';
         $lines[] = self::rxArText('preview_current');
-        $lines[] = \Faoxima\Services\Renewal\RenewalText::rxRenewalText('preview_current_limit', ['value' => \Faoxima\Services\Renewal\RenewalText::rxRenewalFormatBytes($plan['before_data_limit'] ?? 0)]);
-        $lines[] = \Faoxima\Services\Renewal\RenewalText::rxRenewalText('preview_used', ['value' => \Faoxima\Services\Renewal\RenewalText::rxRenewalFormatBytes($plan['before_used_traffic'] ?? 0, false)]);
-        $lines[] = \Faoxima\Services\Renewal\RenewalText::rxRenewalText('preview_current_remaining', ['value' => \Faoxima\Services\Renewal\RenewalText::rxRenewalFormatBytes($plan['before_remaining'] ?? null, false)]);
+        $lines[] = \SenXify\Services\Renewal\RenewalText::rxRenewalText('preview_current_limit', ['value' => \SenXify\Services\Renewal\RenewalText::rxRenewalFormatBytes($plan['before_data_limit'] ?? 0)]);
+        $lines[] = \SenXify\Services\Renewal\RenewalText::rxRenewalText('preview_used', ['value' => \SenXify\Services\Renewal\RenewalText::rxRenewalFormatBytes($plan['before_used_traffic'] ?? 0, false)]);
+        $lines[] = \SenXify\Services\Renewal\RenewalText::rxRenewalText('preview_current_remaining', ['value' => \SenXify\Services\Renewal\RenewalText::rxRenewalFormatBytes($plan['before_remaining'] ?? null, false)]);
         $lines[] = !empty($plan['before_pending'])
-            ? self::rxArText('preview_pending_current', ['value' => \Faoxima\Services\Renewal\RenewalText::rxRenewalFormatDays(((int) ($plan['before_pending_duration'] ?? 0)) / 86400)])
-            : \Faoxima\Services\Renewal\RenewalText::rxRenewalText('preview_current_expire', ['value' => \Faoxima\Services\Renewal\RenewalText::rxRenewalFormatExpire($plan['before_expire'] ?? 0)]);
+            ? self::rxArText('preview_pending_current', ['value' => \SenXify\Services\Renewal\RenewalText::rxRenewalFormatDays(((int) ($plan['before_pending_duration'] ?? 0)) / 86400)])
+            : \SenXify\Services\Renewal\RenewalText::rxRenewalText('preview_current_expire', ['value' => \SenXify\Services\Renewal\RenewalText::rxRenewalFormatExpire($plan['before_expire'] ?? 0)]);
         $lines[] = '';
         $lines[] = self::rxArText('preview_expected');
-        $lines[] = \Faoxima\Services\Renewal\RenewalText::rxRenewalText('preview_new_limit', ['value' => \Faoxima\Services\Renewal\RenewalText::rxRenewalFormatBytes($plan['data_limit'] ?? 0)]);
-        $lines[] = self::rxArText('preview_new_used', ['value' => \Faoxima\Services\Renewal\RenewalText::rxRenewalFormatBytes($plan['target_used_traffic'] ?? 0, false)]);
-        $lines[] = \Faoxima\Services\Renewal\RenewalText::rxRenewalText('preview_new_remaining', ['value' => \Faoxima\Services\Renewal\RenewalText::rxRenewalFormatBytes($plan['target_remaining'] ?? null)]);
+        $lines[] = \SenXify\Services\Renewal\RenewalText::rxRenewalText('preview_new_limit', ['value' => \SenXify\Services\Renewal\RenewalText::rxRenewalFormatBytes($plan['data_limit'] ?? 0)]);
+        $lines[] = self::rxArText('preview_new_used', ['value' => \SenXify\Services\Renewal\RenewalText::rxRenewalFormatBytes($plan['target_used_traffic'] ?? 0, false)]);
+        $lines[] = \SenXify\Services\Renewal\RenewalText::rxRenewalText('preview_new_remaining', ['value' => \SenXify\Services\Renewal\RenewalText::rxRenewalFormatBytes($plan['target_remaining'] ?? null)]);
         $lines[] = !empty($plan['target_pending'])
-            ? \Faoxima\Services\Renewal\RenewalText::rxRenewalText('preview_pending', ['value' => \Faoxima\Services\Renewal\RenewalText::rxRenewalFormatDays(((int) ($plan['target_pending_duration'] ?? 0)) / 86400)])
-            : \Faoxima\Services\Renewal\RenewalText::rxRenewalText('preview_new_expire', ['value' => \Faoxima\Services\Renewal\RenewalText::rxRenewalFormatExpire($plan['expire'] ?? 0)]);
-        $lines[] = \Faoxima\Services\Renewal\RenewalText::rxRenewalText(!empty($plan['reset_usage']) ? 'preview_usage_reset' : 'preview_usage_kept');
+            ? \SenXify\Services\Renewal\RenewalText::rxRenewalText('preview_pending', ['value' => \SenXify\Services\Renewal\RenewalText::rxRenewalFormatDays(((int) ($plan['target_pending_duration'] ?? 0)) / 86400)])
+            : \SenXify\Services\Renewal\RenewalText::rxRenewalText('preview_new_expire', ['value' => \SenXify\Services\Renewal\RenewalText::rxRenewalFormatExpire($plan['expire'] ?? 0)]);
+        $lines[] = \SenXify\Services\Renewal\RenewalText::rxRenewalText(!empty($plan['reset_usage']) ? 'preview_usage_reset' : 'preview_usage_kept');
         $unchanged = [];
         if (($plan['traffic_mode'] ?? '') === 'keep') {
             $unchanged[] = self::rxArText('unchanged_traffic');
@@ -302,7 +302,7 @@ final class AdminRenewalFlow
         }
         $lines[] = self::rxArText('preview_unchanged', ['value' => $unchanged === [] ? self::rxArText('none') : implode('، ', $unchanged)]);
         if (!empty($plan['enable'])) {
-            $lines[] = \Faoxima\Services\Renewal\RenewalText::rxRenewalText('preview_enable');
+            $lines[] = \SenXify\Services\Renewal\RenewalText::rxRenewalText('preview_enable');
         }
         return implode("\n", $lines);
     }
@@ -320,10 +320,10 @@ final class AdminRenewalFlow
                 $rows = [];
                 foreach (array_slice($products, ($page - 1) * $perPage, $perPage) as $product) {
                     $label = (string) $product['name_product'] . ' • '
-                        . ((float) $product['Volume_constraint'] > 0 ? self::rxArFormatNumber($product['Volume_constraint']) . \Faoxima\Services\Renewal\RenewalText::rxRenewalText('gb_unit') : \Faoxima\Services\Renewal\RenewalText::rxRenewalText('unlimited')) . ' • '
-                        . ((float) $product['Service_time'] > 0 ? self::rxArFormatNumber($product['Service_time']) . \Faoxima\Services\Renewal\RenewalText::rxRenewalText('days_unit') : \Faoxima\Services\Renewal\RenewalText::rxRenewalText('unlimited'));
+                        . ((float) $product['Volume_constraint'] > 0 ? self::rxArFormatNumber($product['Volume_constraint']) . \SenXify\Services\Renewal\RenewalText::rxRenewalText('gb_unit') : \SenXify\Services\Renewal\RenewalText::rxRenewalText('unlimited')) . ' • '
+                        . ((float) $product['Service_time'] > 0 ? self::rxArFormatNumber($product['Service_time']) . \SenXify\Services\Renewal\RenewalText::rxRenewalText('days_unit') : \SenXify\Services\Renewal\RenewalText::rxRenewalText('unlimited'));
                     $selected = ($d['mode'] ?? '') === 'product' && (int) $d['pid'] === (int) $product['id'];
-                    $rows[] = [['text' => ($selected ? \Faoxima\Services\Renewal\RenewalText::rxRenewalText('mark_on') . ' ' : '') . $label, 'callback_data' => self::rxArCb($d, 'pk', (int) $product['id'])]];
+                    $rows[] = [['text' => ($selected ? \SenXify\Services\Renewal\RenewalText::rxRenewalText('mark_on') . ' ' : '') . $label, 'callback_data' => self::rxArCb($d, 'pk', (int) $product['id'])]];
                 }
                 if ($pages > 1) {
                     $pager = [];
@@ -341,14 +341,14 @@ final class AdminRenewalFlow
             case 'vol':
                 $text = $header . "\n\n" . self::rxArText('vol_prompt');
                 if (($d['vt'] ?? '') !== '') {
-                    $text .= "\n\n" . self::rxArText('current_choice', ['value' => self::rxArStateLabel((string) $d['vt'], $d['vg'], \Faoxima\Services\Renewal\RenewalText::rxRenewalText('gb_unit'))]);
+                    $text .= "\n\n" . self::rxArText('current_choice', ['value' => self::rxArStateLabel((string) $d['vt'], $d['vg'], \SenXify\Services\Renewal\RenewalText::rxRenewalText('gb_unit'))]);
                 }
                 $rows = [[['text' => self::rxArText('btn_keep_traffic'), 'callback_data' => self::rxArCb($d, 'kt')]]];
                 return [$text . $notice, self::rxArKeyboard(array_merge($rows, self::rxArNavRows($d)))];
             case 'days':
                 $text = $header . "\n\n" . self::rxArText('days_prompt');
                 if (($d['dt'] ?? '') !== '') {
-                    $text .= "\n\n" . self::rxArText('current_choice', ['value' => self::rxArStateLabel((string) $d['dt'], $d['dg'], \Faoxima\Services\Renewal\RenewalText::rxRenewalText('days_unit'))]);
+                    $text .= "\n\n" . self::rxArText('current_choice', ['value' => self::rxArStateLabel((string) $d['dt'], $d['dg'], \SenXify\Services\Renewal\RenewalText::rxRenewalText('days_unit'))]);
                 }
                 $rows = [[['text' => self::rxArText('btn_keep_time'), 'callback_data' => self::rxArCb($d, 'kd')]]];
                 return [$text . $notice, self::rxArKeyboard(array_merge($rows, self::rxArNavRows($d)))];
@@ -356,8 +356,8 @@ final class AdminRenewalFlow
                 $text = $header . "\n" . self::rxArText('preview_package', ['value' => self::rxArPackageLabel($d)]) . "\n\n" . self::rxArText('method_prompt') . "\n";
                 $rows = [];
                 foreach (self::rxArMethods() as $index => $policy) {
-                    $text .= "\n" . ($index + 1) . '. ' . self::rxArEsc(\Faoxima\Services\Renewal\RenewalText::rxRenewalPolicyLabel($policy));
-                    $rows[] = [['text' => (($d['m'] ?? '') === $policy ? \Faoxima\Services\Renewal\RenewalText::rxRenewalText('mark_on') . ' ' : '') . \Faoxima\Services\Renewal\RenewalText::rxRenewalPolicyLabel($policy, false, true), 'callback_data' => self::rxArCb($d, 'mt', $index)]];
+                    $text .= "\n" . ($index + 1) . '. ' . self::rxArEsc(\SenXify\Services\Renewal\RenewalText::rxRenewalPolicyLabel($policy));
+                    $rows[] = [['text' => (($d['m'] ?? '') === $policy ? \SenXify\Services\Renewal\RenewalText::rxRenewalText('mark_on') . ' ' : '') . \SenXify\Services\Renewal\RenewalText::rxRenewalPolicyLabel($policy, false, true), 'callback_data' => self::rxArCb($d, 'mt', $index)]];
                 }
                 list($keepTraffic, $keepTime) = self::rxArKeepFlags($d);
                 if ($keepTraffic || $keepTime) {
@@ -368,11 +368,11 @@ final class AdminRenewalFlow
                 }
                 return [$text . $notice, self::rxArKeyboard(array_merge($rows, self::rxArNavRows($d)))];
             case 'opt':
-                $text = $header . "\n" . self::rxArText('preview_package', ['value' => self::rxArPackageLabel($d)]) . "\n" . self::rxArText('preview_method', ['label' => self::rxArEsc(\Faoxima\Services\Renewal\RenewalText::rxRenewalPolicyLabel((string) $d['m']))]) . "\n\n" . self::rxArText('opt_prompt');
+                $text = $header . "\n" . self::rxArText('preview_package', ['value' => self::rxArPackageLabel($d)]) . "\n" . self::rxArText('preview_method', ['label' => self::rxArEsc(\SenXify\Services\Renewal\RenewalText::rxRenewalPolicyLabel((string) $d['m']))]) . "\n\n" . self::rxArText('opt_prompt');
                 $rows = [];
                 $rows[] = [
-                    ['text' => \Faoxima\Services\Renewal\RenewalText::rxRenewalText(!empty($d['nf']) ? 'mark_on' : 'mark_off') . ' ' . self::rxArText('btn_notify_on'), 'callback_data' => self::rxArCb($d, 'nf', 1)],
-                    ['text' => \Faoxima\Services\Renewal\RenewalText::rxRenewalText(empty($d['nf']) ? 'mark_on' : 'mark_off') . ' ' . self::rxArText('btn_notify_off'), 'callback_data' => self::rxArCb($d, 'nf', 0)],
+                    ['text' => \SenXify\Services\Renewal\RenewalText::rxRenewalText(!empty($d['nf']) ? 'mark_on' : 'mark_off') . ' ' . self::rxArText('btn_notify_on'), 'callback_data' => self::rxArCb($d, 'nf', 1)],
+                    ['text' => \SenXify\Services\Renewal\RenewalText::rxRenewalText(empty($d['nf']) ? 'mark_on' : 'mark_off') . ' ' . self::rxArText('btn_notify_off'), 'callback_data' => self::rxArCb($d, 'nf', 0)],
                 ];
                 $rows[] = [['text' => self::rxArText('btn_preview'), 'callback_data' => self::rxArCb($d, 'go')]];
                 return [$text . $notice, self::rxArKeyboard(array_merge($rows, self::rxArNavRows($d)))];
@@ -406,40 +406,40 @@ final class AdminRenewalFlow
         $d['ph'] = (string) $d['ph'];
         $rendered = self::rxArRender($managePanel, $panel, $d, $notice);
         if ($d['ph'] === 'prev' && isset($rendered[2])) {
-            $d['pp'] = \Faoxima\Services\Renewal\AdministrativePlans::arPlanSignature($rendered[2]);
+            $d['pp'] = \SenXify\Services\Renewal\AdministrativePlans::arPlanSignature($rendered[2]);
         } elseif ($d['ph'] === 'prev') {
             $d['pp'] = null;
         }
         $d = self::rxArDraftSave($d, $d['adm']);
-        \Faoxima\Telegram\Navigation\Steps::step($d['ph'] === 'vol' ? 'rxar_vol' : ($d['ph'] === 'days' ? 'rxar_days' : 'home'), $d['adm']);
-        \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($d['adm'], $rendered[0], $rendered[1], 'HTML');
+        \SenXify\Telegram\Navigation\Steps::step($d['ph'] === 'vol' ? 'rxar_vol' : ($d['ph'] === 'days' ? 'rxar_days' : 'home'), $d['adm']);
+        \SenXify\Telegram\Support\Replies::nm_adminInstantReply($d['adm'], $rendered[0], $rendered[1], 'HTML');
         return $d;
     }
 
     public static function rxArStart($managePanel, $fromId, $idInvoice): void
     {
-        $invoice = \Faoxima\Core\Database\Db::select("invoice", "*", "id_invoice", $idInvoice, "select");
+        $invoice = \SenXify\Core\Database\Db::select("invoice", "*", "id_invoice", $idInvoice, "select");
         if (!is_array($invoice)) {
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($fromId, self::rxArText('error_start'), null, 'HTML');
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($fromId, self::rxArText('error_start'), null, 'HTML');
             return;
         }
         $backRow = [[['text' => self::rxArText('btn_service'), 'callback_data' => 'manageinvoice_' . $invoice['id_invoice']]]];
-        $panel = \Faoxima\Core\Database\Db::select("marzban_panel", "*", "name_panel", $invoice['Service_location'], "select");
+        $panel = \SenXify\Core\Database\Db::select("marzban_panel", "*", "name_panel", $invoice['Service_location'], "select");
         if (!is_array($panel)) {
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($fromId, self::rxArText('error_start'), self::rxArKeyboard($backRow), 'HTML');
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($fromId, self::rxArText('error_start'), self::rxArKeyboard($backRow), 'HTML');
             return;
         }
-        if (($panel['type'] ?? '') === 'Manualsale' || (method_exists(\Faoxima\Services\Fulfillment\StockPresentation::class, 'nmPanelNationalEnabled') && \Faoxima\Services\Fulfillment\Inventory::nmPanelNationalEnabled($panel))) {
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($fromId, self::rxArText('error_manual_panel'), self::rxArKeyboard($backRow), 'HTML');
+        if (($panel['type'] ?? '') === 'Manualsale' || (method_exists(\SenXify\Services\Fulfillment\StockPresentation::class, 'nmPanelNationalEnabled') && \SenXify\Services\Fulfillment\Inventory::nmPanelNationalEnabled($panel))) {
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($fromId, self::rxArText('error_manual_panel'), self::rxArKeyboard($backRow), 'HTML');
             return;
         }
         if (!in_array($invoice['Status'], ['active', 'end_of_time', 'end_of_volume', 'sendedwarn', 'send_on_hold'], true)) {
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($fromId, self::rxArText('error_status', ['status' => self::rxArEsc($invoice['Status'])]), self::rxArKeyboard($backRow), 'HTML');
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($fromId, self::rxArText('error_status', ['status' => self::rxArEsc($invoice['Status'])]), self::rxArKeyboard($backRow), 'HTML');
             return;
         }
-        $snapshot = \Faoxima\Services\Fulfillment\ProviderState::panelSnapshot($managePanel, (string) $panel['name_panel'], (string) $invoice['username'], (string) $panel['type']);
+        $snapshot = \SenXify\Services\Fulfillment\ProviderState::panelSnapshot($managePanel, (string) $panel['name_panel'], (string) $invoice['username'], (string) $panel['type']);
         if (empty($snapshot['ok']) || empty($snapshot['exists'])) {
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($fromId, empty($snapshot['ok']) ? self::rxArReasonText('panel_unreachable') : self::rxArReasonText('user_missing'), self::rxArKeyboard($backRow), 'HTML');
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($fromId, empty($snapshot['ok']) ? self::rxArReasonText('panel_unreachable') : self::rxArReasonText('user_missing'), self::rxArKeyboard($backRow), 'HTML');
             return;
         }
         self::rxArShow($managePanel, $panel, self::rxArNew($fromId, $invoice, $panel));
@@ -473,7 +473,7 @@ final class AdminRenewalFlow
             return ['kind' => 'ambiguous', 'reason' => 'unexpected_response', 'retry_after' => 0];
         }
         $code = isset($response['error_code']) && is_numeric($response['error_code']) ? (int) $response['error_code'] : 0;
-        $description = \Faoxima\Services\Renewal\RenewalLog::rx_renewal_log_clean((string) ($response['description'] ?? ''), 120);
+        $description = \SenXify\Services\Renewal\RenewalLog::rx_renewal_log_clean((string) ($response['description'] ?? ''), 120);
         if ($code === 0) {
             return ['kind' => 'ambiguous', 'reason' => 'network:' . $description, 'retry_after' => 0];
         }
@@ -495,7 +495,7 @@ final class AdminRenewalFlow
 
     public static function rxArNotifyLog(string $stage, string $reason, array $op, int $attempt, string $detail): void
     {
-        \Faoxima\Services\Renewal\RenewalLog::rx_renewal_log($stage, $reason, [
+        \SenXify\Services\Renewal\RenewalLog::rx_renewal_log($stage, $reason, [
             'panel_name' => (string) ($op['name_panel'] ?? ''),
             'username' => (string) ($op['username'] ?? ''),
             'invoice_id' => (string) ($op['id_invoice'] ?? ''),
@@ -504,7 +504,7 @@ final class AdminRenewalFlow
             'policy' => (string) ($op['policy'] ?? ''),
             'mutation' => 'none',
             'explanation' => 'attempt=' . $attempt,
-            'error' => \Faoxima\Services\Renewal\RenewalLog::rx_renewal_log_clean($detail, 160),
+            'error' => \SenXify\Services\Renewal\RenewalLog::rx_renewal_log_clean($detail, 160),
         ]);
     }
 
@@ -529,15 +529,15 @@ final class AdminRenewalFlow
             $stmt = $pdo->prepare("SELECT * FROM renewal_operation WHERE op_id = ? LIMIT 1");
             $stmt->execute([$opId]);
             $op = $stmt->fetch(PDO::FETCH_ASSOC);
-            $ctx = is_array($op) ? \Faoxima\Payments\Fulfillment\Claims::decode($op['finalize_context'] ?? null) : null;
+            $ctx = is_array($op) ? \SenXify\Payments\Fulfillment\Claims::decode($op['finalize_context'] ?? null) : null;
             $attempt = is_array($op) ? (int) $op['notify_attempts'] : 1;
             $outcome = ['kind' => 'permanent', 'reason' => 'no_recipient', 'retry_after' => 0];
             if (is_array($ctx) && (string) ($ctx['uid'] ?? '') !== '') {
                 $text = self::rxArText('customer_done', ['username' => self::rxArEsc($ctx['u'] ?? '')]);
-                $before = \Faoxima\Payments\Fulfillment\Claims::decode($op['before_state'] ?? null);
-                $after = \Faoxima\Payments\Fulfillment\Claims::decode($op['result_state'] ?? null);
+                $before = \SenXify\Payments\Fulfillment\Claims::decode($op['before_state'] ?? null);
+                $after = \SenXify\Payments\Fulfillment\Claims::decode($op['result_state'] ?? null);
                 if (is_array($before) && is_array($after)) {
-                    $text .= "\n\n" . \Faoxima\Services\Renewal\RenewalText::rxRenewalResultText($before, $after);
+                    $text .= "\n\n" . \SenXify\Services\Renewal\RenewalText::rxRenewalResultText($before, $after);
                 }
                 try {
                     $outcome = self::rxArNotifyClassify(sendmessage($ctx['uid'], $text, null, 'HTML', $ctx['bottype'] ?? null));
@@ -560,14 +560,14 @@ final class AdminRenewalFlow
                 $next = $now + self::rxArNotifyBackoff($attempt, (int) $outcome['retry_after']);
             }
             $final = $pdo->prepare("UPDATE renewal_operation SET notify_state = ?, notify_next = ?, notify_error = ?, notify_token = NULL, updated_at = ? WHERE op_id = ? AND notify_state = 'sending' AND notify_token = ?");
-            $final->execute([$state, $next, $kind === 'sent' ? null : substr(\Faoxima\Services\Renewal\RenewalLog::rx_renewal_log_clean($outcome['reason'], 200), 0, 250), time(), $opId, $token]);
+            $final->execute([$state, $next, $kind === 'sent' ? null : substr(\SenXify\Services\Renewal\RenewalLog::rx_renewal_log_clean($outcome['reason'], 200), 0, 250), time(), $opId, $token]);
             if ($kind !== 'sent' && is_array($op)) {
                 $stage = $state === 'dead' ? ($kind === 'permanent' ? 'notify_permanent' : 'notify_exhausted') : ($kind === 'ambiguous' ? 'notify_ambiguous' : 'notify_retry');
                 self::rxArNotifyLog('admin_notify', $stage, $op, $attempt, $kind . ':' . $outcome['reason']);
             }
             return $state;
         } catch (Throwable $e) {
-            \Faoxima\Payments\Fulfillment\PaymentPolicy::log('ADMIN_RENEWAL_NOTIFY_FAILED', $e->getMessage(), ['op_id' => $opId]);
+            \SenXify\Payments\Fulfillment\PaymentPolicy::log('ADMIN_RENEWAL_NOTIFY_FAILED', $e->getMessage(), ['op_id' => $opId]);
             return self::rxArNotifyStateOf($opId);
         }
     }
@@ -581,24 +581,24 @@ final class AdminRenewalFlow
         $serviceRow = [[['text' => self::rxArText('btn_service'), 'callback_data' => 'manageinvoice_' . $d['inv']]]];
         if ($run['state'] === 'pending') {
             self::rxArDraftClear($adminId);
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($adminId, \Faoxima\Services\Renewal\RenewalText::rxRenewalText('pending_verification') . "\n\n🧾 " . self::rxArEsc($extend['operation_id'] ?? ''), self::rxArKeyboard($serviceRow), 'HTML');
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($adminId, \SenXify\Services\Renewal\RenewalText::rxRenewalText('pending_verification') . "\n\n🧾 " . self::rxArEsc($extend['operation_id'] ?? ''), self::rxArKeyboard($serviceRow), 'HTML');
             return;
         }
         if ($run['state'] === 'failed') {
-            $extend['msg'] = \Faoxima\Services\Panels\PanelMessages::rx_panel_error_text($extend['msg'] ?? null, $extend['detail'] ?? null);
-            $message = \Faoxima\Services\Renewal\RenewalText::rxRenewalFailureText($extend, self::rxArText('failed_generic'));
+            $extend['msg'] = \SenXify\Services\Panels\PanelMessages::rx_panel_error_text($extend['msg'] ?? null, $extend['detail'] ?? null);
+            $message = \SenXify\Services\Renewal\RenewalText::rxRenewalFailureText($extend, self::rxArText('failed_generic'));
             if (($extend['code'] ?? '') === 'manual_stock_empty') {
                 $message = self::rxArText('failed_stock');
             }
             if (!empty($run['revisable'])) {
                 $d['ph'] = 'prev';
                 $d = self::rxArDraftSave($d, $adminId);
-                \Faoxima\Telegram\Navigation\Steps::step('home', $adminId);
+                \SenXify\Telegram\Navigation\Steps::step('home', $adminId);
                 $rows = [[['text' => self::rxArText('btn_refresh'), 'callback_data' => self::rxArCb($d, 'rf')]]];
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($adminId, $message . "\n\n" . self::rxArText('revise_hint'), self::rxArKeyboard(array_merge($rows, self::rxArNavRows($d))), 'HTML');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($adminId, $message . "\n\n" . self::rxArText('revise_hint'), self::rxArKeyboard(array_merge($rows, self::rxArNavRows($d))), 'HTML');
             } else {
                 self::rxArDraftClear($adminId);
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($adminId, $message, self::rxArKeyboard($serviceRow), 'HTML');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($adminId, $message, self::rxArKeyboard($serviceRow), 'HTML');
             }
             if (strlen((string) ($setting['Channel_Report'] ?? '')) > 0) {
                 telegram('sendmessage', [
@@ -612,7 +612,7 @@ final class AdminRenewalFlow
         }
         self::rxArDraftClear($adminId);
         $final = is_array($extend['admin_finalize'] ?? null) ? $extend['admin_finalize'] : ['status' => 'pending', 'notify' => 'none'];
-        $adminText = self::rxArText('admin_done') . "\n\n" . \Faoxima\Services\Renewal\RenewalText::rxRenewalOutcomeText($extend);
+        $adminText = self::rxArText('admin_done') . "\n\n" . \SenXify\Services\Renewal\RenewalText::rxRenewalOutcomeText($extend);
         if (($final['status'] ?? '') !== 'done') {
             $adminText .= "\n\n" . self::rxArText('finalize_pending');
         }
@@ -627,7 +627,7 @@ final class AdminRenewalFlow
         } else {
             $adminText .= "\n\n" . self::rxArText('notified_later');
         }
-        \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($adminId, $adminText, self::rxArKeyboard($serviceRow), 'HTML');
+        \SenXify\Telegram\Support\Replies::nm_adminInstantReply($adminId, $adminText, self::rxArKeyboard($serviceRow), 'HTML');
         if (strlen((string) ($setting['Channel_Report'] ?? '')) > 0) {
             telegram('sendmessage', [
                 'chat_id' => $setting['Channel_Report'],
@@ -636,7 +636,7 @@ final class AdminRenewalFlow
                     . "<blockquote>🪪 آیدی عددی ادمین : <code>" . self::rxArEsc($adminId) . "</code></blockquote>\n"
                     . "<blockquote>🪪 آیدی عددی : <code>" . self::rxArEsc($invoice['id_user']) . "</code></blockquote>\n"
                     . "<blockquote>🛍 بسته : " . self::rxArPackageLabel($d) . "</blockquote>\n"
-                    . "<blockquote>⚙️ روش : " . self::rxArEsc(\Faoxima\Services\Renewal\RenewalText::rxRenewalPolicyLabel((string) $d['m'])) . "</blockquote>\n"
+                    . "<blockquote>⚙️ روش : " . self::rxArEsc(\SenXify\Services\Renewal\RenewalText::rxRenewalPolicyLabel((string) $d['m'])) . "</blockquote>\n"
                     . "<blockquote>👤 نام کاربری مشتری در پنل  : " . self::rxArEsc($username) . "</blockquote>\n"
                     . "<blockquote>موقعیت سرویس سرویس کاربر : " . self::rxArEsc($invoice['Service_location']) . "</blockquote>",
                 'parse_mode' => "HTML",
@@ -651,14 +651,14 @@ final class AdminRenewalFlow
         $raw = (string) ($user['Processing_value'] ?? '');
         $d = self::rxArDraftLoad($raw);
         if (!in_array($fromId, $admin_ids) || $parsed === null || $d === null || $d['t'] !== $parsed['t'] || (string) $d['adm'] !== (string) $fromId) {
-            self::rxArAnswer($callback_query_id, \Faoxima\Services\Renewal\RenewalText::rxRenewalText('button_outdated'));
+            self::rxArAnswer($callback_query_id, \SenXify\Services\Renewal\RenewalText::rxRenewalText('button_outdated'));
             return;
         }
-        $invoice = \Faoxima\Core\Database\Db::select("invoice", "*", "id_invoice", $d['inv'], "select");
-        $panel = \Faoxima\Core\Database\Db::select("marzban_panel", "*", "name_panel", $d['pn'], "select");
+        $invoice = \SenXify\Core\Database\Db::select("invoice", "*", "id_invoice", $d['inv'], "select");
+        $panel = \SenXify\Core\Database\Db::select("marzban_panel", "*", "name_panel", $d['pn'], "select");
         if (!is_array($invoice) || !is_array($panel) || (string) $invoice['username'] !== (string) $d['u'] || (string) $invoice['Service_location'] !== (string) $d['pn']) {
             self::rxArDraftClear($fromId);
-            self::rxArAnswer($callback_query_id, \Faoxima\Services\Renewal\RenewalText::rxRenewalText('button_outdated'));
+            self::rxArAnswer($callback_query_id, \SenXify\Services\Renewal\RenewalText::rxRenewalText('button_outdated'));
             return;
         }
         $code = $parsed['code'];
@@ -671,20 +671,20 @@ final class AdminRenewalFlow
                 $d['ph'] = 'opt';
             }
             if ($code !== 'cx' && $code !== 'am') {
-                self::rxArShow($managePanel, $panel, $d, \Faoxima\Services\Renewal\RenewalText::rxRenewalText('button_outdated'));
+                self::rxArShow($managePanel, $panel, $d, \SenXify\Services\Renewal\RenewalText::rxRenewalText('button_outdated'));
                 return;
             }
         }
         if ($code === 'cx') {
             self::rxArDraftClear($fromId);
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($fromId, self::rxArText('cancelled'), self::rxArKeyboard([[['text' => self::rxArText('btn_service'), 'callback_data' => 'manageinvoice_' . $d['inv']]]]), 'HTML');
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($fromId, self::rxArText('cancelled'), self::rxArKeyboard([[['text' => self::rxArText('btn_service'), 'callback_data' => 'manageinvoice_' . $d['inv']]]]), 'HTML');
             return;
         }
         if ($code === 'am') {
             self::rxArDraftClear($fromId);
             global $text_panel_admin_login_template, $version, $keyboardadmin;
             $versionMiniApp = @file_get_contents('app/version');
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($fromId, sprintf($text_panel_admin_login_template, $version, $versionMiniApp), $keyboardadmin, 'HTML');
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($fromId, sprintf($text_panel_admin_login_template, $version, $versionMiniApp), $keyboardadmin, 'HTML');
             return;
         }
         if ($phase === 'run') {
@@ -694,7 +694,7 @@ final class AdminRenewalFlow
         if ($code === 'bk') {
             $prev = self::rxArPrevPhase($d);
             if ($prev === null) {
-                self::rxArAnswer($callback_query_id, \Faoxima\Services\Renewal\RenewalText::rxRenewalText('button_outdated'));
+                self::rxArAnswer($callback_query_id, \SenXify\Services\Renewal\RenewalText::rxRenewalText('button_outdated'));
                 return;
             }
             $d['ph'] = $prev;
@@ -707,7 +707,7 @@ final class AdminRenewalFlow
             'go' => ['opt', 'prev'], 'rf' => ['prev'], 'ok' => ['prev'],
         ];
         if (!isset($allowedFrom[$code]) || !in_array($phase, $allowedFrom[$code], true)) {
-            self::rxArShow($managePanel, $panel, $d, \Faoxima\Services\Renewal\RenewalText::rxRenewalText('button_outdated'));
+            self::rxArShow($managePanel, $panel, $d, \SenXify\Services\Renewal\RenewalText::rxRenewalText('button_outdated'));
             return;
         }
         switch ($code) {
@@ -726,8 +726,8 @@ final class AdminRenewalFlow
                 self::rxArShow($managePanel, $panel, $d);
                 return;
             case 'pk':
-                $product = \Faoxima\Core\Database\Db::select("product", "*", "id", (int) $arg, "select");
-                if (!\Faoxima\Services\Renewal\AdministrativePlans::arProductEligible($product, (string) $d['pn'])) {
+                $product = \SenXify\Core\Database\Db::select("product", "*", "id", (int) $arg, "select");
+                if (!\SenXify\Services\Renewal\AdministrativePlans::arProductEligible($product, (string) $d['pn'])) {
                     self::rxArAnswer($callback_query_id, self::rxArText('product_missing'));
                     return;
                 }
@@ -759,7 +759,7 @@ final class AdminRenewalFlow
             case 'mt':
                 $methods = self::rxArMethods();
                 if (!isset($methods[(int) $arg])) {
-                    self::rxArAnswer($callback_query_id, \Faoxima\Services\Renewal\RenewalText::rxRenewalText('button_outdated'));
+                    self::rxArAnswer($callback_query_id, \SenXify\Services\Renewal\RenewalText::rxRenewalText('button_outdated'));
                     return;
                 }
                 $d['m'] = $methods[(int) $arg];
@@ -792,7 +792,7 @@ final class AdminRenewalFlow
     {
         global $callback_query_id;
         if (!is_array($d['pp'] ?? null)) {
-            self::rxArAnswer($callback_query_id, \Faoxima\Services\Renewal\RenewalText::rxRenewalText('button_outdated'));
+            self::rxArAnswer($callback_query_id, \SenXify\Services\Renewal\RenewalText::rxRenewalText('button_outdated'));
             return;
         }
         $claimed = $d;
@@ -808,17 +808,17 @@ final class AdminRenewalFlow
             self::rxArShow($managePanel, $panel, $d, self::rxArText('state_changed'));
             return;
         }
-        if (\Faoxima\Services\Renewal\AdministrativePlans::arPlanSignature($built) !== $d['pp']) {
+        if (\SenXify\Services\Renewal\AdministrativePlans::arPlanSignature($built) !== $d['pp']) {
             $d['ph'] = 'prev';
             self::rxArShow($managePanel, $panel, $d, self::rxArText('state_changed'));
             return;
         }
         if (!in_array($invoice['Status'], ['active', 'end_of_time', 'end_of_volume', 'sendedwarn', 'send_on_hold'], true)) {
             self::rxArDraftClear($fromId);
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($fromId, self::rxArText('error_status', ['status' => self::rxArEsc($invoice['Status'])]), self::rxArKeyboard([[['text' => self::rxArText('btn_service'), 'callback_data' => 'manageinvoice_' . $d['inv']]]]), 'HTML');
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($fromId, self::rxArText('error_status', ['status' => self::rxArEsc($invoice['Status'])]), self::rxArKeyboard([[['text' => self::rxArText('btn_service'), 'callback_data' => 'manageinvoice_' . $d['inv']]]]), 'HTML');
             return;
         }
-        $run = \Faoxima\Services\Renewal\AdministrativeSettlement::arRun($managePanel, $panel, $invoice, $d, $built);
+        $run = \SenXify\Services\Renewal\AdministrativeSettlement::arRun($managePanel, $panel, $invoice, $d, $built);
         $run['q'] = $built['q'];
         self::rxArFinish($managePanel, $panel, $invoice, $d, $run);
     }
@@ -831,21 +831,21 @@ final class AdminRenewalFlow
         $step = (string) ($user['step'] ?? '');
         $expected = $step === 'rxar_vol' ? 'vol' : 'days';
         if (!in_array($fromId, $admin_ids) || $d === null || (string) $d['adm'] !== (string) $fromId || (string) $d['ph'] !== $expected) {
-            \Faoxima\Telegram\Navigation\Steps::step('home', $fromId);
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($fromId, \Faoxima\Services\Renewal\RenewalText::rxRenewalText('button_outdated'), null, 'HTML');
+            \SenXify\Telegram\Navigation\Steps::step('home', $fromId);
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($fromId, \SenXify\Services\Renewal\RenewalText::rxRenewalText('button_outdated'), null, 'HTML');
             return;
         }
-        $invoice = \Faoxima\Core\Database\Db::select("invoice", "*", "id_invoice", $d['inv'], "select");
-        $panel = \Faoxima\Core\Database\Db::select("marzban_panel", "*", "name_panel", $d['pn'], "select");
+        $invoice = \SenXify\Core\Database\Db::select("invoice", "*", "id_invoice", $d['inv'], "select");
+        $panel = \SenXify\Core\Database\Db::select("marzban_panel", "*", "name_panel", $d['pn'], "select");
         if (!is_array($invoice) || !is_array($panel)) {
             self::rxArDraftClear($fromId);
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($fromId, \Faoxima\Services\Renewal\RenewalText::rxRenewalText('button_outdated'), null, 'HTML');
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($fromId, \SenXify\Services\Renewal\RenewalText::rxRenewalText('button_outdated'), null, 'HTML');
             return;
         }
         $value = trim((string) convertPersianNumbersToEnglish($text));
         if (!ctype_digit($value) || strlen($value) > 7) {
             $rendered = self::rxArRender($managePanel, $panel, $d, self::rxArText('invalid_number'));
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($fromId, $rendered[0], $rendered[1], 'HTML');
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($fromId, $rendered[0], $rendered[1], 'HTML');
             return;
         }
         $number = (int) $value;

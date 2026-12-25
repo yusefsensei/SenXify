@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Payments\Gateways\Atlaspay;
+namespace SenXify\Payments\Gateways\Atlaspay;
 
 use PDO;
 use Throwable;
@@ -10,7 +10,7 @@ final class Client
 {
     public static function apiKey()
     {
-        return trim((string) \Faoxima\Core\Database\Db::select("PaySetting", "*", "NamePay", "apiatlaspay", "select")['ValuePay']);
+        return trim((string) \SenXify\Core\Database\Db::select("PaySetting", "*", "NamePay", "apiatlaspay", "select")['ValuePay']);
         }
 
     public static function curlJson($method, $endpoint, array $payload, $apiKey)

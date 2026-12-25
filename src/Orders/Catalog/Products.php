@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Orders\Catalog;
+namespace SenXify\Orders\Catalog;
 
 use PDO;
 use Throwable;
@@ -15,7 +15,7 @@ final class Products
                 if (!array_key_exists($stateField, $user)) {
                     continue;
                 }
-                $state = \Faoxima\Orders\Catalog\CatalogLookups::nmDecodeState($user[$stateField] ?? '');
+                $state = \SenXify\Orders\Catalog\CatalogLookups::nmDecodeState($user[$stateField] ?? '');
                 foreach (['namepanel', 'name_panel', 'panel', 'panel_name', 'code_panel', 'codepanel', 'stock_codepanel', 'source_codepanel'] as $key) {
                     if (!empty($state[$key])) {
                         $candidates[] = trim((string)$state[$key]);
@@ -35,12 +35,12 @@ final class Products
         }
         foreach (array_unique(array_filter($candidates)) as $candidate) {
             try {
-                $panel = \Faoxima\Core\Database\Db::select('marzban_panel', '*', 'name_panel', $candidate, 'select');
+                $panel = \SenXify\Core\Database\Db::select('marzban_panel', '*', 'name_panel', $candidate, 'select');
                 if ($panel) return $panel;
-                $panel = \Faoxima\Core\Database\Db::select('marzban_panel', '*', 'code_panel', $candidate, 'select');
+                $panel = \SenXify\Core\Database\Db::select('marzban_panel', '*', 'code_panel', $candidate, 'select');
                 if ($panel) return $panel;
                 if (ctype_digit((string)$candidate)) {
-                    $panel = \Faoxima\Core\Database\Db::select('marzban_panel', '*', 'id', $candidate, 'select');
+                    $panel = \SenXify\Core\Database\Db::select('marzban_panel', '*', 'id', $candidate, 'select');
                     if ($panel) return $panel;
                 }
             } catch (Throwable $e) {}
@@ -59,7 +59,7 @@ final class Products
                     if ($trim !== '' && $trim[0] !== '{' && $trim[0] !== '[' && $trim !== '0' && $trim !== 'none') {
                         return $trim;
                     }
-                    $state = \Faoxima\Orders\Catalog\CatalogLookups::nmDecodeState($trim);
+                    $state = \SenXify\Orders\Catalog\CatalogLookups::nmDecodeState($trim);
                     foreach (['namepanel', 'name_panel', 'panel', 'panel_name'] as $key) {
                         if (!empty($state[$key])) return trim((string)$state[$key]);
                     }
@@ -82,7 +82,7 @@ final class Products
     public static function nmCategoryLookupValues($category)
     {
         $values = [];
-        $category = \Faoxima\Telegram\Support\AdminInput::nmNormalizeText($category);
+        $category = \SenXify\Telegram\Support\AdminInput::nmNormalizeText($category);
         if ($category === '' || $category === 'بدون دسته‌بندی') {
             return [];
         }
@@ -90,7 +90,7 @@ final class Products
         $values[] = $category;
         $lookupColumns = [];
         foreach (['id', 'remark', 'name', 'title'] as $column) {
-            if (method_exists(\Faoxima\Core\Database\Db::class, 'nmTableHasColumn') && \Faoxima\Core\Database\Db::nmTableHasColumn('category', $column)) {
+            if (method_exists(\SenXify\Core\Database\Db::class, 'nmTableHasColumn') && \SenXify\Core\Database\Db::nmTableHasColumn('category', $column)) {
                 $lookupColumns[] = $column;
             }
         }
@@ -100,11 +100,11 @@ final class Products
                 continue;
             }
             try {
-                $row = \Faoxima\Core\Database\Db::select('category', '*', $column, $category, 'select');
+                $row = \SenXify\Core\Database\Db::select('category', '*', $column, $category, 'select');
                 if (is_array($row) && $row) {
                     foreach (['id', 'remark', 'name', 'title'] as $k) {
                         if (array_key_exists($k, $row) && trim((string)$row[$k]) !== '') {
-                            $values[] = \Faoxima\Telegram\Support\AdminInput::nmNormalizeText($row[$k]);
+                            $values[] = \SenXify\Telegram\Support\AdminInput::nmNormalizeText($row[$k]);
                         }
                     }
                 }
@@ -115,9 +115,9 @@ final class Products
 
         if (in_array('remark', $lookupColumns, true) && in_array('id', $lookupColumns, true)) {
             try {
-                $row = \Faoxima\Core\Database\Db::select('category', '*', 'remark', $category, 'select');
+                $row = \SenXify\Core\Database\Db::select('category', '*', 'remark', $category, 'select');
                 if (is_array($row) && isset($row['id'])) {
-                    $values[] = \Faoxima\Telegram\Support\AdminInput::nmNormalizeText($row['id']);
+                    $values[] = \SenXify\Telegram\Support\AdminInput::nmNormalizeText($row['id']);
                 }
             } catch (Throwable $e) {}
         }
@@ -131,12 +131,12 @@ final class Products
             return ['', []];
         }
 
-        [$catSql, $params] = \Faoxima\Orders\Catalog\NameCascades::nmBuildFindInSetClause('category', $catValues, 'cat');
+        [$catSql, $params] = \SenXify\Orders\Catalog\NameCascades::nmBuildFindInSetClause('category', $catValues, 'cat');
         if ($catSql === '') {
             return ['', []];
         }
 
-        if (\Faoxima\Core\Database\Db::nmTableHasColumn('product', 'category_id')) {
+        if (\SenXify\Core\Database\Db::nmTableHasColumn('product', 'category_id')) {
             $inId = [];
             foreach ($catValues as $j => $value) {
                 $key = ':cat_id' . $j;
@@ -247,7 +247,7 @@ final class Products
     {
         $pdo = $runtimePdo;
         try {
-            $productName = \Faoxima\Orders\Catalog\CatalogLookups::nmProductButtonName($productName);
+            $productName = \SenXify\Orders\Catalog\CatalogLookups::nmProductButtonName($productName);
             $panelName = trim((string)$panelName);
             $params = [
                 ':name_product' => $productName,
@@ -268,8 +268,8 @@ final class Products
             $stmt = $pdo->prepare($sql); $stmt->execute($params); $row = $stmt->fetch(PDO::FETCH_ASSOC); if ($row) return $row;
 
             $rows = self::nmProductsForPanelCategory($runtimePdo, ['name_panel' => $panelName], $agent ?: 'all', $category);
-            foreach ($rows as $r) if (\Faoxima\Telegram\Support\AdminInput::nmNormalizeText($r['name_product'] ?? '') === $productName) return $r;
-            foreach ($rows as $r) { $name = \Faoxima\Telegram\Support\AdminInput::nmNormalizeText($r['name_product'] ?? ''); if ($name !== '' && (mb_strpos($productName, $name) !== false || mb_strpos($name, $productName) !== false)) return $r; }
+            foreach ($rows as $r) if (\SenXify\Telegram\Support\AdminInput::nmNormalizeText($r['name_product'] ?? '') === $productName) return $r;
+            foreach ($rows as $r) { $name = \SenXify\Telegram\Support\AdminInput::nmNormalizeText($r['name_product'] ?? ''); if ($name !== '' && (mb_strpos($productName, $name) !== false || mb_strpos($name, $productName) !== false)) return $r; }
             if (count($rows) === 1) return $rows[0];
             return false;
         } catch (Throwable $e) {

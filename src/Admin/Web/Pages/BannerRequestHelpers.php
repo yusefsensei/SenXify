@@ -1,13 +1,13 @@
 <?php
 
-namespace Faoxima\Admin\Web\Pages;
+namespace SenXify\Admin\Web\Pages;
 
 use PDO;
 use CURLFile;
 
 final class BannerRequestHelpers
 {
-    public static function faoxima_banner_mint_file_id($tmpPath, $mime, $name)
+    public static function senxify_banner_mint_file_id($tmpPath, $mime, $name)
 {
     global $pdo;
     $adminId = '';

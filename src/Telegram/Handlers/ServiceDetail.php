@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Telegram\Handlers;
+namespace SenXify\Telegram\Handlers;
 
 use CURLFile;
 use DateTime;
@@ -63,32 +63,32 @@ final class ServiceDetail
                 $nameloc_qv = $stmtQv->fetch(PDO::FETCH_ASSOC);
                 if (!is_array($nameloc_qv)) {
                     if (isset($callback_query_id)) {
-                        telegram('answerCallbackQuery', ['callback_query_id' => $callback_query_id, 'text' => \Faoxima\Telegram\Support\MessageTemplates::plain('service_not_found_alert'), 'show_alert' => true]);
+                        telegram('answerCallbackQuery', ['callback_query_id' => $callback_query_id, 'text' => \SenXify\Telegram\Support\MessageTemplates::plain('service_not_found_alert'), 'show_alert' => true]);
                     }
                     return;
                 }
-                if (method_exists(\Faoxima\Services\Fulfillment\StockPresentation::class, 'nmMaybeShowStockInvoiceDetails') && \Faoxima\Services\Fulfillment\StockPresentation::nmMaybeShowStockInvoiceDetails($from_id, null, $nameloc_qv)) {
+                if (method_exists(\SenXify\Services\Fulfillment\StockPresentation::class, 'nmMaybeShowStockInvoiceDetails') && \SenXify\Services\Fulfillment\StockPresentation::nmMaybeShowStockInvoiceDetails($from_id, null, $nameloc_qv)) {
                     if (isset($callback_query_id)) telegram('answerCallbackQuery', ['callback_query_id' => $callback_query_id, 'cache_time' => 1]);
-                    \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+                    \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
                     return;
                 }
-                if (method_exists(\Faoxima\Services\Fulfillment\StockPresentation::class, 'nmStopIfServicePanelBlocked') && \Faoxima\Services\Fulfillment\StockPresentation::nmStopIfServicePanelBlocked($nameloc_qv, $from_id, null)) {
+                if (method_exists(\SenXify\Services\Fulfillment\StockPresentation::class, 'nmStopIfServicePanelBlocked') && \SenXify\Services\Fulfillment\StockPresentation::nmStopIfServicePanelBlocked($nameloc_qv, $from_id, null)) {
                     if (isset($callback_query_id)) telegram('answerCallbackQuery', ['callback_query_id' => $callback_query_id, 'cache_time' => 1]);
-                    \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+                    \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
                     return;
                 }
-                $panel_qv = \Faoxima\Core\Database\Db::select("marzban_panel", "*", "name_panel", $nameloc_qv['Service_location'], "select");
+                $panel_qv = \SenXify\Core\Database\Db::select("marzban_panel", "*", "name_panel", $nameloc_qv['Service_location'], "select");
                 $cardPath_qv = null;
-                if (is_array($panel_qv) && method_exists(\Faoxima\Telegram\Support\InfoCards::class, 'nm_renderInfoCardForInvoice')) {
-                    $cardPath_qv = \Faoxima\Telegram\Support\InfoCards::nm_renderInfoCardForInvoice($panel_qv, $nameloc_qv['username'], $nameloc_qv['id_invoice'], $from_id);
+                if (is_array($panel_qv) && method_exists(\SenXify\Telegram\Support\InfoCards::class, 'nm_renderInfoCardForInvoice')) {
+                    $cardPath_qv = \SenXify\Telegram\Support\InfoCards::nm_renderInfoCardForInvoice($panel_qv, $nameloc_qv['username'], $nameloc_qv['id_invoice'], $from_id);
                 }
                 if ($cardPath_qv !== null && is_file($cardPath_qv)) {
                     $note_qv = isset($nameloc_qv['note']) && $nameloc_qv['note'] !== '' ? ' | ' . $nameloc_qv['note'] : '';
                     $caption_qv = '✨ <b>' . htmlspecialchars((string)$nameloc_qv['username'], ENT_QUOTES, 'UTF-8') . '</b>'
                                 . htmlspecialchars($note_qv, ENT_QUOTES, 'UTF-8');
-                    $__qvRow = [['text' => \Faoxima\Telegram\Support\MessageTemplates::plain('service_btn_manage'), 'callback_data' => 'product_' . $nameloc_qv['id_invoice']]];
-                    if (!(method_exists(\Faoxima\Telegram\Support\InfoCardRenderer::class, 'isQrDisabled') && \Faoxima\Telegram\Support\InfoCardRenderer::isQrDisabled())) {
-                        $__qvRow[] = ['text' => \Faoxima\Telegram\Support\Texts::faoxima_textbot_get('dyn_purchase_qr_code_btn', '📷 دریافت QR Code'), 'callback_data' => 'infocard_qr_' . $nameloc_qv['id_invoice']];
+                    $__qvRow = [['text' => \SenXify\Telegram\Support\MessageTemplates::plain('service_btn_manage'), 'callback_data' => 'product_' . $nameloc_qv['id_invoice']]];
+                    if (!(method_exists(\SenXify\Telegram\Support\InfoCardRenderer::class, 'isQrDisabled') && \SenXify\Telegram\Support\InfoCardRenderer::isQrDisabled())) {
+                        $__qvRow[] = ['text' => \SenXify\Telegram\Support\Texts::senxify_textbot_get('dyn_purchase_qr_code_btn', '📷 دریافت QR Code'), 'callback_data' => 'infocard_qr_' . $nameloc_qv['id_invoice']];
                     }
                     $kb_qv = json_encode([
                         'inline_keyboard' => [
@@ -109,7 +109,7 @@ final class ServiceDetail
                     if (isset($callback_query_id)) {
                         telegram('answerCallbackQuery', ['callback_query_id' => $callback_query_id, 'cache_time' => 1]);
                     }
-                    \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+                    \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
                     return;
                 }
 
@@ -143,7 +143,7 @@ final class ServiceDetail
                 $stmt->execute();
                 telegram('answerCallbackQuery', array(
                     'callback_query_id' => $callback_query_id,
-                    'text' => \Faoxima\Telegram\Support\MessageTemplates::plain('service_info_refreshed_alert'),
+                    'text' => \SenXify\Telegram\Support\MessageTemplates::plain('service_info_refreshed_alert'),
                     'show_alert' => false,
                     'cache_time' => 0,
                 ));
@@ -158,14 +158,14 @@ final class ServiceDetail
             if ($user['step'] == "getuseragnetservice" && $stmt->rowCount() > 1) {
                 $countservice = $stmt->rowCount();
                 $pages = 1;
-                \Faoxima\Core\Database\Db::update("user", "pagenumber", $pages, "id", $from_id);
+                \SenXify\Core\Database\Db::update("user", "pagenumber", $pages, "id", $from_id);
                 $page = 1;
                 $items_per_page = 20;
                 $start_index = ($page - 1) * $items_per_page;
                 $keyboardlists = [
                     'inline_keyboard' => [],
                 ];
-                $rxLabelDup = \Faoxima\Services\Delivery\ServiceDelivery::rxServiceListUserDuplicateKeys($from_id, ['active', 'end_of_time', 'end_of_volume', 'sendedwarn', 'send_on_hold', 'disabled', 'disablebyadmin'], $setting['statusnamecustom'] == 'onnamecustom');
+                $rxLabelDup = \SenXify\Services\Delivery\ServiceDelivery::rxServiceListUserDuplicateKeys($from_id, ['active', 'end_of_time', 'end_of_volume', 'sendedwarn', 'send_on_hold', 'disabled', 'disablebyadmin'], $setting['statusnamecustom'] == 'onnamecustom');
                 if ($setting['statusnamecustom'] == 'onnamecustom') {
                     while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
                         $data = "";
@@ -173,7 +173,7 @@ final class ServiceDetail
                             $data = " | {$row['note']}";
                         $keyboardlists['inline_keyboard'][] = [
                             [
-                                'text' => "✨" . \Faoxima\Services\Delivery\ServiceDelivery::rxServiceListLabel($row, $rxLabelDup, true) . $data . \Faoxima\Services\Delivery\ServiceDelivery::rxServiceListStatusSuffix($row) . "✨",
+                                'text' => "✨" . \SenXify\Services\Delivery\ServiceDelivery::rxServiceListLabel($row, $rxLabelDup, true) . $data . \SenXify\Services\Delivery\ServiceDelivery::rxServiceListStatusSuffix($row) . "✨",
                                 'callback_data' => "quickview_" . $row['id_invoice']
                             ],
                         ];
@@ -182,7 +182,7 @@ final class ServiceDetail
                     while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
                         $keyboardlists['inline_keyboard'][] = [
                             [
-                                'text' => "✨" . \Faoxima\Services\Delivery\ServiceDelivery::rxServiceListLabel($row, $rxLabelDup, false) . \Faoxima\Services\Delivery\ServiceDelivery::rxServiceListStatusSuffix($row) . "✨",
+                                'text' => "✨" . \SenXify\Services\Delivery\ServiceDelivery::rxServiceListLabel($row, $rxLabelDup, false) . \SenXify\Services\Delivery\ServiceDelivery::rxServiceListStatusSuffix($row) . "✨",
                                 'callback_data' => "quickview_" . $row['id_invoice']
                             ],
                         ];
@@ -190,7 +190,7 @@ final class ServiceDetail
                 }
                 $_rx_nav_s = (isset($_rx_nav_styles) && is_array($_rx_nav_styles)) ? $_rx_nav_styles : [];
                 $backuser = [
-                    \Faoxima\Telegram\Keyboard\LayoutFunctions::rx_kb_style(['text' => \Faoxima\Telegram\Support\MessageTemplates::plain('payment_btn_back_main'), 'callback_data' => 'backuser'], 'backuser', $_rx_nav_s)
+                    \SenXify\Telegram\Keyboard\LayoutFunctions::rx_kb_style(['text' => \SenXify\Telegram\Support\MessageTemplates::plain('payment_btn_back_main'), 'callback_data' => 'backuser'], 'backuser', $_rx_nav_s)
                 ];
                 if ($setting['NotUser'] == "onnotuser") {
                     $keyboardlists['inline_keyboard'][] = [['text' => $textbotlang['users']['page']['notusernameme'], 'callback_data' => 'notusernameme']];
@@ -199,54 +199,54 @@ final class ServiceDetail
                 $keyboard_json = json_encode($keyboardlists);
                 $rxSvcFoundTpl = $datatextbot['dyn_errors_service_found_count'] ?? "🛍 %s عدد سرویس یافت برای مشاهده و مدیریت سرویس روی یکی از سرویس ها کلیک کنید";
                 sendmessage($from_id, sprintf($rxSvcFoundTpl, $countservice), $keyboard_json, 'html');
-                \Faoxima\Telegram\Navigation\Steps::step("home", $from_id);
+                \SenXify\Telegram\Navigation\Steps::step("home", $from_id);
                 return;
             }
             $nameloc = $stmt->fetch(PDO::FETCH_ASSOC);
             if (!is_array($nameloc)) {
                 sendmessage($from_id, $datatextbot['dyn_errors_service_not_found'] ?? "❌ سرویس مورد نظر پیدا نشد.", $keyboard, 'html');
-                \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+                \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
                 return;
             }
             $username = $nameloc['id_invoice'];
             if (!in_array($nameloc['Status'], ['active', 'end_of_time', 'end_of_volume', 'sendedwarn', 'send_on_hold', 'disabled', 'disablebyadmin'])) {
                 sendmessage($from_id, $datatextbot['dyn_errors_view_account_unavailable'] ?? "❌ امکان مشاهده اطلاعات اکانت درحال حاضر وجود ندارد", $keyboard, 'html');
-                \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+                \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
                 return;
             }
-            $marzban = \Faoxima\Core\Database\Db::select("marzban_panel", "*", "name_panel", $nameloc['Service_location'], "select");
+            $marzban = \SenXify\Core\Database\Db::select("marzban_panel", "*", "name_panel", $nameloc['Service_location'], "select");
             if (is_array($marzban) && isset($marzban['name_panel']) && $marzban['name_panel'] != null) {
-                \Faoxima\Core\Database\Db::update("user", "Processing_value_four", $marzban['name_panel'], "id", $from_id);
+                \SenXify\Core\Database\Db::update("user", "Processing_value_four", $marzban['name_panel'], "id", $from_id);
             }
             $DataUserOut = $ManagePanel->DataUser($nameloc['Service_location'], $nameloc['username']);
             if (is_array($DataUserOut) && isset($DataUserOut['status']) && $DataUserOut['status'] !== 'Unsuccessful') {
                 try {
-                    \Faoxima\Core\Database\Db::update("invoice", "user_info", json_encode($DataUserOut, JSON_UNESCAPED_UNICODE), "id_invoice", $nameloc['id_invoice']);
+                    \SenXify\Core\Database\Db::update("invoice", "user_info", json_encode($DataUserOut, JSON_UNESCAPED_UNICODE), "id_invoice", $nameloc['id_invoice']);
                 } catch (Throwable $e) {
                 }
                 $bSt = strtolower((string)$DataUserOut['status']);
                 if ($bSt === 'expired' && $nameloc['Status'] !== 'end_of_time') {
-                    \Faoxima\Core\Database\Db::update("invoice", "Status", "end_of_time", "id_invoice", $nameloc['id_invoice']);
+                    \SenXify\Core\Database\Db::update("invoice", "Status", "end_of_time", "id_invoice", $nameloc['id_invoice']);
                     $nameloc['Status'] = 'end_of_time';
                 } elseif ($bSt === 'limited' && $nameloc['Status'] !== 'end_of_volume') {
-                    \Faoxima\Core\Database\Db::update("invoice", "Status", "end_of_volume", "id_invoice", $nameloc['id_invoice']);
+                    \SenXify\Core\Database\Db::update("invoice", "Status", "end_of_volume", "id_invoice", $nameloc['id_invoice']);
                     $nameloc['Status'] = 'end_of_volume';
                 } elseif ($bSt === 'on_hold' && $nameloc['Status'] !== 'send_on_hold') {
-                    \Faoxima\Core\Database\Db::update("invoice", "Status", "send_on_hold", "id_invoice", $nameloc['id_invoice']);
+                    \SenXify\Core\Database\Db::update("invoice", "Status", "send_on_hold", "id_invoice", $nameloc['id_invoice']);
                     $nameloc['Status'] = 'send_on_hold';
                 } elseif ($bSt === 'disabled' && !in_array($nameloc['Status'], ['disabled', 'disablebyadmin'], true)) {
-                    \Faoxima\Core\Database\Db::update("invoice", "Status", "disabled", "id_invoice", $nameloc['id_invoice']);
+                    \SenXify\Core\Database\Db::update("invoice", "Status", "disabled", "id_invoice", $nameloc['id_invoice']);
                     $nameloc['Status'] = 'disabled';
                 } elseif ($bSt === 'active' && !in_array($nameloc['Status'], ['active', 'sendedwarn'], true)) {
-                    \Faoxima\Core\Database\Db::update("invoice", "Status", "active", "id_invoice", $nameloc['id_invoice']);
+                    \SenXify\Core\Database\Db::update("invoice", "Status", "active", "id_invoice", $nameloc['id_invoice']);
                     $nameloc['Status'] = 'active';
                 }
             }
             if (isset($DataUserOut['msg']) && $DataUserOut['msg'] == "User not found") {
                 if (empty($nameloc['invalidated_at'])) {
-                    \Faoxima\Core\Database\Db::update("invoice", "invalidated_at", time(), "id_invoice", $nameloc['id_invoice']);
+                    \SenXify\Core\Database\Db::update("invoice", "invalidated_at", time(), "id_invoice", $nameloc['id_invoice']);
                 }
-                \Faoxima\Core\Database\Db::update("invoice", "Status", "disabledn", "id_invoice", $nameloc['id_invoice']);
+                \SenXify\Core\Database\Db::update("invoice", "Status", "disabledn", "id_invoice", $nameloc['id_invoice']);
                 $keyboard_remove = [
                     'inline_keyboard' => [
                         [
@@ -260,15 +260,15 @@ final class ServiceDetail
                 $keyboard_remove = json_encode($keyboard_remove);
                 $msg = $textbotlang['users']['stateus']['UserNotFound'] . "\n\n" . $textbotlang['users']['stateus']['deleteSuggestion'];
                 sendmessage($from_id, $msg, $keyboard_remove, 'html');
-                \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+                \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
                 return;
             }
             if ($DataUserOut['status'] == "Unsuccessful") {
                 if (isset($DataUserOut['msg']) && $DataUserOut['msg'] == "Panel Not Found") {
                     if (empty($nameloc['invalidated_at'])) {
-                        \Faoxima\Core\Database\Db::update("invoice", "invalidated_at", time(), "id_invoice", $nameloc['id_invoice']);
+                        \SenXify\Core\Database\Db::update("invoice", "invalidated_at", time(), "id_invoice", $nameloc['id_invoice']);
                     }
-                    \Faoxima\Core\Database\Db::update("invoice", "Status", "Unsuccessful", "id_invoice", $nameloc['id_invoice']);
+                    \SenXify\Core\Database\Db::update("invoice", "Status", "Unsuccessful", "id_invoice", $nameloc['id_invoice']);
                 }
                 $keyboard_remove = [
                     'inline_keyboard' => [
@@ -283,10 +283,10 @@ final class ServiceDetail
                 $keyboard_remove = json_encode($keyboard_remove);
                 $msg = $textbotlang['users']['stateus']['panelNotConnected'] . "\n\n" . $textbotlang['users']['stateus']['deleteSuggestion'];
                 sendmessage($from_id, $msg, $keyboard_remove, 'html');
-                \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+                \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
                 return;
             }
-            $lastonline = \Faoxima\Services\Delivery\ServiceDelivery::formatOnlineAtLabel($DataUserOut['online_at'] ?? null, $DataUserOut['is_online'] ?? null);
+            $lastonline = \SenXify\Services\Delivery\ServiceDelivery::formatOnlineAtLabel($DataUserOut['online_at'] ?? null, $DataUserOut['is_online'] ?? null);
 
             $status = $DataUserOut['status'];
             $bExp2 = is_numeric($DataUserOut['expire'] ?? null) ? (int)$DataUserOut['expire'] : 0;
@@ -315,12 +315,12 @@ final class ServiceDetail
                 ? jdate('Y/m/d', $DataUserOut['expire'])
                 : (($DataUserOut['status'] ?? '') === 'on_hold' ? $textbotlang['users']['stateus']['PendingFirstConnection'] : $textbotlang['users']['stateus']['Unlimited']);
 
-            $LastTraffic = $DataUserOut['data_limit'] ? \Faoxima\Core\Support\Formatting::formatBytes($DataUserOut['data_limit']) : $textbotlang['users']['stateus']['Unlimited'];
+            $LastTraffic = $DataUserOut['data_limit'] ? \SenXify\Core\Support\Formatting::formatBytes($DataUserOut['data_limit']) : $textbotlang['users']['stateus']['Unlimited'];
 
             $output = $DataUserOut['data_limit'] - $DataUserOut['used_traffic'];
-            $RemainingVolume = $DataUserOut['data_limit'] ? \Faoxima\Core\Support\Formatting::formatBytes($output) : "نامحدود";
+            $RemainingVolume = $DataUserOut['data_limit'] ? \SenXify\Core\Support\Formatting::formatBytes($output) : "نامحدود";
 
-            $usedTrafficGb = $DataUserOut['used_traffic'] ? \Faoxima\Core\Support\Formatting::formatBytes($DataUserOut['used_traffic']) : $textbotlang['users']['stateus']['Notconsumed'];
+            $usedTrafficGb = $DataUserOut['used_traffic'] ? \SenXify\Core\Support\Formatting::formatBytes($DataUserOut['used_traffic']) : $textbotlang['users']['stateus']['Notconsumed'];
 
             $timeDiff = $DataUserOut['expire'] - time();
             if ($timeDiff < 0) {
@@ -375,8 +375,8 @@ final class ServiceDetail
             ]);
             $userpassword = "";
             if ($marzban['type'] == "Manualsale") {
-                $manualDelivery = \Faoxima\Services\Fulfillment\DeliveryState::manualsaleDelivery($nameloc['username']);
-                $manualFileItems = \Faoxima\Services\Delivery\ServiceDelivery::rxManualsaleFileItems($manualDelivery['items'] ?? []);
+                $manualDelivery = \SenXify\Services\Fulfillment\DeliveryState::manualsaleDelivery($nameloc['username']);
+                $manualFileItems = \SenXify\Services\Delivery\ServiceDelivery::rxManualsaleFileItems($manualDelivery['items'] ?? []);
                 $manualHasConfig = !empty($manualFileItems);
                 if (!$manualHasConfig) {
                     foreach ($manualDelivery['configs'] as $manualCfgItem) {
@@ -393,16 +393,16 @@ final class ServiceDetail
 
 📅 تاریخ اتمام : $expirationDate ($day)";
                 $manualStatusExtend  = ($marzban['status_extend'] ?? 'on_extend') != "off_extend";
-                $manualRefundEnabled = \Faoxima\Services\Panels\PanelFeatures::panel_feature_enabled($nameloc['Service_location'], 'refund');
+                $manualRefundEnabled = \SenXify\Services\Panels\PanelFeatures::panel_feature_enabled($nameloc['Service_location'], 'refund');
                 $manualRows = [];
                 if ($manualHasConfig) {
                     $manualRows[] = [
-                        ['text' => \Faoxima\Telegram\Support\MessageTemplates::plain('service_btn_get_config'), 'callback_data' => 'config_' . $nameloc['id_invoice']],
+                        ['text' => \SenXify\Telegram\Support\MessageTemplates::plain('service_btn_get_config'), 'callback_data' => 'config_' . $nameloc['id_invoice']],
                     ];
                 }
                 if ($manualHasSub) {
                     $manualRows[] = [
-                        ['text' => \Faoxima\Telegram\Support\MessageTemplates::plain('service_btn_get_sub_link'), 'callback_data' => 'subscriptionurl_' . $nameloc['id_invoice']],
+                        ['text' => \SenXify\Telegram\Support\MessageTemplates::plain('service_btn_get_sub_link'), 'callback_data' => 'subscriptionurl_' . $nameloc['id_invoice']],
                     ];
                 }
                 if ($manualStatusExtend) {
@@ -441,7 +441,7 @@ final class ServiceDetail
                 $service_other = $stmt->fetch(PDO::FETCH_ASSOC);
                 if (!($service_other == false || !(is_string($service_other['value']) && is_array(json_decode($service_other['value'], true))))) {
                     $service_other = json_decode($service_other['value'], true);
-                    $codeproduct = \Faoxima\Core\Database\Db::select("product", "*", "code_product", $service_other['code_product'], "select");
+                    $codeproduct = \SenXify\Core\Database\Db::select("product", "*", "code_product", $service_other['code_product'], "select");
                     if ($codeproduct != false) {
                         $nameloc['name_product'] = $codeproduct['name_product'];
                         $nameloc['Volume'] = $codeproduct['Volume_constraint'];
@@ -450,12 +450,12 @@ final class ServiceDetail
                 }
             }
 
-            $statustimeextra = \Faoxima\Services\Panels\PanelFeatures::panel_feature_enabled($nameloc['Service_location'], 'timeextra') ? "ontimeextraa" : "offtimeextraa";
-            $marzbanstatusextra = \Faoxima\Services\Panels\PanelFeatures::panel_feature_enabled($nameloc['Service_location'], 'extravolume') ? "onextra" : "offextra";
-            $statusdisorder = \Faoxima\Services\Panels\PanelFeatures::panel_feature_enabled($nameloc['Service_location'], 'disorder') ? "ondisorder" : "offdisorder";
-            $statuschangeservice = \Faoxima\Services\Panels\PanelFeatures::panel_feature_enabled($nameloc['Service_location'], 'changeservice') ? "onstatus" : "offstatus";
-            $statusshowconfig = \Faoxima\Services\Panels\PanelFeatures::panel_feature_enabled($nameloc['Service_location'], 'configbtn') ? "onconfig" : "offconfig";
-            $statusremoveserveice = \Faoxima\Services\Panels\PanelFeatures::panel_feature_enabled($nameloc['Service_location'], 'refund') ? "on" : "off";
+            $statustimeextra = \SenXify\Services\Panels\PanelFeatures::panel_feature_enabled($nameloc['Service_location'], 'timeextra') ? "ontimeextraa" : "offtimeextraa";
+            $marzbanstatusextra = \SenXify\Services\Panels\PanelFeatures::panel_feature_enabled($nameloc['Service_location'], 'extravolume') ? "onextra" : "offextra";
+            $statusdisorder = \SenXify\Services\Panels\PanelFeatures::panel_feature_enabled($nameloc['Service_location'], 'disorder') ? "ondisorder" : "offdisorder";
+            $statuschangeservice = \SenXify\Services\Panels\PanelFeatures::panel_feature_enabled($nameloc['Service_location'], 'changeservice') ? "onstatus" : "offstatus";
+            $statusshowconfig = \SenXify\Services\Panels\PanelFeatures::panel_feature_enabled($nameloc['Service_location'], 'configbtn') ? "onconfig" : "offconfig";
+            $statusremoveserveice = \SenXify\Services\Panels\PanelFeatures::panel_feature_enabled($nameloc['Service_location'], 'refund') ? "on" : "off";
             if (!in_array($status, ["active", "on_hold", "disabled", "Unknown"])) {
                 $textinfo = "وضعیت سرویس : <b>$status_var</b>
 👤 نام کاربری سرویس : <code>{$DataUserOut['username']}</code>
@@ -479,7 +479,7 @@ $nameconfig";
                             ['text' => $textbotlang['users']['Extra_volume']['sellextra'], 'callback_data' => 'Extra_volume_' . $username],
                         ],
                         [
-                            ['text' => \Faoxima\Telegram\Support\MessageTemplates::plain('service_btn_delete'), 'callback_data' => 'removeauto-' . $username],
+                            ['text' => \SenXify\Telegram\Support\MessageTemplates::plain('service_btn_delete'), 'callback_data' => 'removeauto-' . $username],
                             ['text' => $textbotlang['users']['Extra_time']['title'], 'callback_data' => 'Extra_time_' . $username],
                         ],
                         [
@@ -494,15 +494,15 @@ $nameconfig";
                 $keyboardsetting['inline_keyboard'] = array_values($keyboardsetting['inline_keyboard']);
                 $keyboardsetting = json_encode($keyboardsetting);
             } else {
-                $marzbancount = \Faoxima\Core\Database\Db::select("marzban_panel", "*", "status", "active", "count");
+                $marzbancount = \SenXify\Core\Database\Db::select("marzban_panel", "*", "status", "active", "count");
                 if ($DataUserOut['status'] == "active") {
-                    $namestatus = \Faoxima\Telegram\Support\MessageTemplates::plain('service_btn_account_off');
+                    $namestatus = \SenXify\Telegram\Support\MessageTemplates::plain('service_btn_account_off');
                 } else {
-                    $namestatus = \Faoxima\Telegram\Support\MessageTemplates::plain('service_btn_account_on');
+                    $namestatus = \SenXify\Telegram\Support\MessageTemplates::plain('service_btn_account_on');
                 }
                 $keyboarddate = array(
                     'updateinfo' => array(
-                        'text' => \Faoxima\Telegram\Support\MessageTemplates::plain('service_btn_refresh_info'),
+                        'text' => \SenXify\Telegram\Support\MessageTemplates::plain('service_btn_refresh_info'),
                         'callback_data' => "updateproduct_"
                     ),
                     'linksub' => array(
@@ -526,7 +526,7 @@ $nameconfig";
                         'callback_data' => "removeserviceuser_"
                     ),
                     'changenameconfig' => array(
-                        'text' => \Faoxima\Telegram\Support\MessageTemplates::plain('service_btn_edit_note'),
+                        'text' => \SenXify\Telegram\Support\MessageTemplates::plain('service_btn_edit_note'),
                         'callback_data' => "changenote_"
                     ),
                     'Extra_volume' => array(
@@ -550,7 +550,7 @@ $nameconfig";
                         'callback_data' => "changeloc_"
                     ),
                     'ekhtelal' => array(
-                        'text' => \Faoxima\Telegram\Support\MessageTemplates::plain('service_btn_report_issue'),
+                        'text' => \SenXify\Telegram\Support\MessageTemplates::plain('service_btn_report_issue'),
                         'callback_data' => "disorder-"
                     )
                 );
@@ -584,10 +584,10 @@ $nameconfig";
                         unset($keyboarddate['config']);
                     }
                     if (($marzban['remna_usage_btn'] ?? 'on') === "on") {
-                        $keyboarddate['remna_usage'] = ['text' => \Faoxima\Telegram\Support\MessageTemplates::plain('service_btn_usage_by_server'), 'callback_data' => 'remnausage_'];
+                        $keyboarddate['remna_usage'] = ['text' => \SenXify\Telegram\Support\MessageTemplates::plain('service_btn_usage_by_server'), 'callback_data' => 'remnausage_'];
                     }
                     if (($marzban['remna_server_picker'] ?? 'off') === "on") {
-                        $keyboarddate['remna_picker'] = ['text' => \Faoxima\Telegram\Support\MessageTemplates::plain('service_btn_choose_server'), 'callback_data' => 'remnapicker_'];
+                        $keyboarddate['remna_picker'] = ['text' => \SenXify\Telegram\Support\MessageTemplates::plain('service_btn_choose_server'), 'callback_data' => 'remnapicker_'];
                     }
                 }
                 if ($marzban['status_extend'] == "off_extend") {
@@ -637,7 +637,7 @@ $nameconfig";
                         $_rx_svc_btn['style'] = $_rx_svc_styles[$_rx_svc_key];
                     }
                     $tempArray[] = $_rx_svc_btn;
-                    if (count($tempArray) == 2 or $keyboardtext['text'] == \Faoxima\Telegram\Support\MessageTemplates::plain('service_btn_refresh_info')) {
+                    if (count($tempArray) == 2 or $keyboardtext['text'] == \SenXify\Telegram\Support\MessageTemplates::plain('service_btn_refresh_info')) {
                         $keyboardsetting['inline_keyboard'][] = $tempArray;
                         $tempArray = [];
                     }
@@ -652,17 +652,17 @@ $nameconfig";
                 $keyboardsetting['inline_keyboard'][] = [$_rx_back_btn];
                 $keyboardsetting = json_encode($keyboardsetting);
                 $subLastUserAgent = trim((string)($DataUserOut['sub_last_user_agent'] ?? ''));
-                $subClientLine = $subLastUserAgent !== '' && strcasecmp($subLastUserAgent, 'SenXify-Mini/1.1') !== 0 && strcasecmp($subLastUserAgent, 'Faoxima-Mini/1.0') !== 0
-                    ? \Faoxima\Telegram\Support\MessageTemplates::get('service_info_client_line', ['client' => $subLastUserAgent])
+                $subClientLine = $subLastUserAgent !== '' && strcasecmp($subLastUserAgent, 'SenXify-Mini/1.1') !== 0 && strcasecmp($subLastUserAgent, 'SenXify-Mini/1.0') !== 0
+                    ? \SenXify\Telegram\Support\MessageTemplates::get('service_info_client_line', ['client' => $subLastUserAgent])
                     : '';
                 if ($DataUserOut['sub_updated_at'] !== null) {
-                    $textconnect = \Faoxima\Telegram\Support\MessageTemplates::get('service_info_connect_sub', [], ['last_online' => $lastonline, 'last_update' => $lastupdate, 'client_line' => $subClientLine]);
+                    $textconnect = \SenXify\Telegram\Support\MessageTemplates::get('service_info_connect_sub', [], ['last_online' => $lastonline, 'last_update' => $lastupdate, 'client_line' => $subClientLine]);
                 } elseif ($marzban['type'] == "WGDashboard") {
                     $textconnect = "";
                 } else {
-                    $textconnect = \Faoxima\Telegram\Support\MessageTemplates::get('service_info_connect_simple', [], ['last_online' => $lastonline]);
+                    $textconnect = \SenXify\Telegram\Support\MessageTemplates::get('service_info_connect_simple', [], ['last_online' => $lastonline]);
                 }
-                $rwChangelinkHint = (($marzban['type'] ?? '') != "remnawave") ? \Faoxima\Telegram\Support\MessageTemplates::get('service_info_changelink_hint') : "";
+                $rwChangelinkHint = (($marzban['type'] ?? '') != "remnawave") ? \SenXify\Telegram\Support\MessageTemplates::get('service_info_changelink_hint') : "";
                 $textinfo_tpl = $datatextbot['text_service_detail'] ?? "🗂 نام سرویس : {product}
 📊وضعیت سرویس : {status}
 🌍 موقعیت سرویس :{location}
@@ -687,73 +687,73 @@ $nameconfig";
                 ];
                 $textinfo = strtr($textinfo_tpl, $textinfo_replacements);
                 $textinfo = "$textinfo\n$userpassword\n$nameconfig\n\n$textconnect\n\n$rwChangelinkHint";
-                $rxReservationSummary = is_callable([\Faoxima\Services\Renewal\ReservationOrders::class, 'reservationSummaryForService']) ? \Faoxima\Services\Renewal\ReservationOrders::reservationSummaryForService($pdo, (string) $nameloc['username'], (string) $nameloc['Service_location'], (string) $nameloc['id_invoice']) : null;
+                $rxReservationSummary = is_callable([\SenXify\Services\Renewal\ReservationOrders::class, 'reservationSummaryForService']) ? \SenXify\Services\Renewal\ReservationOrders::reservationSummaryForService($pdo, (string) $nameloc['username'], (string) $nameloc['Service_location'], (string) $nameloc['id_invoice']) : null;
                 if (is_array($rxReservationSummary)) {
                     $textinfo .= "\n\n" . htmlspecialchars((string) $rxReservationSummary['text'], ENT_QUOTES, 'UTF-8');
                 }
             }
             if (($marzban['type'] ?? '') == "remnawave") {
-                $rwLight = !empty($DataUserOut['is_online']) ? \Faoxima\Telegram\Support\MessageTemplates::plain('service_info_online') : \Faoxima\Telegram\Support\MessageTemplates::plain('service_info_offline');
-                $textinfo .= "\n" . \Faoxima\Telegram\Support\MessageTemplates::get('service_info_line_connection', [], ['status' => $rwLight]);
+                $rwLight = !empty($DataUserOut['is_online']) ? \SenXify\Telegram\Support\MessageTemplates::plain('service_info_online') : \SenXify\Telegram\Support\MessageTemplates::plain('service_info_offline');
+                $textinfo .= "\n" . \SenXify\Telegram\Support\MessageTemplates::get('service_info_line_connection', [], ['status' => $rwLight]);
                 if (!empty($DataUserOut['node_name'])) {
-                    $textinfo .= "\n" . \Faoxima\Telegram\Support\MessageTemplates::get('service_info_line_active_server', [], ['server' => $DataUserOut['node_name']]);
+                    $textinfo .= "\n" . \SenXify\Telegram\Support\MessageTemplates::get('service_info_line_active_server', [], ['server' => $DataUserOut['node_name']]);
                 }
             }
-            $symbolicLimitLabel = \Faoxima\Telegram\Support\Texts::faoxima_symbolic_limit_label($nameloc);
+            $symbolicLimitLabel = \SenXify\Telegram\Support\Texts::senxify_symbolic_limit_label($nameloc);
             if ($symbolicLimitLabel !== null) {
-                $textinfo .= "\n" . \Faoxima\Telegram\Support\MessageTemplates::get('service_info_line_user_limit', [], ['limit' => $symbolicLimitLabel]);
+                $textinfo .= "\n" . \SenXify\Telegram\Support\MessageTemplates::get('service_info_line_user_limit', [], ['limit' => $symbolicLimitLabel]);
             } elseif (($marzban['type'] ?? '') == "x-ui_single") {
                 $xuiIpGuardActive = (($marzban['ip_limit_guard'] ?? '') === 'onipguard');
                 if ($xuiIpGuardActive) {
                     $xuiIpLimitConfigured = intval($nameloc['ip_limit'] ?? 0);
-                    $xuiIpLimitText = $xuiIpLimitConfigured > 0 ? \Faoxima\Telegram\Support\MessageTemplates::get('service_info_user_count', ['count' => $xuiIpLimitConfigured]) : \Faoxima\Telegram\Support\MessageTemplates::plain('service_unlimited');
-                    $textinfo .= "\n" . \Faoxima\Telegram\Support\MessageTemplates::get('service_info_line_user_limit', [], ['limit' => $xuiIpLimitText]);
+                    $xuiIpLimitText = $xuiIpLimitConfigured > 0 ? \SenXify\Telegram\Support\MessageTemplates::get('service_info_user_count', ['count' => $xuiIpLimitConfigured]) : \SenXify\Telegram\Support\MessageTemplates::plain('service_unlimited');
+                    $textinfo .= "\n" . \SenXify\Telegram\Support\MessageTemplates::get('service_info_line_user_limit', [], ['limit' => $xuiIpLimitText]);
                 }
-                if (method_exists(\Faoxima\Services\Panels\Drivers\XuiSingle::class, 'xui_panel_uses_token') && \Faoxima\Services\Panels\Drivers\XuiSingle::xui_panel_uses_token($marzban)) {
-                    $xuiOnlineCheck = \Faoxima\Services\Panels\Drivers\XuiSingle::xui_client_is_online($marzban, $DataUserOut['username'] ?? '');
+                if (method_exists(\SenXify\Services\Panels\Drivers\XuiSingle::class, 'xui_panel_uses_token') && \SenXify\Services\Panels\Drivers\XuiSingle::xui_panel_uses_token($marzban)) {
+                    $xuiOnlineCheck = \SenXify\Services\Panels\Drivers\XuiSingle::xui_client_is_online($marzban, $DataUserOut['username'] ?? '');
                     if (!empty($xuiOnlineCheck['status'])) {
-                        $textinfo .= "\n" . \Faoxima\Telegram\Support\MessageTemplates::get('service_info_line_connection', [], ['status' => (!empty($xuiOnlineCheck['online']) ? \Faoxima\Telegram\Support\MessageTemplates::plain('service_info_online') : \Faoxima\Telegram\Support\MessageTemplates::plain('service_info_offline_gray'))]);
+                        $textinfo .= "\n" . \SenXify\Telegram\Support\MessageTemplates::get('service_info_line_connection', [], ['status' => (!empty($xuiOnlineCheck['online']) ? \SenXify\Telegram\Support\MessageTemplates::plain('service_info_online') : \SenXify\Telegram\Support\MessageTemplates::plain('service_info_offline_gray'))]);
                     }
                     if ($xuiIpGuardActive) {
-                        $xuiIpSummary = \Faoxima\Services\Panels\Drivers\XuiSingle::xui_client_ip_summary($marzban, $DataUserOut['username'] ?? '');
-                        if (!empty($xuiIpSummary['status']) && method_exists(\Faoxima\Telegram\Support\Texts::class, 'faoxima_cap_ip_summary')) {
-                            $xuiIpSummary = \Faoxima\Telegram\Support\Texts::faoxima_cap_ip_summary($xuiIpSummary, $xuiIpLimitConfigured);
+                        $xuiIpSummary = \SenXify\Services\Panels\Drivers\XuiSingle::xui_client_ip_summary($marzban, $DataUserOut['username'] ?? '');
+                        if (!empty($xuiIpSummary['status']) && method_exists(\SenXify\Telegram\Support\Texts::class, 'senxify_cap_ip_summary')) {
+                            $xuiIpSummary = \SenXify\Telegram\Support\Texts::senxify_cap_ip_summary($xuiIpSummary, $xuiIpLimitConfigured);
                         }
                         if (!empty($xuiIpSummary['status'])) {
-                            $textinfo .= "\n" . \Faoxima\Telegram\Support\MessageTemplates::get('service_info_line_ip_count', ['count' => intval($xuiIpSummary['count'])]);
+                            $textinfo .= "\n" . \SenXify\Telegram\Support\MessageTemplates::get('service_info_line_ip_count', ['count' => intval($xuiIpSummary['count'])]);
                             if (!empty($xuiIpSummary['raw'])) {
                                 foreach (array_slice($xuiIpSummary['raw'], 0, 5) as $xuiRawIp) {
-                                    $textinfo .= "\n" . \Faoxima\Telegram\Support\MessageTemplates::get('service_info_line_connected_ip', ['ip' => $xuiRawIp]);
+                                    $textinfo .= "\n" . \SenXify\Telegram\Support\MessageTemplates::get('service_info_line_connected_ip', ['ip' => $xuiRawIp]);
                                 }
                             }
                         } else {
-                            $textinfo .= "\n" . \Faoxima\Telegram\Support\MessageTemplates::get('service_info_ip_unavailable');
+                            $textinfo .= "\n" . \SenXify\Telegram\Support\MessageTemplates::get('service_info_ip_unavailable');
                         }
                     }
                     $xuiHwidLimitConfigured = intval($nameloc['hwid_limit'] ?? 0);
-                    if ($xuiHwidLimitConfigured > 0 && method_exists(\Faoxima\Services\Panels\Drivers\XuiSingle::class, 'xui_client_hwid_devices')) {
-                        $xuiHwidResponse = \Faoxima\Services\Panels\Drivers\XuiSingle::xui_client_hwid_devices($marzban, $DataUserOut['username'] ?? '');
+                    if ($xuiHwidLimitConfigured > 0 && method_exists(\SenXify\Services\Panels\Drivers\XuiSingle::class, 'xui_client_hwid_devices')) {
+                        $xuiHwidResponse = \SenXify\Services\Panels\Drivers\XuiSingle::xui_client_hwid_devices($marzban, $DataUserOut['username'] ?? '');
                         if (!empty($xuiHwidResponse['status'])) {
                             $xuiHwidList = is_array($xuiHwidResponse['devices'] ?? null) ? $xuiHwidResponse['devices'] : [];
-                            $textinfo .= "\n" . \Faoxima\Telegram\Support\MessageTemplates::get('service_info_line_devices', ['count' => count($xuiHwidList), 'limit' => $xuiHwidLimitConfigured]);
+                            $textinfo .= "\n" . \SenXify\Telegram\Support\MessageTemplates::get('service_info_line_devices', ['count' => count($xuiHwidList), 'limit' => $xuiHwidLimitConfigured]);
                             foreach (array_slice($xuiHwidList, 0, 5) as $xuiHwidEntry) {
                                 $xuiDeviceOs = (string) ($xuiHwidEntry['deviceOs'] ?? '');
                                 $xuiDeviceModel = (string) ($xuiHwidEntry['deviceModel'] ?? '');
-                                $xuiDeviceLabel = $xuiDeviceOs !== '' ? ($xuiDeviceModel !== '' ? "{$xuiDeviceOs} ({$xuiDeviceModel})" : $xuiDeviceOs) : \Faoxima\Telegram\Support\MessageTemplates::plain('service_info_device_unknown');
+                                $xuiDeviceLabel = $xuiDeviceOs !== '' ? ($xuiDeviceModel !== '' ? "{$xuiDeviceOs} ({$xuiDeviceModel})" : $xuiDeviceOs) : \SenXify\Telegram\Support\MessageTemplates::plain('service_info_device_unknown');
                                 $xuiLastSeenRaw = intval($xuiHwidEntry['lastSeen'] ?? 0);
                                 $xuiLastSeenText = '';
                                 if ($xuiLastSeenRaw > 0) {
                                     try {
                                         $xuiLastSeenDt = new DateTime('@' . intval($xuiLastSeenRaw / 1000));
                                         $xuiLastSeenDt->setTimezone(new DateTimeZone('Asia/Tehran'));
-                                        $xuiLastSeenText = \Faoxima\Telegram\Support\MessageTemplates::get('service_info_device_last_seen', ['time' => jdate('Y/m/d H:i:s', $xuiLastSeenDt->getTimestamp())]);
+                                        $xuiLastSeenText = \SenXify\Telegram\Support\MessageTemplates::get('service_info_device_last_seen', ['time' => jdate('Y/m/d H:i:s', $xuiLastSeenDt->getTimestamp())]);
                                     } catch (Throwable $e) {
                                     }
                                 }
-                                $textinfo .= "\n" . \Faoxima\Telegram\Support\MessageTemplates::get('service_info_line_device', [], ['device' => $xuiDeviceLabel, 'last_seen' => $xuiLastSeenText]);
+                                $textinfo .= "\n" . \SenXify\Telegram\Support\MessageTemplates::get('service_info_line_device', [], ['device' => $xuiDeviceLabel, 'last_seen' => $xuiLastSeenText]);
                             }
                         } else {
-                            $textinfo .= "\n" . \Faoxima\Telegram\Support\MessageTemplates::get('service_info_line_devices', ['count' => 0, 'limit' => $xuiHwidLimitConfigured]);
+                            $textinfo .= "\n" . \SenXify\Telegram\Support\MessageTemplates::get('service_info_line_devices', ['count' => 0, 'limit' => $xuiHwidLimitConfigured]);
                         }
                     }
                 }
@@ -761,80 +761,80 @@ $nameconfig";
                 $rebeccaIpGuardActive = (($marzban['ip_limit_guard'] ?? '') === 'onipguard');
                 if ($rebeccaIpGuardActive) {
                     $rebeccaIpLimitConfigured = intval($nameloc['ip_limit'] ?? 0);
-                    $rebeccaIpLimitText = $rebeccaIpLimitConfigured > 0 ? \Faoxima\Telegram\Support\MessageTemplates::get('service_info_user_count', ['count' => $rebeccaIpLimitConfigured]) : \Faoxima\Telegram\Support\MessageTemplates::plain('service_unlimited');
-                    $textinfo .= "\n" . \Faoxima\Telegram\Support\MessageTemplates::get('service_info_line_user_limit', [], ['limit' => $rebeccaIpLimitText]);
-                    $rebeccaInsightsAllowed = !method_exists(\Faoxima\Services\Panels\Drivers\Rebecca::class, 'rebeccaAccessInsightsPermissionStatus')
-                        || (\Faoxima\Services\Panels\Drivers\Rebecca::rebeccaAccessInsightsPermissionStatus($marzban['name_panel'])['status'] ?? false) === true;
-                    if ($rebeccaInsightsAllowed && method_exists(\Faoxima\Services\Panels\Drivers\Rebecca::class, 'rebeccaClientIpSummary')) {
-                        $rebeccaIpSummary = \Faoxima\Services\Panels\Drivers\Rebecca::rebeccaClientIpSummary($marzban['name_panel'], $DataUserOut['username'] ?? '');
-                        if (!empty($rebeccaIpSummary['status']) && method_exists(\Faoxima\Telegram\Support\Texts::class, 'faoxima_cap_ip_summary')) {
-                            $rebeccaIpSummary = \Faoxima\Telegram\Support\Texts::faoxima_cap_ip_summary($rebeccaIpSummary, $rebeccaIpLimitConfigured);
+                    $rebeccaIpLimitText = $rebeccaIpLimitConfigured > 0 ? \SenXify\Telegram\Support\MessageTemplates::get('service_info_user_count', ['count' => $rebeccaIpLimitConfigured]) : \SenXify\Telegram\Support\MessageTemplates::plain('service_unlimited');
+                    $textinfo .= "\n" . \SenXify\Telegram\Support\MessageTemplates::get('service_info_line_user_limit', [], ['limit' => $rebeccaIpLimitText]);
+                    $rebeccaInsightsAllowed = !method_exists(\SenXify\Services\Panels\Drivers\Rebecca::class, 'rebeccaAccessInsightsPermissionStatus')
+                        || (\SenXify\Services\Panels\Drivers\Rebecca::rebeccaAccessInsightsPermissionStatus($marzban['name_panel'])['status'] ?? false) === true;
+                    if ($rebeccaInsightsAllowed && method_exists(\SenXify\Services\Panels\Drivers\Rebecca::class, 'rebeccaClientIpSummary')) {
+                        $rebeccaIpSummary = \SenXify\Services\Panels\Drivers\Rebecca::rebeccaClientIpSummary($marzban['name_panel'], $DataUserOut['username'] ?? '');
+                        if (!empty($rebeccaIpSummary['status']) && method_exists(\SenXify\Telegram\Support\Texts::class, 'senxify_cap_ip_summary')) {
+                            $rebeccaIpSummary = \SenXify\Telegram\Support\Texts::senxify_cap_ip_summary($rebeccaIpSummary, $rebeccaIpLimitConfigured);
                         }
                         if (!empty($rebeccaIpSummary['status'])) {
-                            $textinfo .= "\n" . \Faoxima\Telegram\Support\MessageTemplates::get('service_info_line_ip_count', ['count' => intval($rebeccaIpSummary['count'])]);
+                            $textinfo .= "\n" . \SenXify\Telegram\Support\MessageTemplates::get('service_info_line_ip_count', ['count' => intval($rebeccaIpSummary['count'])]);
                             if (!empty($rebeccaIpSummary['raw'])) {
                                 foreach (array_slice($rebeccaIpSummary['raw'], 0, 5) as $rebeccaRawIp) {
-                                    $textinfo .= "\n" . \Faoxima\Telegram\Support\MessageTemplates::get('service_info_line_connected_ip', ['ip' => $rebeccaRawIp]);
+                                    $textinfo .= "\n" . \SenXify\Telegram\Support\MessageTemplates::get('service_info_line_connected_ip', ['ip' => $rebeccaRawIp]);
                                 }
                             }
                         } else {
-                            $textinfo .= "\n" . \Faoxima\Telegram\Support\MessageTemplates::get('service_info_ip_unavailable');
+                            $textinfo .= "\n" . \SenXify\Telegram\Support\MessageTemplates::get('service_info_ip_unavailable');
                         }
                     }
                 }
             } elseif (($marzban['type'] ?? '') == "pasarguard") {
                 $pasarguardHwidLimitConfigured = intval($DataUserOut['hwid_limit'] ?? 0);
-                if ($pasarguardHwidLimitConfigured > 0 && method_exists(\Faoxima\Services\Panels\Drivers\PasarGuard::class, 'pasarguardGetUserHwids')) {
-                    $pasarguardHwidResponse = \Faoxima\Services\Panels\Drivers\PasarGuard::pasarguardGetUserHwids($DataUserOut['username'] ?? $nameloc['username'], $marzban['name_panel']);
+                if ($pasarguardHwidLimitConfigured > 0 && method_exists(\SenXify\Services\Panels\Drivers\PasarGuard::class, 'pasarguardGetUserHwids')) {
+                    $pasarguardHwidResponse = \SenXify\Services\Panels\Drivers\PasarGuard::pasarguardGetUserHwids($DataUserOut['username'] ?? $nameloc['username'], $marzban['name_panel']);
                     if (empty($pasarguardHwidResponse['error']) && !empty($pasarguardHwidResponse['body'])) {
                         $pasarguardHwidData = json_decode($pasarguardHwidResponse['body'], true);
                         $pasarguardHwidList = is_array($pasarguardHwidData['hwids'] ?? null) ? $pasarguardHwidData['hwids'] : [];
-                        $textinfo .= "\n" . \Faoxima\Telegram\Support\MessageTemplates::get('service_info_line_devices', ['count' => count($pasarguardHwidList), 'limit' => $pasarguardHwidLimitConfigured]);
+                        $textinfo .= "\n" . \SenXify\Telegram\Support\MessageTemplates::get('service_info_line_devices', ['count' => count($pasarguardHwidList), 'limit' => $pasarguardHwidLimitConfigured]);
                         foreach (array_slice($pasarguardHwidList, 0, 5) as $pasarguardHwidEntry) {
                             $pasarguardDeviceOs = (string) ($pasarguardHwidEntry['device_os'] ?? '');
                             $pasarguardDeviceModel = (string) ($pasarguardHwidEntry['device_model'] ?? '');
-                            $pasarguardDeviceLabel = $pasarguardDeviceOs !== '' ? ($pasarguardDeviceModel !== '' ? "{$pasarguardDeviceOs} ({$pasarguardDeviceModel})" : $pasarguardDeviceOs) : \Faoxima\Telegram\Support\MessageTemplates::plain('service_info_device_unknown');
+                            $pasarguardDeviceLabel = $pasarguardDeviceOs !== '' ? ($pasarguardDeviceModel !== '' ? "{$pasarguardDeviceOs} ({$pasarguardDeviceModel})" : $pasarguardDeviceOs) : \SenXify\Telegram\Support\MessageTemplates::plain('service_info_device_unknown');
                             $pasarguardLastUsedRaw = (string) ($pasarguardHwidEntry['last_used_at'] ?? '');
                             $pasarguardLastSeenText = '';
                             if ($pasarguardLastUsedRaw !== '') {
                                 try {
                                     $pasarguardLastSeenDt = new DateTime($pasarguardLastUsedRaw, new DateTimeZone('UTC'));
                                     $pasarguardLastSeenDt->setTimezone(new DateTimeZone('Asia/Tehran'));
-                                    $pasarguardLastSeenText = \Faoxima\Telegram\Support\MessageTemplates::get('service_info_device_last_seen', ['time' => jdate('Y/m/d H:i:s', $pasarguardLastSeenDt->getTimestamp())]);
+                                    $pasarguardLastSeenText = \SenXify\Telegram\Support\MessageTemplates::get('service_info_device_last_seen', ['time' => jdate('Y/m/d H:i:s', $pasarguardLastSeenDt->getTimestamp())]);
                                 } catch (Throwable $e) {
                                 }
                             }
-                            $textinfo .= "\n" . \Faoxima\Telegram\Support\MessageTemplates::get('service_info_line_device', [], ['device' => $pasarguardDeviceLabel, 'last_seen' => $pasarguardLastSeenText]);
+                            $textinfo .= "\n" . \SenXify\Telegram\Support\MessageTemplates::get('service_info_line_device', [], ['device' => $pasarguardDeviceLabel, 'last_seen' => $pasarguardLastSeenText]);
                         }
                     } else {
-                        $textinfo .= "\n" . \Faoxima\Telegram\Support\MessageTemplates::get('service_info_line_devices', ['count' => 0, 'limit' => $pasarguardHwidLimitConfigured]);
+                        $textinfo .= "\n" . \SenXify\Telegram\Support\MessageTemplates::get('service_info_line_devices', ['count' => 0, 'limit' => $pasarguardHwidLimitConfigured]);
                     }
                 }
             } elseif (($marzban['type'] ?? '') == "remnawave") {
                 $remnaHwidLimitConfigured = intval($DataUserOut['hwid_limit'] ?? 0);
-                if ($remnaHwidLimitConfigured > 0 && method_exists(\Faoxima\Services\Panels\Drivers\Remnawave::class, 'remnawave_get_user_hwid_devices')) {
-                    $remnaHwidResponse = \Faoxima\Services\Panels\Drivers\Remnawave::remnawave_get_user_hwid_devices($marzban['name_panel'], $DataUserOut['username'] ?? $nameloc['username']);
+                if ($remnaHwidLimitConfigured > 0 && method_exists(\SenXify\Services\Panels\Drivers\Remnawave::class, 'remnawave_get_user_hwid_devices')) {
+                    $remnaHwidResponse = \SenXify\Services\Panels\Drivers\Remnawave::remnawave_get_user_hwid_devices($marzban['name_panel'], $DataUserOut['username'] ?? $nameloc['username']);
                     if (($remnaHwidResponse['status'] ?? '') === 'successful') {
                         $remnaHwidList = is_array($remnaHwidResponse['devices'] ?? null) ? $remnaHwidResponse['devices'] : [];
-                        $textinfo .= "\n" . \Faoxima\Telegram\Support\MessageTemplates::get('service_info_line_devices', ['count' => count($remnaHwidList), 'limit' => $remnaHwidLimitConfigured]);
+                        $textinfo .= "\n" . \SenXify\Telegram\Support\MessageTemplates::get('service_info_line_devices', ['count' => count($remnaHwidList), 'limit' => $remnaHwidLimitConfigured]);
                         foreach (array_slice($remnaHwidList, 0, 5) as $remnaHwidEntry) {
                             $remnaDevicePlatform = (string) ($remnaHwidEntry['platform'] ?? '');
                             $remnaDeviceModel = (string) ($remnaHwidEntry['deviceModel'] ?? '');
-                            $remnaDeviceLabel = $remnaDevicePlatform !== '' ? ($remnaDeviceModel !== '' ? "{$remnaDevicePlatform} ({$remnaDeviceModel})" : $remnaDevicePlatform) : \Faoxima\Telegram\Support\MessageTemplates::plain('service_info_device_unknown');
+                            $remnaDeviceLabel = $remnaDevicePlatform !== '' ? ($remnaDeviceModel !== '' ? "{$remnaDevicePlatform} ({$remnaDeviceModel})" : $remnaDevicePlatform) : \SenXify\Telegram\Support\MessageTemplates::plain('service_info_device_unknown');
                             $remnaLastUsedRaw = (string) ($remnaHwidEntry['updatedAt'] ?? '');
                             $remnaLastSeenText = '';
                             if ($remnaLastUsedRaw !== '') {
                                 try {
                                     $remnaLastSeenDt = new DateTime($remnaLastUsedRaw, new DateTimeZone('UTC'));
                                     $remnaLastSeenDt->setTimezone(new DateTimeZone('Asia/Tehran'));
-                                    $remnaLastSeenText = \Faoxima\Telegram\Support\MessageTemplates::get('service_info_device_last_seen', ['time' => jdate('Y/m/d H:i:s', $remnaLastSeenDt->getTimestamp())]);
+                                    $remnaLastSeenText = \SenXify\Telegram\Support\MessageTemplates::get('service_info_device_last_seen', ['time' => jdate('Y/m/d H:i:s', $remnaLastSeenDt->getTimestamp())]);
                                 } catch (Throwable $e) {
                                 }
                             }
-                            $textinfo .= "\n" . \Faoxima\Telegram\Support\MessageTemplates::get('service_info_line_device', [], ['device' => $remnaDeviceLabel, 'last_seen' => $remnaLastSeenText]);
+                            $textinfo .= "\n" . \SenXify\Telegram\Support\MessageTemplates::get('service_info_line_device', [], ['device' => $remnaDeviceLabel, 'last_seen' => $remnaLastSeenText]);
                         }
                     } else {
-                        $textinfo .= "\n" . \Faoxima\Telegram\Support\MessageTemplates::get('service_info_line_devices', ['count' => 0, 'limit' => $remnaHwidLimitConfigured]);
+                        $textinfo .= "\n" . \SenXify\Telegram\Support\MessageTemplates::get('service_info_line_devices', ['count' => 0, 'limit' => $remnaHwidLimitConfigured]);
                     }
                 }
             }
@@ -846,7 +846,7 @@ $nameconfig";
             } else {
                 Editmessagetext($from_id, $message_id, $textinfo, $keyboardsetting);
             }
-            \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+            \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
             return;
         }
 

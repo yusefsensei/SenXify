@@ -1,8 +1,8 @@
 <?php
 
-namespace Faoxima\Services\Panels\Drivers;
+namespace SenXify\Services\Panels\Drivers;
 
-use Faoxima\Core\Http\CurlRequest;
+use SenXify\Core\Http\CurlRequest;
 
 final class Guard
 {
@@ -23,7 +23,7 @@ final class Guard
 
     public static function getGuardPanelConfig($namePanel)
 {
-    $panel = \Faoxima\Core\Database\Db::select("marzban_panel", "*", "name_panel", $namePanel, "select");
+    $panel = \SenXify\Core\Database\Db::select("marzban_panel", "*", "name_panel", $namePanel, "select");
     if (!$panel || !is_array($panel) || ($panel['type'] ?? null) !== "guard") {
         return [
             'status' => false,
@@ -39,7 +39,7 @@ final class Guard
 
     $normalizedUrl = self::guardGetBaseUrl($panel['url_panel'] ?? null);
     if (($panel['url_panel'] ?? '') !== $normalizedUrl) {
-        \Faoxima\Core\Database\Db::update("marzban_panel", "url_panel", $normalizedUrl, "id", $panel['id']);
+        \SenXify\Core\Database\Db::update("marzban_panel", "url_panel", $normalizedUrl, "id", $panel['id']);
     }
 
     return [
@@ -505,10 +505,10 @@ final class Guard
     }
     if (!is_array($panel)) {
         $namePanel = trim((string) $panel);
-        if ($namePanel === '' || !\Faoxima\Core\Database\Db::runtimeReady()) {
+        if ($namePanel === '' || !\SenXify\Core\Database\Db::runtimeReady()) {
             return $username;
         }
-        $panel = \Faoxima\Core\Database\Db::select("marzban_panel", "*", "name_panel", $namePanel, "select");
+        $panel = \SenXify\Core\Database\Db::select("marzban_panel", "*", "name_panel", $namePanel, "select");
     }
     if (is_array($panel) && ($panel['type'] ?? null) === 'guard') {
         return self::guardNormalizeUsername($username);
@@ -518,7 +518,7 @@ final class Guard
 
     public static function guardNormalizeUsernames(array $usernames)
 {
-    return array_values(array_map([\Faoxima\Services\Panels\Drivers\Guard::class, 'guardNormalizeUsername'], $usernames));
+    return array_values(array_map([\SenXify\Services\Panels\Drivers\Guard::class, 'guardNormalizeUsername'], $usernames));
 }
 
     public static function guardAdaptSubscriptionPayloadForVersion(array $subscription, string $version)
@@ -759,61 +759,61 @@ final class Guard
 {
     $apiKey = trim((string) (!empty($panel['api_key']) ? $panel['api_key'] : ($panel['password_panel'] ?? '')));
     $version = strtolower(trim((string) ($panel['guard_version'] ?? 'v1'))) === 'v2' ? 'v2' : 'v1';
-    \Faoxima\Services\Panels\PanelCapability::rx_cap_info($report, 'نسخه Guard', $version);
+    \SenXify\Services\Panels\PanelCapability::rx_cap_info($report, 'نسخه Guard', $version);
     if ($apiKey === '') {
-        \Faoxima\Services\Panels\PanelCapability::rx_cap_set($report, 'connection', 'failed', 'کلید API برای این پنل تنظیم نشده است.');
-        \Faoxima\Services\Panels\PanelCapability::rx_cap_mark_untested_after_connection_failure($report);
+        \SenXify\Services\Panels\PanelCapability::rx_cap_set($report, 'connection', 'failed', 'کلید API برای این پنل تنظیم نشده است.');
+        \SenXify\Services\Panels\PanelCapability::rx_cap_mark_untested_after_connection_failure($report);
         return;
     }
     $test = self::guardTestConnection($panel['url_panel'] ?? null, $apiKey, $version);
     if (empty($test['status'])) {
         $response = is_array($test['response'] ?? null) ? $test['response'] : ['status' => 0, 'error' => (string) ($test['msg'] ?? '')];
-        $read = \Faoxima\Services\Panels\PanelCapability::rx_cap_http_read($response);
-        \Faoxima\Services\Panels\PanelCapability::rx_cap_set($report, 'connection', 'failed', (int) ($response['status'] ?? 0) === 403 ? 'HTTP 403؛ کلید API پذیرفته نشد.' : $read[1]);
-        \Faoxima\Services\Panels\PanelCapability::rx_cap_mark_untested_after_connection_failure($report);
+        $read = \SenXify\Services\Panels\PanelCapability::rx_cap_http_read($response);
+        \SenXify\Services\Panels\PanelCapability::rx_cap_set($report, 'connection', 'failed', (int) ($response['status'] ?? 0) === 403 ? 'HTTP 403؛ کلید API پذیرفته نشد.' : $read[1]);
+        \SenXify\Services\Panels\PanelCapability::rx_cap_mark_untested_after_connection_failure($report);
         return;
     }
-    \Faoxima\Services\Panels\PanelCapability::rx_cap_set($report, 'connection', 'verified', 'GET /api/admins/current موفق بود.');
+    \SenXify\Services\Panels\PanelCapability::rx_cap_set($report, 'connection', 'verified', 'GET /api/admins/current موفق بود.');
     $admin = is_array($test['data'] ?? null) ? $test['data'] : [];
-    \Faoxima\Services\Panels\PanelCapability::rx_cap_info($report, 'ادمین متصل', self::guardExtractAdminName($admin));
+    \SenXify\Services\Panels\PanelCapability::rx_cap_info($report, 'ادمین متصل', self::guardExtractAdminName($admin));
     $role = is_string($admin['role'] ?? null) ? strtolower($admin['role']) : null;
-    \Faoxima\Services\Panels\PanelCapability::rx_cap_info($report, 'نقش ادمین', $role);
+    \SenXify\Services\Panels\PanelCapability::rx_cap_info($report, 'نقش ادمین', $role);
     $flags = ['create' => 'create_access', 'update' => 'update_access', 'delete' => 'remove_access'];
     foreach ($flags as $key => $field) {
         if ($role === 'owner') {
-            \Faoxima\Services\Panels\PanelCapability::rx_cap_set($report, $key, 'allowed', 'نقش owner.');
+            \SenXify\Services\Panels\PanelCapability::rx_cap_set($report, $key, 'allowed', 'نقش owner.');
         } elseif (array_key_exists($field, $admin) && is_bool($admin[$field])) {
-            \Faoxima\Services\Panels\PanelCapability::rx_cap_set($report, $key, $admin[$field] ? 'allowed' : 'denied', 'بر اساس ' . $field . '.');
+            \SenXify\Services\Panels\PanelCapability::rx_cap_set($report, $key, $admin[$field] ? 'allowed' : 'denied', 'بر اساس ' . $field . '.');
         } else {
-            \Faoxima\Services\Panels\PanelCapability::rx_cap_set($report, $key, 'unknown', 'فیلد ' . $field . ' در پاسخ پنل نیست.');
+            \SenXify\Services\Panels\PanelCapability::rx_cap_set($report, $key, 'unknown', 'فیلد ' . $field . ' در پاسخ پنل نیست.');
         }
     }
     foreach (['reset', 'revoke'] as $key) {
-        \Faoxima\Services\Panels\PanelCapability::rx_cap_set($report, $key, $role === 'owner' ? 'allowed' : 'unknown', $role === 'owner' ? 'نقش owner.' : 'Guard برای این عملیات مجوز جداگانه‌ای اعلام نمی‌کند.');
+        \SenXify\Services\Panels\PanelCapability::rx_cap_set($report, $key, $role === 'owner' ? 'allowed' : 'unknown', $role === 'owner' ? 'نقش owner.' : 'Guard برای این عملیات مجوز جداگانه‌ای اعلام نمی‌کند.');
     }
     if (isset($admin['count_limit']) && $admin['count_limit'] !== null) {
-        \Faoxima\Services\Panels\PanelCapability::rx_cap_info($report, 'سقف تعداد کاربر', (int) $admin['count_limit']);
+        \SenXify\Services\Panels\PanelCapability::rx_cap_info($report, 'سقف تعداد کاربر', (int) $admin['count_limit']);
         if (isset($admin['left_count']) && (int) $admin['left_count'] <= 0 && $report['checks']['create']['status'] === 'allowed') {
-            \Faoxima\Services\Panels\PanelCapability::rx_cap_set($report, 'create', 'unknown', 'مجوز ساخت اعلام شده، اما سهمیه تعداد کاربر این ادمین تمام شده است.');
+            \SenXify\Services\Panels\PanelCapability::rx_cap_set($report, 'create', 'unknown', 'مجوز ساخت اعلام شده، اما سهمیه تعداد کاربر این ادمین تمام شده است.');
         }
     }
     $config = $test['panel_config'];
     $listResponse = self::guardApiRequest($config, 'GET', '/api/subscriptions?limit=1');
-    $list = \Faoxima\Services\Panels\PanelCapability::rx_cap_http_read($listResponse);
+    $list = \SenXify\Services\Panels\PanelCapability::rx_cap_http_read($listResponse);
     if ($list[0] === 'verified') {
         $list[1] = 'GET /api/subscriptions موفق بود.';
     }
-    \Faoxima\Services\Panels\PanelCapability::rx_cap_set($report, 'list_users', $list[0], $list[1]);
+    \SenXify\Services\Panels\PanelCapability::rx_cap_set($report, 'list_users', $list[0], $list[1]);
 
-    \Faoxima\Services\Panels\PanelCapability::rx_cap_probe_sample_user_via_manager($panel, $report);
+    \SenXify\Services\Panels\PanelCapability::rx_cap_probe_sample_user_via_manager($panel, $report);
     if ($version === 'v1' && $report['checks']['configs']['status'] === 'unknown') {
-        \Faoxima\Services\Panels\PanelCapability::rx_cap_set($report, 'configs', 'unsupported', 'Guard v1 لینک تک‌تک کانفیگ‌ها را ارائه نمی‌دهد؛ فقط لینک اشتراک در دسترس است.');
+        \SenXify\Services\Panels\PanelCapability::rx_cap_set($report, 'configs', 'unsupported', 'Guard v1 لینک تک‌تک کانفیگ‌ها را ارائه نمی‌دهد؛ فقط لینک اشتراک در دسترس است.');
     }
 
     $services = self::guardGetServices($config);
     if (($services['status'] ?? false) === false) {
         $httpCode = (int) ($services['http_code'] ?? 0);
-        \Faoxima\Services\Panels\PanelCapability::rx_cap_set($report, 'resources', $httpCode === 403 ? 'denied' : 'failed', 'GET /api/services: ' . \Faoxima\Services\Panels\PanelCapability::rx_cap_clean_text((string) ($services['msg'] ?? ''), 120));
+        \SenXify\Services\Panels\PanelCapability::rx_cap_set($report, 'resources', $httpCode === 403 ? 'denied' : 'failed', 'GET /api/services: ' . \SenXify\Services\Panels\PanelCapability::rx_cap_clean_text((string) ($services['msg'] ?? ''), 120));
     } else {
         $available = self::guardExtractServiceIdsFromList((array) ($services['services'] ?? []));
         $stored = self::guardParseServiceIds($panel['guard_service_ids'] ?? null);
@@ -822,7 +822,7 @@ final class Guard
             $missing = array_values(array_diff(array_map('intval', $stored), $available));
         }
         $note = count($available) . ' سرویس قابل مشاهده.' . (empty($missing) ? '' : ' سرویس‌های تنظیم‌شده ناموجود: ' . implode(', ', $missing));
-        \Faoxima\Services\Panels\PanelCapability::rx_cap_set($report, 'resources', empty($missing) ? 'verified' : 'failed', $note);
+        \SenXify\Services\Panels\PanelCapability::rx_cap_set($report, 'resources', empty($missing) ? 'verified' : 'failed', $note);
     }
 }
 }

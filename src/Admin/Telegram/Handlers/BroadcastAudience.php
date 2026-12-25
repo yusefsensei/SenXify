@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Telegram\Handlers;
+namespace SenXify\Admin\Telegram\Handlers;
 
 use PDO;
 
@@ -26,7 +26,7 @@ final class BroadcastAudience
         $textbotlang,
         $user
     ) {
-        if (!isset($adminExecution) || !$adminExecution instanceof \Faoxima\Admin\Security\TelegramAccess) {
+        if (!isset($adminExecution) || !$adminExecution instanceof \SenXify\Admin\Security\TelegramAccess) {
             return;
         }
 
@@ -35,10 +35,10 @@ final class BroadcastAudience
             $userdata = json_decode($user['Processing_value'], true);
             if (!isset($userdata['typeservice'])) {
                 deletemessage($from_id, $message_id);
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "❌ خطایی رخ داده لطفا مراحل ارسال پیام از اول انجام دهید", $keyboardadmin, 'HTML');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "❌ خطایی رخ داده لطفا مراحل ارسال پیام از اول انجام دهید", $keyboardadmin, 'HTML');
                 return;
             }
-            \Faoxima\Telegram\Conversation\ConversationData::savedata("save", "typeusermessage", $dataget[1]);
+            \SenXify\Telegram\Conversation\ConversationData::savedata("save", "typeusermessage", $dataget[1]);
             $listbtn = json_encode([
                 'inline_keyboard' => [
                     [
@@ -65,10 +65,10 @@ final class BroadcastAudience
             $userdata = json_decode($user['Processing_value'], true);
             if (!isset($userdata['typeservice'])) {
                 deletemessage($from_id, $message_id);
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "❌ خطایی رخ داده لطفا مراحل ارسال پیام از اول انجام دهید", $keyboardadmin, 'HTML');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "❌ خطایی رخ داده لطفا مراحل ارسال پیام از اول انجام دهید", $keyboardadmin, 'HTML');
                 return;
             }
-            \Faoxima\Telegram\Conversation\ConversationData::savedata("save", "agent", $type);
+            \SenXify\Telegram\Conversation\ConversationData::savedata("save", "agent", $type);
             if ($userdata['typeusermessage'] == "customer") {
                 $stmt = $pdo->prepare("SELECT * FROM marzban_panel WHERE agent = :agent OR agent = 'all' ORDER BY (position = 0) ASC, position ASC, id ASC");
                 $stmt->bindParam(':agent', $type);
@@ -100,23 +100,23 @@ final class BroadcastAudience
                 return;
             }
             if ($userdata['typeservice'] == "xdaynotmessage") {
-                \Faoxima\Telegram\Navigation\Steps::step("gettextday", $from_id);
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📌 در این قابلیت پیام به کاربرانی ارسال میشود که تعیین  میکنید چند روز از ربات استفاده نکرده اند
+                \SenXify\Telegram\Navigation\Steps::step("gettextday", $from_id);
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📌 در این قابلیت پیام به کاربرانی ارسال میشود که تعیین  میکنید چند روز از ربات استفاده نکرده اند
 تعداد روز خود را ارسال نمایید.", $backadmin, 'HTML');
                 return;
             }
-            \Faoxima\Telegram\Navigation\Steps::step("gettextSystemMessage", $from_id);
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📌 متن پیام خود را ارسال نمایید.", $backadmin, 'HTML');
+            \SenXify\Telegram\Navigation\Steps::step("gettextSystemMessage", $from_id);
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📌 متن پیام خود را ارسال نمایید.", $backadmin, 'HTML');
             break;
         case 3:
             $duration = $dataget[1];
             $userdata = json_decode($user['Processing_value'], true);
             if (!isset($userdata['typeservice'])) {
                 deletemessage($from_id, $message_id);
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "❌ خطایی رخ داده لطفا مراحل ارسال پیام از اول انجام دهید", $keyboardadmin, 'HTML');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "❌ خطایی رخ داده لطفا مراحل ارسال پیام از اول انجام دهید", $keyboardadmin, 'HTML');
                 return;
             }
-            \Faoxima\Telegram\Conversation\ConversationData::savedata("save", "pinduration", $duration);
+            \SenXify\Telegram\Conversation\ConversationData::savedata("save", "pinduration", $duration);
             $listbtn = json_encode([
                 'inline_keyboard' => [
                     [
@@ -146,10 +146,10 @@ final class BroadcastAudience
             $userdata = json_decode($user['Processing_value'], true);
             if (!isset($userdata['typeservice'])) {
                 deletemessage($from_id, $message_id);
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "❌ خطایی رخ داده لطفا مراحل ارسال پیام از اول انجام دهید", $keyboardadmin, 'HTML');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "❌ خطایی رخ داده لطفا مراحل ارسال پیام از اول انجام دهید", $keyboardadmin, 'HTML');
                 return;
             }
-            \Faoxima\Telegram\Conversation\ConversationData::savedata("save", "selectpanel", $typeoanel);
+            \SenXify\Telegram\Conversation\ConversationData::savedata("save", "selectpanel", $typeoanel);
             if ($userdata['typeservice'] == "xdaynotmessage" or $userdata['typeservice'] == "sendmessage" or $userdata['typeservice'] == "forwardmessage") {
                 $listbtn = json_encode([
                     'inline_keyboard' => [
@@ -166,23 +166,23 @@ final class BroadcastAudience
                 return;
             }
             if ($userdata['typeservice'] == "xdaynotmessage") {
-                \Faoxima\Telegram\Navigation\Steps::step("gettextday", $from_id);
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📌 در این قابلیت پیام به کاربرانی ارسال میشود که تعیین  میکنید چند روز از ربات استفاده نکرده اند
+                \SenXify\Telegram\Navigation\Steps::step("gettextday", $from_id);
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📌 در این قابلیت پیام به کاربرانی ارسال میشود که تعیین  میکنید چند روز از ربات استفاده نکرده اند
 تعداد روز خود را ارسال نمایید.", $backadmin, 'HTML');
                 return;
             }
-            \Faoxima\Telegram\Navigation\Steps::step("gettextSystemMessage", $from_id);
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📌 متن پیام خود را ارسال نمایید.", $backadmin, 'HTML');
+            \SenXify\Telegram\Navigation\Steps::step("gettextSystemMessage", $from_id);
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📌 متن پیام خود را ارسال نمایید.", $backadmin, 'HTML');
             break;
         case 5:
             $type = $dataget[1];
             $userdata = json_decode($user['Processing_value'], true);
             if (!isset($userdata['typeservice'])) {
                 deletemessage($from_id, $message_id);
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "❌ خطایی رخ داده لطفا مراحل ارسال پیام از اول انجام دهید", $keyboardadmin, 'HTML');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "❌ خطایی رخ داده لطفا مراحل ارسال پیام از اول انجام دهید", $keyboardadmin, 'HTML');
                 return;
             }
-            \Faoxima\Telegram\Conversation\ConversationData::savedata("save", "typepinmessage", $type);
+            \SenXify\Telegram\Conversation\ConversationData::savedata("save", "typepinmessage", $type);
             if ($type == "yes") {
                 $listpinduration = json_encode([
                     'inline_keyboard' => [
@@ -201,7 +201,7 @@ final class BroadcastAudience
                 Editmessagetext($from_id, $message_id, "📌 مدت زمان پین ماندن پیام را انتخاب کنید. پس از این مدت پیام به‌صورت خودکار از پین خارج می‌شود.", $listpinduration);
                 return;
             }
-            \Faoxima\Telegram\Conversation\ConversationData::savedata("save", "pinduration", "none");
+            \SenXify\Telegram\Conversation\ConversationData::savedata("save", "pinduration", "none");
             $listbtn = json_encode([
                 'inline_keyboard' => [
                     [
@@ -225,8 +225,8 @@ final class BroadcastAudience
                 ]
             ]);
             if ($userdata['typeservice'] == "forwardmessage") {
-                \Faoxima\Telegram\Navigation\Steps::step("gettextSystemMessage", $from_id);
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📌 متن پیام خود را ارسال نمایید.", $backadmin, 'HTML');
+                \SenXify\Telegram\Navigation\Steps::step("gettextSystemMessage", $from_id);
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📌 متن پیام خود را ارسال نمایید.", $backadmin, 'HTML');
                 return;
             }
             Editmessagetext($from_id, $message_id, "📌 اگر می خواهید زیر پیام دکمه ای نمایش داده شود از لیست زیر گزینه ای را انتخاب کنید در غیر اینصورت دکمه  ارسال بدون دکمه را بزنید", $listbtn);
@@ -234,36 +234,36 @@ final class BroadcastAudience
         case 6:
             deletemessage($from_id, $message_id);
             $type = $dataget[1];
-            \Faoxima\Telegram\Conversation\ConversationData::savedata("save", "btntypemessage", $type);
+            \SenXify\Telegram\Conversation\ConversationData::savedata("save", "btntypemessage", $type);
             $userdata = json_decode($user['Processing_value'], true);
             if (!isset($userdata['typeservice'])) {
                 deletemessage($from_id, $message_id);
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "❌ خطایی رخ داده لطفا مراحل ارسال پیام از اول انجام دهید", $keyboardadmin, 'HTML');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "❌ خطایی رخ داده لطفا مراحل ارسال پیام از اول انجام دهید", $keyboardadmin, 'HTML');
                 return;
             }
             if ($userdata['typeservice'] == "xdaynotmessage") {
-                \Faoxima\Telegram\Navigation\Steps::step("gettextday", $from_id);
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📌 در این قابلیت پیام به کاربرانی ارسال میشود که تعیین  میکنید چند روز از ربات استفاده نکرده اند
+                \SenXify\Telegram\Navigation\Steps::step("gettextday", $from_id);
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📌 در این قابلیت پیام به کاربرانی ارسال میشود که تعیین  میکنید چند روز از ربات استفاده نکرده اند
 تعداد روز خود را ارسال نمایید.", $backadmin, 'HTML');
                 return;
             }
-            \Faoxima\Telegram\Navigation\Steps::step("gettextSystemMessage", $from_id);
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📌 متن پیام خود را ارسال نمایید.", $backadmin, 'HTML');
+            \SenXify\Telegram\Navigation\Steps::step("gettextSystemMessage", $from_id);
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📌 متن پیام خود را ارسال نمایید.", $backadmin, 'HTML');
             break;
         case 7:
             if (!ctype_digit($text)) {
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['agent']['invalidvlue'], $backadmin, 'HTML');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['agent']['invalidvlue'], $backadmin, 'HTML');
                 return;
             }
             $userdata = json_decode($user['Processing_value'], true);
             if (!isset($userdata['typeservice'])) {
                 deletemessage($from_id, $message_id);
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "❌ خطایی رخ داده لطفا مراحل ارسال پیام از اول انجام دهید", $keyboardadmin, 'HTML');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "❌ خطایی رخ داده لطفا مراحل ارسال پیام از اول انجام دهید", $keyboardadmin, 'HTML');
                 return;
             }
-            \Faoxima\Telegram\Conversation\ConversationData::savedata("save", "daynoyuse", $text);
-            \Faoxima\Telegram\Navigation\Steps::step("gettextSystemMessage", $from_id);
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📌 متن پیام خود را ارسال نمایید.", $backadmin, 'HTML');
+            \SenXify\Telegram\Conversation\ConversationData::savedata("save", "daynoyuse", $text);
+            \SenXify\Telegram\Navigation\Steps::step("gettextSystemMessage", $from_id);
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📌 متن پیام خود را ارسال نمایید.", $backadmin, 'HTML');
             break;
         }
 

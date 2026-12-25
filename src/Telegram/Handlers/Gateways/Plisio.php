@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Telegram\Handlers\Gateways;
+namespace SenXify\Telegram\Handlers\Gateways;
 
 /**
  * Handler stage. Inherited by value: $connect, $datatextbot, $errorreport, $from_id, $keyboard, $setting, $textbotlang, $user, $username.
@@ -25,17 +25,17 @@ final class Plisio
         $user,
         $username
     ) {
-        $rates = \Faoxima\Payments\Gateways\Tronado\Runtime::requireTronRates(['TRX', 'USD']);
+        $rates = \SenXify\Payments\Gateways\Tronado\Runtime::requireTronRates(['TRX', 'USD']);
                 if ($rates === null) {
                     sendmessage($from_id, $textbotlang['users']['Balance']['errorLinkPayment'], $keyboard, 'HTML');
-                    \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+                    \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
                     return;
                 }
                 $trx = $rates['TRX'];
                 $usd = $rates['USD'];
                 if (!is_numeric($trx) || (float) $trx <= 0 || !is_numeric($usd) || (float) $usd <= 0) {
                     sendmessage($from_id, $textbotlang['users']['Balance']['errorLinkPayment'], $keyboard, 'HTML');
-                    \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+                    \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
                     return;
                 }
                 $trxprice = round(((float) $user['Processing_value']) / (float) $trx, 2);
@@ -44,17 +44,17 @@ final class Plisio
                     sendmessage($from_id, $textbotlang['users']['Balance']['nowpayments'], null, 'HTML');
                     return;
                 }
-                $mainbalanceplisio = \Faoxima\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "minbalanceplisio", "select")['ValuePay'];
-                $maxbalanceplisio = \Faoxima\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "maxbalanceplisio", "select")['ValuePay'];
+                $mainbalanceplisio = \SenXify\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "minbalanceplisio", "select")['ValuePay'];
+                $maxbalanceplisio = \SenXify\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "maxbalanceplisio", "select")['ValuePay'];
                 if ($user['Processing_value'] < $mainbalanceplisio || $user['Processing_value'] > $maxbalanceplisio) {
                     $mainbalanceplisio = number_format($mainbalanceplisio);
                     $maxbalanceplisio = number_format($maxbalanceplisio);
                     sendmessage($from_id, sprintf($datatextbot['dyn_errors_min_max_deposit_amount'] ?? "❌ حداقل مبلغ واریزی این روش پرداخت باید %s و حداکثر %s تومان باشد", $mainbalanceplisio, $maxbalanceplisio), null, 'HTML');
                     return;
                 }
-                $rxPendingGw = \Faoxima\Payments\Settlement\PendingInvoices::findPendingGatewayInvoice($from_id, 'plisio');
+                $rxPendingGw = \SenXify\Payments\Settlement\PendingInvoices::findPendingGatewayInvoice($from_id, 'plisio');
                 if ($rxPendingGw !== null) {
-                    \Faoxima\Payments\Settlement\PendingInvoices::rx_send_pending_gateway_invoice_notice($from_id, $message_id, $rxPendingGw, 'plisio');
+                    \SenXify\Payments\Settlement\PendingInvoices::rx_send_pending_gateway_invoice_notice($from_id, $message_id, $rxPendingGw, 'plisio');
                     return;
                 }
                 deletemessage($from_id, $message_id);
@@ -62,12 +62,12 @@ final class Plisio
                 $dateacc = date('Y/m/d H:i:s');
                 $randomString = bin2hex(random_bytes(5));
                 $invoice = "{$user['Processing_value_tow']}|{$user['Processing_value_one']}";
-                $pay = \Faoxima\Payments\Gateways\GatewayRuntime::plisio($randomString, $trxprice);
+                $pay = \SenXify\Payments\Gateways\GatewayRuntime::plisio($randomString, $trxprice);
                 $Payment_Method = "plisio";
                 if (!is_array($pay) || isset($pay['message']) || empty($pay['txn_id']) || empty($pay['invoice_url'])) {
                     $text_error = is_array($pay) ? ($pay['message'] ?? json_encode($pay, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)) : 'پاسخ نامعتبر از Plisio';
                     sendmessage($from_id, $textbotlang['users']['Balance']['errorLinkPayment'], $keyboard, 'HTML');
-                    \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+                    \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
                     $ErrorsLinkPayment = "
                         ⭕️ یک کاربر قصد پرداخت با درگاه ارزی داشت که ساخت لینک پرداخت  با خطا مواجه شده و به کاربر لینک داده نشد
 <blockquote>✍️ دلیل خطا : $text_error</blockquote>
@@ -97,14 +97,14 @@ final class Plisio
                 ]);
                 $price_format = number_format($user['Processing_value'], 0);
                 $USD = number_format($usd);
-                $textnowpayments = \Faoxima\Telegram\Support\MessageTemplates::get('payment_invoice_created_plisio', ['order_id' => $randomString, 'price' => $price_format, 'usd_rate' => $USD]);
-                $gethelp = \Faoxima\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "helpplisio", "select")['ValuePay'];
+                $textnowpayments = \SenXify\Telegram\Support\MessageTemplates::get('payment_invoice_created_plisio', ['order_id' => $randomString, 'price' => $price_format, 'usd_rate' => $USD]);
+                $gethelp = \SenXify\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "helpplisio", "select")['ValuePay'];
                 if ($gethelp != 2) {
                     $data = json_decode($gethelp, true);
-                    \Faoxima\Telegram\Support\FeatureFunctionsHelpers::rxSendPaymentGuide($from_id, $data);
+                    \SenXify\Telegram\Support\FeatureFunctionsHelpers::rxSendPaymentGuide($from_id, $data);
                 }
                 $message_id = sendmessage($from_id, $textnowpayments, $paymentkeyboard, 'HTML');
-                \Faoxima\Payments\Settlement\PendingInvoices::updatePaymentMessageId($message_id, $randomString);
+                \SenXify\Payments\Settlement\PendingInvoices::updatePaymentMessageId($message_id, $randomString);
 
         return true;
     }

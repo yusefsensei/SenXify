@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Cron\Broadcast;
+namespace SenXify\Cron\Broadcast;
 
 use PDO;
 
@@ -58,7 +58,7 @@ final class BroadcastFiles
 ): array {
     $resolvedBaseDir = realpath($baseDir);
     $rateKey = md5($resolvedBaseDir !== false ? $resolvedBaseDir : $baseDir);
-    $ratePath = rtrim(sys_get_temp_dir(), DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR . 'faoxima_unpin_' . $rateKey;
+    $ratePath = rtrim(sys_get_temp_dir(), DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR . 'senxify_unpin_' . $rateKey;
     $lockFh = @fopen($ratePath . '.lock', 'c');
 
     if ($lockFh !== false) {

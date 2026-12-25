@@ -10,7 +10,7 @@ export const CARD_FINISHES = [
     { id: 'sapphire', label: 'یاقوت کبود', swatch: 'linear-gradient(135deg,#7C3AED,#09080F)' },
 ];
 
-export const FINISH_KEY = 'faoxima.card.finish';
+export const FINISH_KEY = 'senxify.card.finish';
 const DEFAULT_FINISH = 'ruby';
 
 export function getCardFinish() {
@@ -70,7 +70,7 @@ export function walletCardHtml({ finish } = {}) {
     const last4 = id ? id.slice(-4).padStart(4, '0') : '3585';
     let balance = 0;
     try {
-        const cached = JSON.parse(sessionStorage.getItem('faoxima_user_info') || 'null');
+        const cached = JSON.parse(sessionStorage.getItem('senxify_user_info') || 'null');
         if (cached && Number.isFinite(Number(cached.balance))) balance = Math.max(0, Math.round(Number(cached.balance)));
     } catch (_) { }
     return `

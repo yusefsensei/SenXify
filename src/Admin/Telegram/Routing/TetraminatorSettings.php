@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Telegram\Routing;
+namespace SenXify\Admin\Telegram\Routing;
 
 final class TetraminatorSettings
 {
@@ -23,7 +23,7 @@ final class TetraminatorSettings
         $video,
         $videoid
     ) {
-        if (!isset($adminExecution) || !$adminExecution instanceof \Faoxima\Admin\Security\TelegramAccess) {
+        if (!isset($adminExecution) || !$adminExecution instanceof \SenXify\Admin\Security\TelegramAccess) {
             return;
         }
 
@@ -81,7 +81,7 @@ final class TetraminatorSettings
         }
         $adminRouteMatched = true;
 
-        return \Faoxima\Admin\Telegram\Handlers\TetraminatorSettings::handle(
+        return \SenXify\Admin\Telegram\Handlers\TetraminatorSettings::handle(
             adminAction: $adminAction,
             adminExecution: $adminExecution,
             backadmin: $backadmin ?? null,

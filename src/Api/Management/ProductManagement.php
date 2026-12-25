@@ -1,9 +1,9 @@
 <?php
 
-namespace Faoxima\Api\Management;
+namespace SenXify\Api\Management;
 
 use Exception;
-use Faoxima\Api\Runtime\EndpointSupport;
+use SenXify\Api\Runtime\EndpointSupport;
 use PDO;
 
 final class ProductManagement
@@ -68,8 +68,8 @@ final class ProductManagement
             $stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
             $stmt->execute();
             $products = $stmt->fetchAll(PDO::FETCH_ASSOC);
-            $panel = \Faoxima\Core\Database\Db::select("marzban_panel", "name_panel,code_panel", "status", "active", "fetchAll");
-            $category = \Faoxima\Core\Database\Db::select("category", "*", null, null, "fetchAll");
+            $panel = \SenXify\Core\Database\Db::select("marzban_panel", "name_panel,code_panel", "status", "active", "fetchAll");
+            $category = \SenXify\Core\Database\Db::select("category", "*", null, null, "fetchAll");
             EndpointSupport::sendJsonResponse(true, "Successful", [
                 'products' => $products,
                 'panels' => $panel,
@@ -98,16 +98,16 @@ final class ProductManagement
         }
 
         try {
-            $prodcut = \Faoxima\Core\Database\Db::select("product", "*", "id", $data['id'], "select");
+            $prodcut = \SenXify\Core\Database\Db::select("product", "*", "id", $data['id'], "select");
             if (!$prodcut) {
                 EndpointSupport::sendJsonResponse(true, "Successful", [
                     'product' => [],
                 ]);
             }
-            $count_invoice = \Faoxima\Core\Database\Db::select("invoice", "*", "name_product", $prodcut['name_product'], "count");
-            $sum_invoice = \Faoxima\Core\Database\Db::select("invoice", "SUM(price_product) as sum_price", "name_product", $prodcut['name_product'], "select");
-            $panel = \Faoxima\Core\Database\Db::select("marzban_panel", "name_panel,code_panel", "status", "active", "fetchAll");
-            $category = \Faoxima\Core\Database\Db::select("category", "*", null, null, "fetchAll");
+            $count_invoice = \SenXify\Core\Database\Db::select("invoice", "*", "name_product", $prodcut['name_product'], "count");
+            $sum_invoice = \SenXify\Core\Database\Db::select("invoice", "SUM(price_product) as sum_price", "name_product", $prodcut['name_product'], "select");
+            $panel = \SenXify\Core\Database\Db::select("marzban_panel", "name_panel,code_panel", "status", "active", "fetchAll");
+            $category = \SenXify\Core\Database\Db::select("category", "*", null, null, "fetchAll");
             $prodcut['hide_panel'] = json_decode($prodcut['hide_panel'], true);
             EndpointSupport::sendJsonResponse(true, "Successful", [
                 'product' => $prodcut,
@@ -130,11 +130,11 @@ final class ProductManagement
         if (!empty($missing_fields)) {
             EndpointSupport::sendJsonResponse(false, "Missing required fields: " . implode(', ', $missing_fields), []);
         }
-        $prodcut = \Faoxima\Core\Database\Db::select("product", "*", "name_product", $data['name'], "count");
+        $prodcut = \SenXify\Core\Database\Db::select("product", "*", "name_product", $data['name'], "count");
         if ($prodcut != 0) {
             EndpointSupport::sendJsonResponse(false, "product name exits", [], 200);
         }
-        $panel = \Faoxima\Core\Database\Db::select("marzban_panel", "*", "code_panel", $data['location'], "select");
+        $panel = \SenXify\Core\Database\Db::select("marzban_panel", "*", "code_panel", $data['location'], "select");
         if (!$panel & $data['location'] != "/all")
             EndpointSupport::sendJsonResponse(false, "location not found", [], 200);
         $agent = strtolower(trim((string)($data['agent'] ?? 'f')));
@@ -190,7 +190,7 @@ final class ProductManagement
         if (!empty($missing_fields)) {
             EndpointSupport::sendJsonResponse(false, "Missing required fields: " . implode(', ', $missing_fields), []);
         }
-        $product = \Faoxima\Core\Database\Db::select("product", "*", "id", $data['id'], "select");
+        $product = \SenXify\Core\Database\Db::select("product", "*", "id", $data['id'], "select");
         if (!$product) {
             EndpointSupport::sendJsonResponse(false, "product not found", [], 200);
         }
@@ -201,10 +201,10 @@ final class ProductManagement
             }
         }
         if (isset($data['name']) && $product['name_product'] != $data['name']) {
-            $product_check = \Faoxima\Core\Database\Db::select("product", "*", "name_product", $data['name'], "count");
+            $product_check = \SenXify\Core\Database\Db::select("product", "*", "name_product", $data['name'], "count");
             if ($product_check != 0)
                 EndpointSupport::sendJsonResponse(false, "product name exits", [], 200);
-            \Faoxima\Core\Database\Db::update("invoice", "name_product", $data['name'], "name_product", $product['name_product']);
+            \SenXify\Core\Database\Db::update("invoice", "name_product", $data['name'], "name_product", $product['name_product']);
         }
 
         try {
@@ -254,7 +254,7 @@ final class ProductManagement
         if (!empty($missing_fields)) {
             EndpointSupport::sendJsonResponse(false, "Missing required fields: " . implode(', ', $missing_fields), []);
         }
-        $product = \Faoxima\Core\Database\Db::select("product", "*", "id", $data['id'], "select");
+        $product = \SenXify\Core\Database\Db::select("product", "*", "id", $data['id'], "select");
         if (!$product) {
             EndpointSupport::sendJsonResponse(false, "product not found", [], 200);
         }
@@ -279,14 +279,14 @@ final class ProductManagement
         if (!empty($missing_fields)) {
             EndpointSupport::sendJsonResponse(false, "Missing required fields: " . implode(', ', $missing_fields), []);
         }
-        $product = \Faoxima\Core\Database\Db::select("product", "*", "id", $data['id'], "select");
+        $product = \SenXify\Core\Database\Db::select("product", "*", "id", $data['id'], "select");
         if (!$product) {
             EndpointSupport::sendJsonResponse(false, "product not found", [], 200);
         }
-        $panel = \Faoxima\Core\Database\Db::select("marzban_panel", "*", 'name_panel', $product['Location'], "select");
+        $panel = \SenXify\Core\Database\Db::select("marzban_panel", "*", 'name_panel', $product['Location'], "select");
         if ($panel['type'] == "marzban") {
             if ((string)($panel['version_panel'] ?? '0') === '1') {
-                $DataUserOut = \Faoxima\Services\Panels\Drivers\Marzban::getuser($data['input'], $panel['name_panel']);
+                $DataUserOut = \SenXify\Services\Panels\Drivers\Marzban::getuser($data['input'], $panel['name_panel']);
                 if (!empty($DataUserOut['error']))
                     EndpointSupport::sendJsonResponse(false, $DataUserOut['error'], [], 200);
                 if (!empty($DataUserOut['status']) && $DataUserOut['status'] != 200)
@@ -309,7 +309,7 @@ final class ProductManagement
                 $datainbound = json_encode($DataUserOut['proxy_settings']);
                 $proxy_output = json_encode($DataUserOut['proxy_settings'], true);
             } else {
-                $DataUserOut = \Faoxima\Services\Panels\Drivers\Marzban::getuser($data['input'], $panel['name_panel']);
+                $DataUserOut = \SenXify\Services\Panels\Drivers\Marzban::getuser($data['input'], $panel['name_panel']);
                 if (!empty($DataUserOut['error']))
                     EndpointSupport::sendJsonResponse(false, $DataUserOut['error'], [], 200);
                 if (!empty($DataUserOut['status']) && $DataUserOut['status'] != 200)
@@ -338,7 +338,7 @@ final class ProductManagement
             $stmt->execute();
             $datainbound = json_encode($DataUserOut['inbounds']);
         } elseif ($panel['type'] == "x-ui_single") {
-            $user_data = \Faoxima\Services\Panels\Drivers\XuiSingle::get_clinets($data['input'], $panel['name_panel']);
+            $user_data = \SenXify\Services\Panels\Drivers\XuiSingle::get_clinets($data['input'], $panel['name_panel']);
             if (!empty($user_data['error']))
                 EndpointSupport::sendJsonResponse(false, $user_data['error'], [], 200);
             if (!empty($user_data['status']) && $user_data['status'] != 200)
@@ -365,7 +365,7 @@ final class ProductManagement
         if (!empty($missing_fields)) {
             EndpointSupport::sendJsonResponse(false, "Missing required fields: " . implode(', ', $missing_fields), []);
         }
-        $product = \Faoxima\Core\Database\Db::select("product", "*", "id", $data['id'], "select");
+        $product = \SenXify\Core\Database\Db::select("product", "*", "id", $data['id'], "select");
         if (!$product) {
             EndpointSupport::sendJsonResponse(false, "product not found", [], 200);
         }

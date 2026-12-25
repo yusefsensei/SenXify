@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Services\Panels;
+namespace SenXify\Services\Panels;
 
 
 /**
@@ -15,7 +15,7 @@ trait PanelLifecycle
         $ManagePanel = new ManagePanel();
         $Get_Data_Panel = $this->loadPanel($name_panel, "name_panel");
         if ($Get_Data_Panel['type'] == "marzban") {
-            $revoke_sub = \Faoxima\Services\Panels\Drivers\Marzban::revoke_sub($username, $name_panel);
+            $revoke_sub = \SenXify\Services\Panels\Drivers\Marzban::revoke_sub($username, $name_panel);
             if (!empty($revoke_sub['error'])) {
                 $Output = array(
                     'status' => 'Unsuccessful',
@@ -39,7 +39,7 @@ trait PanelLifecycle
                 );
             }
         } elseif ($Get_Data_Panel['type'] == "pasarguard") {
-            $revoke_sub = \Faoxima\Services\Panels\Drivers\PasarGuard::pasarguardRevokeSub($username, $name_panel);
+            $revoke_sub = \SenXify\Services\Panels\Drivers\PasarGuard::pasarguardRevokeSub($username, $name_panel);
             $revokeHttp = (int) ($revoke_sub['status'] ?? 0);
             $revokeBody = (!empty($revoke_sub['body']) && is_string($revoke_sub['body'])) ? json_decode($revoke_sub['body'], true) : null;
             if (isset($revoke_sub['detail']) && $revoke_sub['detail']) {
@@ -67,7 +67,7 @@ trait PanelLifecycle
                 );
             }
         } elseif ($Get_Data_Panel['type'] == "guard") {
-            $revoke_sub = \Faoxima\Services\Panels\Drivers\Guard::guardRevokeSubscriptions($name_panel, array($username));
+            $revoke_sub = \SenXify\Services\Panels\Drivers\Guard::guardRevokeSubscriptions($name_panel, array($username));
             if ($revoke_sub['status'] === false) {
                 $Output = array(
                     'status' => 'Unsuccessful',
@@ -88,7 +88,7 @@ trait PanelLifecycle
                     array(
                         'clients' => array(
                             array(
-                                "id" => \Faoxima\Core\Support\Formatting::generateUUID(),
+                                "id" => \SenXify\Core\Support\Formatting::generateUUID(),
                                 "enable" => true,
                                 "subId" => $subId,
                             )
@@ -105,12 +105,12 @@ trait PanelLifecycle
             } else {
                 $Output = array(
                     'status' => 'successful',
-                    'configs' => [\Faoxima\Services\Delivery\ServiceDelivery::outputlunk($Get_Data_Panel['linksubx'] . "/{$subId}")],
+                    'configs' => [\SenXify\Services\Delivery\ServiceDelivery::outputlunk($Get_Data_Panel['linksubx'] . "/{$subId}")],
                     'subscription_url' => $Get_Data_Panel['linksubx'] . "/{$subId}",
                 );
             }
         } elseif ($Get_Data_Panel['type'] == "remnawave") {
-            $revoke = \Faoxima\Services\Panels\Drivers\Remnawave::remnawave_revoke($name_panel, $username);
+            $revoke = \SenXify\Services\Panels\Drivers\Remnawave::remnawave_revoke($name_panel, $username);
             if (($revoke['status'] ?? '') !== 'successful') {
                 $Output = array(
                     'status' => 'Unsuccessful',
@@ -125,7 +125,7 @@ trait PanelLifecycle
                 );
             }
         } elseif ($Get_Data_Panel['type'] == "rebecca") {
-            $revoke = \Faoxima\Services\Panels\Drivers\Rebecca::rebeccaRevokeSub($name_panel, $username);
+            $revoke = \SenXify\Services\Panels\Drivers\Rebecca::rebeccaRevokeSub($name_panel, $username);
             if ($revoke['status'] === false) {
                 $Output = array(
                     'status' => 'Unsuccessful',
@@ -140,7 +140,7 @@ trait PanelLifecycle
                 );
             }
         } elseif ($Get_Data_Panel['type'] == "jovadpanel") {
-            $rotate = \Faoxima\Services\Panels\Drivers\JovadPanel::jovadpanelRotate($Get_Data_Panel, $username);
+            $rotate = \SenXify\Services\Panels\Drivers\JovadPanel::jovadpanelRotate($Get_Data_Panel, $username);
             if (($rotate['status'] ?? '') !== 'successful') {
                 $Output = array(
                     'status' => 'Unsuccessful',
@@ -169,7 +169,7 @@ trait PanelLifecycle
         $Output = array();
         $Get_Data_Panel = $this->loadPanel($name_panel, "name_panel");
         if ($Get_Data_Panel['type'] == "marzban") {
-            $UsernameData = \Faoxima\Services\Panels\Drivers\Marzban::removeuser($Get_Data_Panel['name_panel'], $username);
+            $UsernameData = \SenXify\Services\Panels\Drivers\Marzban::removeuser($Get_Data_Panel['name_panel'], $username);
             if (!empty($UsernameData['error'])) {
                 return array(
                     'status' => 'Unsuccessful',
@@ -191,7 +191,7 @@ trait PanelLifecycle
                 );
             }
         } elseif ($Get_Data_Panel['type'] == "pasarguard") {
-            $UsernameData = \Faoxima\Services\Panels\Drivers\PasarGuard::pasarguardRemoveUser($Get_Data_Panel['name_panel'], $username);
+            $UsernameData = \SenXify\Services\Panels\Drivers\PasarGuard::pasarguardRemoveUser($Get_Data_Panel['name_panel'], $username);
             if (!empty($UsernameData['error'])) {
                 return array(
                     'status' => 'Unsuccessful',
@@ -216,7 +216,7 @@ trait PanelLifecycle
                 );
             }
         } elseif ($Get_Data_Panel['type'] == "x-ui_single") {
-            $UsernameData = \Faoxima\Services\Panels\Drivers\XuiSingle::removeClient($Get_Data_Panel['name_panel'], $username);
+            $UsernameData = \SenXify\Services\Panels\Drivers\XuiSingle::removeClient($Get_Data_Panel['name_panel'], $username);
             if (!empty($UsernameData['status']) && $UsernameData['status'] != 200) {
                 return array(
                     'status' => 'Unsuccessful',
@@ -241,13 +241,13 @@ trait PanelLifecycle
                 );
             }
         } elseif ($Get_Data_Panel['type'] == "Manualsale") {
-            \Faoxima\Core\Database\Db::update("manualsell", "status", "delete", "username", $username);
+            \SenXify\Core\Database\Db::update("manualsell", "status", "delete", "username", $username);
             $Output = array(
                 'status' => 'successful',
                 'username' => $username,
             );
         } elseif ($Get_Data_Panel['type'] == "WGDashboard") {
-            $UsernameData = \Faoxima\Services\Panels\Drivers\WgDashboard::remove_userwg($Get_Data_Panel['name_panel'], $username);
+            $UsernameData = \SenXify\Services\Panels\Drivers\WgDashboard::remove_userwg($Get_Data_Panel['name_panel'], $username);
             if (!$UsernameData['status']) {
                 $Output = array(
                     'status' => 'Unsuccessful',
@@ -260,7 +260,7 @@ trait PanelLifecycle
                 );
             }
         } elseif ($Get_Data_Panel['type'] == "guard") {
-            $UsernameData = \Faoxima\Services\Panels\Drivers\Guard::guardDeleteSubscriptions($Get_Data_Panel['name_panel'], array($username));
+            $UsernameData = \SenXify\Services\Panels\Drivers\Guard::guardDeleteSubscriptions($Get_Data_Panel['name_panel'], array($username));
             if ($UsernameData['status'] === false) {
                 $Output = array(
                     'status' => 'Unsuccessful',
@@ -273,7 +273,7 @@ trait PanelLifecycle
                 );
             }
         } elseif ($Get_Data_Panel['type'] == "remnawave") {
-            $res = \Faoxima\Services\Panels\Drivers\Remnawave::remnawave_remove_user($Get_Data_Panel['name_panel'], $username);
+            $res = \SenXify\Services\Panels\Drivers\Remnawave::remnawave_remove_user($Get_Data_Panel['name_panel'], $username);
             if (($res['status'] ?? '') !== 'successful') {
                 $Output = array(
                     'status' => 'Unsuccessful',
@@ -286,7 +286,7 @@ trait PanelLifecycle
                 );
             }
         } elseif ($Get_Data_Panel['type'] == "rebecca") {
-            $removeResponse = \Faoxima\Services\Panels\Drivers\Rebecca::rebeccaRemoveUser($Get_Data_Panel['name_panel'], $username);
+            $removeResponse = \SenXify\Services\Panels\Drivers\Rebecca::rebeccaRemoveUser($Get_Data_Panel['name_panel'], $username);
             if ($removeResponse['status'] === false) {
                 $Output = array(
                     'status' => 'Unsuccessful',
@@ -299,7 +299,7 @@ trait PanelLifecycle
                 );
             }
         } elseif ($Get_Data_Panel['type'] == "jovadpanel") {
-            $removeResponse = \Faoxima\Services\Panels\Drivers\JovadPanel::jovadpanelRemoveUser($Get_Data_Panel, $username);
+            $removeResponse = \SenXify\Services\Panels\Drivers\JovadPanel::jovadpanelRemoveUser($Get_Data_Panel, $username);
             if (($removeResponse['status'] ?? '') !== 'successful') {
                 $Output = array(
                     'status' => 'Unsuccessful',
@@ -334,7 +334,7 @@ trait PanelLifecycle
         }
         if ($Get_Data_Panel['type'] == "marzban") {
             if ((string)($Get_Data_Panel['version_panel'] ?? '0') === '1') {
-                $result = \Faoxima\Services\Panels\Drivers\Marzban::getuser($username, $name_panel);
+                $result = \SenXify\Services\Panels\Drivers\Marzban::getuser($username, $name_panel);
                 if (!empty($result['body'])) {
                     $result = json_decode($result['body'], true);
                     if (is_array($result) && isset($result['proxy_settings'])) {
@@ -342,7 +342,7 @@ trait PanelLifecycle
                     }
                 }
             }
-            $modify = \Faoxima\Services\Panels\Drivers\Marzban::Modifyuser($name_panel, $username, $config);
+            $modify = \SenXify\Services\Panels\Drivers\Marzban::Modifyuser($name_panel, $username, $config);
             if (!empty($modify['error'])) {
                 return array(
                     'status' => false,
@@ -366,7 +366,7 @@ trait PanelLifecycle
                 'data' => $modify
             );
         } elseif ($Get_Data_Panel['type'] == "pasarguard") {
-            $modify = \Faoxima\Services\Panels\Drivers\PasarGuard::pasarguardModifyUser($name_panel, $username, $config);
+            $modify = \SenXify\Services\Panels\Drivers\PasarGuard::pasarguardModifyUser($name_panel, $username, $config);
             if (!empty($modify['error'])) {
                 return array(
                     'status' => false,
@@ -390,8 +390,8 @@ trait PanelLifecycle
                 'data' => $modify
             );
         } elseif ($Get_Data_Panel['type'] == "x-ui_single") {
-            if (\Faoxima\Services\Panels\Drivers\XuiSingle::xui_panel_uses_token($Get_Data_Panel)) {
-                $fullClient = \Faoxima\Services\Panels\Drivers\XuiSingle::xui_get_full_client($Get_Data_Panel, $username);
+            if (\SenXify\Services\Panels\Drivers\XuiSingle::xui_panel_uses_token($Get_Data_Panel)) {
+                $fullClient = \SenXify\Services\Panels\Drivers\XuiSingle::xui_get_full_client($Get_Data_Panel, $username);
                 if (empty($fullClient['status'])) {
                     return array(
                         'status' => false,
@@ -403,7 +403,7 @@ trait PanelLifecycle
                     'settings' => json_encode(array('clients' => array($baseClient))),
                 );
                 $configs['settings'] = json_encode(array_replace_recursive(json_decode($configs['settings'], true), json_decode($config['settings'], true)));
-                $modify = \Faoxima\Services\Panels\Drivers\XuiSingle::updateClient($Get_Data_Panel['name_panel'], $baseClient['uuid'] ?? ($baseClient['id'] ?? ''), $configs);
+                $modify = \SenXify\Services\Panels\Drivers\XuiSingle::updateClient($Get_Data_Panel['name_panel'], $baseClient['uuid'] ?? ($baseClient['id'] ?? ''), $configs);
                 if (!empty($modify['error'])) {
                     return array(
                         'status' => false,
@@ -427,7 +427,7 @@ trait PanelLifecycle
                     'data' => $modify
                 );
             }
-            $clients = \Faoxima\Services\Panels\Drivers\XuiSingle::get_clinets($username, $name_panel);
+            $clients = \SenXify\Services\Panels\Drivers\XuiSingle::get_clinets($username, $name_panel);
             if (!empty($clients['error'])) {
                 return array(
                     'status' => false,
@@ -474,7 +474,7 @@ trait PanelLifecycle
                 ),
             );
             $configs['settings'] = json_encode(array_replace_recursive(json_decode($configs['settings'], true), json_decode($config['settings'], true)));
-            $modify = \Faoxima\Services\Panels\Drivers\XuiSingle::updateClient($Get_Data_Panel['name_panel'], $clients['uuid'], $configs);
+            $modify = \SenXify\Services\Panels\Drivers\XuiSingle::updateClient($Get_Data_Panel['name_panel'], $clients['uuid'], $configs);
             if (!empty($modify['error'])) {
                 return array(
                     'status' => false,
@@ -498,7 +498,7 @@ trait PanelLifecycle
                 'data' => $modify
             );
         } elseif ($Get_Data_Panel['type'] == "WGDashboard") {
-            $data_user = \Faoxima\Services\Panels\Drivers\WgDashboard::get_userwg($username, $name_panel);
+            $data_user = \SenXify\Services\Panels\Drivers\WgDashboard::get_userwg($username, $name_panel);
             if (isset($data_user['status']) && $data_user['status'] === false && !isset($data_user['id'])) {
                 return array(
                     'status' => false,
@@ -518,7 +518,7 @@ trait PanelLifecycle
                 "private_key" => $data_user['private_key']
             );
             $configs = array_merge($configs, $config);
-            $modify = \Faoxima\Services\Panels\Drivers\WgDashboard::updatepear($Get_Data_Panel['name_panel'], $configs);
+            $modify = \SenXify\Services\Panels\Drivers\WgDashboard::updatepear($Get_Data_Panel['name_panel'], $configs);
             if (isset($modify['status']) && $modify['status'] === false) {
                 return array(
                     'status' => false,
@@ -543,9 +543,9 @@ trait PanelLifecycle
             );
         } elseif ($Get_Data_Panel['type'] == "guard") {
             if (isset($config['limit_expire'])) {
-                $config['limit_expire'] = \Faoxima\Services\Panels\Drivers\Guard::guardNormalizeExpire($config['limit_expire']);
+                $config['limit_expire'] = \SenXify\Services\Panels\Drivers\Guard::guardNormalizeExpire($config['limit_expire']);
             }
-            $modify = \Faoxima\Services\Panels\Drivers\Guard::guardUpdateSubscription($Get_Data_Panel['name_panel'], $username, $config);
+            $modify = \SenXify\Services\Panels\Drivers\Guard::guardUpdateSubscription($Get_Data_Panel['name_panel'], $username, $config);
             if ($modify['status'] === false) {
                 return array(
                     'status' => false,
@@ -557,7 +557,7 @@ trait PanelLifecycle
                 'data' => $modify
             );
         } elseif ($Get_Data_Panel['type'] == "rebecca") {
-            $modify = \Faoxima\Services\Panels\Drivers\Rebecca::rebeccaUpdateUser($Get_Data_Panel['name_panel'], $username, $config);
+            $modify = \SenXify\Services\Panels\Drivers\Rebecca::rebeccaUpdateUser($Get_Data_Panel['name_panel'], $username, $config);
             if ($modify['status'] === false) {
                 return array(
                     'status' => false,
@@ -569,7 +569,7 @@ trait PanelLifecycle
                 'data' => $modify
             );
         } elseif ($Get_Data_Panel['type'] == "jovadpanel") {
-            return \Faoxima\Services\Panels\Drivers\JovadPanel::jovadpanelModifyUser($Get_Data_Panel, $username, is_array($config) ? $config : array());
+            return \SenXify\Services\Panels\Drivers\JovadPanel::jovadpanelModifyUser($Get_Data_Panel, $username, is_array($config) ? $config : array());
         }
     }
 
@@ -646,7 +646,7 @@ trait PanelLifecycle
             );
         } elseif ($Get_Data_Panel['type'] == "guard") {
             $action = $DataUserOut['status'] == "active" ? "disable" : "enable";
-            $toggle = \Faoxima\Services\Panels\Drivers\Guard::guardToggleSubscriptions($Get_Data_Panel['name_panel'], array($username), $action);
+            $toggle = \SenXify\Services\Panels\Drivers\Guard::guardToggleSubscriptions($Get_Data_Panel['name_panel'], array($username), $action);
             if ($toggle['status'] === false) {
                 return array(
                     'status' => 'Unsuccessful',
@@ -658,9 +658,9 @@ trait PanelLifecycle
                 'msg' => null
             );
         } elseif ($Get_Data_Panel['type'] == "remnawave") {
-            $local = \Faoxima\Services\Panels\Drivers\Remnawave::remnawave_find_user($username);
+            $local = \SenXify\Services\Panels\Drivers\Remnawave::remnawave_find_user($username);
             $isActive = is_array($local) ? ((string) ($local['status'] ?? 'active') === 'active') : true;
-            $res = \Faoxima\Services\Panels\Drivers\Remnawave::remnawave_change_status($Get_Data_Panel['name_panel'], $username, !$isActive);
+            $res = \SenXify\Services\Panels\Drivers\Remnawave::remnawave_change_status($Get_Data_Panel['name_panel'], $username, !$isActive);
             if (($res['status'] ?? '') !== 'successful') {
                 return array(
                     'status' => 'Unsuccessful',
@@ -673,7 +673,7 @@ trait PanelLifecycle
             );
         } elseif ($Get_Data_Panel['type'] == "rebecca") {
             $wantEnable = $DataUserOut['status'] != "active";
-            $toggle = \Faoxima\Services\Panels\Drivers\Rebecca::rebeccaChangeStatus($Get_Data_Panel['name_panel'], $username, $wantEnable);
+            $toggle = \SenXify\Services\Panels\Drivers\Rebecca::rebeccaChangeStatus($Get_Data_Panel['name_panel'], $username, $wantEnable);
             if ($toggle['status'] === false) {
                 return array(
                     'status' => 'Unsuccessful',
@@ -685,7 +685,7 @@ trait PanelLifecycle
                 'msg' => null
             );
         } elseif ($Get_Data_Panel['type'] == "jovadpanel") {
-            return \Faoxima\Services\Panels\Drivers\JovadPanel::jovadpanelSetStatus($Get_Data_Panel, $username, $DataUserOut);
+            return \SenXify\Services\Panels\Drivers\JovadPanel::jovadpanelSetStatus($Get_Data_Panel, $username, $DataUserOut);
         }
 
         return $Output;
@@ -717,7 +717,7 @@ trait PanelLifecycle
             );
         }
         if ($panel['type'] == "marzban") {
-            $reset = \Faoxima\Services\Panels\Drivers\Marzban::ResetUserDataUsage($username, $panel['name_panel']);
+            $reset = \SenXify\Services\Panels\Drivers\Marzban::ResetUserDataUsage($username, $panel['name_panel']);
             if (self::rxResetResponseUncertain($reset)) {
                 return array(
                     'status' => false,
@@ -753,7 +753,7 @@ trait PanelLifecycle
                 'msg' => 'successful'
             );
         } elseif ($panel['type'] == "pasarguard") {
-            $reset = \Faoxima\Services\Panels\Drivers\PasarGuard::pasarguardResetUserDataUsage($username, $panel['name_panel']);
+            $reset = \SenXify\Services\Panels\Drivers\PasarGuard::pasarguardResetUserDataUsage($username, $panel['name_panel']);
             if (self::rxResetResponseUncertain($reset)) {
                 return array(
                     'status' => false,
@@ -794,7 +794,7 @@ trait PanelLifecycle
                 'msg' => 'successful'
             );
         } elseif ($panel['type'] == 'x-ui_single') {
-            $reset = \Faoxima\Services\Panels\Drivers\XuiSingle::ResetUserDataUsagex_uisin($username, $panel['name_panel']);
+            $reset = \SenXify\Services\Panels\Drivers\XuiSingle::ResetUserDataUsagex_uisin($username, $panel['name_panel']);
             if (self::rxResetResponseUncertain($reset)) {
                 return array(
                     'status' => false,
@@ -830,21 +830,21 @@ trait PanelLifecycle
                 'data' => $reset
             );
         } elseif ($panel['type'] == "WGDashboard") {
-            $allowResponse = \Faoxima\Services\Panels\Drivers\WgDashboard::allowAccessPeers($panel['name_panel'], $username);
+            $allowResponse = \SenXify\Services\Panels\Drivers\WgDashboard::allowAccessPeers($panel['name_panel'], $username);
             if (isset($allowResponse['status']) && $allowResponse['status'] === false) {
                 return array(
                     'status' => false,
                     'msg' => isset($allowResponse['msg']) ? $allowResponse['msg'] : ''
                 );
             }
-            $datauser = \Faoxima\Services\Panels\Drivers\WgDashboard::get_userwg($username, $panel['name_panel']);
+            $datauser = \SenXify\Services\Panels\Drivers\WgDashboard::get_userwg($username, $panel['name_panel']);
             if (isset($datauser['status']) && $datauser['status'] === false && !isset($datauser['id'])) {
                 return array(
                     'status' => false,
                     'msg' => isset($datauser['msg']) ? $datauser['msg'] : ''
                 );
             }
-            $reset = \Faoxima\Services\Panels\Drivers\WgDashboard::ResetUserDataUsagewg($datauser['id'], $panel['name_panel']);
+            $reset = \SenXify\Services\Panels\Drivers\WgDashboard::ResetUserDataUsagewg($datauser['id'], $panel['name_panel']);
             if (self::rxResetResponseUncertain($reset)) {
                 return array(
                     'status' => false,
@@ -876,7 +876,7 @@ trait PanelLifecycle
                 'data' => $reset
             );
         } elseif ($panel['type'] == "guard") {
-            $reset = \Faoxima\Services\Panels\Drivers\Guard::guardResetSubscriptions($panel['name_panel'], array($username));
+            $reset = \SenXify\Services\Panels\Drivers\Guard::guardResetSubscriptions($panel['name_panel'], array($username));
             if ($reset['status'] === false) {
                 return array(
                     'status' => false,
@@ -888,11 +888,11 @@ trait PanelLifecycle
             );
         } elseif ($panel['type'] == "remnawave") {
             global $pdo;
-            $local = \Faoxima\Services\Panels\Drivers\Remnawave::remnawave_find_user($username);
+            $local = \SenXify\Services\Panels\Drivers\Remnawave::remnawave_find_user($username);
             if ($local === null || empty($local['panel_user_id'])) {
                 return array('status' => false, 'msg' => 'remnawave user not found');
             }
-            $mgr = \Faoxima\Services\Panels\Drivers\Remnawave::remnawave_manager_for($panel['name_panel']);
+            $mgr = \SenXify\Services\Panels\Drivers\Remnawave::remnawave_manager_for($panel['name_panel']);
             if ($mgr === null) {
                 return array('status' => false, 'msg' => 'Panel Not Found');
             }
@@ -902,7 +902,7 @@ trait PanelLifecycle
             }
             return array('status' => true);
         } elseif ($panel['type'] == "rebecca") {
-            $reset = \Faoxima\Services\Panels\Drivers\Rebecca::rebeccaResetUsage($panel['name_panel'], $username);
+            $reset = \SenXify\Services\Panels\Drivers\Rebecca::rebeccaResetUsage($panel['name_panel'], $username);
             if ($reset['status'] === false) {
                 return array(
                     'status' => false,
@@ -913,7 +913,7 @@ trait PanelLifecycle
                 'status' => true
             );
         } elseif ($panel['type'] == "jovadpanel") {
-            $reset = \Faoxima\Services\Panels\Drivers\JovadPanel::jovadpanelResetUsage($panel, $username);
+            $reset = \SenXify\Services\Panels\Drivers\JovadPanel::jovadpanelResetUsage($panel, $username);
             if (($reset['status'] ?? false) !== true) {
                 return array(
                     'status' => false,

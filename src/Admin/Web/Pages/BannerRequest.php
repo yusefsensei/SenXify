@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Web\Pages;
+namespace SenXify\Admin\Web\Pages;
 
 use PDO;
 
@@ -76,7 +76,7 @@ final class BannerRequest
                     if ($tmp !== '' && is_uploaded_file($tmp)) {
                         $mime = function_exists('mime_content_type') ? (string)(mime_content_type($tmp) ?: '') : (string)($_FILES[$uploadKey]['type'] ?? '');
                         $name = (string)($_FILES[$uploadKey]['name'] ?? 'banner.jpg');
-                        $mint = \Faoxima\Admin\Web\Pages\BannerRequestHelpers::faoxima_banner_mint_file_id($tmp, $mime, $name);
+                        $mint = \SenXify\Admin\Web\Pages\BannerRequestHelpers::senxify_banner_mint_file_id($tmp, $mime, $name);
                         if ($mint['ok']) {
                             $newFileId = $mint['file_id'];
                         } else {
@@ -125,8 +125,8 @@ final class BannerRequest
                 }
             }
 
-            if (method_exists(\Faoxima\Core\Database\SelectCache::class, 'faoxima_bust_bot_selectcache')) {
-                \Faoxima\Core\Database\SelectCache::faoxima_bust_bot_selectcache('setting');
+            if (method_exists(\SenXify\Core\Database\SelectCache::class, 'senxify_bust_bot_selectcache')) {
+                \SenXify\Core\Database\SelectCache::senxify_bust_bot_selectcache('setting');
             }
             if (empty($formErrors)) {
                 header('Location: banner.php?saved=' . $savedCount);

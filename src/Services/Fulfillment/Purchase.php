@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Services\Fulfillment;
+namespace SenXify\Services\Fulfillment;
 
 use PDO;
 use Throwable;
@@ -12,7 +12,7 @@ final class Purchase
     {
         $existingInvoice = null;
         try {
-            return \Faoxima\Payments\Fulfillment\Store::tx($pdo, static function (PDO $pdo) use ($user, $invoice, $panel, $username, $price, $discount, $note, $confirmation, $effects, &$existingInvoice) {
+            return \SenXify\Payments\Fulfillment\Store::tx($pdo, static function (PDO $pdo) use ($user, $invoice, $panel, $username, $price, $discount, $note, $confirmation, $effects, &$existingInvoice) {
                 $find = $pdo->prepare('SELECT username, Service_location, Status, name_product, price_product FROM invoice WHERE id_invoice = ? AND id_user = ? FOR UPDATE');
                 $find->execute([$invoice, $user['id']]);
                 $row = $find->fetch(PDO::FETCH_ASSOC);
@@ -28,7 +28,7 @@ final class Purchase
                 if (!in_array($row['Status'], ['unpaid', 'wallet_pending'], true)) {
                     return ['ok' => false, 'reason' => 'invoice_already_claimed', 'existing_invoice' => $invoice];
                 }
-                $funding = \Faoxima\Orders\Discounts\SellDiscounts::chargeServiceWallet(
+                $funding = \SenXify\Orders\Discounts\SellDiscounts::chargeServiceWallet(
                     $pdo, $discount, $user, $price, $user['agent'] ?? 'f', $invoice,
                     ['category' => 'purchase', 'note' => $note, 'invoice' => $invoice]
                 );
@@ -144,7 +144,7 @@ final class Purchase
         if ($pdo->inTransaction() || !Inventory::nmStockEnsureSchema($pdo)) {
             throw new RuntimeException('wallet_stock_unavailable');
         }
-        return \Faoxima\Payments\Fulfillment\Store::tx($pdo, static function (PDO $pdo) use ($userId, $invoice, $panel, $product, $mode) {
+        return \SenXify\Payments\Fulfillment\Store::tx($pdo, static function (PDO $pdo) use ($userId, $invoice, $panel, $product, $mode) {
             $find = $pdo->prepare('SELECT Status, Service_location FROM invoice WHERE id_invoice = ? AND id_user = ? FOR UPDATE');
             $find->execute([$invoice, $userId]);
             $row = $find->fetch(PDO::FETCH_ASSOC);
@@ -189,7 +189,7 @@ final class Purchase
     public static function refundWalletInvoice(PDO $pdo, string $userId, string $invoice, float $amount, string $discount, string $note): string
     {
         try {
-            return \Faoxima\Payments\Fulfillment\Store::tx($pdo, static function (PDO $pdo) use ($userId, $invoice, $amount, $discount, $note) {
+            return \SenXify\Payments\Fulfillment\Store::tx($pdo, static function (PDO $pdo) use ($userId, $invoice, $amount, $discount, $note) {
                 $find = $pdo->prepare("SELECT Status FROM invoice WHERE id_invoice = ? AND id_user = ? FOR UPDATE");
                 $find->execute([$invoice, $userId]);
                 $status = $find->fetchColumn();
@@ -206,7 +206,7 @@ final class Purchase
                 if (!in_array($status, ['processing', 'manual_review'], true) || $operation['status'] !== 'refundable') {
                     throw new RuntimeException('wallet_purchase_refund_not_approved');
                 }
-                $refund = \Faoxima\Payments\Settlement\Refunds::walletChargeOnce(
+                $refund = \SenXify\Payments\Settlement\Refunds::walletChargeOnce(
                     $pdo, ['id' => $userId], $invoice, $invoice, $amount, $discount, $note
                 );
                 if ($refund === 'failed') {
@@ -367,7 +367,7 @@ final class Purchase
 
     private static function activateRecoveredWalletInvoice(PDO $pdo, string $user, string $invoice, string $panel, string $oldName, string $name): bool
     {
-        return \Faoxima\Payments\Fulfillment\Store::tx($pdo, static function (PDO $pdo) use ($user, $invoice, $panel, $oldName, $name) {
+        return \SenXify\Payments\Fulfillment\Store::tx($pdo, static function (PDO $pdo) use ($user, $invoice, $panel, $oldName, $name) {
             $complete = $pdo->prepare("UPDATE invoice SET Status = 'active', username = ?
                 WHERE id_invoice = ? AND id_user = ? AND username = ? AND Service_location = ?
                   AND Status IN ('processing', 'manual_review')");
@@ -433,14 +433,14 @@ final class Purchase
             if (function_exists('error_log')) {
                 @error_log("[DirectPayment] invoice lookup error for order={$order_id} user={$Balance_id['id']} steppay[1]={$__invUsername} — retryable");
             }
-            return \Faoxima\Payments\Fulfillment\Settlement::abort($pdo, $order_id, $rxToken, 'invoice_lookup_error', true);
+            return \SenXify\Payments\Fulfillment\Settlement::abort($pdo, $order_id, $rxToken, 'invoice_lookup_error', true);
         }
         if (!$get_invoice) {
             if (function_exists('error_log')) {
                 @error_log("[DirectPayment] invoice NOT FOUND for order={$order_id} user={$Balance_id['id']} steppay[1]={$__invUsername} — aborting WITHOUT refund (so cryptocheck stuck-refund can handle it cleanly)");
             }
-            $__setting = \Faoxima\Core\Database\Db::runtimeReady() ? \Faoxima\Core\Database\Db::select('setting', '*', null, null, 'select') : [];
-            $__errReport = \Faoxima\Core\Database\Db::runtimeReady() ? (\Faoxima\Core\Database\Db::select('topicid', 'idreport', 'report', 'errorreport', 'select')['idreport'] ?? null) : null;
+            $__setting = \SenXify\Core\Database\Db::runtimeReady() ? \SenXify\Core\Database\Db::select('setting', '*', null, null, 'select') : [];
+            $__errReport = \SenXify\Core\Database\Db::runtimeReady() ? (\SenXify\Core\Database\Db::select('topicid', 'idreport', 'report', 'errorreport', 'select')['idreport'] ?? null) : null;
             $__txt = "⚠️ <b>فاکتور پیدا نشد برای ساخت سرویس</b>\n"
                    . "<blockquote>🛒 کد سفارش: <code>{$order_id}</code></blockquote>\n"
                    . "<blockquote>👤 کاربر: <code>{$Balance_id['id']}</code></blockquote>\n"
@@ -454,7 +454,7 @@ final class Purchase
                     'parse_mode' => 'HTML',
                 ]);
             }
-            return \Faoxima\Payments\Fulfillment\Settlement::abort($pdo, $order_id, $rxToken, 'invoice_not_found', false);
+            return \SenXify\Payments\Fulfillment\Settlement::abort($pdo, $order_id, $rxToken, 'invoice_not_found', false);
         }
         $userAgent = $Balance_id['agent'] ?? 'f';
         $stmt = $pdo->prepare("SELECT * FROM product WHERE name_product = :name AND (FIND_IN_SET(:loc, Location) > 0 OR Location = '/all') AND (FIND_IN_SET(:agent, REPLACE(agent, ' ', '')) > 0 OR agent IN ('all', 'allusers'))");
@@ -474,7 +474,7 @@ final class Purchase
         }
         $username_ac = $get_invoice['username'];
         $randomString = bin2hex(random_bytes(2));
-        $marzban_list_get = \Faoxima\Core\Database\Db::select("marzban_panel", "*", "name_panel", $get_invoice['Service_location'], "select");
+        $marzban_list_get = \SenXify\Core\Database\Db::select("marzban_panel", "*", "name_panel", $get_invoice['Service_location'], "select");
 
         // [panel-missing guard] اگه پنل پیدا نشد، اصلاً نباید بریم سراغ createUser چون قطعاً "Panel Not Found" برمی‌گردونه.
         // قبل از refund، به ادمین گزارش بدیم تا دلیل واقعی (مثلاً پنل حذف شده، نام عوض شده، Service_location خراب) مشخص بشه.
@@ -482,8 +482,8 @@ final class Purchase
             if (function_exists('error_log')) {
                 @error_log("[DirectPayment] panel missing for order={$order_id} user={$Balance_id['id']} location='" . (string)($get_invoice['Service_location'] ?? '') . "' invoice={$get_invoice['id_invoice']} — aborting WITHOUT refund");
             }
-            $__setting2 = \Faoxima\Core\Database\Db::runtimeReady() ? \Faoxima\Core\Database\Db::select('setting', '*', null, null, 'select') : [];
-            $__errReport2 = \Faoxima\Core\Database\Db::runtimeReady() ? (\Faoxima\Core\Database\Db::select('topicid', 'idreport', 'report', 'errorreport', 'select')['idreport'] ?? null) : null;
+            $__setting2 = \SenXify\Core\Database\Db::runtimeReady() ? \SenXify\Core\Database\Db::select('setting', '*', null, null, 'select') : [];
+            $__errReport2 = \SenXify\Core\Database\Db::runtimeReady() ? (\SenXify\Core\Database\Db::select('topicid', 'idreport', 'report', 'errorreport', 'select')['idreport'] ?? null) : null;
             $__txt2 = "⚠️ <b>پنل برای ساخت سرویس پیدا نشد</b>\n"
                     . "<blockquote>🛒 کد سفارش: <code>{$order_id}</code></blockquote>\n"
                     . "<blockquote>👤 کاربر: <code>{$Balance_id['id']}</code></blockquote>\n"
@@ -498,7 +498,7 @@ final class Purchase
                     'parse_mode' => 'HTML',
                 ]);
             }
-            return \Faoxima\Payments\Fulfillment\Settlement::abort($pdo, $order_id, $rxToken, 'panel_not_found', true);
+            return \SenXify\Payments\Fulfillment\Settlement::abort($pdo, $order_id, $rxToken, 'panel_not_found', true);
         }
 
         // [idempotent-refund guard] اگر این فاکتور قبلاً refund خورده (نشانه auto-refund تو dec_not_confirmed)،
@@ -506,28 +506,28 @@ final class Purchase
         // این جلوی double/triple-credit موقع retry گیر کردن سرویس رو می‌گیره.
         $__alreadyRefunded = false;
         try {
-            $__pr = \Faoxima\Core\Database\Db::select("Payment_report", "dec_not_confirmed", "id_order", $order_id, "select");
+            $__pr = \SenXify\Core\Database\Db::select("Payment_report", "dec_not_confirmed", "id_order", $order_id, "select");
             $__decNote = is_array($__pr) ? (string)($__pr['dec_not_confirmed'] ?? '') : '';
             if ($__decNote !== '' && stripos($__decNote, 'auto-refund') !== false) {
                 $__alreadyRefunded = true;
             }
         } catch (Throwable $__e) { $__alreadyRefunded = false; }
         if ($__alreadyRefunded) {
-            return \Faoxima\Payments\Fulfillment\Settlement::abort($pdo, $order_id, $rxToken, 'already_refunded', false);
+            return \SenXify\Payments\Fulfillment\Settlement::abort($pdo, $order_id, $rxToken, 'already_refunded', false);
         }
 
         // [username normalize] اگر یوزرنیم فاکتور خالی/کوتاه‌تر از 3 کاراکتر بود، یکی معتبر بساز.
         // این از خطای پنل "Username must be at least 3 characters long" جلوگیری می‌کنه.
         if (!is_string($username_ac) || trim($username_ac) === '' || strlen(trim($username_ac)) < 3) {
             if ($rxPhase === 'reconcile') {
-                return \Faoxima\Payments\Fulfillment\Settlement::manualReview($pdo, $order_id, $rxToken, 'buy_username_changed_during_reconciliation', ['username' => (string) $username_ac]);
+                return \SenXify\Payments\Fulfillment\Settlement::manualReview($pdo, $order_id, $rxToken, 'buy_username_changed_during_reconciliation', ['username' => (string) $username_ac]);
             }
             $username_ac = preg_replace('/[^A-Za-z0-9-]/', '', str_replace('_', '-', (string)$Balance_id['id'])) . '-' . bin2hex(random_bytes(4));
             if (strlen($username_ac) < 3) $username_ac = 'u' . bin2hex(random_bytes(4));
             // فقط وقتی id_invoice معتبره update کن (جلوی خطای "Column id_invoice cannot be null" گرفته میشه)
             if (!empty($get_invoice['id_invoice'])) {
-                try { \Faoxima\Core\Database\Db::update("invoice", "username", $username_ac, "id_invoice", $get_invoice['id_invoice']); } catch (Throwable $__e) { /* fail-open */ }
-                try { \Faoxima\Core\Database\Db::update("Payment_report", "id_invoice", "getconfigafterpay|" . $username_ac, "id_order", $order_id); } catch (Throwable $__e) {}
+                try { \SenXify\Core\Database\Db::update("invoice", "username", $username_ac, "id_invoice", $get_invoice['id_invoice']); } catch (Throwable $__e) { /* fail-open */ }
+                try { \SenXify\Core\Database\Db::update("Payment_report", "id_invoice", "getconfigafterpay|" . $username_ac, "id_order", $order_id); } catch (Throwable $__e) {}
             }
         }
 
@@ -552,74 +552,74 @@ final class Purchase
             'username' => $Balance_id['username'],
             'type' => 'buy'
         );
-        if (method_exists(\Faoxima\Services\Fulfillment\StockPresentation::class, 'nmPanelNationalEnabled') && \Faoxima\Services\Fulfillment\Inventory::nmPanelNationalEnabled($marzban_list_get)) {
+        if (method_exists(\SenXify\Services\Fulfillment\StockPresentation::class, 'nmPanelNationalEnabled') && \SenXify\Services\Fulfillment\Inventory::nmPanelNationalEnabled($marzban_list_get)) {
             if ($rxPhase === 'reconcile') {
-                return \Faoxima\Payments\Fulfillment\Settlement::manualReview($pdo, $order_id, $rxToken, 'national_stock_buy_unverifiable', ['username' => (string) $username_ac]);
+                return \SenXify\Payments\Fulfillment\Settlement::manualReview($pdo, $order_id, $rxToken, 'national_stock_buy_unverifiable', ['username' => (string) $username_ac]);
             }
-            if (!\Faoxima\Payments\Fulfillment\Settlement::prepare($pdo, $order_id, $rxToken, null, ['national_stock' => true, 'username' => (string) $username_ac])) {
-                return \Faoxima\Payments\Fulfillment\Settlement::abort($pdo, $order_id, $rxToken, 'fulfillment_prepare_failed', true);
+            if (!\SenXify\Payments\Fulfillment\Settlement::prepare($pdo, $order_id, $rxToken, null, ['national_stock' => true, 'username' => (string) $username_ac])) {
+                return \SenXify\Payments\Fulfillment\Settlement::abort($pdo, $order_id, $rxToken, 'fulfillment_prepare_failed', true);
             }
-            if (is_array($info_product) && \Faoxima\Services\Fulfillment\InventoryProvisioning::nmStockCompleteBuyFromInventory($pdo, $Balance_id['id'], $Balance_id, $marzban_list_get, $info_product, $get_invoice['id_invoice'], $username_ac, false, 'paid_national_buy')) {
-                $rxCompletion = \Faoxima\Payments\Fulfillment\Settlement::complete($pdo, $order_id, $rxToken, ['national_stock' => true, 'username' => (string) $username_ac]);
+            if (is_array($info_product) && \SenXify\Services\Fulfillment\InventoryProvisioning::nmStockCompleteBuyFromInventory($pdo, $Balance_id['id'], $Balance_id, $marzban_list_get, $info_product, $get_invoice['id_invoice'], $username_ac, false, 'paid_national_buy')) {
+                $rxCompletion = \SenXify\Payments\Fulfillment\Settlement::complete($pdo, $order_id, $rxToken, ['national_stock' => true, 'username' => (string) $username_ac]);
                 if ($rxCompletion !== 'completed') {
-                    return \Faoxima\Payments\Fulfillment\Settlement::completionOutcome($pdo, $order_id, $rxToken, $rxCompletion);
+                    return \SenXify\Payments\Fulfillment\Settlement::completionOutcome($pdo, $order_id, $rxToken, $rxCompletion);
                 }
                 sendmessage($Balance_id['id'], $textbotlang['users']['selectoption'], $keyboard, 'HTML');
-                return \Faoxima\Payments\Fulfillment\Claims::result('completed', 'national_stock');
+                return \SenXify\Payments\Fulfillment\Claims::result('completed', 'national_stock');
             }
-            $__refundNs = \Faoxima\Payments\Settlement\Refunds::paymentOnce($pdo, $order_id, $Balance_id['id'], $Payment_report['price'], 'بازگشت وجه - موجودی انبار ملی تمام شده', (string)$get_invoice['id_invoice']);
+            $__refundNs = \SenXify\Payments\Settlement\Refunds::paymentOnce($pdo, $order_id, $Balance_id['id'], $Payment_report['price'], 'بازگشت وجه - موجودی انبار ملی تمام شده', (string)$get_invoice['id_invoice']);
             if ($__refundNs === 'refunded') {
-                sendmessage($Balance_id['id'], \Faoxima\Telegram\Support\MessageTemplates::get('service_purchase_stock_empty_refunded'), $keyboard, 'HTML');
+                sendmessage($Balance_id['id'], \SenXify\Telegram\Support\MessageTemplates::get('service_purchase_stock_empty_refunded'), $keyboard, 'HTML');
             } elseif ($__refundNs === 'failed') {
-                sendmessage($Balance_id['id'], \Faoxima\Telegram\Support\MessageTemplates::get('service_purchase_stock_empty_refund_failed'), $keyboard, 'HTML');
+                sendmessage($Balance_id['id'], \SenXify\Telegram\Support\MessageTemplates::get('service_purchase_stock_empty_refund_failed'), $keyboard, 'HTML');
             }
-            return \Faoxima\Payments\Fulfillment\Settlement::fail($pdo, $order_id, $rxToken, 'national_stock_empty', $__refundNs);
+            return \SenXify\Payments\Fulfillment\Settlement::fail($pdo, $order_id, $rxToken, 'national_stock_empty', $__refundNs);
         }
         // [zombie-rescue] قبل از تلاش جدید، اگه قبلاً تو panel یوزری برای این کاربر ساخته شده (zombie)،
         // اول بررسی کن: شاید createUser تو call قبلی موفق بوده فقط response نرسیده. اگه پیدا کردیم،
         // از همون استفاده کن (بدون ساختن یوزر جدید) — این جلوی تولید بیشتر zombie رو می‌گیره.
-        $ManagePanel = \Faoxima\Services\Panels\PanelSetup::rxEnsureManagePanel();
+        $ManagePanel = \SenXify\Services\Panels\PanelSetup::rxEnsureManagePanel();
         if (!is_object($ManagePanel)) {
             if (function_exists('rx_log_event')) {
                 rx_log_event('DIRECT_PAYMENT_NO_MANAGE_PANEL', 'ManagePanel unavailable; buy aborted without side effects', ['id_order' => $order_id]);
             }
-            return \Faoxima\Payments\Fulfillment\Settlement::abort($pdo, $order_id, $rxToken, 'manage_panel_unavailable', true);
+            return \SenXify\Payments\Fulfillment\Settlement::abort($pdo, $order_id, $rxToken, 'manage_panel_unavailable', true);
         }
-        $rxReconcilable = \Faoxima\Services\Fulfillment\Delivery::panelReconcilable($marzban_list_get);
+        $rxReconcilable = \SenXify\Services\Fulfillment\Delivery::panelReconcilable($marzban_list_get);
         $rxAllowRename = true;
         $__isRetryCall = false;
         $dataoutput = null;
         if ($rxPhase === 'reconcile') {
             $rxExpectedUser = is_array($rxTargetState) ? (string) ($rxTargetState['username'] ?? '') : '';
             if (!$rxReconcilable || !is_array($rxBeforeState) || ($rxBeforeState['exists'] ?? null) !== false || $rxExpectedUser === '' || $rxExpectedUser !== (string) $username_ac) {
-                return \Faoxima\Payments\Fulfillment\Settlement::manualReview($pdo, $order_id, $rxToken, 'buy_result_unverifiable', ['username' => (string) $username_ac]);
+                return \SenXify\Payments\Fulfillment\Settlement::manualReview($pdo, $order_id, $rxToken, 'buy_result_unverifiable', ['username' => (string) $username_ac]);
             }
-            $rxSnap = \Faoxima\Services\Fulfillment\ProviderState::panelSnapshot($ManagePanel, (string) $marzban_list_get['name_panel'], (string) $username_ac);
+            $rxSnap = \SenXify\Services\Fulfillment\ProviderState::panelSnapshot($ManagePanel, (string) $marzban_list_get['name_panel'], (string) $username_ac);
             if (empty($rxSnap['ok'])) {
-                return \Faoxima\Payments\Fulfillment\Settlement::defer($pdo, $order_id, $rxToken, 'buy_panel_read_failed: ' . (string) ($rxSnap['error'] ?? ''));
+                return \SenXify\Payments\Fulfillment\Settlement::defer($pdo, $order_id, $rxToken, 'buy_panel_read_failed: ' . (string) ($rxSnap['error'] ?? ''));
             }
             if (!empty($rxSnap['exists'])) {
-                $dataoutput = \Faoxima\Services\Fulfillment\Adjustments::adoptCreated($rxSnap['raw']);
-            } elseif (!\Faoxima\Payments\Fulfillment\Settlement::markApplying($pdo, $order_id, $rxToken)) {
-                return \Faoxima\Payments\Fulfillment\Claims::result('already_processing', 'ownership_lost');
+                $dataoutput = \SenXify\Services\Fulfillment\Adjustments::adoptCreated($rxSnap['raw']);
+            } elseif (!\SenXify\Payments\Fulfillment\Settlement::markApplying($pdo, $order_id, $rxToken)) {
+                return \SenXify\Payments\Fulfillment\Claims::result('already_processing', 'ownership_lost');
             } else {
                 $rxAllowRename = false;
             }
         } else {
             $rxBeforeState = ['username' => (string) $username_ac, 'exists' => null];
             if ($rxReconcilable) {
-                $rxSnap = \Faoxima\Services\Fulfillment\ProviderState::panelSnapshot($ManagePanel, (string) $marzban_list_get['name_panel'], (string) $username_ac);
+                $rxSnap = \SenXify\Services\Fulfillment\ProviderState::panelSnapshot($ManagePanel, (string) $marzban_list_get['name_panel'], (string) $username_ac);
                 if (empty($rxSnap['ok'])) {
-                    return \Faoxima\Payments\Fulfillment\Settlement::abort($pdo, $order_id, $rxToken, 'buy_panel_read_failed', true);
+                    return \SenXify\Payments\Fulfillment\Settlement::abort($pdo, $order_id, $rxToken, 'buy_panel_read_failed', true);
                 }
                 $rxBeforeState['exists'] = !empty($rxSnap['exists']);
             }
             $rxTargetState = ['username' => (string) $username_ac, 'panel' => (string) $marzban_list_get['name_panel']];
-            if (!\Faoxima\Payments\Fulfillment\Settlement::prepare($pdo, $order_id, $rxToken, $rxBeforeState, $rxTargetState)) {
-                return \Faoxima\Payments\Fulfillment\Settlement::abort($pdo, $order_id, $rxToken, 'fulfillment_prepare_failed', true);
+            if (!\SenXify\Payments\Fulfillment\Settlement::prepare($pdo, $order_id, $rxToken, $rxBeforeState, $rxTargetState)) {
+                return \SenXify\Payments\Fulfillment\Settlement::abort($pdo, $order_id, $rxToken, 'fulfillment_prepare_failed', true);
             }
             try {
-                $__pr2 = \Faoxima\Core\Database\Db::select("Payment_report", "crypto_check_count", "id_order", $order_id, "select");
+                $__pr2 = \SenXify\Core\Database\Db::select("Payment_report", "crypto_check_count", "id_order", $order_id, "select");
                 $__cnt = is_array($__pr2) ? (int)($__pr2['crypto_check_count'] ?? 0) : 0;
                 if ($__cnt >= 1) $__isRetryCall = true;
             } catch (Throwable $__e) { /* ignore */ }
@@ -645,31 +645,31 @@ final class Purchase
             try {
                 $dataoutput = $ManagePanel->createUser($marzban_list_get['name_panel'], $info_product['code_product'], $username_ac, $datac, $rxAllowRename);
             } catch (Throwable $rxPanelError) {
-                return \Faoxima\Payments\Fulfillment\Settlement::reconcileLater($pdo, $order_id, $rxToken, 'buy_panel_exception: ' . $rxPanelError->getMessage());
+                return \SenXify\Payments\Fulfillment\Settlement::reconcileLater($pdo, $order_id, $rxToken, 'buy_panel_exception: ' . $rxPanelError->getMessage());
             }
             if (!empty($dataoutput['renamed_from'])) {
-                $username_ac = \Faoxima\Services\Panels\PanelMessages::rx_adopt_created_username($dataoutput, $username_ac, $get_invoice['id_invoice'] ?? null);
-                try { \Faoxima\Core\Database\Db::update("Payment_report", "id_invoice", "getconfigafterpay|" . $username_ac, "id_order", $order_id); } catch (Throwable $__e2) {}
-                \Faoxima\Services\Panels\PanelMessages::rx_notify_username_renamed($Balance_id['id'], $dataoutput, $marzban_list_get);
+                $username_ac = \SenXify\Services\Panels\PanelMessages::rx_adopt_created_username($dataoutput, $username_ac, $get_invoice['id_invoice'] ?? null);
+                try { \SenXify\Core\Database\Db::update("Payment_report", "id_invoice", "getconfigafterpay|" . $username_ac, "id_order", $order_id); } catch (Throwable $__e2) {}
+                \SenXify\Services\Panels\PanelMessages::rx_notify_username_renamed($Balance_id['id'], $dataoutput, $marzban_list_get);
             }
         }
         if (($marzban_list_get['type'] ?? '') === 'jovadpanel' && ($dataoutput['code'] ?? '') === 'uncertain') {
-            return \Faoxima\Payments\Fulfillment\Settlement::reconcileLater($pdo, $order_id, $rxToken, 'jovad_creation_result_unknown');
+            return \SenXify\Payments\Fulfillment\Settlement::reconcileLater($pdo, $order_id, $rxToken, 'jovad_creation_result_unknown');
         }
         if (empty($dataoutput['username']) && $rxReconcilable && is_array($rxBeforeState) && ($rxBeforeState['exists'] ?? null) === false) {
-            $rxSnap = \Faoxima\Services\Fulfillment\ProviderState::panelSnapshot($ManagePanel, (string) $marzban_list_get['name_panel'], (string) $username_ac);
+            $rxSnap = \SenXify\Services\Fulfillment\ProviderState::panelSnapshot($ManagePanel, (string) $marzban_list_get['name_panel'], (string) $username_ac);
             if (empty($rxSnap['ok'])) {
-                return \Faoxima\Payments\Fulfillment\Settlement::reconcileLater($pdo, $order_id, $rxToken, 'buy_result_unknown: ' . (string) ($rxSnap['error'] ?? ''));
+                return \SenXify\Payments\Fulfillment\Settlement::reconcileLater($pdo, $order_id, $rxToken, 'buy_result_unknown: ' . (string) ($rxSnap['error'] ?? ''));
             }
             if (!empty($rxSnap['exists'])) {
-                $dataoutput = \Faoxima\Services\Fulfillment\Adjustments::adoptCreated($rxSnap['raw']);
+                $dataoutput = \SenXify\Services\Fulfillment\Adjustments::adoptCreated($rxSnap['raw']);
             }
         }
         if ($dataoutput['username'] == null) {
-            $dataoutput['msg'] = \Faoxima\Services\Panels\PanelMessages::rx_panel_error_text($dataoutput['msg'] ?? null, $dataoutput['detail'] ?? null);
-            $__refundCu = \Faoxima\Payments\Settlement\Refunds::paymentOnce($pdo, $order_id, $Balance_id['id'], $Payment_report['price'], 'بازگشت وجه - خطا در ساخت سرویس', (string)$get_invoice['id_invoice']);
+            $dataoutput['msg'] = \SenXify\Services\Panels\PanelMessages::rx_panel_error_text($dataoutput['msg'] ?? null, $dataoutput['detail'] ?? null);
+            $__refundCu = \SenXify\Payments\Settlement\Refunds::paymentOnce($pdo, $order_id, $Balance_id['id'], $Payment_report['price'], 'بازگشت وجه - خطا در ساخت سرویس', (string)$get_invoice['id_invoice']);
             if ($__refundCu === 'duplicate') {
-                return \Faoxima\Payments\Fulfillment\Settlement::fail($pdo, $order_id, $rxToken, 'create_failed', $__refundCu);
+                return \SenXify\Payments\Fulfillment\Settlement::fail($pdo, $order_id, $rxToken, 'create_failed', $__refundCu);
             }
             // پیام UI fallback اگه textbotlang در دسترس نباشه (مثلاً وقتی از cron صدا زده میشه)
             $__uiErr = isset($textbotlang['users']['sell']['ErrorConfig']) && is_string($textbotlang['users']['sell']['ErrorConfig']) && trim($textbotlang['users']['sell']['ErrorConfig']) !== ''
@@ -677,9 +677,9 @@ final class Purchase
                 : "❌ متاسفانه ساخت سرویس با خطا مواجه شد. مبلغ پرداختی به کیف پول شما برگشت داده شد.";
             if ($__refundCu === 'refunded') {
                 sendmessage($Balance_id['id'], $__uiErr, $keyboard, 'HTML');
-                sendmessage($Balance_id['id'], \Faoxima\Telegram\Support\MessageTemplates::get('service_purchase_failed_refunded', ['amount' => \Faoxima\Core\Support\Formatting::rxFormatToman($Payment_report['price'])]), $keyboard, 'HTML');
+                sendmessage($Balance_id['id'], \SenXify\Telegram\Support\MessageTemplates::get('service_purchase_failed_refunded', ['amount' => \SenXify\Core\Support\Formatting::rxFormatToman($Payment_report['price'])]), $keyboard, 'HTML');
             } else {
-                sendmessage($Balance_id['id'], \Faoxima\Telegram\Support\MessageTemplates::get('service_purchase_failed_refund_failed'), $keyboard, 'HTML');
+                sendmessage($Balance_id['id'], \SenXify\Telegram\Support\MessageTemplates::get('service_purchase_failed_refund_failed'), $keyboard, 'HTML');
             }
             $texterros = "
 ⭕️ خطا در ساخت کانفیگ
@@ -695,7 +695,7 @@ final class Purchase
                     'parse_mode' => "HTML"
                 ]);
             }
-            return \Faoxima\Payments\Fulfillment\Settlement::fail($pdo, $order_id, $rxToken, 'create_failed', $__refundCu);
+            return \SenXify\Payments\Fulfillment\Settlement::fail($pdo, $order_id, $rxToken, 'create_failed', $__refundCu);
         }
         $__walletPortion = (float)$get_invoice['price_product'] - (float)($Payment_report['price'] ?? 0);
         if ($__walletPortion < 0) {
@@ -710,20 +710,20 @@ final class Purchase
         // invoice رو active علامت بزن. این جلوی retry بعدی توسط cron رو می‌گیره حتی اگه پیام تلگرام hang کنه.
         $__doneNote = '[service-created at ' . date('Y-m-d H:i:s') . ' username=' . $dataoutput['username'] . ']';
         $rxStatements = array_merge(
-            \Faoxima\Orders\Checkout\Settlement::settlementStatements($rxCk, $order_id, $Balance_id['id'], (int) round($__walletPortion), 'خرید سرویس'),
+            \SenXify\Orders\Checkout\Settlement::settlementStatements($rxCk, $order_id, $Balance_id['id'], (int) round($__walletPortion), 'خرید سرویس'),
             [["UPDATE Payment_report SET dec_not_confirmed = CASE WHEN dec_not_confirmed IS NULL OR dec_not_confirmed = '' THEN ? ELSE CONCAT(dec_not_confirmed, ' | ', ?) END WHERE id_order = ?", [$__doneNote, $__doneNote, $order_id]]]
         );
         $activateInvoice = array_key_exists('invalidated_at', $get_invoice)
             ? "UPDATE invoice SET Status = 'active', invalidated_at = NULL WHERE id_invoice = ?"
             : "UPDATE invoice SET Status = 'active' WHERE id_invoice = ?";
         $rxStatements[] = [$activateInvoice, [$get_invoice['id_invoice']]];
-        $rxCompletion = \Faoxima\Payments\Fulfillment\Settlement::complete($pdo, $order_id, $rxToken, ['username' => (string) $dataoutput['username'], 'renamed_from' => $dataoutput['renamed_from'] ?? null], $rxStatements);
+        $rxCompletion = \SenXify\Payments\Fulfillment\Settlement::complete($pdo, $order_id, $rxToken, ['username' => (string) $dataoutput['username'], 'renamed_from' => $dataoutput['renamed_from'] ?? null], $rxStatements);
         if ($rxCompletion !== 'completed') {
-            return \Faoxima\Payments\Fulfillment\Settlement::completionOutcome($pdo, $order_id, $rxToken, $rxCompletion);
+            return \SenXify\Payments\Fulfillment\Settlement::completionOutcome($pdo, $order_id, $rxToken, $rxCompletion);
         }
         if (!empty($get_invoice['id_invoice']) && ($marzban_list_get['type'] ?? '') !== 'Manualsale') {
             self::persistProvisionedUserInfo($pdo, (string) $get_invoice['id_invoice'], $dataoutput);
-            \Faoxima\Services\Delivery\AutoFileQueue::enqueue($pdo, $marzban_list_get,
+            \SenXify\Services\Delivery\AutoFileQueue::enqueue($pdo, $marzban_list_get,
                 (string) $get_invoice['id_invoice'], (string) $get_invoice['id_user']);
         }
         $Shoppinginfo = json_encode([
@@ -736,44 +736,44 @@ final class Purchase
         $output_config_link = "";
         $config = "";
         if ($marzban_list_get['config'] == "onconfig" && is_array($dataoutput['configs'])) {
-            $rxPaidTextConfigs = method_exists(\Faoxima\Services\Panels\Drivers\JovadPanel::class, 'rxDeliveryTextConfigs') ? \Faoxima\Services\Panels\Drivers\JovadPanel::rxDeliveryTextConfigs($dataoutput['configs']) : $dataoutput['configs'];
+            $rxPaidTextConfigs = method_exists(\SenXify\Services\Panels\Drivers\JovadPanel::class, 'rxDeliveryTextConfigs') ? \SenXify\Services\Panels\Drivers\JovadPanel::rxDeliveryTextConfigs($dataoutput['configs']) : $dataoutput['configs'];
             foreach ($rxPaidTextConfigs as $link) {
                 $config .= "\n" . $link;
             }
         }
-        $deliveryPanel = \Faoxima\Services\Delivery\ServiceDelivery::rxPurchaseDeliveryPanel($marzban_list_get, $dataoutput['subscription_url'] ?? '');
-        $output_config_link = $deliveryPanel['sublink'] == "onsublink" ? \Faoxima\Services\Delivery\ServiceDelivery::rxResolveConnectionLink($deliveryPanel, $dataoutput['subscription_url'], $dataoutput['file_ext'] ?? null) : "";
+        $deliveryPanel = \SenXify\Services\Delivery\ServiceDelivery::rxPurchaseDeliveryPanel($marzban_list_get, $dataoutput['subscription_url'] ?? '');
+        $output_config_link = $deliveryPanel['sublink'] == "onsublink" ? \SenXify\Services\Delivery\ServiceDelivery::rxResolveConnectionLink($deliveryPanel, $dataoutput['subscription_url'], $dataoutput['file_ext'] ?? null) : "";
         $rxAfterPayTpl = $marzban_list_get['type'] == "Manualsale" ? $datatextbot['textmanual'] : $datatextbot['textafterpay'];
         $rxAfterPayTpl = $marzban_list_get['type'] == "WGDashboard" ? $datatextbot['text_wgdashboard'] : $rxAfterPayTpl;
         if (intval($get_invoice['Service_time']) == 0)
             $get_invoice['Service_time'] = $textbotlang['users']['stateus']['Unlimited'];
         if (intval($get_invoice['Volume']) == 0)
             $get_invoice['Volume'] = $textbotlang['users']['stateus']['Unlimited'];
-        $textcreatuser = str_replace('{username}', "<code>" . \Faoxima\Services\Panels\Drivers\Guard::guardDisplayUsername($dataoutput['username'], $marzban_list_get) . "</code>", $rxAfterPayTpl);
+        $textcreatuser = str_replace('{username}', "<code>" . \SenXify\Services\Panels\Drivers\Guard::guardDisplayUsername($dataoutput['username'], $marzban_list_get) . "</code>", $rxAfterPayTpl);
         $textcreatuser = str_replace('{name_service}', $get_invoice['name_product'], $textcreatuser);
         $textcreatuser = str_replace('{location}', $marzban_list_get['name_panel'], $textcreatuser);
         $textcreatuser = str_replace('{day}', $get_invoice['Service_time'], $textcreatuser);
         $textcreatuser = str_replace('{volume}', $get_invoice['Volume'], $textcreatuser);
-        $textcreatuser = \Faoxima\Core\Database\Db::applyConnectionPlaceholders($textcreatuser, $output_config_link, $config);
+        $textcreatuser = \SenXify\Core\Database\Db::applyConnectionPlaceholders($textcreatuser, $output_config_link, $config);
         if (intval($get_invoice['Volume']) == 0) {
             $textcreatuser = str_replace('گیگابایت', "", $textcreatuser);
         }
         if ($marzban_list_get['type'] == "Manualsale") {
             $textcreatuser = str_replace('{password}', $dataoutput['subscription_url'], $textcreatuser);
-            \Faoxima\Core\Database\Db::update("invoice", "user_info", $dataoutput['subscription_url'], "id_invoice", $get_invoice['id_invoice']);
+            \SenXify\Core\Database\Db::update("invoice", "user_info", $dataoutput['subscription_url'], "id_invoice", $get_invoice['id_invoice']);
         }
-        \Faoxima\Services\Delivery\ServiceDelivery::sendMessageService($deliveryPanel, $dataoutput['configs'], $output_config_link, $dataoutput['username'], $Shoppinginfo, $textcreatuser, $get_invoice['id_invoice'], $get_invoice['id_user'], $image);
+        \SenXify\Services\Delivery\ServiceDelivery::sendMessageService($deliveryPanel, $dataoutput['configs'], $output_config_link, $dataoutput['username'], $Shoppinginfo, $textcreatuser, $get_invoice['id_invoice'], $get_invoice['id_user'], $image);
         $partsdic = explode("_", $Balance_id['Processing_value_four']);
         if ($partsdic[0] == "dis") {
             $__discountUseLegacy = true;
-            if (is_callable([\Faoxima\Orders\Discounts\SellDiscounts::class, 'discountMarkUsedAtomic'])) {
-                $__discountMark = \Faoxima\Orders\Discounts\SellDiscounts::discountMarkUsedAtomic($pdo, $partsdic[1], $Balance_id['id'], 'sell');
+            if (is_callable([\SenXify\Orders\Discounts\SellDiscounts::class, 'discountMarkUsedAtomic'])) {
+                $__discountMark = \SenXify\Orders\Discounts\SellDiscounts::discountMarkUsedAtomic($pdo, $partsdic[1], $Balance_id['id'], 'sell');
                 $__discountUseLegacy = empty($__discountMark['ok']) && (string)($__discountMark['reason'] ?? '') === 'db_unavailable';
             }
             if ($__discountUseLegacy) {
-                $SellDiscountlimit = \Faoxima\Core\Database\Db::select("DiscountSell", "*", "codeDiscount", $partsdic[1], "select");
+                $SellDiscountlimit = \SenXify\Core\Database\Db::select("DiscountSell", "*", "codeDiscount", $partsdic[1], "select");
                 $value = intval($SellDiscountlimit['usedDiscount']) + 1;
-                \Faoxima\Core\Database\Db::update("DiscountSell", "usedDiscount", $value, "codeDiscount", $partsdic[1]);
+                \SenXify\Core\Database\Db::update("DiscountSell", "usedDiscount", $value, "codeDiscount", $partsdic[1]);
                 $stmt = $pdo->prepare("INSERT INTO Giftcodeconsumed (id_user,code) VALUES (:id_user,:code)");
                 $stmt->bindParam(':id_user', $Balance_id['id']);
                 $stmt->bindParam(':code', $partsdic[1]);
@@ -789,11 +789,11 @@ final class Purchase
                 ]);
             }
         }
-        $affiliateCommissionPaid = \Faoxima\Cashback\AffiliateCommissions::payAffiliateCommissionForPurchase($pdo, $context['provider']['commission_settings'], $Balance_id['id'], $Balance_id['affiliates'] ?? null, (float) $Payment_report['price']);
+        $affiliateCommissionPaid = \SenXify\Cashback\AffiliateCommissions::payAffiliateCommissionForPurchase($pdo, $context['provider']['commission_settings'], $Balance_id['id'], $Balance_id['affiliates'] ?? null, (float) $Payment_report['price']);
         if ($affiliateCommissionPaid !== null) {
             $result = number_format($affiliateCommissionPaid);
             $dateacc = date('Y/m/d H:i:s');
-            $textadd = \Faoxima\Telegram\Support\Texts::faoxima_render_text(\Faoxima\Telegram\Support\Texts::faoxima_textbot_get('dyn_purchase_affiliate_commission_user_tpl', "🎁  پرداخت پورسانت
+            $textadd = \SenXify\Telegram\Support\Texts::senxify_render_text(\SenXify\Telegram\Support\Texts::senxify_textbot_get('dyn_purchase_affiliate_commission_user_tpl', "🎁  پرداخت پورسانت
 
         مبلغ {amount} تومان به حساب شما از طرف  زیر مجموعه تان به کیف پول شما واریز گردید"), ['amount' => $result]);
             $textreportport = "
@@ -811,21 +811,21 @@ final class Purchase
         }
         if ($marzban_list_get['MethodUsername'] == "متن دلخواه + عدد ترتیبی" || $marzban_list_get['MethodUsername'] == "نام کاربری + عدد به ترتیب" || $marzban_list_get['MethodUsername'] == "آیدی عددی+عدد ترتیبی" || $marzban_list_get['MethodUsername'] == "متن دلخواه نماینده + عدد ترتیبی") {
             $value = intval($Balance_id['number_username']) + 1;
-            \Faoxima\Core\Database\Db::update("user", "number_username", $value, "id", $Balance_id['id']);
+            \SenXify\Core\Database\Db::update("user", "number_username", $value, "id", $Balance_id['id']);
             if ($marzban_list_get['MethodUsername'] == "متن دلخواه + عدد ترتیبی" || $marzban_list_get['MethodUsername'] == "متن دلخواه نماینده + عدد ترتیبی") {
                 $value = intval($setting['numbercount']) + 1;
-                \Faoxima\Core\Database\Db::update("setting", "numbercount", $value);
+                \SenXify\Core\Database\Db::update("setting", "numbercount", $value);
             }
         }
-        $balanceformatsell = \Faoxima\Core\Database\Db::select("user", "Balance", "id", $get_invoice['id_user'], "select")['Balance'];
+        $balanceformatsell = \SenXify\Core\Database\Db::select("user", "Balance", "id", $get_invoice['id_user'], "select")['Balance'];
         $balanceformatsell = number_format($balanceformatsell, 0);
         $balancebefore = number_format($Balance_id['Balance'], 0);
-        $rxFmtInvoicePriceProduct = \Faoxima\Core\Support\Formatting::rxFormatToman($get_invoice['price_product']);
-        $rxFmtPaymentReportPrice = \Faoxima\Core\Support\Formatting::rxFormatToman($Payment_report['price']);
+        $rxFmtInvoicePriceProduct = \SenXify\Core\Support\Formatting::rxFormatToman($get_invoice['price_product']);
+        $rxFmtPaymentReportPrice = \SenXify\Core\Support\Formatting::rxFormatToman($Payment_report['price']);
         $timejalali = jdate('Y/m/d H:i:s');
         $textonebuy = "";
         if ($countinvoice == 1) {
-            $textonebuy = \Faoxima\Telegram\Support\Texts::faoxima_textbot_get('dyn_purchase_first_buy_flag', "📌 خرید اول کاربر");
+            $textonebuy = \SenXify\Telegram\Support\Texts::senxify_textbot_get('dyn_purchase_first_buy_flag', "📌 خرید اول کاربر");
         }
         // [fallback] اگه textbotlang در cron context کامل لود نشده، text رو با مقدار default پر کن تا تلگرام reject نکنه
         $__mngBtnText = '👤 مدیریت کاربر';
@@ -844,7 +844,7 @@ final class Purchase
 $textonebuy
 <blockquote>▫️آیدی عددی کاربر : <code>{$Balance_id['id']}</code></blockquote>
 <blockquote>▫️نام کاربری کاربر :@{$Balance_id['username']}</blockquote>
-<blockquote>▫️نام کاربری کانفیگ :" . \Faoxima\Services\Panels\Drivers\Guard::guardDisplayUsername($username_ac, $marzban_list_get) . "</blockquote>
+<blockquote>▫️نام کاربری کانفیگ :" . \SenXify\Services\Panels\Drivers\Guard::guardDisplayUsername($username_ac, $marzban_list_get) . "</blockquote>
 <blockquote>▫️لوکیشن سرویس : {$get_invoice['Service_location']}</blockquote>
 <blockquote>▫️زمان خریداری شده :{$get_invoice['Service_time']} روز</blockquote>
 <blockquote>▫️نام محصول خریداری شده :{$get_invoice['name_product']}</blockquote>
@@ -858,7 +858,7 @@ $textonebuy
 <blockquote>▫️قیمت نهایی : {$rxFmtPaymentReportPrice} تومان</blockquote>
 <blockquote>▫️زمان خرید : $timejalali</blockquote>";
         if (strlen($setting['Channel_Report']) > 0) {
-            \Faoxima\Telegram\Support\Transport::rx_sendTopicReport([
+            \SenXify\Telegram\Support\Transport::rx_sendTopicReport([
                 'chat_id' => $setting['Channel_Report'],
                 'message_thread_id' => $buyreport,
                 'text' => $text_report,
@@ -866,8 +866,8 @@ $textonebuy
                 'reply_markup' => $Response
             ], ['flow' => 'direct_payment', 'order_id' => (string) ($get_invoice['id_invoice'] ?? ''), 'user_id' => (string) ($Balance_id['id'] ?? '')]);
         }
-        if (method_exists(\Faoxima\Telegram\Support\Texts::class, 'faoxima_public_purchase_log_event')) {
-            \Faoxima\Telegram\Support\Texts::faoxima_public_purchase_log_event('new_sub', [
+        if (method_exists(\SenXify\Telegram\Support\Texts::class, 'senxify_public_purchase_log_event')) {
+            \SenXify\Telegram\Support\Texts::senxify_public_purchase_log_event('new_sub', [
                 'user_id'    => $Balance_id['id'],
                 'amount'     => $get_invoice['name_product'],
                 'price'      => number_format((float)$Payment_report['price']),
@@ -876,15 +876,15 @@ $textonebuy
             ], $setting);
         }
         if (intval($setting['scorestatus']) == 1 and !in_array($Balance_id['id'], $admin_ids)) {
-            sendmessage($Balance_id['id'], \Faoxima\Telegram\Support\Texts::faoxima_textbot_get('dyn_purchase_score_earned_1', "📌شما 1 امتیاز جدید کسب کردید."), null, 'html');
+            sendmessage($Balance_id['id'], \SenXify\Telegram\Support\Texts::senxify_textbot_get('dyn_purchase_score_earned_1', "📌شما 1 امتیاز جدید کسب کردید."), null, 'html');
             $scorenew = $Balance_id['score'] + 1;
-            \Faoxima\Core\Database\Db::update("user", "score", $scorenew, "id", $Balance_id['id']);
+            \SenXify\Core\Database\Db::update("user", "score", $scorenew, "id", $Balance_id['id']);
         }
         if ($Payment_report['Payment_Method'] == "cart to cart" or $Payment_report['Payment_Method'] == "arze digital offline") {
-            $rxFmtBalanceBeforeBuy = \Faoxima\Core\Support\Formatting::rxFormatToman($Balance_id['Balance']);
+            $rxFmtBalanceBeforeBuy = \SenXify\Core\Support\Formatting::rxFormatToman($Balance_id['Balance']);
             $textconfrom = "✅ پرداخت تایید شده
 🛍خرید سرویس
-▫️نام کاربری کانفیگ :" . \Faoxima\Services\Panels\Drivers\Guard::guardDisplayUsername($username_ac, $marzban_list_get) . "
+▫️نام کاربری کانفیگ :" . \SenXify\Services\Panels\Drivers\Guard::guardDisplayUsername($username_ac, $marzban_list_get) . "
 ▫️لوکیشن سرویس : {$get_invoice['Service_location']}
 👤 شناسه کاربر: <code>{$Balance_id['id']}</code>
 🛒 کد پیگیری پرداخت: {$Payment_report['id_order']}
@@ -896,6 +896,6 @@ $textonebuy
 ";
             ReceiptMessage::updateReceipt($receipt, $textconfrom);
         }
-        return \Faoxima\Payments\Fulfillment\Claims::result('completed');
+        return \SenXify\Payments\Fulfillment\Claims::result('completed');
     }
 }

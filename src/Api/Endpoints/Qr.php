@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Faoxima\Api\Endpoints;
+namespace SenXify\Api\Endpoints;
 
 use Throwable;
 
@@ -56,11 +56,11 @@ final class Qr
         
         
             if ($style === 'fancy') {
-                if (class_exists(\Faoxima\Telegram\Support\InfoCardRenderer::class)) {
-                    if (method_exists(\Faoxima\Telegram\Support\InfoCardRenderer::class, 'createCryptoQrCard')) {
+                if (class_exists(\SenXify\Telegram\Support\InfoCardRenderer::class)) {
+                    if (method_exists(\SenXify\Telegram\Support\InfoCardRenderer::class, 'createCryptoQrCard')) {
                         $cur = isset($_GET['cur']) ? substr((string)$_GET['cur'], 0, 16) : '';
                         $net = isset($_GET['net']) ? substr((string)$_GET['net'], 0, 16) : '';
-                        $composite = @\Faoxima\Telegram\Support\InfoCardRenderer::createCryptoQrCard($qrBinary, null, $cur, $net);
+                        $composite = @\SenXify\Telegram\Support\InfoCardRenderer::createCryptoQrCard($qrBinary, null, $cur, $net);
                         if (is_string($composite) && $composite !== '') {
                             header('Content-Type: image/png');
                             echo $composite;

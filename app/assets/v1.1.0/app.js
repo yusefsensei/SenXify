@@ -1,15 +1,15 @@
-﻿window.__FAOXIMA_APP_STARTED__ = true;
+﻿window.__SENXIFY_APP_STARTED__ = true;
 
 import * as Telegram from './telegram.js?v=0.0.52';
 import { verify, submitPhone } from './api.js?v=0.0.53';
-import { start as startRouter } from './router.js?v=0.0.123';
+import { start as startRouter } from './router.js?v=0.0.125';
 import { getToken, clearToken } from './state.js?v=0.0.52';
-import { loadSavedTheme } from './pages/settings.js?v=0.0.55';
-import { loadBrandFromServer } from './brand.js?v=0.0.54';
+import { loadSavedTheme } from './pages/settings.js?v=0.0.57';
+import { loadBrandFromServer } from './brand.js?v=0.0.56';
 import { icon } from './icons.js?v=0.0.52';
 import { initNotifications } from './notifications.js?v=0.0.53';
 
-window.__FAOXIMA_MODULES_OK__ = true;
+window.__SENXIFY_MODULES_OK__ = true;
 
 document.addEventListener('contextmenu', (event) => {
     const target = event.target instanceof Element ? event.target.closest('#app') : null;
@@ -82,8 +82,8 @@ function postLog(level, msg, where, stack, extra) {
     } catch (_) {  }
 }
 
-window.__FAOXIMA__ = Object.assign({ postLog }, window.__FAOXIMA__ || {});
-const M = window.__FAOXIMA__;
+window.__SENXIFY__ = Object.assign({ postLog }, window.__SENXIFY__ || {});
+const M = window.__SENXIFY__;
 
 let __fxContentOverrides = [];
 let __fxApplyingContentOverrides = false;

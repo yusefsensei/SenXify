@@ -1,9 +1,9 @@
 <?php
 
-namespace Faoxima\Cron\Dispatch;
+namespace SenXify\Cron\Dispatch;
 
-use Faoxima\Cron\Runtime\TaskQueue;
-use Faoxima\Cron\Runtime\TaskState;
+use SenXify\Cron\Runtime\TaskQueue;
+use SenXify\Cron\Runtime\TaskState;
 use PDO;
 use Throwable;
 

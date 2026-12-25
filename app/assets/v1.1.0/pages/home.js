@@ -182,7 +182,7 @@ async function loadUser(view, onLoaded) {
         const info = res?.obj || null;
         if (!info) return;
         setUser(info);
-        try { sessionStorage.setItem('faoxima_user_info', JSON.stringify({ balance: Number(info.balance) || 0 })); } catch (_) { }
+        try { sessionStorage.setItem('senxify_user_info', JSON.stringify({ balance: Number(info.balance) || 0 })); } catch (_) { }
 
         const card = view.querySelector('.wallet-card-3d');
         if (card && info.balance !== undefined) card.dataset.balance = String(Number(info.balance) || 0);
@@ -364,7 +364,7 @@ async function loadPendingBanner(view) {
 
     const externalGatewayPending = pending.find((p) => ['iranpay2', 'tonpay', 'rialit', 'tetraminator', 'cubepay', 'blupal', 'variza', 'abangateway', 'atlaspay'].includes(String(p.method || '').toLowerCase()));
     if (externalGatewayPending) {
-        const autoJumpKey = 'faoxima_extgw_autojump_' + externalGatewayPending.order_id;
+        const autoJumpKey = 'senxify_extgw_autojump_' + externalGatewayPending.order_id;
         let alreadyJumped = false;
         try { alreadyJumped = sessionStorage.getItem(autoJumpKey) === '1'; } catch (_) { }
         if (!alreadyJumped) {

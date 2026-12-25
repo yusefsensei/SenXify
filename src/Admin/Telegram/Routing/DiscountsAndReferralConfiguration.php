@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Telegram\Routing;
+namespace SenXify\Admin\Telegram\Routing;
 
 /**
  * Handler stage. Inherited by value: $CartManage, $SellDiscount, $adminExecution, $adminrulecheck, $affiliates, $backadmin, $callback_query_id, $datain, $datatextbot, $from_id, $json_list_marzban_panel, $json_list_product_list_admin, $keyboardadmin, $message_id, $optionMarzban, $paymentreports, $pdo, $photo, $photoid, $setting, $shopkeyboard, $text, $text_inline, $textbotlang, $update, $user, $username, $usernamebot.
@@ -49,7 +49,7 @@ final class DiscountsAndReferralConfiguration
         $usernamebot,
         &$values
     ) {
-        if (!isset($adminExecution) || !$adminExecution instanceof \Faoxima\Admin\Security\TelegramAccess) {
+        if (!isset($adminExecution) || !$adminExecution instanceof \SenXify\Admin\Security\TelegramAccess) {
             return;
         }
 
@@ -111,7 +111,7 @@ final class DiscountsAndReferralConfiguration
         }
         $adminRouteMatched = true;
 
-        return \Faoxima\Admin\Telegram\Handlers\DiscountsAndReferralConfiguration::handle(
+        return \SenXify\Admin\Telegram\Handlers\DiscountsAndReferralConfiguration::handle(
             CartManage: $CartManage ?? null,
             SellDiscount: $SellDiscount ?? null,
             adminAction: $adminAction ?? null,

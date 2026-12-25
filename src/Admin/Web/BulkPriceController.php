@@ -1,8 +1,8 @@
 <?php
 
-namespace Faoxima\Admin\Web;
+namespace SenXify\Admin\Web;
 
-use Faoxima\Admin\Security\CsrfToken;
+use SenXify\Admin\Security\CsrfToken;
 use PDO;
 
 final class BulkPriceController
@@ -18,7 +18,7 @@ final class BulkPriceController
 
         if ($method === 'GET') {
             if ($action === 'options') {
-                $respond(200, ['ok' => true] + \Faoxima\Admin\Web\Support\BulkPrice::fx_bp_options($pdo));
+                $respond(200, ['ok' => true] + \SenXify\Admin\Web\Support\BulkPrice::fx_bp_options($pdo));
             }
             if ($action === 'list' || $action === 'match') {
                 $filter = [
@@ -27,7 +27,7 @@ final class BulkPriceController
                     'panel' => is_string($src['panel'] ?? null) ? $src['panel'] : '',
                     'q' => is_string($src['q'] ?? null) ? mb_substr($src['q'], 0, 200, 'UTF-8') : '',
                 ];
-                $all = \Faoxima\Admin\Web\Support\BulkPrice::fx_bp_match($pdo, $filter);
+                $all = \SenXify\Admin\Web\Support\BulkPrice::fx_bp_match($pdo, $filter);
                 if ($action === 'match') {
                     $respond(200, ['ok' => true, 'total' => count($all), 'items' => $all]);
                 }
@@ -65,7 +65,7 @@ final class BulkPriceController
             $respond(422, ['ok' => false, 'error' => 'invalid_operation']);
         }
 
-        $amount = \Faoxima\Admin\Web\Support\BulkPrice::fx_bp_parse_amount($post['amount'] ?? null);
+        $amount = \SenXify\Admin\Web\Support\BulkPrice::fx_bp_parse_amount($post['amount'] ?? null);
         if ($amount === null) {
             $respond(422, ['ok' => false, 'error' => 'invalid_amount']);
         }
@@ -97,7 +97,7 @@ final class BulkPriceController
             $expected[(int)$idRaw] = (int)$priceRaw;
         }
 
-        $result = \Faoxima\Admin\Web\Support\BulkPrice::fx_bp_apply($pdo, $adminName, $requestId, $operation, $amount, $expected);
+        $result = \SenXify\Admin\Web\Support\BulkPrice::fx_bp_apply($pdo, $adminName, $requestId, $operation, $amount, $expected);
         $respond($result['status'], $result['body']);
     }
 }

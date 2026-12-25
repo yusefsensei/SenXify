@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Cron\Jobs;
+namespace SenXify\Cron\Jobs;
 
 use PDO;
 use Throwable;
@@ -12,11 +12,11 @@ final class NowpaymentcheckJob
         global $pdo;
 
 require_once (dirname(__DIR__, 3) . '/cronbot') . '/_init.php';
-\Faoxima\Cron\Runtime\CronRuntime::rx_cron_boot('nowpaymentcheck', 120);
+\SenXify\Cron\Runtime\CronRuntime::rx_cron_boot('nowpaymentcheck', 120);
 
 ini_set('error_log', 'error_log');
 
-$ctx = \Faoxima\Cron\Runtime\CronBatches::rx_cron_require_payment_context();
+$ctx = \SenXify\Cron\Runtime\CronBatches::rx_cron_require_payment_context();
 if ($ctx === null) {
     return;
 }
@@ -40,8 +40,8 @@ $log = static function (string $level, string $msg, array $ctx = []) use ($logFi
 };
 
 try {
-    $rxPaymentWindow = \Faoxima\Payments\Fulfillment\PaymentPolicy::cronWindowSql();
-    $rxNowPayCursor = method_exists(\Faoxima\Cron\Runtime\CronBatches::class, 'rx_cron_invoice_cursor') ? \Faoxima\Cron\Runtime\CronBatches::rx_cron_invoice_cursor('nowpayment_poll') : '';
+    $rxPaymentWindow = \SenXify\Payments\Fulfillment\PaymentPolicy::cronWindowSql();
+    $rxNowPayCursor = method_exists(\SenXify\Cron\Runtime\CronBatches::class, 'rx_cron_invoice_cursor') ? \SenXify\Cron\Runtime\CronBatches::rx_cron_invoice_cursor('nowpayment_poll') : '';
     $rxNowPaySql = "SELECT id, id_order, dec_not_confirmed, price, id_user, time
            FROM Payment_report
           WHERE $rxPaymentWindow AND payment_Status = 'Unpaid'
@@ -58,41 +58,41 @@ try {
         $stmt->execute(['']);
         $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
-    if (!empty($rows) && method_exists(\Faoxima\Cron\Runtime\CronBatches::class, 'rx_cron_invoice_cursor')) {
+    if (!empty($rows) && method_exists(\SenXify\Cron\Runtime\CronBatches::class, 'rx_cron_invoice_cursor')) {
         $rxNowPayLast = 0;
         foreach ($rows as $rxNowPayRow) {
             $rxNowPayLast = max($rxNowPayLast, (int) ($rxNowPayRow['id'] ?? 0));
         }
         if ($rxNowPayLast > 0) {
-            \Faoxima\Cron\Runtime\CronBatches::rx_cron_invoice_cursor('nowpayment_poll', (string) $rxNowPayLast);
+            \SenXify\Cron\Runtime\CronBatches::rx_cron_invoice_cursor('nowpayment_poll', (string) $rxNowPayLast);
         }
     }
 } catch (Throwable $e) {
     $log('ERROR', 'select pending failed', ['err' => $e->getMessage()]);
-    if (method_exists(\Faoxima\Cron\Runtime\TaskState::class, 'rx_cron_task_defer')) {
-        \Faoxima\Cron\Runtime\TaskState::rx_cron_task_defer('select_failed', 120);
+    if (method_exists(\SenXify\Cron\Runtime\TaskState::class, 'rx_cron_task_defer')) {
+        \SenXify\Cron\Runtime\TaskState::rx_cron_task_defer('select_failed', 120);
     }
     return;
 }
 
 if (empty($rows)) {
-    if (method_exists(\Faoxima\Cron\Runtime\TaskState::class, 'rx_cron_task_complete')) {
-        \Faoxima\Cron\Runtime\TaskState::rx_cron_task_complete('no_pending_payments');
+    if (method_exists(\SenXify\Cron\Runtime\TaskState::class, 'rx_cron_task_complete')) {
+        \SenXify\Cron\Runtime\TaskState::rx_cron_task_complete('no_pending_payments');
     }
     return;
 }
 
-$apiKeyRow = \Faoxima\Core\Database\Db::select('PaySetting', 'ValuePay', 'NamePay', 'api_nowpayment', 'select');
+$apiKeyRow = \SenXify\Core\Database\Db::select('PaySetting', 'ValuePay', 'NamePay', 'api_nowpayment', 'select');
 $apiKey    = is_array($apiKeyRow) ? trim((string)($apiKeyRow['ValuePay'] ?? '')) : '';
 if ($apiKey === '') {
 
-    $apiKeyRow = \Faoxima\Core\Database\Db::select('PaySetting', 'ValuePay', 'NamePay', 'marchent_tronseller', 'select');
+    $apiKeyRow = \SenXify\Core\Database\Db::select('PaySetting', 'ValuePay', 'NamePay', 'marchent_tronseller', 'select');
     $apiKey    = is_array($apiKeyRow) ? trim((string)($apiKeyRow['ValuePay'] ?? '')) : '';
 }
 if ($apiKey === '') {
     $log('WARN', 'no NowPayments api key configured');
-    if (method_exists(\Faoxima\Cron\Runtime\TaskState::class, 'rx_cron_task_defer')) {
-        \Faoxima\Cron\Runtime\TaskState::rx_cron_task_defer('api_key_missing', 3600);
+    if (method_exists(\SenXify\Cron\Runtime\TaskState::class, 'rx_cron_task_defer')) {
+        \SenXify\Cron\Runtime\TaskState::rx_cron_task_defer('api_key_missing', 3600);
     }
     return;
 }
@@ -105,8 +105,8 @@ if ($noticeAge > 86400) {
         . 'https://' . ($GLOBALS['domainhosts'] ?? '?') . '/payment/nowpayment.php');
     @touch($noticeMarker);
 }
-if (method_exists(\Faoxima\Cron\Runtime\TaskState::class, 'rx_cron_task_complete')) {
-    \Faoxima\Cron\Runtime\TaskState::rx_cron_task_complete('polling_disabled_by_provider');
+if (method_exists(\SenXify\Cron\Runtime\TaskState::class, 'rx_cron_task_complete')) {
+    \SenXify\Cron\Runtime\TaskState::rx_cron_task_complete('polling_disabled_by_provider');
 }
     }
 }

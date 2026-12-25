@@ -2,40 +2,40 @@
 
 declare(strict_types=1);
 
-namespace Faoxima\Api\Handlers;
+namespace SenXify\Api\Handlers;
 
-final class ServiceConfigsHandler extends \Faoxima\Api\Handlers\BaseHandler
+final class ServiceConfigsHandler extends \SenXify\Api\Handlers\BaseHandler
 {
     public function handle(): void
     {
         $this->requireMethod('GET');
 
-        $username = \Faoxima\Api\Runtime\Input::nullableString($this->data, 'username');
+        $username = \SenXify\Api\Runtime\Input::nullableString($this->data, 'username');
         if ($username === null || $username === '') {
-            \Faoxima\Api\Runtime\Response::badRequest('username is required');
+            \SenXify\Api\Runtime\Response::badRequest('username is required');
         }
 
 
-        $svcHandler = new \Faoxima\Api\Handlers\ServiceHandler($this->user, $this->data);
+        $svcHandler = new \SenXify\Api\Handlers\ServiceHandler($this->user, $this->data);
         $invoice = $svcHandler->lookupInvoice($username);
         if ($invoice === null) {
-            \Faoxima\Api\Runtime\Response::notFound('Service not found');
+            \SenXify\Api\Runtime\Response::notFound('Service not found');
         }
 
-        $requestedType = \Faoxima\Api\Handlers\ServiceHandler::normalizeClientType(\Faoxima\Api\Runtime\Input::nullableString($this->data, 'client_type') ?? 'links');
+        $requestedType = \SenXify\Api\Handlers\ServiceHandler::normalizeClientType(\SenXify\Api\Runtime\Input::nullableString($this->data, 'client_type') ?? 'links');
         $payload = $svcHandler->buildPayloadFromInvoice($invoice, $requestedType);
         if ($payload === null) {
-            \Faoxima\Api\Runtime\Response::fail(502, 'Service data unavailable');
+            \SenXify\Api\Runtime\Response::fail(502, 'Service data unavailable');
         }
 
         if ($requestedType !== 'links') {
-            $documents = \Faoxima\Api\Handlers\ServiceHandler::clientDocumentsFromPayload($payload, $requestedType);
+            $documents = \SenXify\Api\Handlers\ServiceHandler::clientDocumentsFromPayload($payload, $requestedType);
             if (!empty($documents)) {
                 $filenames = [];
                 foreach ($documents as $i => $document) {
-                    $filenames[] = \Faoxima\Api\Handlers\ServiceHandler::clientDocumentFilename($requestedType, (int)$i, count($documents));
+                    $filenames[] = \SenXify\Api\Handlers\ServiceHandler::clientDocumentFilename($requestedType, (int)$i, count($documents));
                 }
-                \Faoxima\Api\Runtime\Response::ok([
+                \SenXify\Api\Runtime\Response::ok([
                     'username'              => (string)($payload['username'] ?? $username),
                     'configs'               => $documents,
                     'filenames'             => $filenames,
@@ -93,7 +93,7 @@ final class ServiceConfigsHandler extends \Faoxima\Api\Handlers\BaseHandler
             $downloads[$index] = $downloadsByConfig[$config] ?? ['filename' => '', 'index' => $index];
         }
 
-        \Faoxima\Api\Runtime\Response::ok([
+        \SenXify\Api\Runtime\Response::ok([
             'username'         => (string)($payload['username'] ?? $username),
             'configs'          => $configs,
             'downloads'        => $downloads,
@@ -111,9 +111,9 @@ final class ServiceConfigsHandler extends \Faoxima\Api\Handlers\BaseHandler
             return [];
         }
 
-        $timeoutInfo = method_exists(\Faoxima\Services\Panels\PanelHttp::class, 'faoxima_panel_timeout_info') ? \Faoxima\Services\Panels\PanelHttp::faoxima_panel_timeout_info() : ['timeout' => 20, 'connect_timeout' => 8];
-        $tlsOptions = method_exists(\Faoxima\Services\Panels\PanelHttp::class, 'faoxima_curl_tls_options')
-            ? \Faoxima\Services\Panels\PanelHttp::faoxima_curl_tls_options()
+        $timeoutInfo = method_exists(\SenXify\Services\Panels\PanelHttp::class, 'senxify_panel_timeout_info') ? \SenXify\Services\Panels\PanelHttp::senxify_panel_timeout_info() : ['timeout' => 20, 'connect_timeout' => 8];
+        $tlsOptions = method_exists(\SenXify\Services\Panels\PanelHttp::class, 'senxify_curl_tls_options')
+            ? \SenXify\Services\Panels\PanelHttp::senxify_curl_tls_options()
             : [CURLOPT_SSL_VERIFYPEER => true, CURLOPT_SSL_VERIFYHOST => 2];
         $ch = curl_init($url);
         curl_setopt_array($ch, [

@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Telegram\Routing;
+namespace SenXify\Admin\Telegram\Routing;
 
 /**
  * Handler stage. Inherited by value: $adminExecution, $adminrulecheck, $backadmin, $backuser, $datain, $from_id, $iranpaykeyboard, $keyboardadmin, $message_id, $okMsg, $text, $textbotlang, $trnado, $user.
@@ -31,7 +31,7 @@ final class CryptoWalletConfiguration
         $trnado,
         $user
     ) {
-        if (!isset($adminExecution) || !$adminExecution instanceof \Faoxima\Admin\Security\TelegramAccess) {
+        if (!isset($adminExecution) || !$adminExecution instanceof \SenXify\Admin\Security\TelegramAccess) {
             return;
         }
 
@@ -77,7 +77,7 @@ final class CryptoWalletConfiguration
         }
         $adminRouteMatched = true;
 
-        return \Faoxima\Admin\Telegram\Handlers\CryptoWalletConfiguration::handle(
+        return \SenXify\Admin\Telegram\Handlers\CryptoWalletConfiguration::handle(
             adminAction: $adminAction ?? null,
             adminExecution: $adminExecution ?? null,
             backadmin: $backadmin ?? null,

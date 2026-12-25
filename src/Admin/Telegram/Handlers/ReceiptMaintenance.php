@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Telegram\Handlers;
+namespace SenXify\Admin\Telegram\Handlers;
 
 use stdClass;
 
@@ -35,16 +35,16 @@ final class ReceiptMaintenance
         $user,
         &$value
     ) {
-        if (!isset($adminExecution) || !$adminExecution instanceof \Faoxima\Admin\Security\TelegramAccess) {
+        if (!isset($adminExecution) || !$adminExecution instanceof \SenXify\Admin\Security\TelegramAccess) {
             return;
         }
 
         switch ($adminAction) {
         case 1:
             deletemessage($from_id, $message_id);
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "✅  تمامی رسید ها با موفقیت حذف شدند ", null, 'HTML');
-            if (is_callable([\Faoxima\Payments\Receipts\ManualReview::class, 'receiptSoftDeleteAll'])) {
-                \Faoxima\Payments\Receipts\ManualReview::receiptSoftDeleteAll($pdo);
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "✅  تمامی رسید ها با موفقیت حذف شدند ", null, 'HTML');
+            if (is_callable([\SenXify\Payments\Receipts\ManualReview::class, 'receiptSoftDeleteAll'])) {
+                \SenXify\Payments\Receipts\ManualReview::receiptSoftDeleteAll($pdo);
             } else {
                 $sql = "UPDATE Payment_report SET payment_Status = 'reject',dec_not_confirmed = 'remove_all' WHERE Payment_Method = 'cart to cart' AND payment_Status = 'waiting'";
                 $stmt = $pdo->prepare($sql);
@@ -53,7 +53,7 @@ final class ReceiptMaintenance
             break;
         case 2:
             $idorder = $dataget[1];
-            $paymentUser = \Faoxima\Core\Database\Db::select("Payment_report", "*", "id_order", $idorder, "select");
+            $paymentUser = \SenXify\Core\Database\Db::select("Payment_report", "*", "id_order", $idorder, "select");
             if ($paymentUser == false) {
                 telegram('answerCallbackQuery', array(
                     'callback_query_id' => $callback_query_id,
@@ -65,14 +65,14 @@ final class ReceiptMaintenance
             }
             $text_order = "🛒 شماره پرداخت  :  <code>{$paymentUser['id_order']}</code>
 🙍‍♂️ شناسه کاربر : <code>{$paymentUser['id_user']}</code>
-💰 مبلغ پرداختی : " . \Faoxima\Core\Support\Formatting::rxFormatToman($paymentUser['price']) . " تومان
+💰 مبلغ پرداختی : " . \SenXify\Core\Support\Formatting::rxFormatToman($paymentUser['price']) . " تومان
 ⚜️ وضعیت پرداخت : {$paymentUser['payment_Status']}
 ⭕️ روش پرداخت : {$paymentUser['Payment_Method']}
 📆 تاریخ خرید :  {$paymentUser['time']}";
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $text_order, null, 'HTML');
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $text_order, null, 'HTML');
             break;
         case 3:
-            $jovadProductPanel = \Faoxima\Core\Database\Db::select("marzban_panel", "*", "code_panel", $user['Processing_value_one']);
+            $jovadProductPanel = \SenXify\Core\Database\Db::select("marzban_panel", "*", "code_panel", $user['Processing_value_one']);
             if (($jovadProductPanel['type'] ?? '') === 'jovadpanel') {
                 $jovadProtocolKeyboard = json_encode(['keyboard' => [
                     [['text' => 'xray'], ['text' => 'wireguard'], ['text' => 'openvpn']],
@@ -81,30 +81,30 @@ final class ReceiptMaintenance
                     [['text' => 'xray,wireguard,dns'], ['text' => 'openvpn,dns'], ['text' => 'xray,wireguard,openvpn,dns']],
                     [['text' => $textbotlang['Admin']['backadmin']]],
                 ], 'resize_keyboard' => true], JSON_UNESCAPED_UNICODE);
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "کانال‌های این محصول را انتخاب کنید. WireGuard و OpenVPN هنگام دریافت کانفیگ به‌صورت فایل ارسال می‌شوند؛ DNS به‌صورت اطلاعات/پروفایل جداگانه در منوی کانفیگ نمایش داده می‌شود.", $jovadProtocolKeyboard, 'HTML');
-                \Faoxima\Telegram\Navigation\Steps::step("getdatainboundproduct", $from_id);
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "کانال‌های این محصول را انتخاب کنید. WireGuard و OpenVPN هنگام دریافت کانفیگ به‌صورت فایل ارسال می‌شوند؛ DNS به‌صورت اطلاعات/پروفایل جداگانه در منوی کانفیگ نمایش داده می‌شود.", $jovadProtocolKeyboard, 'HTML');
+                \SenXify\Telegram\Navigation\Steps::step("getdatainboundproduct", $from_id);
                 return;
             }
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📌 در صورتی که پنل مرزبان  یا مرزنشین هستید یک نام کاربری کانفیگ از پنل کپی و ارسال نمایید در غیراینصورت برای پنل های ثنایی و علیرضا شناسه اینباند را ارسال نمایید", $backadmin, 'HTML');
-            \Faoxima\Telegram\Navigation\Steps::step("getdatainboundproduct", $from_id);
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📌 در صورتی که پنل مرزبان  یا مرزنشین هستید یک نام کاربری کانفیگ از پنل کپی و ارسال نمایید در غیراینصورت برای پنل های ثنایی و علیرضا شناسه اینباند را ارسال نمایید", $backadmin, 'HTML');
+            \SenXify\Telegram\Navigation\Steps::step("getdatainboundproduct", $from_id);
             break;
         case 4:
             if (!isset($update['message']) && empty($text)) { return; }
-            $marzban_list_get = \Faoxima\Core\Database\Db::select("marzban_panel", "*", "code_panel", $user['Processing_value_one']);
+            $marzban_list_get = \SenXify\Core\Database\Db::select("marzban_panel", "*", "code_panel", $user['Processing_value_one']);
             $datainbound = "";
             if ($marzban_list_get['type'] == "marzban") {
-                $DataUserOut = \Faoxima\Services\Panels\Drivers\Marzban::getuser($text, $marzban_list_get['name_panel']);
+                $DataUserOut = \SenXify\Services\Panels\Drivers\Marzban::getuser($text, $marzban_list_get['name_panel']);
                 if (!empty($DataUserOut['error'])) {
-                    \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $DataUserOut['error'], null, 'HTML');
+                    \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $DataUserOut['error'], null, 'HTML');
                     return;
                 }
                 if (!empty($DataUserOut['status']) && $DataUserOut['status'] != 200) {
-                    \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "❌  خطایی رخ داده است کد خطا :  {$DataUserOut['status']}", null, 'HTML');
+                    \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "❌  خطایی رخ داده است کد خطا :  {$DataUserOut['status']}", null, 'HTML');
                     return;
                 }
                 $DataUserOut = json_decode($DataUserOut['body'], true);
                 if ((isset($DataUserOut['msg']) && $DataUserOut['msg'] == "User not found") or !isset($DataUserOut['proxies'])) {
-                    \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['users']['stateus']['UserNotFound'], null, 'html');
+                    \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['users']['stateus']['UserNotFound'], null, 'html');
                     return;
                 }
                 foreach ($DataUserOut['proxies'] as $key => &$value) {
@@ -130,14 +130,14 @@ final class ReceiptMaintenance
             } elseif ($marzban_list_get['type'] == "jovadpanel") {
                 $jovadRequestedChannels = preg_split('/[,\s]+/', strtolower(trim((string) $text)), -1, PREG_SPLIT_NO_EMPTY);
                 if (empty($jovadRequestedChannels) || array_diff($jovadRequestedChannels, ['xray', 'wireguard', 'openvpn', 'dns'])) {
-                    \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "پروتکل معتبر انتخاب کنید: xray، wireguard یا openvpn؛ چند پروتکل را با کامای انگلیسی جدا کنید.", null, 'HTML');
+                    \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "پروتکل معتبر انتخاب کنید: xray، wireguard یا openvpn؛ چند پروتکل را با کامای انگلیسی جدا کنید.", null, 'HTML');
                     return;
                 }
                 $datainbound = json_encode(array_values(array_unique($jovadRequestedChannels)));
             } elseif ($marzban_list_get['type'] == "x-ui_single") {
                 $datainbound = $text;
             } else {
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "❌ برای این پنل قابلیت تعریف اینباند وجود ندارد", $shopkeyboard, 'HTML');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "❌ برای این پنل قابلیت تعریف اینباند وجود ندارد", $shopkeyboard, 'HTML');
                 return;
             }
             $stmt = $pdo->prepare("UPDATE product SET inbounds = :inbounds WHERE id = :name_product AND (FIND_IN_SET(:Location, Location) > 0 OR Location = '/all') AND agent = :agent");
@@ -146,11 +146,11 @@ final class ReceiptMaintenance
             $stmt->bindParam(':Location', $marzban_list_get['name_panel']);
             $stmt->bindParam(':agent', $user['Processing_value_tow']);
             $stmt->execute();
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "✅محصول بروزرسانی شد", $shopkeyboard, 'HTML');
-            \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "✅محصول بروزرسانی شد", $shopkeyboard, 'HTML');
+            \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
             break;
         case 5:
-            [$ip_list, $iplogin_unlimited] = \Faoxima\Admin\Keyboard\AdminBuildersHelpers::getIpLoginState();
+            [$ip_list, $iplogin_unlimited] = \SenXify\Admin\Keyboard\AdminBuildersHelpers::getIpLoginState();
 
             $msg = "🛡 <b>تنظیم آیپی ورود</b>\n";
             $msg .= "━━━━━━━━━━━━━━━━━━━━\n";
@@ -170,22 +170,22 @@ final class ReceiptMaintenance
             $msg .= "➕ برای افزودن آیپی جدید، دکمه <b>افزودن آیپی</b> را بزنید.\n";
             $msg .= "♾️ برای دسترسی نامحدود، دکمه <b>حالت نامحدود</b> را بزنید.";
 
-            $ip_keyboard_json = \Faoxima\Admin\Keyboard\AdminBuildersHelpers::buildIpLoginKeyboard($ip_list, $iplogin_unlimited);
+            $ip_keyboard_json = \SenXify\Admin\Keyboard\AdminBuildersHelpers::buildIpLoginKeyboard($ip_list, $iplogin_unlimited);
 
             if ($message_id) {
                 Editmessagetext($from_id, $message_id, $msg, $ip_keyboard_json);
             } else {
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $msg, $ip_keyboard_json, 'HTML');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $msg, $ip_keyboard_json, 'HTML');
             }
             break;
         case 6:
             if ($datain == "iploginunlim_on") {
-                \Faoxima\Core\Database\Db::update("setting", "iplogin", "*", null, null);
+                \SenXify\Core\Database\Db::update("setting", "iplogin", "*", null, null);
                 $toggle_msg = "♾️ <b>حالت نامحدود فعال شد.</b>\nورود به پنل از هر آیپی‌ای ممکن است.";
                 $ip_list = [];
                 $iplogin_unlimited = true;
             } else {
-                \Faoxima\Core\Database\Db::update("setting", "iplogin", json_encode([]), null, null);
+                \SenXify\Core\Database\Db::update("setting", "iplogin", json_encode([]), null, null);
                 $toggle_msg = "🔒 <b>حالت نامحدود غیرفعال شد.</b>\nبرای ورود، آیپی مجاز را تنظیم کنید.";
                 $ip_list = [];
                 $iplogin_unlimited = false;
@@ -197,25 +197,25 @@ final class ReceiptMaintenance
                 $msg .= "⚠️ هیچ آیپی‌ای تنظیم نشده است.\n";
             }
             $msg .= "━━━━━━━━━━━━━━━━━━━━";
-            $ip_keyboard_json = \Faoxima\Admin\Keyboard\AdminBuildersHelpers::buildIpLoginKeyboard($ip_list, $iplogin_unlimited);
+            $ip_keyboard_json = \SenXify\Admin\Keyboard\AdminBuildersHelpers::buildIpLoginKeyboard($ip_list, $iplogin_unlimited);
             if ($message_id) {
                 Editmessagetext($from_id, $message_id, $msg, $ip_keyboard_json);
             } else {
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $msg, $ip_keyboard_json, 'HTML');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $msg, $ip_keyboard_json, 'HTML');
             }
             break;
         case 7:
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📌 آیپی جدید خود را ارسال کنید.\n<i>مثال: 1.2.3.4</i>", null, 'HTML');
-            \Faoxima\Telegram\Navigation\Steps::step("getiplogin", $from_id);
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "📌 آیپی جدید خود را ارسال کنید.\n<i>مثال: 1.2.3.4</i>", null, 'HTML');
+            \SenXify\Telegram\Navigation\Steps::step("getiplogin", $from_id);
             break;
         case 8:
             if (!isset($update['message']) && empty($text)) { return; }
             $new_ip = trim($text);
             if (!filter_var($new_ip, FILTER_VALIDATE_IP)) {
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "❌ آیپی وارد شده معتبر نیست. لطفاً یک آیپی صحیح ارسال کنید.\nمثال: <code>1.2.3.4</code>", null, 'HTML');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "❌ آیپی وارد شده معتبر نیست. لطفاً یک آیپی صحیح ارسال کنید.\nمثال: <code>1.2.3.4</code>", null, 'HTML');
                 return;
             }
-            $setting_row = \Faoxima\Core\Database\Db::select("setting", "*", null, null, "select");
+            $setting_row = \SenXify\Core\Database\Db::select("setting", "*", null, null, "select");
             $raw_ip = $setting_row['iplogin'] ?? '';
             $ip_list = [];
             if (!empty($raw_ip) && $raw_ip !== '0') {
@@ -227,18 +227,18 @@ final class ReceiptMaintenance
                 }
             }
             if (in_array($new_ip, $ip_list)) {
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "⚠️ این آیپی قبلاً در لیست وجود دارد.", null, 'HTML');
-                \Faoxima\Telegram\Navigation\Steps::step("home", $from_id);
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "⚠️ این آیپی قبلاً در لیست وجود دارد.", null, 'HTML');
+                \SenXify\Telegram\Navigation\Steps::step("home", $from_id);
                 return;
             }
             $ip_list[] = $new_ip;
-            \Faoxima\Core\Database\Db::update("setting", "iplogin", json_encode(array_values($ip_list)), null, null);
-            \Faoxima\Telegram\Navigation\Steps::step("home", $from_id);
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "✅ آیپی <code>" . htmlspecialchars($new_ip) . "</code> با موفقیت اضافه شد.", $shopkeyboard, 'HTML');
+            \SenXify\Core\Database\Db::update("setting", "iplogin", json_encode(array_values($ip_list)), null, null);
+            \SenXify\Telegram\Navigation\Steps::step("home", $from_id);
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "✅ آیپی <code>" . htmlspecialchars($new_ip) . "</code> با موفقیت اضافه شد.", $shopkeyboard, 'HTML');
             break;
         case 9:
             $del_index = (int)$ipdel_match[1];
-            $setting_row = \Faoxima\Core\Database\Db::select("setting", "*", null, null, "select");
+            $setting_row = \SenXify\Core\Database\Db::select("setting", "*", null, null, "select");
             $raw_ip = $setting_row['iplogin'] ?? '';
             $ip_list = [];
             if (!empty($raw_ip) && $raw_ip !== '0') {
@@ -250,12 +250,12 @@ final class ReceiptMaintenance
                 }
             }
             if (!isset($ip_list[$del_index])) {
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "❌ آیپی مورد نظر یافت نشد.", $shopkeyboard, 'HTML');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "❌ آیپی مورد نظر یافت نشد.", $shopkeyboard, 'HTML');
                 return;
             }
             $deleted_ip = $ip_list[$del_index];
             array_splice($ip_list, $del_index, 1);
-            \Faoxima\Core\Database\Db::update("setting", "iplogin", json_encode(array_values($ip_list)), null, null);
+            \SenXify\Core\Database\Db::update("setting", "iplogin", json_encode(array_values($ip_list)), null, null);
 
             $msg = "🛡 <b>تنظیم آیپی ورود</b>\n";
             $msg .= "━━━━━━━━━━━━━━━━━━━━\n";
@@ -271,12 +271,12 @@ final class ReceiptMaintenance
             }
             $msg .= "━━━━━━━━━━━━━━━━━━━━";
 
-            $ip_keyboard_json = \Faoxima\Admin\Keyboard\AdminBuildersHelpers::buildIpLoginKeyboard($ip_list, false);
+            $ip_keyboard_json = \SenXify\Admin\Keyboard\AdminBuildersHelpers::buildIpLoginKeyboard($ip_list, false);
 
             if ($message_id) {
                 Editmessagetext($from_id, $message_id, $msg, $ip_keyboard_json);
             } else {
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $msg, $ip_keyboard_json, 'HTML');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $msg, $ip_keyboard_json, 'HTML');
             }
             break;
         }

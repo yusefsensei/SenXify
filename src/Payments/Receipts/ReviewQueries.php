@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Payments\Receipts;
+namespace SenXify\Payments\Receipts;
 
 use PDO;
 use Throwable;
@@ -9,12 +9,12 @@ final class ReviewQueries
 {
     public static function confirmGuard($runtimePdo, string $orderId, string $reason): ?string
     {
-        $csp = \Faoxima\Payments\Receipts\ReceiptOrders::get($runtimePdo, $orderId);
+        $csp = \SenXify\Payments\Receipts\ReceiptOrders::get($runtimePdo, $orderId);
         if ($csp === null) {
             return null;
         }
-        $report = \Faoxima\Payments\Receipts\ReceiptOrders::paymentReport($runtimePdo, $orderId);
-        if (\Faoxima\Payments\Receipts\ReceiptOrders::paymentIsExpired($csp, $report)) {
+        $report = \SenXify\Payments\Receipts\ReceiptOrders::paymentReport($runtimePdo, $orderId);
+        if (\SenXify\Payments\Receipts\ReceiptOrders::paymentIsExpired($csp, $report)) {
             return trim($reason) !== '' ? null : 'verify_reason_required';
         }
         if (trim($reason) !== '') {
@@ -28,11 +28,11 @@ final class ReviewQueries
 
     public static function paymentRejectGuard($runtimePdo, string $orderId): ?string
     {
-        $csp = \Faoxima\Payments\Receipts\ReceiptOrders::get($runtimePdo, $orderId);
+        $csp = \SenXify\Payments\Receipts\ReceiptOrders::get($runtimePdo, $orderId);
         if ($csp === null) {
             return 'not_verify';
         }
-        $report = \Faoxima\Payments\Receipts\ReceiptOrders::paymentReport($runtimePdo, $orderId);
+        $report = \SenXify\Payments\Receipts\ReceiptOrders::paymentReport($runtimePdo, $orderId);
         if (!is_array($report)) {
             return 'not_found';
         }
@@ -53,13 +53,13 @@ final class ReviewQueries
         if (in_array($state, ['approved', 'credited'], true)) {
             return 'already_paid';
         }
-        $expired = \Faoxima\Payments\Receipts\ReceiptOrders::paymentIsExpired($csp, $report);
+        $expired = \SenXify\Payments\Receipts\ReceiptOrders::paymentIsExpired($csp, $report);
         if (!in_array($state, ['open', 'matched', 'review'], true) && !($state === 'closed' && $expired)) {
             return 'not_eligible';
         }
-        if (is_callable([\Faoxima\Payments\Fulfillment\Store::class, 'fetch'])) {
+        if (is_callable([\SenXify\Payments\Fulfillment\Store::class, 'fetch'])) {
             try {
-                $record = \Faoxima\Payments\Fulfillment\Store::fetch($runtimePdo, $orderId);
+                $record = \SenXify\Payments\Fulfillment\Store::fetch($runtimePdo, $orderId);
                 if (is_array($record)) {
                     $recordState = (string) ($record['state'] ?? '');
                     if ($recordState === 'completed') {
@@ -77,11 +77,11 @@ final class ReviewQueries
 
     public static function paymentLinkGuard($runtimePdo, string $orderId, int $depositId = 0): ?string
     {
-        $csp = \Faoxima\Payments\Receipts\ReceiptOrders::get($runtimePdo, $orderId);
+        $csp = \SenXify\Payments\Receipts\ReceiptOrders::get($runtimePdo, $orderId);
         if ($csp === null) {
             return 'order_not_verify';
         }
-        $report = \Faoxima\Payments\Receipts\ReceiptOrders::paymentReport($runtimePdo, $orderId);
+        $report = \SenXify\Payments\Receipts\ReceiptOrders::paymentReport($runtimePdo, $orderId);
         if (!is_array($report)) {
             return 'not_found';
         }
@@ -93,7 +93,7 @@ final class ReviewQueries
             return 'processing';
         }
         $state = (string) ($csp['state'] ?? '');
-        $expired = \Faoxima\Payments\Receipts\ReceiptOrders::paymentIsExpired($csp, $report);
+        $expired = \SenXify\Payments\Receipts\ReceiptOrders::paymentIsExpired($csp, $report);
         if ($state !== 'open' && !($expired && in_array($state, ['review', 'closed'], true))) {
             return 'order_state_' . $state;
         }
@@ -115,8 +115,8 @@ final class ReviewQueries
 
     public static function reportCandidates($runtimePdo, int $depositId, int $limit = 8, int $page = 0, ?string $orderId = null): array
     {
-        $deposit = \Faoxima\Payments\Receipts\ReceiptOrders::deposit($runtimePdo, $depositId);
-        $pdo = \Faoxima\Payments\Receipts\Settings::pdo($runtimePdo);
+        $deposit = \SenXify\Payments\Receipts\ReceiptOrders::deposit($runtimePdo, $depositId);
+        $pdo = \SenXify\Payments\Receipts\Settings::pdo($runtimePdo);
         if (!is_array($deposit) || $pdo === null || $deposit['amount_rial'] === null) {
             return ['ok' => false, 'rows' => [], 'active' => [], 'expired' => [], 'has_more' => false];
         }
@@ -135,7 +135,7 @@ final class ReviewQueries
                 $eventAt = $eventSec;
             }
         }
-        $rangeToman = \Faoxima\Payments\Receipts\Settings::suggestionRangeToman($runtimePdo);
+        $rangeToman = \SenXify\Payments\Receipts\Settings::suggestionRangeToman($runtimePdo);
         $rangeRial = $rangeToman * 10;
         $principalLow = max(0, $amountToman - $rangeToman);
         $principalHigh = $amountToman + $rangeToman;
@@ -181,7 +181,7 @@ final class ReviewQueries
             $active = [];
             $expired = [];
             foreach ($all as $row) {
-                $rowExpired = \Faoxima\Payments\Receipts\ReceiptOrders::expiredFromValues(
+                $rowExpired = \SenXify\Payments\Receipts\ReceiptOrders::expiredFromValues(
                     (string) ($row['state'] ?? ''),
                     (string) ($row['report_status'] ?? ''),
                     (string) ($row['resolution'] ?? ''),
@@ -197,7 +197,7 @@ final class ReviewQueries
             }
             return ['ok' => true, 'rows' => array_merge($active, $expired), 'active' => $active, 'expired' => $expired, 'has_more' => $hasMore, 'total' => $total, 'page' => $page, 'pages' => $pages];
         } catch (Throwable $e) {
-            \Faoxima\Payments\Receipts\Settings::log('SBV_CANDIDATE_SCAN_FAILED', $e->getMessage(), ['deposit_id' => $depositId]);
+            \SenXify\Payments\Receipts\Settings::log('SBV_CANDIDATE_SCAN_FAILED', $e->getMessage(), ['deposit_id' => $depositId]);
             return ['ok' => false, 'rows' => [], 'active' => [], 'expired' => [], 'has_more' => false];
         }
     }
@@ -210,8 +210,8 @@ final class ReviewQueries
         if ($orderId === '') {
             return $empty;
         }
-        $summary = \Faoxima\Payments\Receipts\Approval::orderSummary($runtimePdo, $orderId);
-        $pdo = \Faoxima\Payments\Receipts\Settings::pdo($runtimePdo);
+        $summary = \SenXify\Payments\Receipts\Approval::orderSummary($runtimePdo, $orderId);
+        $pdo = \SenXify\Payments\Receipts\Settings::pdo($runtimePdo);
         if ($summary === null || $pdo === null) {
             return $empty;
         }
@@ -222,7 +222,7 @@ final class ReviewQueries
             return $empty;
         }
         $csp = $summary['csp'];
-        $rangeToman = \Faoxima\Payments\Receipts\Settings::suggestionRangeToman($runtimePdo);
+        $rangeToman = \SenXify\Payments\Receipts\Settings::suggestionRangeToman($runtimePdo);
         $rangeRial = $rangeToman * 10;
         $payable = (int) $csp['payable_rial'];
         $principal = (int) $csp['principal_toman'];
@@ -265,7 +265,7 @@ final class ReviewQueries
             $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
             return ['ok' => true, 'rows' => $rows, 'has_more' => $page + 1 < $pages, 'total' => $total, 'page' => $page, 'pages' => $pages, 'per' => $per];
         } catch (Throwable $e) {
-            \Faoxima\Payments\Receipts\Settings::log('SBV_ORDER_DEPOSIT_SCAN_FAILED', $e->getMessage(), ['id_order' => $orderId]);
+            \SenXify\Payments\Receipts\Settings::log('SBV_ORDER_DEPOSIT_SCAN_FAILED', $e->getMessage(), ['id_order' => $orderId]);
             return $empty;
         }
     }

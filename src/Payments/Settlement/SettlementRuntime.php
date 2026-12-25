@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Payments\Settlement;
+namespace SenXify\Payments\Settlement;
 
 use DateTimeImmutable;
 use DateTimeZone;
@@ -10,19 +10,19 @@ final class SettlementRuntime
 {
     public static function rx_release_unpaid_discount($userId, $discountCode = null, $referenceTime = null) {
         global $pdo;
-        return \Faoxima\Orders\Discounts\SellDiscounts::releaseUnpaidDiscount($pdo, $userId, $discountCode, $referenceTime);
+        return \SenXify\Orders\Discounts\SellDiscounts::releaseUnpaidDiscount($pdo, $userId, $discountCode, $referenceTime);
     }
 
     public static function rx_wallet_transfer_report(array $sender, array $recipient, int $amount, string $operationId, float $senderAfter, float $recipientAfter): void
     {
         try {
-            $settings = \Faoxima\Core\Database\Db::select('setting', '*', null, null, 'select');
+            $settings = \SenXify\Core\Database\Db::select('setting', '*', null, null, 'select');
             $chatId = is_array($settings) ? trim((string)($settings['Channel_Report'] ?? '')) : '';
             if ($chatId === '' || !function_exists('telegram')) {
                 error_log('Wallet transfer admin report unavailable: ' . $operationId);
                 return;
             }
-            $topic = \Faoxima\Core\Database\Db::select('topicid', 'idreport', 'report', 'paymentreport', 'select');
+            $topic = \SenXify\Core\Database\Db::select('topicid', 'idreport', 'report', 'paymentreport', 'select');
             $escape = static fn($value): string => htmlspecialchars((string)$value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
             $senderName = ltrim(trim((string)($sender['username'] ?? '')), '@');
             $recipientName = ltrim(trim((string)($recipient['username'] ?? '')), '@');
@@ -52,12 +52,12 @@ final class SettlementRuntime
     public static function rx_refund_invoice_once(string $invoiceId, string $claimSql, array $claimParams, $userId, $amount, string $description): string
     {
         global $pdo;
-        return \Faoxima\Payments\Settlement\Refunds::invoiceOnce($pdo, $invoiceId, $claimSql, $claimParams, $userId, $amount, $description);
+        return \SenXify\Payments\Settlement\Refunds::invoiceOnce($pdo, $invoiceId, $claimSql, $claimParams, $userId, $amount, $description);
     }
 
     public static function rx_cashback_credit_once($orderId, $userId, $amount, string $cashbackKey, string $description): string
     {
         global $pdo;
-        return \Faoxima\Cashback\Credits::creditOnce($pdo, $orderId, $userId, $amount, $cashbackKey, $description);
+        return \SenXify\Cashback\Credits::creditOnce($pdo, $orderId, $userId, $amount, $cashbackKey, $description);
     }
 }

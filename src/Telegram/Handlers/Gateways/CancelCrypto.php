@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Telegram\Handlers\Gateways;
+namespace SenXify\Telegram\Handlers\Gateways;
 
 /**
  * Handler stage. Inherited by value: $dcm, $from_id, $keyboard, $message_id.
@@ -18,16 +18,16 @@ final class CancelCrypto
         &$stmt
     ) {
         $orderId = $dcm[1];
-                if (\Faoxima\Core\Database\Db::runtimeReady()) {
-                    $pdo = \Faoxima\Core\Database\Db::getDatabaseConnection();
+                if (\SenXify\Core\Database\Db::runtimeReady()) {
+                    $pdo = \SenXify\Core\Database\Db::getDatabaseConnection();
                     if ($pdo instanceof \PDO) {
                         try {
-                            if (method_exists(\Faoxima\Payments\Settlement\SettlementRuntime::class, 'rx_release_unpaid_discount')) {
+                            if (method_exists(\SenXify\Payments\Settlement\SettlementRuntime::class, 'rx_release_unpaid_discount')) {
                                 $rxRep = $pdo->prepare("SELECT time FROM Payment_report WHERE id_order = :o AND id_user = :u AND payment_Status IN ('Unpaid','AwaitingHash') LIMIT 1");
                                 $rxRep->execute([':o' => $orderId, ':u' => (string) $from_id]);
                                 $rxRepRow = $rxRep->fetch(\PDO::FETCH_ASSOC);
                                 $rxRefTime = (is_array($rxRepRow) && !empty($rxRepRow['time'])) ? strtotime(str_replace('/', '-', (string) $rxRepRow['time'])) : null;
-                                \Faoxima\Orders\Discounts\SellDiscounts::releaseUnpaidDiscount($pdo, (string) $from_id, null, $rxRefTime ?: null);
+                                \SenXify\Orders\Discounts\SellDiscounts::releaseUnpaidDiscount($pdo, (string) $from_id, null, $rxRefTime ?: null);
                             }
                             $stmt = $pdo->prepare(
                                 "UPDATE Payment_report
@@ -43,7 +43,7 @@ final class CancelCrypto
                 if (!empty($message_id) && function_exists('deletemessage')) {
                     @deletemessage((string) $from_id, (int) $message_id);
                 }
-                sendmessage((string) $from_id, \Faoxima\Telegram\Support\MessageTemplates::get('payment_invoice_canceled'), $keyboard, 'HTML');
+                sendmessage((string) $from_id, \SenXify\Telegram\Support\MessageTemplates::get('payment_invoice_canceled'), $keyboard, 'HTML');
 
         return true;
     }

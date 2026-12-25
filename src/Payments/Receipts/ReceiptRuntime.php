@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Payments\Receipts;
+namespace SenXify\Payments\Receipts;
 
 use DateTime;
 use DateTimeZone;
@@ -12,79 +12,79 @@ final class ReceiptRuntime
     public static function rx_sbv_pdo(): ?PDO
     {
         global $pdo;
-        return \Faoxima\Payments\Receipts\Settings::pdo($pdo);
+        return \SenXify\Payments\Receipts\Settings::pdo($pdo);
     }
 
     public static function rx_sbv_ensure_schema(): bool
     {
         global $pdo;
-        return \Faoxima\Payments\Receipts\Settings::ensureSchema($pdo);
+        return \SenXify\Payments\Receipts\Settings::ensureSchema($pdo);
     }
 
     public static function rx_sbv_has_schema(): bool
     {
         global $pdo;
-        return \Faoxima\Payments\Receipts\Settings::hasSchema($pdo);
+        return \SenXify\Payments\Receipts\Settings::hasSchema($pdo);
     }
 
     public static function rx_sbv_setting_get(string $name, ?string $default = null): ?string
     {
         global $pdo;
-        return \Faoxima\Payments\Receipts\Settings::settingGet($pdo, $name, $default);
+        return \SenXify\Payments\Receipts\Settings::settingGet($pdo, $name, $default);
     }
 
     public static function rx_sbv_setting_set(string $name, string $value): bool
     {
         global $pdo;
-        return \Faoxima\Payments\Receipts\Settings::settingSet($pdo, $name, $value);
+        return \SenXify\Payments\Receipts\Settings::settingSet($pdo, $name, $value);
     }
 
     public static function rx_sbv_api_key(): string
     {
         global $pdo;
-        return \Faoxima\Payments\Receipts\Settings::apiKey($pdo);
+        return \SenXify\Payments\Receipts\Settings::apiKey($pdo);
     }
 
     public static function rx_sbv_lifetime_minutes(): int
     {
         global $pdo;
-        return \Faoxima\Payments\Receipts\Settings::lifetimeMinutes($pdo);
+        return \SenXify\Payments\Receipts\Settings::lifetimeMinutes($pdo);
     }
 
     public static function rx_sbv_set_lifetime_minutes(int $minutes): bool
     {
         global $pdo;
-        return \Faoxima\Payments\Receipts\Settings::setLifetimeMinutes($pdo, $minutes);
+        return \SenXify\Payments\Receipts\Settings::setLifetimeMinutes($pdo, $minutes);
     }
 
     public static function rx_sbv_suggestion_range_toman(): int
     {
         global $pdo;
-        return \Faoxima\Payments\Receipts\Settings::suggestionRangeToman($pdo);
+        return \SenXify\Payments\Receipts\Settings::suggestionRangeToman($pdo);
     }
 
     public static function rx_sbv_set_suggestion_range_toman(int $toman): bool
     {
         global $pdo;
-        return \Faoxima\Payments\Receipts\Settings::setSuggestionRangeToman($pdo, $toman);
+        return \SenXify\Payments\Receipts\Settings::setSuggestionRangeToman($pdo, $toman);
     }
 
     public static function rx_sbv_enable(): array
     {
         global $pdo;
-        return \Faoxima\Payments\Receipts\Settings::enable($pdo);
+        return \SenXify\Payments\Receipts\Settings::enable($pdo);
     }
 
     public static function rx_sbv_disable(): bool
     {
         global $pdo;
-        return \Faoxima\Payments\Receipts\Settings::disable($pdo);
+        return \SenXify\Payments\Receipts\Settings::disable($pdo);
     }
 
     public static function rx_sbv_regenerate_key(): bool
     {
         global $pdo;
-        return \Faoxima\Payments\Receipts\Settings::regenerateKey($pdo);
+        return \SenXify\Payments\Receipts\Settings::regenerateKey($pdo);
     }
 
     public static function rx_sbv_webhook_url(): string
@@ -116,43 +116,43 @@ final class ReceiptRuntime
     public static function rx_sbv_connection_status(): array
     {
         global $pdo;
-        return \Faoxima\Payments\Receipts\Settings::connectionStatus($pdo);
+        return \SenXify\Payments\Receipts\Settings::connectionStatus($pdo);
     }
 
     public static function rx_sbv_audit(?string $orderId, ?int $depositId, ?string $actor, string $action, array $data = []): void
     {
         global $pdo;
-        \Faoxima\Payments\Receipts\ReceiptOrders::audit($pdo, $orderId, $depositId, $actor, $action, $data);
+        \SenXify\Payments\Receipts\ReceiptOrders::audit($pdo, $orderId, $depositId, $actor, $action, $data);
     }
 
     public static function rx_sbv_get(string $orderId, bool $lock = false): ?array
     {
         global $pdo;
-        return \Faoxima\Payments\Receipts\ReceiptOrders::get($pdo, $orderId, $lock);
+        return \SenXify\Payments\Receipts\ReceiptOrders::get($pdo, $orderId, $lock);
     }
 
     public static function rx_sbv_is_verify_order(string $orderId): bool
     {
         global $pdo;
-        return \Faoxima\Payments\Receipts\ReceiptOrders::isVerifyOrder($pdo, $orderId);
+        return \SenXify\Payments\Receipts\ReceiptOrders::isVerifyOrder($pdo, $orderId);
     }
 
     public static function rx_sbv_deposit(int $depositId, bool $lock = false): ?array
     {
         global $pdo;
-        return \Faoxima\Payments\Receipts\ReceiptOrders::deposit($pdo, $depositId, $lock);
+        return \SenXify\Payments\Receipts\ReceiptOrders::deposit($pdo, $depositId, $lock);
     }
 
     public static function rx_sbv_payment_report(string $orderId): ?array
     {
         global $pdo;
-        return \Faoxima\Payments\Receipts\ReceiptOrders::paymentReport($pdo, $orderId);
+        return \SenXify\Payments\Receipts\ReceiptOrders::paymentReport($pdo, $orderId);
     }
 
     public static function rx_sbv_active_payment($userId): ?array
     {
         global $pdo;
-        return \Faoxima\Payments\Receipts\ReceiptOrders::activePayment($pdo, $userId);
+        return \SenXify\Payments\Receipts\ReceiptOrders::activePayment($pdo, $userId);
     }
 
     public static function rx_sbv_pending_message(): string
@@ -162,28 +162,28 @@ final class ReceiptRuntime
 
     public static function rx_sbv_bot_pending_message(): string
     {
-        return \Faoxima\Telegram\Support\MessageTemplates::get('payment_forapp_pending_exists');
+        return \SenXify\Telegram\Support\MessageTemplates::get('payment_forapp_pending_exists');
     }
 
     public static function rx_sbv_public_view(string $orderId, ?array $csp = null): ?array
     {
         global $pdo;
-        return \Faoxima\Payments\Receipts\ReceiptOrders::publicView($pdo, $orderId, $csp);
+        return \SenXify\Payments\Receipts\ReceiptOrders::publicView($pdo, $orderId, $csp);
     }
 
     public static function rx_sbv_expired_from_values(string $state, string $status, string $resolution, int $expiresAt, int $directDone = 0): bool
     {
-        return \Faoxima\Payments\Receipts\ReceiptOrders::expiredFromValues($state, $status, $resolution, $expiresAt, $directDone);
+        return \SenXify\Payments\Receipts\ReceiptOrders::expiredFromValues($state, $status, $resolution, $expiresAt, $directDone);
     }
 
     public static function rx_sbv_payment_is_expired(array $csp, ?array $report = null): bool
     {
-        return \Faoxima\Payments\Receipts\ReceiptOrders::paymentIsExpired($csp, $report);
+        return \SenXify\Payments\Receipts\ReceiptOrders::paymentIsExpired($csp, $report);
     }
 
     public static function rx_sbv_payment_block(array $view): string
     {
-        return "\n\n" . \Faoxima\Telegram\Support\MessageTemplates::get('payment_forapp_auto_verification', [
+        return "\n\n" . \SenXify\Telegram\Support\MessageTemplates::get('payment_forapp_auto_verification', [
             'principal' => self::rx_sbv_money($view['principal_toman']),
             'fee' => self::rx_sbv_money($view['fee_toman']),
             'payable' => self::rx_sbv_money($view['payable_toman']),
@@ -204,29 +204,29 @@ final class ReceiptRuntime
             'valueprice' => self::rx_sbv_money($view['payable_toman']),
             'price_copy' => (string) $view['payable_rial'],
             'block' => self::rx_sbv_payment_block($view),
-            'receipt_label' => \Faoxima\Telegram\Support\MessageTemplates::plain('payment_forapp_btn_send_receipt', ['receipt_after' => $view['receipt_after_clock']]),
-            'copy_label' => \Faoxima\Telegram\Support\MessageTemplates::plain('payment_forapp_btn_copy_amount'),
+            'receipt_label' => \SenXify\Telegram\Support\MessageTemplates::plain('payment_forapp_btn_send_receipt', ['receipt_after' => $view['receipt_after_clock']]),
+            'copy_label' => \SenXify\Telegram\Support\MessageTemplates::plain('payment_forapp_btn_copy_amount'),
         ];
     }
 
     public static function rx_sbv_cashback(array $report): int
     {
         global $pdo;
-        return \Faoxima\Payments\Receipts\ReceiptAudit::cashback($pdo, $report);
+        return \SenXify\Payments\Receipts\ReceiptAudit::cashback($pdo, $report);
     }
 
     public static function rx_sbv_report(string $text, $keyboard = null, array $options = []): array
     {
-        if (!\Faoxima\Core\Database\Db::runtimeReady() || !function_exists('telegram')) {
+        if (!\SenXify\Core\Database\Db::runtimeReady() || !function_exists('telegram')) {
             return ['state' => 'failed', 'ok' => false, 'error' => 'telegram_unavailable'];
         }
         try {
-            $setting = \Faoxima\Core\Database\Db::select('setting', '*');
+            $setting = \SenXify\Core\Database\Db::select('setting', '*');
             $channel = is_array($setting) ? trim((string) ($setting['Channel_Report'] ?? '')) : '';
             if ($channel === '') {
                 return ['state' => 'failed', 'ok' => false, 'error' => 'report_channel_missing'];
             }
-            $topic = \Faoxima\Core\Database\Db::select('topicid', 'idreport', 'report', 'paymentreport', 'select');
+            $topic = \SenXify\Core\Database\Db::select('topicid', 'idreport', 'report', 'paymentreport', 'select');
             $payload = [
                 'chat_id' => $channel,
                 'message_thread_id' => is_array($topic) ? ($topic['idreport'] ?? null) : null,
@@ -240,13 +240,13 @@ final class ReceiptRuntime
                 $payload['reply_markup'] = $keyboard;
             }
         } catch (Throwable $e) {
-            \Faoxima\Payments\Receipts\Settings::log('SBV_REPORT_FAILED', $e->getMessage());
+            \SenXify\Payments\Receipts\Settings::log('SBV_REPORT_FAILED', $e->getMessage());
             return ['state' => 'failed', 'ok' => false, 'error' => $e->getMessage()];
         }
         try {
             $response = telegram('sendmessage', $payload);
         } catch (Throwable $e) {
-            \Faoxima\Payments\Receipts\Settings::log('SBV_REPORT_FAILED', $e->getMessage());
+            \SenXify\Payments\Receipts\Settings::log('SBV_REPORT_FAILED', $e->getMessage());
             return ['state' => 'uncertain', 'ok' => false, 'error' => $e->getMessage(), 'uncertain' => true];
         }
         if (!is_array($response)) {
@@ -303,7 +303,7 @@ final class ReceiptRuntime
         $attempts = 1;
         $data = [];
         try {
-            $marker = \Faoxima\Payments\Receipts\ReceiptAudit::reportMarkerFetch($pdo, $action, $depositId, $orderId);
+            $marker = \SenXify\Payments\Receipts\ReceiptAudit::reportMarkerFetch($pdo, $action, $depositId, $orderId);
             if (is_array($marker)) {
                 $decoded = json_decode((string) ($marker['reason'] ?? ''), true);
                 $existing = is_array($decoded) ? $decoded : [];
@@ -349,12 +349,12 @@ final class ReceiptRuntime
                 'order_id' => $orderId,
                 'text_hash' => hash('sha256', $text),
             ]);
-            $markerId = \Faoxima\Payments\Receipts\ReceiptAudit::reportMarkerSave($pdo, $markerId, $action, $depositId, $orderId, $actor, $data);
+            $markerId = \SenXify\Payments\Receipts\ReceiptAudit::reportMarkerSave($pdo, $markerId, $action, $depositId, $orderId, $actor, $data);
             if ($markerId === null) {
                 return ['state' => 'failed', 'ok' => false, 'error' => 'report_tracking_failed'];
             }
         } catch (Throwable $e) {
-            \Faoxima\Payments\Receipts\Settings::log('SBV_REPORT_TRACKING_FAILED', $e->getMessage(), ['action' => $action, 'deposit_id' => $depositId]);
+            \SenXify\Payments\Receipts\Settings::log('SBV_REPORT_TRACKING_FAILED', $e->getMessage(), ['action' => $action, 'deposit_id' => $depositId]);
             return ['state' => 'failed', 'ok' => false, 'error' => 'report_tracking_failed'];
         } finally {
             try {
@@ -371,14 +371,14 @@ final class ReceiptRuntime
             'error' => $delivery['error'] ?? null,
             'error_code' => $delivery['error_code'] ?? null,
         ]);
-        \Faoxima\Payments\Receipts\ReceiptAudit::reportMarkerSave($pdo, $markerId, $action, $depositId, $orderId, $actor, $final);
+        \SenXify\Payments\Receipts\ReceiptAudit::reportMarkerSave($pdo, $markerId, $action, $depositId, $orderId, $actor, $final);
         return array_merge($delivery, ['marker_id' => $markerId, 'attempts' => $attempts]);
     }
 
     public static function rx_sbv_finalize(string $orderId, string $state, string $resolution, ?string $actor, ?string $note): void
     {
         global $pdo;
-        \Faoxima\Payments\Receipts\Recovery::finalize($pdo, $orderId, $state, $resolution, $actor, $note);
+        \SenXify\Payments\Receipts\Recovery::finalize($pdo, $orderId, $state, $resolution, $actor, $note);
     }
 
     public static function rx_sbv_after_approval(string $orderId, string $resolution, string $actor, ?string $reason, bool $withCashback): void
@@ -407,7 +407,7 @@ final class ReceiptRuntime
             'outcome' => $resolution,
             'reason' => $reason,
         ]);
-        $user = \Faoxima\Core\Database\Db::runtimeReady() ? \Faoxima\Core\Database\Db::select('user', '*', 'id', $report['id_user'], 'select', ['cache' => false]) : null;
+        $user = \SenXify\Core\Database\Db::runtimeReady() ? \SenXify\Core\Database\Db::select('user', '*', 'id', $report['id_user'], 'select', ['cache' => false]) : null;
         $uname = is_array($user) ? (string) ($user['username'] ?? '') : '';
         $kind = $isAuto ? 'تأیید خودکار با بررسی پیامک بانکی' : 'تأیید ادمین (پرداخت با بررسی)';
         if ($special === 'refunded') {
@@ -428,9 +428,9 @@ final class ReceiptRuntime
             . ($reason !== null && $reason !== '' ? "\n<blockquote>✍️ دلیل : " . htmlspecialchars($reason, ENT_QUOTES, 'UTF-8') . "</blockquote>" : '')
             . ($actor !== 'system' ? "\n<blockquote>👤 ادمین : <code>" . htmlspecialchars($actor, ENT_QUOTES, 'UTF-8') . "</code></blockquote>" : '');
         $delivered = (int) ($report['report_message_id'] ?? 0) > 0 || trim((string) ($report['private_receipt_targets'] ?? '')) !== '';
-        if ($delivered && method_exists(\Faoxima\Payments\Receipts\ReceiptActions::class, 'rxReceiptSyncTelegram')) {
+        if ($delivered && method_exists(\SenXify\Payments\Receipts\ReceiptActions::class, 'rxReceiptSyncTelegram')) {
             $kb = json_encode(['inline_keyboard' => [[['text' => '⚙️ مدیریت کاربر', 'callback_data' => 'manageuser_' . $report['id_user']]]]], JSON_UNESCAPED_UNICODE);
-            \Faoxima\Payments\Receipts\ReceiptActions::rxReceiptSyncTelegram($report, $text, $kb);
+            \SenXify\Payments\Receipts\ReceiptActions::rxReceiptSyncTelegram($report, $text, $kb);
         } else {
             self::rx_sbv_report($text);
         }
@@ -439,25 +439,25 @@ final class ReceiptRuntime
     public static function rx_sbv_fulfillment_outcome(string $orderId): ?array
     {
         global $pdo;
-        return \Faoxima\Payments\Receipts\Recovery::fulfillmentOutcome($pdo, $orderId);
+        return \SenXify\Payments\Receipts\Recovery::fulfillmentOutcome($pdo, $orderId);
     }
 
     public static function rx_sbv_confirm_guard(string $orderId, string $reason): ?string
     {
         global $pdo;
-        return \Faoxima\Payments\Receipts\ReviewQueries::confirmGuard($pdo, $orderId, $reason);
+        return \SenXify\Payments\Receipts\ReviewQueries::confirmGuard($pdo, $orderId, $reason);
     }
 
     public static function rx_sbv_payment_reject_guard(string $orderId): ?string
     {
         global $pdo;
-        return \Faoxima\Payments\Receipts\ReviewQueries::paymentRejectGuard($pdo, $orderId);
+        return \SenXify\Payments\Receipts\ReviewQueries::paymentRejectGuard($pdo, $orderId);
     }
 
     public static function rx_sbv_payment_link_guard(string $orderId, int $depositId = 0): ?string
     {
         global $pdo;
-        return \Faoxima\Payments\Receipts\ReviewQueries::paymentLinkGuard($pdo, $orderId, $depositId);
+        return \SenXify\Payments\Receipts\ReviewQueries::paymentLinkGuard($pdo, $orderId, $depositId);
     }
 
     public static function rx_sbv_match_failure_label(string $state, string $note): string
@@ -489,19 +489,19 @@ final class ReceiptRuntime
     public static function rx_sbv_report_candidates(int $depositId, int $limit = 8, int $page = 0, ?string $orderId = null): array
     {
         global $pdo;
-        return \Faoxima\Payments\Receipts\ReviewQueries::reportCandidates($pdo, $depositId, $limit, $page, $orderId);
+        return \SenXify\Payments\Receipts\ReviewQueries::reportCandidates($pdo, $depositId, $limit, $page, $orderId);
     }
 
     public static function rx_sbv_order_deposit_candidates(string $orderId, int $limit = 5, int $page = 0, ?int $depositId = null): array
     {
         global $pdo;
-        return \Faoxima\Payments\Receipts\ReviewQueries::orderDepositCandidates($pdo, $orderId, $limit, $page, $depositId);
+        return \SenXify\Payments\Receipts\ReviewQueries::orderDepositCandidates($pdo, $orderId, $limit, $page, $depositId);
     }
 
     public static function rx_sbv_candidate_line(array $candidate, int $number, ?int $amountRial): string
     {
         $expired = !empty($candidate['candidate_expired']);
-        $status = $expired ? 'منقضی‌شده — احتمال ضعیف‌تر؛ فقط بررسی دستی' : \Faoxima\Admin\Telegram\ReceiptVerificationAdmin::rx_sbv_status_label((string) ($candidate['report_status'] ?? ''));
+        $status = $expired ? 'منقضی‌شده — احتمال ضعیف‌تر؛ فقط بررسی دستی' : \SenXify\Admin\Telegram\ReceiptVerificationAdmin::rx_sbv_status_label((string) ($candidate['report_status'] ?? ''));
         $name = trim((string) ($candidate['namecustom'] ?? ''));
         if ($name === 'none') {
             $name = '';
@@ -522,16 +522,16 @@ final class ReceiptRuntime
         } else {
             $explain = 'مبلغ واریز با مبلغ مورد انتظار برابر است.';
         }
-        return "<b>" . $number . ") سفارش <code>" . \Faoxima\Admin\Telegram\ReceiptVerificationAdmin::rx_sbv_h($candidate['id_order']) . "</code></b>\n"
-            . "👤 <code>" . \Faoxima\Admin\Telegram\ReceiptVerificationAdmin::rx_sbv_h($candidate['id_user']) . "</code> | " . \Faoxima\Admin\Telegram\ReceiptVerificationAdmin::rx_sbv_h($display) . "\n"
-            . "📦 " . \Faoxima\Admin\Telegram\ReceiptVerificationAdmin::rx_sbv_h(\Faoxima\Admin\Telegram\ReceiptVerificationAdmin::rx_sbv_invoice_label((string) ($candidate['report_invoice'] ?? ''))) . " | منبع: " . \Faoxima\Admin\Telegram\ReceiptVerificationAdmin::rx_sbv_h($source) . "\n"
+        return "<b>" . $number . ") سفارش <code>" . \SenXify\Admin\Telegram\ReceiptVerificationAdmin::rx_sbv_h($candidate['id_order']) . "</code></b>\n"
+            . "👤 <code>" . \SenXify\Admin\Telegram\ReceiptVerificationAdmin::rx_sbv_h($candidate['id_user']) . "</code> | " . \SenXify\Admin\Telegram\ReceiptVerificationAdmin::rx_sbv_h($display) . "\n"
+            . "📦 " . \SenXify\Admin\Telegram\ReceiptVerificationAdmin::rx_sbv_h(\SenXify\Admin\Telegram\ReceiptVerificationAdmin::rx_sbv_invoice_label((string) ($candidate['report_invoice'] ?? ''))) . " | منبع: " . \SenXify\Admin\Telegram\ReceiptVerificationAdmin::rx_sbv_h($source) . "\n"
             . "💰 اصل: " . self::rx_sbv_money($candidate['principal_toman']) . " تومان | کارمزد: " . self::rx_sbv_money($candidate['fee_toman']) . " تومان\n"
             . "✅ مبلغ مورد انتظار: " . self::rx_sbv_money(intdiv((int) $candidate['payable_rial'], 10)) . " تومان\n"
             . "📥 مبلغ واریز: " . ($amountRial !== null ? self::rx_sbv_money($amountToman) . ' تومان' : '—') . "\n"
-            . "➖ اختلاف: " . \Faoxima\Admin\Telegram\ReceiptVerificationAdmin::rx_sbv_h($diffLabel) . "\n"
-            . "📅 ایجاد: " . \Faoxima\Admin\Telegram\ReceiptVerificationAdmin::rx_sbv_h(self::rx_sbv_clock((int) $candidate['created_at'], true)) . " | مهلت: " . \Faoxima\Admin\Telegram\ReceiptVerificationAdmin::rx_sbv_h(self::rx_sbv_clock((int) $candidate['expires_at'], true)) . "\n"
-            . "📌 وضعیت: " . \Faoxima\Admin\Telegram\ReceiptVerificationAdmin::rx_sbv_h($status) . "\n"
-            . "💡 " . \Faoxima\Admin\Telegram\ReceiptVerificationAdmin::rx_sbv_h($explain);
+            . "➖ اختلاف: " . \SenXify\Admin\Telegram\ReceiptVerificationAdmin::rx_sbv_h($diffLabel) . "\n"
+            . "📅 ایجاد: " . \SenXify\Admin\Telegram\ReceiptVerificationAdmin::rx_sbv_h(self::rx_sbv_clock((int) $candidate['created_at'], true)) . " | مهلت: " . \SenXify\Admin\Telegram\ReceiptVerificationAdmin::rx_sbv_h(self::rx_sbv_clock((int) $candidate['expires_at'], true)) . "\n"
+            . "📌 وضعیت: " . \SenXify\Admin\Telegram\ReceiptVerificationAdmin::rx_sbv_h($status) . "\n"
+            . "💡 " . \SenXify\Admin\Telegram\ReceiptVerificationAdmin::rx_sbv_h($explain);
     }
 
     public static function rx_sbv_report_unmatched_deposit(int $depositId): bool
@@ -542,7 +542,7 @@ final class ReceiptRuntime
             return false;
         }
         try {
-            $marker = \Faoxima\Payments\Receipts\ReceiptAudit::reportMarkerFetch($pdo, 'deposit_review_report', $depositId, null);
+            $marker = \SenXify\Payments\Receipts\ReceiptAudit::reportMarkerFetch($pdo, 'deposit_review_report', $depositId, null);
         } catch (Throwable $e) {
             return false;
         }
@@ -583,13 +583,13 @@ final class ReceiptRuntime
             $amountRial = $deposit['amount_rial'] !== null ? (int) $deposit['amount_rial'] : null;
             $text = "⚠️ <b>واریز نیازمند بررسی ادمین</b>\n\n"
                 . "<blockquote>🆔 شناسه واریز: <code>" . (int) $deposit['id'] . "</code>\n"
-                . "💵 مبلغ دریافتی: " . \Faoxima\Admin\Telegram\ReceiptVerificationAdmin::rx_sbv_h(\Faoxima\Admin\Telegram\ReceiptVerificationAdmin::rx_sbv_toman_from_rial($amountRial)) . "\n"
-                . "🏦 بانک: " . \Faoxima\Admin\Telegram\ReceiptVerificationAdmin::rx_sbv_h($deposit['bank'] ?? '—') . "\n"
-                . "🕒 زمان دریافت: " . \Faoxima\Admin\Telegram\ReceiptVerificationAdmin::rx_sbv_h((string) ($deposit['received_at_raw'] ?? '—')) . "\n"
-                . "🕒 ثبت در سرور: " . \Faoxima\Admin\Telegram\ReceiptVerificationAdmin::rx_sbv_h(self::rx_sbv_clock((int) $deposit['stored_at'], true)) . "\n"
+                . "💵 مبلغ دریافتی: " . \SenXify\Admin\Telegram\ReceiptVerificationAdmin::rx_sbv_h(\SenXify\Admin\Telegram\ReceiptVerificationAdmin::rx_sbv_toman_from_rial($amountRial)) . "\n"
+                . "🏦 بانک: " . \SenXify\Admin\Telegram\ReceiptVerificationAdmin::rx_sbv_h($deposit['bank'] ?? '—') . "\n"
+                . "🕒 زمان دریافت: " . \SenXify\Admin\Telegram\ReceiptVerificationAdmin::rx_sbv_h((string) ($deposit['received_at_raw'] ?? '—')) . "\n"
+                . "🕒 ثبت در سرور: " . \SenXify\Admin\Telegram\ReceiptVerificationAdmin::rx_sbv_h(self::rx_sbv_clock((int) $deposit['stored_at'], true)) . "\n"
                 . "👤 صاحب واریز: هنوز مشخص نیست\n"
                 . "📌 وضعیت: منتظر بررسی ادمین\n"
-                . "🧩 دلیل عدم تطبیق خودکار: " . \Faoxima\Admin\Telegram\ReceiptVerificationAdmin::rx_sbv_h(self::rx_sbv_match_failure_label((string) $deposit['state'], (string) ($deposit['note'] ?? ''))) . "</blockquote>\n";
+                . "🧩 دلیل عدم تطبیق خودکار: " . \SenXify\Admin\Telegram\ReceiptVerificationAdmin::rx_sbv_h(self::rx_sbv_match_failure_label((string) $deposit['state'], (string) ($deposit['note'] ?? ''))) . "</blockquote>\n";
             if (!$candidateSearchOk) {
                 $text .= "\n🔍 جست‌وجوی پیشنهاد پرداخت با خطا مواجه شد. این واریز به هیچ کاربری نسبت داده نمی‌شود و بررسی دستی لازم است.";
             } elseif ($activeCandidates || $expiredCandidates) {
@@ -625,7 +625,7 @@ final class ReceiptRuntime
                 [['text' => '📥 صف بررسی', 'callback_data' => 'sbv_q_0']],
             ]], JSON_UNESCAPED_UNICODE);
         } catch (Throwable $e) {
-            \Faoxima\Payments\Receipts\Settings::log('SBV_REVIEW_REPORT_FAILED', $e->getMessage(), ['deposit_id' => $depositId]);
+            \SenXify\Payments\Receipts\Settings::log('SBV_REVIEW_REPORT_FAILED', $e->getMessage(), ['deposit_id' => $depositId]);
             $text = null;
             $keyboard = null;
         } finally {
@@ -648,43 +648,43 @@ final class ReceiptRuntime
     public static function rx_sbv_order_summary(string $orderId): ?array
     {
         global $pdo;
-        return \Faoxima\Payments\Receipts\Approval::orderSummary($pdo, $orderId);
+        return \SenXify\Payments\Receipts\Approval::orderSummary($pdo, $orderId);
     }
 
     public static function rx_sbv_admin_approve(string $orderId, string $actor, string $reason, string $image = 'images.jpg'): array
     {
         global $pdo, $setting;
-        return \Faoxima\Payments\Receipts\Approval::adminApprove($pdo, $setting, $orderId, $actor, $reason, $image);
+        return \SenXify\Payments\Receipts\Approval::adminApprove($pdo, $setting, $orderId, $actor, $reason, $image);
     }
 
     public static function rx_sbv_admin_set_received(string $orderId, string $actor, int $receivedToman, string $reason = ''): array
     {
         global $pdo;
-        return \Faoxima\Payments\Receipts\Approval::adminSetReceived($pdo, $orderId, $actor, $receivedToman, $reason);
+        return \SenXify\Payments\Receipts\Approval::adminSetReceived($pdo, $orderId, $actor, $receivedToman, $reason);
     }
 
     public static function rx_sbv_admin_credit(string $orderId, string $actor, string $reason): array
     {
         global $pdo;
-        return \Faoxima\Payments\Receipts\Approval::adminCredit($pdo, $orderId, $actor, $reason);
+        return \SenXify\Payments\Receipts\Approval::adminCredit($pdo, $orderId, $actor, $reason);
     }
 
     public static function rx_sbv_delete_deposit(int $depositId, string $actor): array
     {
         global $pdo;
-        return \Faoxima\Payments\Receipts\ReceiptRetention::deleteDeposit($pdo, $depositId, $actor);
+        return \SenXify\Payments\Receipts\ReceiptRetention::deleteDeposit($pdo, $depositId, $actor);
     }
 
     public static function rx_sbv_expired_payment_delete_guard(string $orderId, ?array $csp = null, ?array $report = null, ?int $depositId = null): ?string
     {
         global $pdo;
-        return \Faoxima\Payments\Receipts\ReceiptRetention::expiredPaymentDeleteGuard($pdo, $orderId, $csp, $report, $depositId);
+        return \SenXify\Payments\Receipts\ReceiptRetention::expiredPaymentDeleteGuard($pdo, $orderId, $csp, $report, $depositId);
     }
 
     public static function rx_sbv_admin_delete_expired_payment(string $orderId, string $actor, ?int $depositId = null): array
     {
         global $pdo;
-        return \Faoxima\Payments\Receipts\ReceiptRetention::adminDeleteExpiredPayment($pdo, $orderId, $actor, $depositId);
+        return \SenXify\Payments\Receipts\ReceiptRetention::adminDeleteExpiredPayment($pdo, $orderId, $actor, $depositId);
     }
 
     public static function rx_sbv_rejection_report_payload(string $orderId, ?int $depositId, string $actor, string $reason, int $decisionAt): ?array
@@ -696,7 +696,7 @@ final class ReceiptRuntime
         }
         $deposit = $depositId !== null ? self::rx_sbv_deposit($depositId) : null;
         $receivedRial = $csp['received_rial'] !== null ? (int) $csp['received_rial'] : (is_array($deposit) && $deposit['amount_rial'] !== null ? (int) $deposit['amount_rial'] : null);
-        $user = \Faoxima\Core\Database\Db::runtimeReady() ? \Faoxima\Core\Database\Db::select('user', '*', 'id', $report['id_user'], 'select', ['cache' => false]) : null;
+        $user = \SenXify\Core\Database\Db::runtimeReady() ? \SenXify\Core\Database\Db::select('user', '*', 'id', $report['id_user'], 'select', ['cache' => false]) : null;
         $name = is_array($user) ? trim((string) ($user['first_name'] ?? '')) : '';
         $username = is_array($user) ? trim((string) ($user['username'] ?? '')) : '';
         $text = "❌ <b>رد درخواست پرداخت کارت‌به‌کارت</b>\n\n"
@@ -740,7 +740,7 @@ final class ReceiptRuntime
         try {
             $payload = self::rx_sbv_rejection_report_payload($orderId, $depositId, $actor, $reason, $decisionAt);
         } catch (Throwable $e) {
-            \Faoxima\Payments\Receipts\Settings::log('SBV_REJECTION_REPORT_BUILD_FAILED', $e->getMessage(), ['id_order' => $orderId, 'deposit_id' => $depositId]);
+            \SenXify\Payments\Receipts\Settings::log('SBV_REJECTION_REPORT_BUILD_FAILED', $e->getMessage(), ['id_order' => $orderId, 'deposit_id' => $depositId]);
             return ['state' => 'failed', 'ok' => false, 'error' => 'rejection_report_build_failed'];
         }
         if ($payload === null) {
@@ -749,7 +749,7 @@ final class ReceiptRuntime
         try {
             return self::rx_sbv_deliver_tracked_report('admin_reject_report', $depositId, $orderId, $actor, (string) $payload['text'], $payload['keyboard'] ?? null, (array) ($payload['meta'] ?? []));
         } catch (Throwable $e) {
-            \Faoxima\Payments\Receipts\Settings::log('SBV_REJECTION_REPORT_DELIVERY_FAILED', $e->getMessage(), ['id_order' => $orderId, 'deposit_id' => $depositId]);
+            \SenXify\Payments\Receipts\Settings::log('SBV_REJECTION_REPORT_DELIVERY_FAILED', $e->getMessage(), ['id_order' => $orderId, 'deposit_id' => $depositId]);
             return ['state' => 'failed', 'ok' => false, 'error' => 'rejection_report_delivery_failed'];
         }
     }
@@ -757,25 +757,25 @@ final class ReceiptRuntime
     public static function rx_sbv_admin_reject(string $orderId, string $actor, string $reason, bool $block, ?int $expectedDepositId = null): array
     {
         global $pdo;
-        return \Faoxima\Payments\Receipts\Rejection::adminReject($pdo, $orderId, $actor, $reason, $block, $expectedDepositId);
+        return \SenXify\Payments\Receipts\Rejection::adminReject($pdo, $orderId, $actor, $reason, $block, $expectedDepositId);
     }
 
     public static function rx_sbv_link(int $depositId, string $orderId, string $actor): array
     {
         global $pdo;
-        return \Faoxima\Payments\Receipts\DepositMatching::link($pdo, $depositId, $orderId, $actor);
+        return \SenXify\Payments\Receipts\DepositMatching::link($pdo, $depositId, $orderId, $actor);
     }
 
     public static function rx_sbv_dismiss(int $depositId, string $actor, string $reason): array
     {
         global $pdo;
-        return \Faoxima\Payments\Receipts\DepositMatching::dismiss($pdo, $depositId, $actor, $reason);
+        return \SenXify\Payments\Receipts\DepositMatching::dismiss($pdo, $depositId, $actor, $reason);
     }
 
     public static function rx_sbv_review_queue(int $offset, int $limit): array
     {
         global $pdo;
-        return \Faoxima\Payments\Receipts\DepositMatching::reviewQueue($pdo, $offset, $limit);
+        return \SenXify\Payments\Receipts\DepositMatching::reviewQueue($pdo, $offset, $limit);
     }
 
     public static function rx_sbv_receipt_admin_note(string $orderId): string
@@ -824,7 +824,7 @@ final class ReceiptRuntime
 
     public static function rx_sbv_bot_mark_cancelled($chatId, $messageId, string $text): void
     {
-        $kb = json_encode(['inline_keyboard' => [[['text' => \Faoxima\Telegram\Support\MessageTemplates::plain('payment_btn_back_main'), 'callback_data' => 'backuser']]]], JSON_UNESCAPED_UNICODE);
+        $kb = json_encode(['inline_keyboard' => [[['text' => \SenXify\Telegram\Support\MessageTemplates::plain('payment_btn_back_main'), 'callback_data' => 'backuser']]]], JSON_UNESCAPED_UNICODE);
         if ((int) $messageId <= 0) {
             sendmessage($chatId, $text, $kb, 'HTML');
             return;
@@ -843,7 +843,7 @@ final class ReceiptRuntime
 
     public static function rx_sbv_bot_pending_notice($chatId, $messageId, array $active): void
     {
-        $s = \Faoxima\Payments\Receipts\ReceiptOrders::pendingSummary($active);
+        $s = \SenXify\Payments\Receipts\ReceiptOrders::pendingSummary($active);
         $text = "⚠️ " . self::rx_sbv_bot_pending_message() . "\n\n"
             . "<blockquote>🛒 کد پیگیری: <code>" . htmlspecialchars($s['order_id'], ENT_QUOTES, 'UTF-8') . "</code>\n"
             . "💰 مبلغ سفارش/شارژ: " . self::rx_sbv_money($s['principal_toman']) . " تومان\n"
@@ -857,7 +857,7 @@ final class ReceiptRuntime
         if ($s['cancellable']) {
             $rows[] = [['text' => '❌ لغو پرداخت قبلی', 'callback_data' => 'sbvcancel_' . $s['order_id'], '_rxsk' => 'pay_cancel']];
         }
-        $rows[] = [['text' => \Faoxima\Telegram\Support\MessageTemplates::plain('payment_btn_back_main'), 'callback_data' => 'backuser']];
+        $rows[] = [['text' => \SenXify\Telegram\Support\MessageTemplates::plain('payment_btn_back_main'), 'callback_data' => 'backuser']];
         $kb = json_encode(['inline_keyboard' => $rows], JSON_UNESCAPED_UNICODE);
         $sent = null;
         if ((int) $messageId > 0 && function_exists('Editmessagetext')) {
@@ -878,15 +878,15 @@ final class ReceiptRuntime
         if (empty($active['cancellable'])) {
             return ['ok' => false, 'code' => 'not_cancellable', 'message' => 'این پرداخت قابل لغو نیست؛ واریز یا رسید آن در حال بررسی است.'];
         }
-        if (!method_exists(\Faoxima\Payments\Receipts\ReceiptActions::class, 'rxCancelAbandonedCardPayment')) {
+        if (!method_exists(\SenXify\Payments\Receipts\ReceiptActions::class, 'rxCancelAbandonedCardPayment')) {
             return ['ok' => false, 'code' => 'unavailable', 'message' => 'لغو پرداخت در حال حاضر ممکن نیست.'];
         }
-        $res = \Faoxima\Payments\Receipts\ReceiptActions::rxCancelAbandonedCardPayment($orderId, $userId, 'user_cancel');
+        $res = \SenXify\Payments\Receipts\ReceiptActions::rxCancelAbandonedCardPayment($orderId, $userId, 'user_cancel');
         if (empty($res['ok'])) {
             return ['ok' => false, 'code' => (string) ($res['reason'] ?? 'error'), 'message' => 'لغو پرداخت انجام نشد؛ ممکن است واریز یا رسید آن در حال بررسی باشد.'];
         }
-        if (method_exists(\Faoxima\Orders\Checkout\CheckoutRuntime::class, 'rx_ck_release_for_order')) {
-            \Faoxima\Orders\Checkout\CheckoutRuntime::rx_ck_release_for_order($orderId, 'cancelled', 'payment_reset');
+        if (method_exists(\SenXify\Orders\Checkout\CheckoutRuntime::class, 'rx_ck_release_for_order')) {
+            \SenXify\Orders\Checkout\CheckoutRuntime::rx_ck_release_for_order($orderId, 'cancelled', 'payment_reset');
         }
         return ['ok' => true, 'code' => 'cancelled', 'message' => '✅ پرداخت قبلی لغو شد. اکنون می‌توانید پرداخت جدید ایجاد کنید.'];
     }
@@ -905,9 +905,9 @@ final class ReceiptRuntime
         if ($pdo === null || $pr === null || $view === null) {
             return false;
         }
-        $cfg = is_array($setting ?? null) ? $setting : (\Faoxima\Core\Database\Db::runtimeReady() ? (array) \Faoxima\Core\Database\Db::select('setting', '*') : []);
+        $cfg = is_array($setting ?? null) ? $setting : (\SenXify\Core\Database\Db::runtimeReady() ? (array) \SenXify\Core\Database\Db::select('setting', '*') : []);
         $texts = is_array($datatextbot ?? null) ? $datatextbot : [];
-        $adminIds = \Faoxima\Core\Database\Db::runtimeReady() ? (array) \Faoxima\Core\Database\Db::select('admin', 'id_admin', null, null, 'FETCH_COLUMN') : [];
+        $adminIds = \SenXify\Core\Database\Db::runtimeReady() ? (array) \SenXify\Core\Database\Db::select('admin', 'id_admin', null, null, 'FETCH_COLUMN') : [];
         $cvActive = !in_array($uid, array_map('strval', $adminIds), true)
             && ($cfg['card_verify_status'] ?? 'offcardverify') === 'oncardverify'
             && (int) ($user['card_verify_bypass'] ?? 0) !== 1;
@@ -916,7 +916,7 @@ final class ReceiptRuntime
             $cvActive = false;
         }
         if ($cvActive && trim((string) ($pr['card_last4'] ?? '')) === '') {
-            \Faoxima\Core\Database\Db::update('user', 'Processing_value', $orderId, 'id', $uid);
+            \SenXify\Core\Database\Db::update('user', 'Processing_value', $orderId, 'id', $uid);
             $stmt = $pdo->prepare("SELECT last4 FROM verified_cards WHERE user_id = ? ORDER BY id DESC LIMIT 5");
             $stmt->execute([$uid]);
             $verified = $stmt->fetchAll(PDO::FETCH_COLUMN);
@@ -930,10 +930,10 @@ final class ReceiptRuntime
                 if ($cancelRow !== null) {
                     $rows[] = $cancelRow;
                 }
-                \Faoxima\Telegram\Navigation\Steps::step('card_select_step', $uid);
+                \SenXify\Telegram\Navigation\Steps::step('card_select_step', $uid);
                 sendmessage($uid, $texts['dyn_wallet_select_verified_card'] ?? "💳 کارت‌های تاییدشده شما:\n\nیکی از کارت‌های زیر را انتخاب کنید یا با کارت جدید پرداخت کنید:", json_encode(['inline_keyboard' => $rows]), 'HTML');
             } else {
-                \Faoxima\Telegram\Navigation\Steps::step('card_photo_step', $uid);
+                \SenXify\Telegram\Navigation\Steps::step('card_photo_step', $uid);
                 sendmessage($uid, $texts['dyn_wallet_card_auth_active_notice'] ?? "⚠️ احراز هویت کارت به کارت فعال است\n\n📸 لطفا تصویر کارت فیزیکی خود را که قصد واریز با آن را دارید، ارسال کنید.", self::rx_sbv_cancel_keyboard($orderId), 'HTML');
             }
             return true;
@@ -976,11 +976,11 @@ final class ReceiptRuntime
             $rows[] = $cancelRow;
         }
         $kb = json_encode(['inline_keyboard' => $rows]);
-        $res = method_exists(\Faoxima\Telegram\Media\SectionMedia::class, 'rx_send_banner_message')
-            ? \Faoxima\Telegram\Media\SectionMedia::rx_send_banner_message($uid, 'cart', $text, $kb, 'html')
+        $res = method_exists(\SenXify\Telegram\Media\SectionMedia::class, 'rx_send_banner_message')
+            ? \SenXify\Telegram\Media\SectionMedia::rx_send_banner_message($uid, 'cart', $text, $kb, 'html')
             : sendmessage($uid, $text, $kb, 'HTML');
-        if (method_exists(\Faoxima\Payments\Settlement\PendingInvoices::class, 'updatePaymentMessageId')) {
-            \Faoxima\Payments\Settlement\PendingInvoices::updatePaymentMessageId($res, $orderId);
+        if (method_exists(\SenXify\Payments\Settlement\PendingInvoices::class, 'updatePaymentMessageId')) {
+            \SenXify\Payments\Settlement\PendingInvoices::updatePaymentMessageId($res, $orderId);
         }
         return true;
     }

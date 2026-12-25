@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Telegram\Handlers;
+namespace SenXify\Admin\Telegram\Handlers;
 
 /**
  * Handler stage. Inherited by value: $adminAction, $adminExecution, $callback_query_id, $dataget, $from_id, $keyboardadmin, $message_id, $pdo, $rxResumeMatch, $textbotlang, $user.
@@ -23,7 +23,7 @@ final class ProviderTypeConfirmation
         $textbotlang,
         $user
     ) {
-        if (!isset($adminExecution) || !$adminExecution instanceof \Faoxima\Admin\Security\TelegramAccess) {
+        if (!isset($adminExecution) || !$adminExecution instanceof \SenXify\Admin\Security\TelegramAccess) {
             return;
         }
 
@@ -78,18 +78,18 @@ final class ProviderTypeConfirmation
             }
             $stmt->bindParam(':code_panel', $codePanel);
             $stmt->execute();
-            \Faoxima\Core\Database\Db::update("user", "Processing_value", $namePanel, "id", $from_id);
-            \Faoxima\Services\Panels\PanelSetup::outtypepanel($finalType, "✅ نوع پنل با موفقیت تغییر کرد.");
+            \SenXify\Core\Database\Db::update("user", "Processing_value", $namePanel, "id", $from_id);
+            \SenXify\Services\Panels\PanelSetup::outtypepanel($finalType, "✅ نوع پنل با موفقیت تغییر کرد.");
             break;
         case 2:
 
-            $broadcastStatus = method_exists(\Faoxima\Admin\Telegram\Bootstrap\RuntimeHelpers::class, 'nm_getBroadcastStatus') ? \Faoxima\Admin\Telegram\Bootstrap\RuntimeHelpers::nm_getBroadcastStatus() : null;
+            $broadcastStatus = method_exists(\SenXify\Admin\Telegram\Bootstrap\RuntimeHelpers::class, 'nm_getBroadcastStatus') ? \SenXify\Admin\Telegram\Bootstrap\RuntimeHelpers::nm_getBroadcastStatus() : null;
             if ($broadcastStatus !== null) {
                 Editmessagetext(
                     $from_id,
                     $message_id,
-                    \Faoxima\Admin\Telegram\Bootstrap\RuntimeHelpers::nm_buildBroadcastStatusText($broadcastStatus),
-                    \Faoxima\Admin\Telegram\Bootstrap\RuntimeHelpers::nm_buildBroadcastStatusKeyboard($broadcastStatus),
+                    \SenXify\Admin\Telegram\Bootstrap\RuntimeHelpers::nm_buildBroadcastStatusText($broadcastStatus),
+                    \SenXify\Admin\Telegram\Bootstrap\RuntimeHelpers::nm_buildBroadcastStatusKeyboard($broadcastStatus),
                     'HTML'
                 );
                 return;
@@ -121,7 +121,7 @@ final class ProviderTypeConfirmation
             break;
         case 3:
 
-            $broadcastStatus = method_exists(\Faoxima\Admin\Telegram\Bootstrap\RuntimeHelpers::class, 'nm_getBroadcastStatus') ? \Faoxima\Admin\Telegram\Bootstrap\RuntimeHelpers::nm_getBroadcastStatus() : null;
+            $broadcastStatus = method_exists(\SenXify\Admin\Telegram\Bootstrap\RuntimeHelpers::class, 'nm_getBroadcastStatus') ? \SenXify\Admin\Telegram\Bootstrap\RuntimeHelpers::nm_getBroadcastStatus() : null;
             if ($broadcastStatus === null) {
                 Editmessagetext(
                     $from_id,
@@ -148,8 +148,8 @@ final class ProviderTypeConfirmation
             Editmessagetext(
                 $from_id,
                 $message_id,
-                \Faoxima\Admin\Telegram\Bootstrap\RuntimeHelpers::nm_buildBroadcastStatusText($broadcastStatus),
-                \Faoxima\Admin\Telegram\Bootstrap\RuntimeHelpers::nm_buildBroadcastStatusKeyboard($broadcastStatus),
+                \SenXify\Admin\Telegram\Bootstrap\RuntimeHelpers::nm_buildBroadcastStatusText($broadcastStatus),
+                \SenXify\Admin\Telegram\Bootstrap\RuntimeHelpers::nm_buildBroadcastStatusKeyboard($broadcastStatus),
                 'HTML'
             );
             if (!empty($callback_query_id)) {
@@ -166,9 +166,9 @@ final class ProviderTypeConfirmation
             break;
         case 4:
             $rxResumeResult = 'not_found';
-            if (method_exists(\Faoxima\Admin\Broadcast\BroadcastQueue::class, 'rx_broadcast_info_update')) {
-                \Faoxima\Admin\Broadcast\BroadcastQueue::rx_broadcast_info_update('cronbot/info', $rxResumeMatch[1], static function (array &$c) use (&$rxResumeResult) {
-                    if (!\Faoxima\Admin\Broadcast\BroadcastQueue::rx_broadcast_resume_now($c, true)) {
+            if (method_exists(\SenXify\Admin\Broadcast\BroadcastQueue::class, 'rx_broadcast_info_update')) {
+                \SenXify\Admin\Broadcast\BroadcastQueue::rx_broadcast_info_update('cronbot/info', $rxResumeMatch[1], static function (array &$c) use (&$rxResumeResult) {
+                    if (!\SenXify\Admin\Broadcast\BroadcastQueue::rx_broadcast_resume_now($c, true)) {
                         $rxResumeResult = 'not_paused';
                         return false;
                     }
@@ -188,13 +188,13 @@ final class ProviderTypeConfirmation
                     'cache_time'        => 0,
                 ]);
             }
-            $broadcastStatus = method_exists(\Faoxima\Admin\Telegram\Bootstrap\RuntimeHelpers::class, 'nm_getBroadcastStatus') ? \Faoxima\Admin\Telegram\Bootstrap\RuntimeHelpers::nm_getBroadcastStatus() : null;
+            $broadcastStatus = method_exists(\SenXify\Admin\Telegram\Bootstrap\RuntimeHelpers::class, 'nm_getBroadcastStatus') ? \SenXify\Admin\Telegram\Bootstrap\RuntimeHelpers::nm_getBroadcastStatus() : null;
             if ($broadcastStatus !== null) {
                 Editmessagetext(
                     $from_id,
                     $message_id,
-                    \Faoxima\Admin\Telegram\Bootstrap\RuntimeHelpers::nm_buildBroadcastStatusText($broadcastStatus),
-                    \Faoxima\Admin\Telegram\Bootstrap\RuntimeHelpers::nm_buildBroadcastStatusKeyboard($broadcastStatus),
+                    \SenXify\Admin\Telegram\Bootstrap\RuntimeHelpers::nm_buildBroadcastStatusText($broadcastStatus),
+                    \SenXify\Admin\Telegram\Bootstrap\RuntimeHelpers::nm_buildBroadcastStatusKeyboard($broadcastStatus),
                     'HTML'
                 );
             } else {
@@ -204,13 +204,13 @@ final class ProviderTypeConfirmation
             break;
         case 5:
 
-            $broadcastStatus = method_exists(\Faoxima\Admin\Telegram\Bootstrap\RuntimeHelpers::class, 'nm_getBroadcastStatus') ? \Faoxima\Admin\Telegram\Bootstrap\RuntimeHelpers::nm_getBroadcastStatus() : null;
+            $broadcastStatus = method_exists(\SenXify\Admin\Telegram\Bootstrap\RuntimeHelpers::class, 'nm_getBroadcastStatus') ? \SenXify\Admin\Telegram\Bootstrap\RuntimeHelpers::nm_getBroadcastStatus() : null;
             if ($broadcastStatus !== null) {
                 Editmessagetext(
                     $from_id,
                     $message_id,
-                    \Faoxima\Admin\Telegram\Bootstrap\RuntimeHelpers::nm_buildBroadcastStatusText($broadcastStatus),
-                    \Faoxima\Admin\Telegram\Bootstrap\RuntimeHelpers::nm_buildBroadcastStatusKeyboard($broadcastStatus),
+                    \SenXify\Admin\Telegram\Bootstrap\RuntimeHelpers::nm_buildBroadcastStatusText($broadcastStatus),
+                    \SenXify\Admin\Telegram\Bootstrap\RuntimeHelpers::nm_buildBroadcastStatusKeyboard($broadcastStatus),
                     'HTML'
                 );
                 if (!empty($callback_query_id)) {
@@ -224,7 +224,7 @@ final class ProviderTypeConfirmation
                 return;
             }
             $type = $dataget[1];
-            \Faoxima\Telegram\Conversation\ConversationData::savedata("clear", "typeservice", $type);
+            \SenXify\Telegram\Conversation\ConversationData::savedata("clear", "typeservice", $type);
             if ($type == "unpinmessage") {
                 deletemessage($from_id, $message_id);
                 $typesend = [
@@ -239,9 +239,9 @@ final class ProviderTypeConfirmation
                         ],
                     ]
                 ]);
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textconfirm, $startaction, 'HTML');
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "با تایید گزینه بالا فرآیند ارسال شروع خواهد شد", $keyboardadmin, 'HTML');
-                \Faoxima\Telegram\Navigation\Steps::step("home", $from_id);
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textconfirm, $startaction, 'HTML');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "با تایید گزینه بالا فرآیند ارسال شروع خواهد شد", $keyboardadmin, 'HTML');
+                \SenXify\Telegram\Navigation\Steps::step("home", $from_id);
                 return;
             }
             $listbtn = json_encode([

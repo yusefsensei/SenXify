@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Web\Pages;
+namespace SenXify\Admin\Web\Pages;
 
 use PDO;
 
@@ -40,16 +40,16 @@ final class PaymentRequest
             return;
         }
 
-        \Faoxima\Admin\Web\Support\Csrf::fx_csrf_guard();
+        \SenXify\Admin\Web\Support\Csrf::fx_csrf_guard();
 
         if (!empty($_POST['action']) && $_POST['action'] === 'bulk_delete') {
             $requestedIds = $_POST['ids'] ?? [];
-            $deletedCount = \Faoxima\Admin\Web\Support\BulkDelete::fx_bulk_delete_ids($pdo, 'Payment_report', 'id', $requestedIds);
-            \Faoxima\Admin\Web\Support\BulkDelete::fx_bulk_delete_redirect('payment.php', count($requestedIds), $deletedCount);
+            $deletedCount = \SenXify\Admin\Web\Support\BulkDelete::fx_bulk_delete_ids($pdo, 'Payment_report', 'id', $requestedIds);
+            \SenXify\Admin\Web\Support\BulkDelete::fx_bulk_delete_redirect('payment.php', count($requestedIds), $deletedCount);
         }
 
         $payQ = trim((string)($_GET['q'] ?? ''));
-        $df = \Faoxima\Admin\Web\Support\DateFilter::fx_date_filter_resolve();
+        $df = \SenXify\Admin\Web\Support\DateFilter::fx_date_filter_resolve();
         $payStatusOptions = [
             'paid'    => 'پرداخت موفق',
             'Unpaid'  => 'ناموفق',
@@ -58,9 +58,9 @@ final class PaymentRequest
             'cancelled' => 'لغو شده',
             'waiting' => 'در انتظار تایید',
         ];
-        $payStatus = \Faoxima\Admin\Web\Support\StatusFilter::fx_status_filter_current();
-        $payAf = \Faoxima\Admin\Web\Support\ExtraFilter::fx_amount_filter_resolve();
-        $payMethod = \Faoxima\Admin\Web\Support\ExtraFilter::fx_extra_text_param('method', 400);
+        $payStatus = \SenXify\Admin\Web\Support\StatusFilter::fx_status_filter_current();
+        $payAf = \SenXify\Admin\Web\Support\ExtraFilter::fx_amount_filter_resolve();
+        $payMethod = \SenXify\Admin\Web\Support\ExtraFilter::fx_extra_text_param('method', 400);
         $payMethodLabels = [
             'cart to cart'         => 'کارت به کارت',
             'low balance by admin' => 'کسر توسط ادمین',
@@ -88,7 +88,7 @@ final class PaymentRequest
             $payMethodOptions[$payMethod] = $payMethodLabels[$payMethod] ?? $payMethod;
         }
         asort($payMethodOptions, SORT_STRING);
-        $payExtraKeep = array_merge(\Faoxima\Admin\Web\Support\ExtraFilter::fx_amount_filter_keep($payAf), ['method' => $payMethod !== '' ? $payMethod : null]);
+        $payExtraKeep = array_merge(\SenXify\Admin\Web\Support\ExtraFilter::fx_amount_filter_keep($payAf), ['method' => $payMethod !== '' ? $payMethod : null]);
 
         $whereSql = '1=1';
         $whereParams = [];
@@ -98,9 +98,9 @@ final class PaymentRequest
             $whereParams[':l1'] = $payLike;
             $whereParams[':l2'] = $payLike;
         }
-        $whereSql .= \Faoxima\Admin\Web\Support\DateFilter::fx_date_filter_sql_mixed_named('time', $df['from'], $df['to'], $whereParams, 'd');
-        $whereSql .= \Faoxima\Admin\Web\Support\StatusFilter::fx_status_filter_sql('payment_Status', $payStatus, $payStatusOptions, $whereParams, ':statusVal');
-        $whereSql .= \Faoxima\Admin\Web\Support\ExtraFilter::fx_amount_filter_sql('price', $payAf, $whereParams, 'am');
+        $whereSql .= \SenXify\Admin\Web\Support\DateFilter::fx_date_filter_sql_mixed_named('time', $df['from'], $df['to'], $whereParams, 'd');
+        $whereSql .= \SenXify\Admin\Web\Support\StatusFilter::fx_status_filter_sql('payment_Status', $payStatus, $payStatusOptions, $whereParams, ':statusVal');
+        $whereSql .= \SenXify\Admin\Web\Support\ExtraFilter::fx_amount_filter_sql('price', $payAf, $whereParams, 'am');
         if ($payMethod !== '') {
             $whereSql .= ' AND Payment_Method = :pmethod';
             $whereParams[':pmethod'] = $payMethod;
@@ -108,19 +108,19 @@ final class PaymentRequest
 
         $payStatusActive = $payStatus !== '' && isset($payStatusOptions[$payStatus]);
         $payFilterActive = $payQ !== '' || $df['active'] || $payStatusActive || $payAf['active'] || $payMethod !== '';
-        $payDateKeep = \Faoxima\Admin\Web\Support\BulkDelete::fx_filter_delete_date_params('', $df['active']);
+        $payDateKeep = \SenXify\Admin\Web\Support\BulkDelete::fx_filter_delete_date_params('', $df['active']);
         $payFilterParams = array_merge(['q' => $payQ !== '' ? $payQ : null, 'status' => $payStatusActive ? $payStatus : null], $payDateKeep, $payExtraKeep);
         $payExtraCriteria = array_filter([
             'مبلغ' => $payAf['label'],
             'روش پرداخت' => $payMethod !== '' ? ($payMethodOptions[$payMethod] ?? $payMethod) : '',
         ], function ($v) { return $v !== ''; });
-        $payFilterCriteria = array_merge(\Faoxima\Admin\Web\Support\BulkDelete::fx_filter_delete_criteria($payStatusActive ? $payStatusOptions[$payStatus] : '', $df, $payQ), $payExtraCriteria);
-        if (\Faoxima\Admin\Web\Support\BulkDelete::fx_filter_delete_requested()) {
-            [$fdMatched, $fdDeleted] = $payFilterActive ? \Faoxima\Admin\Web\Support\BulkDelete::fx_filter_delete_where($pdo, 'Payment_report', $whereSql, $whereParams) : [0, 0];
-            \Faoxima\Admin\Web\Support\BulkDelete::fx_filter_delete_redirect('payment.php', $payFilterParams, $fdMatched, $fdDeleted);
+        $payFilterCriteria = array_merge(\SenXify\Admin\Web\Support\BulkDelete::fx_filter_delete_criteria($payStatusActive ? $payStatusOptions[$payStatus] : '', $df, $payQ), $payExtraCriteria);
+        if (\SenXify\Admin\Web\Support\BulkDelete::fx_filter_delete_requested()) {
+            [$fdMatched, $fdDeleted] = $payFilterActive ? \SenXify\Admin\Web\Support\BulkDelete::fx_filter_delete_where($pdo, 'Payment_report', $whereSql, $whereParams) : [0, 0];
+            \SenXify\Admin\Web\Support\BulkDelete::fx_filter_delete_redirect('payment.php', $payFilterParams, $fdMatched, $fdDeleted);
         }
 
-        $pg = \Faoxima\Admin\Web\Support\Pagination::fx_paginate($pdo, "SELECT COUNT(*) FROM Payment_report WHERE $whereSql", $whereParams, 5);
+        $pg = \SenXify\Admin\Web\Support\Pagination::fx_paginate($pdo, "SELECT COUNT(*) FROM Payment_report WHERE $whereSql", $whereParams, 5);
 
         $query = $pdo->prepare("SELECT * FROM Payment_report WHERE $whereSql ORDER BY time DESC LIMIT :perPage OFFSET :offset");
         foreach ($whereParams as $k => $v) $query->bindValue($k, $v, is_int($v) ? PDO::PARAM_INT : PDO::PARAM_STR);

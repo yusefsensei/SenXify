@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Cashback;
+namespace SenXify\Cashback;
 
 use PDO;
 use RuntimeException;
@@ -39,7 +39,7 @@ final class AffiliateCommissions
             return null;
         }
         try {
-            return \Faoxima\Payments\Fulfillment\Store::tx($pdo, static function (PDO $pdo) use ($buyer, $referrer, $invoice, $commission, $amount, $terms, $note) {
+            return \SenXify\Payments\Fulfillment\Store::tx($pdo, static function (PDO $pdo) use ($buyer, $referrer, $invoice, $commission, $amount, $terms, $note) {
                 $purchase = $pdo->prepare("SELECT refral FROM invoice WHERE id_invoice = ? AND id_user = ? AND Status = 'active'");
                 $purchase->execute([$invoice, $buyer]);
                 if ((string) $purchase->fetchColumn() !== $referrer) {
@@ -56,7 +56,7 @@ final class AffiliateCommissions
                 if ($seen->fetchColumn() !== false) {
                     return null;
                 }
-                if (\Faoxima\Wallet\Ledger\Ledger::creditAndRecord(
+                if (\SenXify\Wallet\Ledger\Ledger::creditAndRecord(
                     $pdo, $referrer, $amount, 'affiliate_commission', static fn () => $note, $invoice, 'invoice', $invoice
                 ) !== 'credited') {
                     throw new RuntimeException('affiliate_commission_not_saved');
@@ -80,7 +80,7 @@ final class AffiliateCommissions
 
     public static function payAffiliateCommissionForPurchase($runtimePdo, $runtimeSetting, $buyerId, $referrerId, float $purchasePrice, ?int $paidInvoiceCount = null): ?float {
         $pdo = $runtimePdo; $setting = $runtimeSetting;
-        $affiliatesSettings = \Faoxima\Core\Database\Db::select('affiliates', '*', null, null, 'select');
+        $affiliatesSettings = \SenXify\Core\Database\Db::select('affiliates', '*', null, null, 'select');
         if (!is_array($affiliatesSettings)) return null;
         if (empty($referrerId) || (int) $referrerId === 0) return null;
 
@@ -97,24 +97,24 @@ final class AffiliateCommissions
         $commission = ($purchasePrice * $rate) / 100;
         if ($commission <= 0) return null;
 
-        $referrer = \Faoxima\Core\Database\Db::select('user', '*', 'id', $referrerId, 'select');
+        $referrer = \SenXify\Core\Database\Db::select('user', '*', 'id', $referrerId, 'select');
         if (empty($referrer)) return null;
 
-        if (is_callable([\Faoxima\Wallet\Balance\Balances::class, 'credit'])) {
-            \Faoxima\Wallet\Balance\Balances::credit($runtimePdo, $referrerId, $commission);
+        if (is_callable([\SenXify\Wallet\Balance\Balances::class, 'credit'])) {
+            \SenXify\Wallet\Balance\Balances::credit($runtimePdo, $referrerId, $commission);
         } else {
             $stmt = $pdo->prepare("UPDATE user SET Balance = Balance + :d WHERE id = :u");
             $stmt->execute([':d' => $commission, ':u' => $referrerId]);
         }
-        if (is_callable([\Faoxima\Wallet\Ledger\Ledger::class, 'record'])) {
-            \Faoxima\Wallet\Ledger\Ledger::record($runtimePdo, $referrerId, 'credit', $commission, 'affiliate_commission', \Faoxima\Telegram\Support\Texts::faoxima_textbot_get('dyn_purchase_affiliate_commission_ledger_note', 'پورسانت خرید زیرمجموعه'), null, 'user', (string) $buyerId);
+        if (is_callable([\SenXify\Wallet\Ledger\Ledger::class, 'record'])) {
+            \SenXify\Wallet\Ledger\Ledger::record($runtimePdo, $referrerId, 'credit', $commission, 'affiliate_commission', \SenXify\Telegram\Support\Texts::senxify_textbot_get('dyn_purchase_affiliate_commission_ledger_note', 'پورسانت خرید زیرمجموعه'), null, 'user', (string) $buyerId);
         }
 
         if ((int) ($setting['scorestatus'] ?? 0) === 1 && function_exists('sendmessage')) {
             $admin_ids = $GLOBALS['admin_ids'] ?? [];
             if (!in_array($referrerId, $admin_ids)) {
-                sendmessage($referrerId, \Faoxima\Telegram\Support\Texts::faoxima_textbot_get('dyn_purchase_score_earned_2', "📌شما 2 امتیاز جدید کسب کردید."), null, 'html');
-                \Faoxima\Core\Database\Db::update('user', 'score', (int) $referrer['score'] + 2, 'id', $referrerId);
+                sendmessage($referrerId, \SenXify\Telegram\Support\Texts::senxify_textbot_get('dyn_purchase_score_earned_2', "📌شما 2 امتیاز جدید کسب کردید."), null, 'html');
+                \SenXify\Core\Database\Db::update('user', 'score', (int) $referrer['score'] + 2, 'id', $referrerId);
             }
         }
 

@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Web\Pages;
+namespace SenXify\Admin\Web\Pages;
 
 use PDO;
 
@@ -31,7 +31,7 @@ final class CategoryRequest
             return;
         }
 
-        \Faoxima\Admin\Web\Support\Csrf::fx_csrf_guard();
+        \SenXify\Admin\Web\Support\Csrf::fx_csrf_guard();
 
         if (!empty($_POST['action']) && $_POST['action'] === 'add') {
             $remark = trim((string)($_POST['remark'] ?? ''));
@@ -55,7 +55,7 @@ final class CategoryRequest
                 $old->execute([':id' => $id]);
                 $oldRemark = (string)($old->fetchColumn() ?: '');
                 if ($oldRemark !== '' && $oldRemark !== $remark) {
-                    \Faoxima\Orders\Catalog\NameCascades::rxCategoryRenameCascade($pdo, $oldRemark, $remark);
+                    \SenXify\Orders\Catalog\NameCascades::rxCategoryRenameCascade($pdo, $oldRemark, $remark);
                 }
             }
             header('Location: category.php');
@@ -69,7 +69,7 @@ final class CategoryRequest
                 $old->execute([':id' => $id]);
                 $oldRemark = (string)($old->fetchColumn() ?: '');
                 if ($oldRemark !== '') {
-                    \Faoxima\Orders\Catalog\NameCascades::rxCategoryDeleteGuarded($pdo, $oldRemark, $id);
+                    \SenXify\Orders\Catalog\NameCascades::rxCategoryDeleteGuarded($pdo, $oldRemark, $id);
                 }
             }
             header('Location: category.php');
@@ -83,15 +83,15 @@ final class CategoryRequest
             foreach (array_values(array_unique(array_filter(array_map('intval', (array) $requestedIds), function ($v) { return $v > 0; }))) as $bulkId) {
                 $remarkStmt->execute([':id' => $bulkId]);
                 $bulkRemark = (string)($remarkStmt->fetchColumn() ?: '');
-                if ($bulkRemark !== '' && \Faoxima\Orders\Catalog\NameCascades::rxCategoryDeleteGuarded($pdo, $bulkRemark, $bulkId)) {
+                if ($bulkRemark !== '' && \SenXify\Orders\Catalog\NameCascades::rxCategoryDeleteGuarded($pdo, $bulkRemark, $bulkId)) {
                     $deletedCount++;
                 }
             }
-            \Faoxima\Admin\Web\Support\BulkDelete::fx_bulk_delete_redirect('category.php', count($requestedIds), $deletedCount);
+            \SenXify\Admin\Web\Support\BulkDelete::fx_bulk_delete_redirect('category.php', count($requestedIds), $deletedCount);
         }
 
-        \Faoxima\Admin\Web\Support\Ordering::fx_order_ensure_schema($pdo, 'category');
-        $catQ = \Faoxima\Admin\Web\Support\SearchFilter::fx_search_current();
+        \SenXify\Admin\Web\Support\Ordering::fx_order_ensure_schema($pdo, 'category');
+        $catQ = \SenXify\Admin\Web\Support\SearchFilter::fx_search_current();
         $catWhereSql = '1=1';
         $catParams = [];
         if ($catQ !== '') {
@@ -101,7 +101,7 @@ final class CategoryRequest
             $catParams[':cq2'] = $catLike;
         }
 
-        $pg = \Faoxima\Admin\Web\Support\Pagination::fx_paginate($pdo, "SELECT COUNT(*) FROM category WHERE $catWhereSql", $catParams, 5);
+        $pg = \SenXify\Admin\Web\Support\Pagination::fx_paginate($pdo, "SELECT COUNT(*) FROM category WHERE $catWhereSql", $catParams, 5);
         $query = $pdo->prepare("SELECT * FROM category WHERE $catWhereSql ORDER BY (position = 0) ASC, position ASC, id ASC LIMIT :perPage OFFSET :offset");
         foreach ($catParams as $k => $v) $query->bindValue($k, $v, PDO::PARAM_STR);
         $query->bindValue(':perPage', $pg['perPage'], PDO::PARAM_INT);

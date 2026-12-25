@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Services\Panels;
+namespace SenXify\Services\Panels;
 
 use PDO;
 use Throwable;
@@ -9,7 +9,7 @@ final class SalesReadiness
 {
     public static function rx_sr_pdo()
     {
-        $pdo = \Faoxima\Core\Database\Db::runtimeReady() ? \Faoxima\Core\Database\Db::getDatabaseConnection() : null;
+        $pdo = \SenXify\Core\Database\Db::runtimeReady() ? \SenXify\Core\Database\Db::getDatabaseConnection() : null;
         if (!$pdo instanceof PDO && isset($GLOBALS['pdo']) && $GLOBALS['pdo'] instanceof PDO) {
             $pdo = $GLOBALS['pdo'];
         }
@@ -85,9 +85,9 @@ final class SalesReadiness
 
     public static function rx_sr_stage_panel(array $panel)
     {
-        if (method_exists(\Faoxima\Services\Panels\PanelLimits::class, 'panel_creation_limit_reached_unlocked')) {
+        if (method_exists(\SenXify\Services\Panels\PanelLimits::class, 'panel_creation_limit_reached_unlocked')) {
             try {
-                if (\Faoxima\Services\Panels\PanelLimits::panel_creation_limit_reached_unlocked($panel)) {
+                if (\SenXify\Services\Panels\PanelLimits::panel_creation_limit_reached_unlocked($panel)) {
                     return self::rx_sr_st('fail', 'سقف تعداد سرویس این پنل پر شده و برای مشتری عادی نمایش داده نمی‌شود.');
                 }
             } catch (Throwable $e) {
@@ -102,7 +102,7 @@ final class SalesReadiness
         if ($type === 'Manualsale') {
             $stock = self::rx_sr_manual_stock($pdo, $panel);
             if ($stock['filled'] > 0) {
-                return self::rx_sr_st('ok', 'فروش دستی: ' . \Faoxima\Admin\Telegram\SalesReadinessView::rx_sr_fa($stock['filled']) . ' کانفیگ فعال در موجودی ثبت شده است.');
+                return self::rx_sr_st('ok', 'فروش دستی: ' . \SenXify\Admin\Telegram\SalesReadinessView::rx_sr_fa($stock['filled']) . ' کانفیگ فعال در موجودی ثبت شده است.');
             }
             return self::rx_sr_st('fail', 'فروش دستی: هیچ کانفیگ فعال و دارای محتوا در موجودی وجود ندارد.');
         }
@@ -115,13 +115,13 @@ final class SalesReadiness
         if (microtime(true) > $deadline) {
             return self::rx_sr_st('pending', 'به‌دلیل محدودیت زمان، اتصال این پنل بررسی نشد؛ «بررسی مجدد» را بزنید.');
         }
-        if (!method_exists(\Faoxima\Services\Panels\PanelCapability::class, 'rx_panel_capability_report')) {
+        if (!method_exists(\SenXify\Services\Panels\PanelCapability::class, 'rx_panel_capability_report')) {
             return self::rx_sr_st('pending', 'ماژول بررسی اتصال پنل در دسترس نیست.');
         }
         try {
-            $report = \Faoxima\Services\Panels\PanelCapability::rx_panel_capability_report($panel);
+            $report = \SenXify\Services\Panels\PanelCapability::rx_panel_capability_report($panel);
         } catch (Throwable $e) {
-            return self::rx_sr_st('pending', 'بررسی اتصال با خطای داخلی متوقف شد: ' . \Faoxima\Services\Panels\PanelCapability::rx_cap_clean_text($e->getMessage(), 100));
+            return self::rx_sr_st('pending', 'بررسی اتصال با خطای داخلی متوقف شد: ' . \SenXify\Services\Panels\PanelCapability::rx_cap_clean_text($e->getMessage(), 100));
         }
         $check = $report['checks']['connection'] ?? ['status' => 'unknown', 'note' => ''];
         $note = (string) ($check['note'] ?? '');
@@ -146,8 +146,8 @@ final class SalesReadiness
         if ((string) self::rx_sr_agent_value($panel['customvolume'] ?? '', $agent) !== '1') {
             return false;
         }
-        $durationPricing = method_exists(\Faoxima\Orders\Pricing\CustomDuration::class, 'fx_duration_config') && \Faoxima\Orders\Pricing\CustomDuration::fx_duration_config($panel, (string)$agent)['enabled'];
-        if ($durationPricing ? count(\Faoxima\Orders\Pricing\CustomDuration::fx_duration_tariffs($panel, (string)$agent)) === 0
+        $durationPricing = method_exists(\SenXify\Orders\Pricing\CustomDuration::class, 'fx_duration_config') && \SenXify\Orders\Pricing\CustomDuration::fx_duration_config($panel, (string)$agent)['enabled'];
+        if ($durationPricing ? count(\SenXify\Orders\Pricing\CustomDuration::fx_duration_tariffs($panel, (string)$agent)) === 0
             : (!self::rx_sr_positive(self::rx_sr_agent_value($panel['pricecustomvolume'] ?? '', $agent))
                 || !self::rx_sr_positive(self::rx_sr_agent_value($panel['pricecustomtime'] ?? '', $agent)))) {
             return false;
@@ -166,8 +166,8 @@ final class SalesReadiness
 
     public static function rx_sr_product_allows_agent(array $product, $agent = 'f')
     {
-        if (method_exists(\Faoxima\Admin\Telegram\AgentCashbackKeyboards::class, 'rx_product_allows_agent')) {
-            return \Faoxima\Admin\Telegram\AgentCashbackKeyboards::rx_product_allows_agent($product, $agent);
+        if (method_exists(\SenXify\Admin\Telegram\AgentCashbackKeyboards::class, 'rx_product_allows_agent')) {
+            return \SenXify\Admin\Telegram\AgentCashbackKeyboards::rx_product_allows_agent($product, $agent);
         }
         $values = array_map('trim', explode(',', str_replace(' ', '', (string) ($product['agent'] ?? ''))));
         return in_array($agent, $values, true) || in_array('all', $values, true) || in_array('allusers', $values, true);
@@ -180,7 +180,7 @@ final class SalesReadiness
         $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
         $isManual = (string) ($panel['type'] ?? '') === 'Manualsale';
         $stock = $isManual ? self::rx_sr_manual_stock($pdo, $panel) : null;
-        $nationalPanel = method_exists(\Faoxima\Services\Fulfillment\StockPresentation::class, 'nmPanelNationalEnabled') && method_exists(\Faoxima\Services\Fulfillment\StockPresentation::class, 'nmStockHasAvailableForProduct') && \Faoxima\Services\Fulfillment\StockPresentation::nmPanelNationalEnabled($panel);
+        $nationalPanel = method_exists(\SenXify\Services\Fulfillment\StockPresentation::class, 'nmPanelNationalEnabled') && method_exists(\SenXify\Services\Fulfillment\StockPresentation::class, 'nmStockHasAvailableForProduct') && \SenXify\Services\Fulfillment\StockPresentation::nmPanelNationalEnabled($panel);
         $reasons = ['agent' => 0, 'hidden' => 0, 'price' => 0, 'data' => 0, 'stock' => 0];
         $valid = [];
         foreach ($rows as $product) {
@@ -210,7 +210,7 @@ final class SalesReadiness
                 $reasons['stock']++;
                 continue;
             }
-            if ($nationalPanel && !\Faoxima\Services\Fulfillment\StockPresentation::nmStockHasAvailableForProduct($panel, $product)) {
+            if ($nationalPanel && !\SenXify\Services\Fulfillment\StockPresentation::nmStockHasAvailableForProduct($panel, $product)) {
                 $reasons['stock']++;
                 continue;
             }
@@ -226,7 +226,7 @@ final class SalesReadiness
         if ($count > 0 || $offers['custom']) {
             $parts = [];
             if ($count > 0) {
-                $parts[] = \Faoxima\Admin\Telegram\SalesReadinessView::rx_sr_fa($count) . ' پلن قابل خرید';
+                $parts[] = \SenXify\Admin\Telegram\SalesReadinessView::rx_sr_fa($count) . ' پلن قابل خرید';
             }
             if ($offers['custom']) {
                 $parts[] = 'خرید حجم/زمان دلخواه فعال با قیمت معتبر';
@@ -240,10 +240,10 @@ final class SalesReadiness
             $labels = ['agent' => 'مخصوص گروه دیگری از کاربران', 'hidden' => 'برای این پنل مخفی', 'price' => 'قیمت نامعتبر یا صفر', 'data' => 'حجم/زمان/نام نامعتبر', 'stock' => ((string) ($panel['type'] ?? '') === 'Manualsale' ? 'بدون موجودی کانفیگ' : 'بدون موجودی')];
             foreach ($labels as $key => $label) {
                 if ($offers['reasons'][$key] > 0) {
-                    $why[] = \Faoxima\Admin\Telegram\SalesReadinessView::rx_sr_fa($offers['reasons'][$key]) . ' مورد ' . $label;
+                    $why[] = \SenXify\Admin\Telegram\SalesReadinessView::rx_sr_fa($offers['reasons'][$key]) . ' مورد ' . $label;
                 }
             }
-            $msg = \Faoxima\Admin\Telegram\SalesReadinessView::rx_sr_fa($offers['assigned']) . ' محصول به این پنل اختصاص دارد اما هیچ‌کدام برای مشتری عادی قابل خرید نیست (' . implode('، ', $why) . ').';
+            $msg = \SenXify\Admin\Telegram\SalesReadinessView::rx_sr_fa($offers['assigned']) . ' محصول به این پنل اختصاص دارد اما هیچ‌کدام برای مشتری عادی قابل خرید نیست (' . implode('، ', $why) . ').';
         }
         if ((string) ($panel['type'] ?? '') !== 'Manualsale' && (string) self::rx_sr_agent_value($panel['customvolume'] ?? '', 'f') === '1') {
             $msg .= ' خرید حجم دلخواه روشن است ولی قیمت/محدوده حجم یا زمان آن معتبر نیست.';
@@ -287,12 +287,12 @@ final class SalesReadiness
                 }
             }
         } elseif ($type === 'x-ui_single') {
-            $ids = method_exists(\Faoxima\Services\Panels\Drivers\XuiSingle::class, 'xui_parse_inbound_ids') ? \Faoxima\Services\Panels\Drivers\XuiSingle::xui_parse_inbound_ids($panel['inboundid'] ?? '') : array_filter(array_map('intval', explode(',', (string) ($panel['inboundid'] ?? ''))));
+            $ids = method_exists(\SenXify\Services\Panels\Drivers\XuiSingle::class, 'xui_parse_inbound_ids') ? \SenXify\Services\Panels\Drivers\XuiSingle::xui_parse_inbound_ids($panel['inboundid'] ?? '') : array_filter(array_map('intval', explode(',', (string) ($panel['inboundid'] ?? ''))));
             if (empty($ids)) {
                 $missing[] = 'شناسه اینباند تنظیم نشده است';
             }
         } elseif ($type === 'guard') {
-            $ids = method_exists(\Faoxima\Services\Panels\Drivers\Guard::class, 'guardParseServiceIds') ? \Faoxima\Services\Panels\Drivers\Guard::guardParseServiceIds($panel['guard_service_ids'] ?? null) : self::rx_sr_json_array($panel['guard_service_ids'] ?? '');
+            $ids = method_exists(\SenXify\Services\Panels\Drivers\Guard::class, 'guardParseServiceIds') ? \SenXify\Services\Panels\Drivers\Guard::guardParseServiceIds($panel['guard_service_ids'] ?? null) : self::rx_sr_json_array($panel['guard_service_ids'] ?? '');
             if (empty($ids) && !$override) {
                 $missing[] = 'سرویس‌های قابل ساخت Guard تنظیم نشده است';
             }
@@ -304,7 +304,7 @@ final class SalesReadiness
             $valid = 0;
             foreach (explode(',', $raw) as $uuid) {
                 $uuid = trim($uuid);
-                if (method_exists(\Faoxima\Services\Panels\Drivers\Remnawave::class, 'remnawave_is_uuid') ? \Faoxima\Services\Panels\Drivers\Remnawave::remnawave_is_uuid($uuid) : (bool) preg_match('/^[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$/', $uuid)) {
+                if (method_exists(\SenXify\Services\Panels\Drivers\Remnawave::class, 'remnawave_is_uuid') ? \SenXify\Services\Panels\Drivers\Remnawave::remnawave_is_uuid($uuid) : (bool) preg_match('/^[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$/', $uuid)) {
                     $valid++;
                 }
             }
@@ -431,13 +431,13 @@ final class SalesReadiness
             } else {
                 $cards = self::rx_sr_cards($pdo);
                 if ($cards['usable'] > 0) {
-                    $methods[] = ['name' => 'کارت به کارت', 's' => 'ok', 'm' => \Faoxima\Admin\Telegram\SalesReadinessView::rx_sr_fa($cards['usable']) . ' کارت فعال و قابل مشاهده برای مشتری عادی ثبت شده است.', 'first_hidden' => $v('checkpaycartfirst') === 'onpayverify'];
+                    $methods[] = ['name' => 'کارت به کارت', 's' => 'ok', 'm' => \SenXify\Admin\Telegram\SalesReadinessView::rx_sr_fa($cards['usable']) . ' کارت فعال و قابل مشاهده برای مشتری عادی ثبت شده است.', 'first_hidden' => $v('checkpaycartfirst') === 'onpayverify'];
                 } else {
                     $why = [];
                     $labels = ['invalid' => 'شماره/نام نامعتبر یا پیش‌فرض', 'hidden' => 'نمایش شماره خاموش', 'inactive' => 'غیرفعال', 'restricted' => 'محدود به کاربران خاص'];
                     foreach ($labels as $key => $label) {
                         if ($cards[$key] > 0) {
-                            $why[] = \Faoxima\Admin\Telegram\SalesReadinessView::rx_sr_fa($cards[$key]) . ' کارت ' . $label;
+                            $why[] = \SenXify\Admin\Telegram\SalesReadinessView::rx_sr_fa($cards[$key]) . ' کارت ' . $label;
                         }
                     }
                     $methods[] = ['name' => 'کارت به کارت', 's' => 'fail', 'm' => 'هیچ کارت فعال و قابل مشاهده‌ای برای مشتری عادی وجود ندارد' . (empty($why) ? ' (کارتی ثبت نشده).' : ' (' . implode('، ', $why) . ').'), 'first_hidden' => false];
@@ -447,9 +447,9 @@ final class SalesReadiness
         $gateway('Plisio', $v('nowpaymentstatus') === 'onnowpayment', ['کلید API' => ['api_plisio', 'apinowpayment']]);
         $gateway('NowPayments', $v('statusnowpayment') === '1', ['کلید API' => ['api_nowpayment', 'marchent_tronseller']]);
         if ($v('digistatus') === 'ondigi') {
-            $wallets = method_exists(\Faoxima\Payments\Crypto\ManualCrypto::class, 'crypto_active_wallets') ? count(\Faoxima\Payments\Crypto\ManualCrypto::crypto_active_wallets()) : 0;
+            $wallets = method_exists(\SenXify\Payments\Crypto\ManualCrypto::class, 'crypto_active_wallets') ? count(\SenXify\Payments\Crypto\ManualCrypto::crypto_active_wallets()) : 0;
             $methods[] = $wallets > 0
-                ? ['name' => 'واریز رمزارز', 's' => 'ok', 'm' => \Faoxima\Admin\Telegram\SalesReadinessView::rx_sr_fa($wallets) . ' کیف پول فعال ثبت شده است.', 'first_hidden' => false]
+                ? ['name' => 'واریز رمزارز', 's' => 'ok', 'm' => \SenXify\Admin\Telegram\SalesReadinessView::rx_sr_fa($wallets) . ' کیف پول فعال ثبت شده است.', 'first_hidden' => false]
                 : ['name' => 'واریز رمزارز', 's' => 'fail', 'm' => 'فعال است اما هیچ کیف پول فعالی ثبت نشده است.', 'first_hidden' => false];
         }
         $gateway('ترونادو', $v('statustarnado') === 'onternado', ['کلید API' => ['apiternado'], 'آدرس کیف پول' => ['walletaddress'], 'کلید امضای IPN' => ['ipnsigningkeytronado']]);
@@ -460,7 +460,7 @@ final class SalesReadiness
         $gateway('بلوپال', $v('statusblupal') === 'onblupal', ['کلید API' => ['apiblupal']]);
         $gateway('واریزا', $v('statusvariza') === 'onvariza', ['توکن API' => ['apivariza'], 'کلید وب‌هوک' => ['variza_webhook_secret']]);
         if ($v('statusabangateway') === 'onabangateway') {
-            $ready = method_exists(\Faoxima\Payments\Gateways\GatewayRuntime::class, 'abangatewayIsReady') ? \Faoxima\Payments\Gateways\GatewayRuntime::abangatewayIsReady() : (stripos(trim($v('urlabangateway')), 'https://') === 0 && !self::rx_sr_blank($v('apiabangateway')));
+            $ready = method_exists(\SenXify\Payments\Gateways\GatewayRuntime::class, 'abangatewayIsReady') ? \SenXify\Payments\Gateways\GatewayRuntime::abangatewayIsReady() : (stripos(trim($v('urlabangateway')), 'https://') === 0 && !self::rx_sr_blank($v('apiabangateway')));
             $methods[] = $ready
                 ? ['name' => 'آبان گیت وی', 's' => 'ok', 'm' => 'فعال با آدرس https و کلید معتبر.', 'first_hidden' => false]
                 : ['name' => 'آبان گیت وی', 's' => 'fail', 'm' => 'فعال است اما آدرس https یا کلید ثبت نشده است.', 'first_hidden' => false];
@@ -509,7 +509,7 @@ final class SalesReadiness
                 $okCount++;
             }
         }
-        return array_merge(self::rx_sr_st('ok', \Faoxima\Admin\Telegram\SalesReadinessView::rx_sr_fa($okCount) . ' روش پرداخت با تنظیمات کامل فعال است.'), ['lines' => $lines]);
+        return array_merge(self::rx_sr_st('ok', \SenXify\Admin\Telegram\SalesReadinessView::rx_sr_fa($okCount) . ' روش پرداخت با تنظیمات کامل فعال است.'), ['lines' => $lines]);
     }
 
     public static function rx_sr_check_access(PDO $pdo, array $paths)
@@ -523,7 +523,7 @@ final class SalesReadiness
         }
         $botOn = (string) ($row['Bot_Status'] ?? '') !== 'botstatusoff';
         $lines[] = ($botOn ? '✅' : '❌') . ' وضعیت ربات: ' . ($botOn ? 'روشن' : 'خاموش؛ مشتریان عادی پیام خاموشی می‌بینند.');
-        $buttonOn = method_exists(\Faoxima\Telegram\Support\Transport::class, 'check_active_btn') ? \Faoxima\Telegram\Support\Transport::check_active_btn($row['keyboardmain'] ?? '', 'text_sell') : true;
+        $buttonOn = method_exists(\SenXify\Telegram\Support\Transport::class, 'check_active_btn') ? \SenXify\Telegram\Support\Transport::check_active_btn($row['keyboardmain'] ?? '', 'text_sell') : true;
         $lines[] = ($buttonOn ? '✅' : '❌') . ' دکمه خرید در منوی مشتری: ' . ($buttonOn ? 'فعال' : 'غیرفعال');
         $eligible = 0;
         foreach ($paths as $path) {
@@ -538,7 +538,7 @@ final class SalesReadiness
             }
         }
         if ($availablePanels > 0) {
-            $lines[] = ($eligible > 0 ? '✅' : '❌') . ' پنل‌های دارای پیشنهاد قابل خرید برای مشتری عادی: ' . \Faoxima\Admin\Telegram\SalesReadinessView::rx_sr_fa($eligible) . ' از ' . \Faoxima\Admin\Telegram\SalesReadinessView::rx_sr_fa($availablePanels);
+            $lines[] = ($eligible > 0 ? '✅' : '❌') . ' پنل‌های دارای پیشنهاد قابل خرید برای مشتری عادی: ' . \SenXify\Admin\Telegram\SalesReadinessView::rx_sr_fa($eligible) . ' از ' . \SenXify\Admin\Telegram\SalesReadinessView::rx_sr_fa($availablePanels);
         }
         $authOn = (string) ($row['get_number'] ?? '') === 'onAuthenticationphone' || (string) ($row['iran_number'] ?? '') === 'onAuthenticationiran';
         if ($authOn) {
@@ -556,7 +556,7 @@ final class SalesReadiness
         if ($eligible === 0) {
             return array_merge(self::rx_sr_st('fail', 'مشتری عادی به هیچ پیشنهاد قابل خریدی دسترسی ندارد.'), ['lines' => $lines]);
         }
-        return array_merge(self::rx_sr_st('ok', 'ربات روشن است و مشتری عادی به ' . \Faoxima\Admin\Telegram\SalesReadinessView::rx_sr_fa($eligible) . ' پنل دارای پیشنهاد قابل خرید دسترسی دارد.'), ['lines' => $lines]);
+        return array_merge(self::rx_sr_st('ok', 'ربات روشن است و مشتری عادی به ' . \SenXify\Admin\Telegram\SalesReadinessView::rx_sr_fa($eligible) . ' پنل دارای پیشنهاد قابل خرید دسترسی دارد.'), ['lines' => $lines]);
     }
 
     public static function rx_sr_aggregate_stage(array $paths, $k)
@@ -660,7 +660,7 @@ final class SalesReadiness
         if ($result['active'] === 0) {
             $result['checks'][1]['m'] = $result['registered'] === 0
                 ? 'هیچ پنلی در ربات ثبت نشده است.'
-                : 'هیچ پنل فعالی وجود ندارد؛ ' . \Faoxima\Admin\Telegram\SalesReadinessView::rx_sr_fa($result['registered']) . ' پنل ثبت شده اما غیرفعال است.';
+                : 'هیچ پنل فعالی وجود ندارد؛ ' . \SenXify\Admin\Telegram\SalesReadinessView::rx_sr_fa($result['registered']) . ' پنل ثبت شده اما غیرفعال است.';
         } elseif ($result['checks'][1]['s'] === 'ok') {
             $availablePanels = 0;
             foreach ($paths as $path) {
@@ -668,7 +668,7 @@ final class SalesReadiness
                     $availablePanels++;
                 }
             }
-            $result['checks'][1]['m'] = \Faoxima\Admin\Telegram\SalesReadinessView::rx_sr_fa($availablePanels) . ' پنل فعال برای مشتری عادی در دسترس است.';
+            $result['checks'][1]['m'] = \SenXify\Admin\Telegram\SalesReadinessView::rx_sr_fa($availablePanels) . ' پنل فعال برای مشتری عادی در دسترس است.';
         } else {
             $result['checks'][1]['m'] = 'پنل‌های فعال برای مشتری عادی در دسترس نیستند.';
         }

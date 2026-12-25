@@ -1,9 +1,9 @@
 <?php
 
-namespace Faoxima\Cron\Dispatch;
+namespace SenXify\Cron\Dispatch;
 
-use Faoxima\Core\Database\Db;
-use Faoxima\Core\Runtime\HostProfile;
+use SenXify\Core\Database\Db;
+use SenXify\Core\Runtime\HostProfile;
 use Throwable;
 
 final class Host

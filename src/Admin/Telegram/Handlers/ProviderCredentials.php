@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Telegram\Handlers;
+namespace SenXify\Admin\Telegram\Handlers;
 
 use PDO;
 use Throwable;
@@ -34,87 +34,87 @@ final class ProviderCredentials
         &$user,
         &$value
     ) {
-        if (!isset($adminExecution) || !$adminExecution instanceof \Faoxima\Admin\Security\TelegramAccess) {
+        if (!isset($adminExecution) || !$adminExecution instanceof \SenXify\Admin\Security\TelegramAccess) {
             return;
         }
 
         switch ($adminAction) {
         case 1:
             $pasarguardAuthMethod = $dataget[1];
-            \Faoxima\Telegram\Conversation\ConversationData::savedata("save", "pasarguard_auth_mode", $pasarguardAuthMethod);
+            \SenXify\Telegram\Conversation\ConversationData::savedata("save", "pasarguard_auth_mode", $pasarguardAuthMethod);
             if ($pasarguardAuthMethod === 'password') {
-                \Faoxima\Telegram\Conversation\ConversationData::savedata("save", "api_key", "null");
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['managepanel']['usernameset'], $backadmin, 'HTML');
-                \Faoxima\Telegram\Navigation\Steps::step('add_pasarguard_username', $from_id);
+                \SenXify\Telegram\Conversation\ConversationData::savedata("save", "api_key", "null");
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['managepanel']['usernameset'], $backadmin, 'HTML');
+                \SenXify\Telegram\Navigation\Steps::step('add_pasarguard_username', $from_id);
             } else {
-                \Faoxima\Admin\Telegram\Support\CoreFunctionsHelpers::rxAdminClearPanelCredentials();
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "🔑 لطفاً API Key پنل PasarGuard را ارسال کنید.", $backadmin, 'HTML');
-                \Faoxima\Telegram\Navigation\Steps::step('add_pasarguard_api_key', $from_id);
+                \SenXify\Admin\Telegram\Support\CoreFunctionsHelpers::rxAdminClearPanelCredentials();
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "🔑 لطفاً API Key پنل PasarGuard را ارسال کنید.", $backadmin, 'HTML');
+                \SenXify\Telegram\Navigation\Steps::step('add_pasarguard_api_key', $from_id);
             }
             break;
         case 2:
             if (!isset($update['message']) && empty($text)) { return; }
             $pasarguardUsername = trim((string) $text);
             if ($pasarguardUsername === '') {
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['managepanel']['usernameset'], $backadmin, 'HTML');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['managepanel']['usernameset'], $backadmin, 'HTML');
                 return;
             }
-            \Faoxima\Telegram\Conversation\ConversationData::savedata("save", "username", $pasarguardUsername);
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['managepanel']['getpassword'], $backadmin, 'HTML');
-            \Faoxima\Telegram\Navigation\Steps::step('add_pasarguard_password', $from_id);
+            \SenXify\Telegram\Conversation\ConversationData::savedata("save", "username", $pasarguardUsername);
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['managepanel']['getpassword'], $backadmin, 'HTML');
+            \SenXify\Telegram\Navigation\Steps::step('add_pasarguard_password', $from_id);
             break;
         case 3:
             if (!isset($update['message']) && empty($text)) { return; }
             $pasarguardPassword = trim((string) $text);
             if ($pasarguardPassword === '') {
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['managepanel']['getpassword'], $backadmin, 'HTML');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['managepanel']['getpassword'], $backadmin, 'HTML');
                 return;
             }
             $userdata = json_decode($user['Processing_value'], true);
             $pasarguardBaseUrl = rtrim((string) ($userdata['url_panel'] ?? ''), '/');
             $pasarguardUsernameForTest = (string) ($userdata['username'] ?? '');
             try {
-                $connectionResult = \Faoxima\Services\Panels\Drivers\PasarGuard::pasarguardTestConnectionUserPass($pasarguardBaseUrl, $pasarguardUsernameForTest, $pasarguardPassword);
+                $connectionResult = \SenXify\Services\Panels\Drivers\PasarGuard::pasarguardTestConnectionUserPass($pasarguardBaseUrl, $pasarguardUsernameForTest, $pasarguardPassword);
             } catch (Throwable $pasarguardConnectionError) {
                 $connectionResult = ['status' => false, 'msg' => $pasarguardConnectionError->getMessage()];
             }
             if (!is_array($connectionResult) || empty($connectionResult['status'])) {
                 $errorMessage = is_array($connectionResult) ? ($connectionResult['msg'] ?? $textbotlang['Admin']['managepanel']['getpassword']) : $textbotlang['Admin']['managepanel']['getpassword'];
                 $feedback = "❌ اتصال به پاسارگارد ناموفق بود:\n{$errorMessage}\n\n📌 لطفاً نام کاربری و رمز عبور را بررسی کرده و رمز عبور را مجدداً ارسال کنید.";
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $feedback, $backadmin, 'HTML');
-                \Faoxima\Telegram\Navigation\Steps::step('add_pasarguard_password', $from_id);
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $feedback, $backadmin, 'HTML');
+                \SenXify\Telegram\Navigation\Steps::step('add_pasarguard_password', $from_id);
                 return;
             }
-            \Faoxima\Telegram\Conversation\ConversationData::savedata("save", "password", $pasarguardPassword);
-            \Faoxima\Telegram\Conversation\ConversationData::savedata("save", "url_panel", $pasarguardBaseUrl);
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "✅ اتصال به پاسارگارد برقرار شد.\n\n" . $textbotlang['Admin']['managepanel']['getlimitedpanel'], $backadmin, 'HTML');
-            \Faoxima\Telegram\Navigation\Steps::step('getlimitedpanel', $from_id);
+            \SenXify\Telegram\Conversation\ConversationData::savedata("save", "password", $pasarguardPassword);
+            \SenXify\Telegram\Conversation\ConversationData::savedata("save", "url_panel", $pasarguardBaseUrl);
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "✅ اتصال به پاسارگارد برقرار شد.\n\n" . $textbotlang['Admin']['managepanel']['getlimitedpanel'], $backadmin, 'HTML');
+            \SenXify\Telegram\Navigation\Steps::step('getlimitedpanel', $from_id);
             break;
         case 4:
             if (!isset($update['message']) && empty($text)) { return; }
             $apiKey = trim($text);
             if ($apiKey === '') {
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['managepanel']['invalidapikey'], $backadmin, 'HTML');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['managepanel']['invalidapikey'], $backadmin, 'HTML');
                 return;
             }
             $userdata = json_decode($user['Processing_value'], true);
             $pasarguardBaseUrl = rtrim((string) ($userdata['url_panel'] ?? ''), '/');
             try {
-                $connectionResult = \Faoxima\Services\Panels\Drivers\PasarGuard::pasarguardTestConnection($pasarguardBaseUrl, $apiKey);
+                $connectionResult = \SenXify\Services\Panels\Drivers\PasarGuard::pasarguardTestConnection($pasarguardBaseUrl, $apiKey);
             } catch (Throwable $pasarguardConnectionError) {
                 $connectionResult = ['status' => false, 'msg' => $pasarguardConnectionError->getMessage()];
             }
             if (!is_array($connectionResult) || empty($connectionResult['status'])) {
                 $errorMessage = is_array($connectionResult) ? ($connectionResult['msg'] ?? $textbotlang['Admin']['managepanel']['invalidapikey']) : $textbotlang['Admin']['managepanel']['invalidapikey'];
                 $feedback = "❌ اتصال به پاسارگارد ناموفق بود:\n{$errorMessage}\n\n📌 لطفاً API Key را بررسی کرده و مجدداً ارسال کنید.";
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $feedback, $backadmin, 'HTML');
-                \Faoxima\Telegram\Navigation\Steps::step('add_pasarguard_api_key', $from_id);
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $feedback, $backadmin, 'HTML');
+                \SenXify\Telegram\Navigation\Steps::step('add_pasarguard_api_key', $from_id);
                 return;
             }
-            \Faoxima\Telegram\Conversation\ConversationData::savedata("save", "api_key", $apiKey);
-            \Faoxima\Telegram\Conversation\ConversationData::savedata("save", "url_panel", $pasarguardBaseUrl);
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "✅ اتصال به پاسارگارد برقرار شد.\n\n" . $textbotlang['Admin']['managepanel']['getlimitedpanel'], $backadmin, 'HTML');
-            \Faoxima\Telegram\Navigation\Steps::step('getlimitedpanel', $from_id);
+            \SenXify\Telegram\Conversation\ConversationData::savedata("save", "api_key", $apiKey);
+            \SenXify\Telegram\Conversation\ConversationData::savedata("save", "url_panel", $pasarguardBaseUrl);
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "✅ اتصال به پاسارگارد برقرار شد.\n\n" . $textbotlang['Admin']['managepanel']['getlimitedpanel'], $backadmin, 'HTML');
+            \SenXify\Telegram\Navigation\Steps::step('getlimitedpanel', $from_id);
             break;
         case 5:
             $guardSvcLock = rx_callback_lock_acquire($from_id, 'guardsvc', 2.5);
@@ -124,7 +124,7 @@ final class ProviderCredentials
             }
 
             try {
-                $guardSvcFresh = \Faoxima\Core\Database\Db::select("user", "*", "id", $from_id, "select", ['cache' => false]);
+                $guardSvcFresh = \SenXify\Core\Database\Db::select("user", "*", "id", $from_id, "select", ['cache' => false]);
                 $guardSvcRaw = is_array($guardSvcFresh) ? ($guardSvcFresh['Processing_value'] ?? null) : null;
                 $userdata = (is_string($guardSvcRaw) && $guardSvcRaw !== '') ? json_decode($guardSvcRaw, true) : null;
                 if (!is_array($userdata)) {
@@ -145,7 +145,7 @@ final class ProviderCredentials
                     return;
                 }
                 $services = $state['services'];
-                $availableIds = \Faoxima\Services\Panels\Drivers\Guard::guardExtractServiceIdsFromList($services);
+                $availableIds = \SenXify\Services\Panels\Drivers\Guard::guardExtractServiceIdsFromList($services);
                 $selected = array_values(array_intersect($availableIds, array_map('intval', $state['selected'] ?? [])));
 
                 if (isset($matches[1]) && $matches[1] === 't') {
@@ -164,14 +164,14 @@ final class ProviderCredentials
                 } elseif (($matches[3] ?? '') === 'n') {
                     $selected = [];
                 } elseif (($matches[3] ?? '') === 'x') {
-                    \Faoxima\Core\Database\Db::update("user", "Processing_value", $state['panel'], "id", $from_id);
-                    \Faoxima\Telegram\Navigation\Steps::step('PanelMenu', $from_id);
+                    \SenXify\Core\Database\Db::update("user", "Processing_value", $state['panel'], "id", $from_id);
+                    \SenXify\Telegram\Navigation\Steps::step('PanelMenu', $from_id);
                     rx_callback_lock_release($guardSvcLock);
                     $guardSvcLock = false;
                     rx_releaseWebhookConnection();
                     telegram('answerCallbackQuery', ['callback_query_id' => $callback_query_id, 'text' => '', 'show_alert' => false, 'cache_time' => 0]);
                     deletemessage($from_id, $message_id);
-                    \Faoxima\Services\Panels\PanelSetup::outtypepanel('guard', '⭕️ برای مدیریت پنل یکی از گزینه های زیر را انتخاب کنید');
+                    \SenXify\Services\Panels\PanelSetup::outtypepanel('guard', '⭕️ برای مدیریت پنل یکی از گزینه های زیر را انتخاب کنید');
                     return;
                 } elseif (($matches[3] ?? '') === 's') {
                     if (empty($selected)) {
@@ -179,24 +179,24 @@ final class ProviderCredentials
                         return;
                     }
                     $storageValue = (count($selected) === count($availableIds)) ? '0' : json_encode(array_values($selected));
-                    \Faoxima\Core\Database\Db::update("marzban_panel", "guard_service_ids", $storageValue, "name_panel", $state['panel']);
+                    \SenXify\Core\Database\Db::update("marzban_panel", "guard_service_ids", $storageValue, "name_panel", $state['panel']);
                     $state['selected'] = $selected;
-                    \Faoxima\Telegram\Conversation\ConversationData::savedata("save", "guard_svc", $state);
+                    \SenXify\Telegram\Conversation\ConversationData::savedata("save", "guard_svc", $state);
                     rx_callback_lock_release($guardSvcLock);
                     $guardSvcLock = false;
                     rx_releaseWebhookConnection();
-                    rx_answer_and_edit($callback_query_id, 'ذخیره شد.', $from_id, $message_id, \Faoxima\Admin\Telegram\Support\GuardFunctionsHelpers::guardSvcRenderText($services, $selected) . "\n\n✅ ذخیره شد.", \Faoxima\Admin\Telegram\Support\GuardFunctionsHelpers::guardSvcRenderKeyboard($services, $selected));
+                    rx_answer_and_edit($callback_query_id, 'ذخیره شد.', $from_id, $message_id, \SenXify\Admin\Telegram\Support\GuardFunctionsHelpers::guardSvcRenderText($services, $selected) . "\n\n✅ ذخیره شد.", \SenXify\Admin\Telegram\Support\GuardFunctionsHelpers::guardSvcRenderKeyboard($services, $selected));
                     return;
                 }
 
                 $state['selected'] = $selected;
-                \Faoxima\Telegram\Conversation\ConversationData::savedata("save", "guard_svc", $state);
+                \SenXify\Telegram\Conversation\ConversationData::savedata("save", "guard_svc", $state);
 
                 rx_callback_lock_release($guardSvcLock);
                 $guardSvcLock = false;
                 rx_releaseWebhookConnection();
 
-                rx_answer_and_edit($callback_query_id, '', $from_id, $message_id, \Faoxima\Admin\Telegram\Support\GuardFunctionsHelpers::guardSvcRenderText($services, $selected), \Faoxima\Admin\Telegram\Support\GuardFunctionsHelpers::guardSvcRenderKeyboard($services, $selected));
+                rx_answer_and_edit($callback_query_id, '', $from_id, $message_id, \SenXify\Admin\Telegram\Support\GuardFunctionsHelpers::guardSvcRenderText($services, $selected), \SenXify\Admin\Telegram\Support\GuardFunctionsHelpers::guardSvcRenderKeyboard($services, $selected));
             } finally {
                 rx_callback_lock_release($guardSvcLock);
             }
@@ -213,12 +213,12 @@ final class ProviderCredentials
         case 7:
             if (!isset($update['message']) && empty($text)) { return; }
             if (trim((string) $text) === '') {
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['managepanel']['getpassword'], $backadmin, 'HTML');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['managepanel']['getpassword'], $backadmin, 'HTML');
                 return;
             }
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['managepanel']['getlimitedpanel'], $backadmin, 'HTML');
-            \Faoxima\Telegram\Navigation\Steps::step('getlimitedpanel', $from_id);
-            \Faoxima\Telegram\Conversation\ConversationData::savedata("save", "password", trim((string) $text));
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['managepanel']['getlimitedpanel'], $backadmin, 'HTML');
+            \SenXify\Telegram\Navigation\Steps::step('getlimitedpanel', $from_id);
+            \SenXify\Telegram\Conversation\ConversationData::savedata("save", "password", trim((string) $text));
             break;
         case 8:
             if (!isset($update['message']) && empty($text)) { return; }
@@ -250,10 +250,10 @@ final class ProviderCredentials
                 $panelDraftValid = trim((string) ($userdata['xui_api_token'] ?? '')) !== '';
             }
             if (!$panelDraftValid) {
-                \Faoxima\Services\Panels\PanelSetup::rxAddPanelShowCategory($from_id, is_array($userdata) ? ($userdata['type'] ?? '') : '', "❌ اطلاعات افزودن پنل ناقص یا منقضی شده است. لطفاً افزودن پنل را از ابتدا انجام دهید.");
+                \SenXify\Services\Panels\PanelSetup::rxAddPanelShowCategory($from_id, is_array($userdata) ? ($userdata['type'] ?? '') : '', "❌ اطلاعات افزودن پنل ناقص یا منقضی شده است. لطفاً افزودن پنل را از ابتدا انجام دهید.");
                 return;
             }
-            \Faoxima\Telegram\Conversation\ConversationData::savedata("save", "limitpanel", $text);
+            \SenXify\Telegram\Conversation\ConversationData::savedata("save", "limitpanel", $text);
             $randomString = bin2hex(random_bytes(2));
 
             $rx_panel_version_flag = '0';
@@ -295,12 +295,12 @@ final class ProviderCredentials
             }
             $rebeccaServiceIdSetting = ($userdata['type'] ?? '') === 'rebecca' ? ($userdata['rebecca_service_id'] ?? 'auto') : null;
             if ($userdata['type'] == "guard") {
-                $guardColumnsCheck = \Faoxima\Admin\Telegram\Support\GuardFunctionsHelpers::ensureGuardPanelColumnsReady($pdo);
+                $guardColumnsCheck = \SenXify\Admin\Telegram\Support\GuardFunctionsHelpers::ensureGuardPanelColumnsReady($pdo);
                 if ($guardColumnsCheck['status'] === false) {
                     $missingList = implode(', ', $guardColumnsCheck['missing']);
                     $warningMessage = "❌ امکان ثبت پنل Guard وجود ندارد. ستون‌های موردنیاز یافت نشدند: {$missingList}\nلطفاً یکبار دیگر صفحه را اجرا کنید تا مهاجرت خودکار انجام شود و سپس مجدداً تلاش نمایید.";
-                    \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $warningMessage, $backadmin, 'HTML');
-                    \Faoxima\Telegram\Navigation\Steps::step('add_guard_api_key', $from_id);
+                    \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $warningMessage, $backadmin, 'HTML');
+                    \SenXify\Telegram\Navigation\Steps::step('add_guard_api_key', $from_id);
                     return;
                 }
             }
@@ -328,7 +328,7 @@ final class ProviderCredentials
             $statusextend = "on_extend";
             $subvip = "offsubvip";
             $stauts_on_holed = "1";
-            $shopFeaturesDefault = \Faoxima\Services\Panels\PanelFeatures::panel_features_new_panel_defaults_json();
+            $shopFeaturesDefault = \SenXify\Services\Panels\PanelFeatures::panel_features_new_panel_defaults_json();
             $stmt = $pdo->prepare("INSERT INTO marzban_panel (code_panel,name_panel,sublink,config,MethodUsername,TestAccount,status,limit_panel,namecustom,Methodextend,type,conecton,inboundid,agent,inbound_deactive,inboundstatus,url_panel,username_panel,password_panel,api_key,time_usertest,val_usertest,linksubx,priceextravolume,priceextratime,pricecustomvolume,pricecustomtime,mainvolume,maxvolume,maintime,maxtime,status_extend,subvip,changeloc,customvolume,on_hold_test,version_panel,guard_service_ids,guard_note,guard_auto_delete_days,guard_auto_renewals,guard_version,shop_features,rebecca_service_id) VALUES (:code_panel,:name_panel,:sublink,:config,:MethodUsername,:TestAccount,:status,:limit_panel,:namecustom,:Methodextend,:type,:conecton,:inboundid,:agent,:inbound_deactive,:inboundstatus,:url_panel,:username_panel,:password_panel,:api_key,:time_usertest,:val_usertest,:linksubx,:priceextravolume,:priceextratime,:pricecustomvolume,:pricecustomtime,:mainvolume,:maxvolume,:maintime,:maxtime,:status_extend,:subvip,:changeloc,:customvolume,:on_hold_test,:version_panel,:guard_service_ids,:guard_note,:guard_auto_delete_days,:guard_auto_renewals,:guard_version,:shop_features,:rebecca_service_id)");
             $stmt->bindParam(':code_panel', $randomString);
             $stmt->bindParam(':name_panel', $userdata['namepanel'], PDO::PARAM_STR);
@@ -381,7 +381,7 @@ final class ProviderCredentials
                 $stmt->execute();
             } catch (Throwable $panelInsertError) {
                 error_log('ADD_PANEL_INSERT_FAILED type=' . (string) $userdata['type'] . ' name=' . (string) $userdata['namepanel'] . ' error=' . $panelInsertError->getMessage());
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "❌ ثبت پنل انجام نشد. نام پنل و اطلاعات اتصال را بررسی کنید و دوباره تلاش نمایید.", $backadmin, 'HTML');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "❌ ثبت پنل انجام نشد. نام پنل و اطلاعات اتصال را بررسی کنید و دوباره تلاش نمایید.", $backadmin, 'HTML');
                 return;
             }
             if (($userdata['type'] ?? '') == "remnawave" && isset($userdata['remna_api_token'])) {
@@ -401,30 +401,30 @@ final class ProviderCredentials
                 $stmt_pasarguard = $pdo->prepare("UPDATE marzban_panel SET pasarguard_auth_mode = :m WHERE name_panel = :n");
                 $stmt_pasarguard->execute([':m' => $pasarguardAuthModeValue, ':n' => $userdata['namepanel']]);
             }
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['managepanel']['addedpanel'], $keyboardadmin, 'HTML');
-            \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "🥳", $keyboardadmin, 'HTML');
-            \Faoxima\Telegram\Navigation\Steps::step("home", $from_id);
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $textbotlang['Admin']['managepanel']['addedpanel'], $keyboardadmin, 'HTML');
+            \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "🥳", $keyboardadmin, 'HTML');
+            \SenXify\Telegram\Navigation\Steps::step("home", $from_id);
             if ($userdata['type'] == "x-ui_single") {
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "❌ نکته :
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "❌ نکته :
 برای فعالسازی پنل باید به منوی مدیریت پنل  رفته و گزینه های
 تنظیم شناسه اینباند و دامنه لینک ساب را حتما تنظیم نمایید در غیراینصورت کانفیگ ساخته نخواهد شد", null, 'HTML');
             } elseif ($userdata['type'] == "marzban") {
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "❌ نکته :
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "❌ نکته :
 برای فعالسازی پنل باید به منوی مدیریت پنل  رفته و گزینه های
 تنظیم پروتکل و اینباند را تنظیم نمایید تا ربات کانفیگ دهد در غیراینصورت کانفیگ به  کاربر داده نمی شود", null, 'HTML');
             } elseif ($userdata['type'] == "WGDashboard") {
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "❌ نکته :
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "❌ نکته :
 برای فعالسازی پنل باید به منوی مدیریت پنل  رفته و گزینه های
 منوی تنظیم شناسه اینباند رفته و نام کانفیگ را تنظیم نمایید در غیراینصورت ربات هیچ کانفیگی نمیسازد", null, 'HTML');
             } elseif ($userdata['type'] == "remnawave") {
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "✅ پنل رمن‌ویو با موفقیت ثبت شد. لطفاً شناسه Squad خود را حتماً تنظیم کرده و سپس دکمه تست اتصال را بزنید.", null, 'HTML');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "✅ پنل رمن‌ویو با موفقیت ثبت شد. لطفاً شناسه Squad خود را حتماً تنظیم کرده و سپس دکمه تست اتصال را بزنید.", null, 'HTML');
             } elseif ($userdata['type'] == "rebecca") {
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "✅ پنل Rebecca با موفقیت ثبت شد. در صورت نیاز سرویس پیش‌فرض را از منوی مدیریت پنل تغییر دهید.", null, 'HTML');
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "✅ پنل Rebecca با موفقیت ثبت شد. در صورت نیاز سرویس پیش‌فرض را از منوی مدیریت پنل تغییر دهید.", null, 'HTML');
             } elseif ($userdata['type'] == "jovadpanel") {
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "✅ پنل JovadPanel با موفقیت ثبت شد.
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "✅ پنل JovadPanel با موفقیت ثبت شد.
 دسترسی مشتریان به کانفیگ و لینک اشتراک از منوی «⚙️ وضعیت قابلیت ها پنل» تنظیم می‌شود و WireGuard/OpenVPN به‌صورت فایل ارسال می‌شود.", null, 'HTML');
             } elseif ($userdata['type'] == "pasarguard") {
-                \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, "❌ نکته :
+                \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, "❌ نکته :
 برای فعالسازی پنل باید به منوی مدیریت پنل  رفته و گزینه های
 تنظیم پروتکل و اینباند را تنظیم نمایید تا ربات کانفیگ دهد در غیراینصورت کانفیگ به  کاربر داده نمی شود", null, 'HTML');
             }

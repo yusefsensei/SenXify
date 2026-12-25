@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Telegram\Routing;
+namespace SenXify\Admin\Telegram\Routing;
 
 /**
  * Handler stage. Inherited by value: $ManagePanel, $adminExecution, $adminrulecheck, $backadmin, $callback_query_id, $datain, $from_id, $keyboardadmin, $message_id, $otherreport, $pdo, $setting, $setting_panel, $text, $textbotlang, $update, $user.
@@ -31,7 +31,7 @@ final class RefundCompletionAndTimeouts
         $update,
         $user
     ) {
-        if (!isset($adminExecution) || !$adminExecution instanceof \Faoxima\Admin\Security\TelegramAccess) {
+        if (!isset($adminExecution) || !$adminExecution instanceof \SenXify\Admin\Security\TelegramAccess) {
             return;
         }
 
@@ -65,7 +65,7 @@ final class RefundCompletionAndTimeouts
         }
         $adminRouteMatched = true;
 
-        return \Faoxima\Admin\Telegram\Handlers\RefundCompletionAndTimeouts::handle(
+        return \SenXify\Admin\Telegram\Handlers\RefundCompletionAndTimeouts::handle(
             ManagePanel: $ManagePanel ?? null,
             adminAction: $adminAction ?? null,
             adminExecution: $adminExecution ?? null,

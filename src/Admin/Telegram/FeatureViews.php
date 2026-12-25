@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Telegram;
+namespace SenXify\Admin\Telegram;
 
 use PDO;
 
@@ -8,12 +8,12 @@ final class FeatureViews
 {
     public static function rxRenderCronWorkerSettings($from_id, string $group = '', ?array $profile = null): void
     {
-        $profile = $profile ?? \Faoxima\Core\Runtime\HostProfile::rx_host_profile();
-        $settings = \Faoxima\Core\Database\Db::runtimeReady() ? \Faoxima\Core\Database\Db::select('setting', '*') : [];
-        $counts = \Faoxima\Core\Runtime\HostProfile::rx_cron_worker_counts($profile, is_array($settings) ? $settings : []);
+        $profile = $profile ?? \SenXify\Core\Runtime\HostProfile::rx_host_profile();
+        $settings = \SenXify\Core\Database\Db::runtimeReady() ? \SenXify\Core\Database\Db::select('setting', '*') : [];
+        $counts = \SenXify\Core\Runtime\HostProfile::rx_cron_worker_counts($profile, is_array($settings) ? $settings : []);
         [$text, $rows] = self::rxCronWorkerSettingsView($counts, !empty($profile['manual_workers']), $group);
-        \Faoxima\Telegram\Navigation\Steps::step('home', $from_id);
-        \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $text, json_encode(['inline_keyboard' => $rows], JSON_UNESCAPED_UNICODE), 'HTML');
+        \SenXify\Telegram\Navigation\Steps::step('home', $from_id);
+        \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $text, json_encode(['inline_keyboard' => $rows], JSON_UNESCAPED_UNICODE), 'HTML');
     }
 
     public static function rxCronWorkerSettingsView(array $counts, bool $manual, string $group): array
@@ -66,27 +66,27 @@ final class FeatureViews
         $randomWalletStatusText, $randomWalletStatusValue;
 
     if ($setting['Bot_Status'] == "✅  ربات روشن است") {
-        \Faoxima\Core\Database\Db::update("setting", "Bot_Status", "botstatuson");
+        \SenXify\Core\Database\Db::update("setting", "Bot_Status", "botstatuson");
     } elseif ($setting['Bot_Status'] == "❌ ربات خاموش است") {
-        \Faoxima\Core\Database\Db::update("setting", "Bot_Status", "botstatusoff");
+        \SenXify\Core\Database\Db::update("setting", "Bot_Status", "botstatusoff");
     }
     if ($setting['roll_Status'] == "✅ تایید قانون روشن است") {
-        \Faoxima\Core\Database\Db::update("setting", "roll_Status", "rolleon");
+        \SenXify\Core\Database\Db::update("setting", "roll_Status", "rolleon");
     } elseif ($setting['roll_Status'] == "❌ تایید قوانین خاموش است") {
-        \Faoxima\Core\Database\Db::update("setting", "roll_Status", "rolleoff");
+        \SenXify\Core\Database\Db::update("setting", "roll_Status", "rolleoff");
     }
     if ($setting['get_number'] == "✅ تایید شماره موبایل روشن است") {
-        \Faoxima\Core\Database\Db::update("setting", "get_number", "onAuthenticationphone");
+        \SenXify\Core\Database\Db::update("setting", "get_number", "onAuthenticationphone");
     } elseif ($setting['get_number'] == "❌ احرازهویت شماره تماس غیرفعال است") {
-        \Faoxima\Core\Database\Db::update("setting", "get_number", "offAuthenticationphone");
+        \SenXify\Core\Database\Db::update("setting", "get_number", "offAuthenticationphone");
     }
     if ($setting['iran_number'] == "✅ احرازشماره ایرانی روشن است") {
-        \Faoxima\Core\Database\Db::update("setting", "iran_number", "onAuthenticationiran");
+        \SenXify\Core\Database\Db::update("setting", "iran_number", "onAuthenticationiran");
     } elseif ($setting['iran_number'] == "❌ بررسی شماره ایرانی غیرفعال است") {
-        \Faoxima\Core\Database\Db::update("setting", "iran_number", "offAuthenticationiran");
+        \SenXify\Core\Database\Db::update("setting", "iran_number", "offAuthenticationiran");
     }
-    $status_cron = \Faoxima\Core\Cron\Crontab::normalizeCronStatus($setting['cron_status'] ?? null, true);
-    $setting = \Faoxima\Core\Database\Db::select("setting", "*", null, null, "select");
+    $status_cron = \SenXify\Core\Cron\Crontab::normalizeCronStatus($setting['cron_status'] ?? null, true);
+    $setting = \SenXify\Core\Database\Db::select("setting", "*", null, null, "select");
     $name_status = [
         'botstatuson' => $textbotlang['Admin']['Status']['statuson'],
         'botstatusoff' => $textbotlang['Admin']['Status']['statusoff']
@@ -232,16 +232,16 @@ final class FeatureViews
         ? $textbotlang['Admin']['Status']['statuson']
         : $textbotlang['Admin']['Status']['statusoff'];
 
-    $randomWalletStatusRow = \Faoxima\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "randomwallet_status", "select");
+    $randomWalletStatusRow = \SenXify\Core\Database\Db::select("PaySetting", "ValuePay", "NamePay", "randomwallet_status", "select");
     $randomWalletStatusValue = is_array($randomWalletStatusRow) ? (string)($randomWalletStatusRow['ValuePay'] ?? '0') : '0';
     $randomWalletStatusText = $randomWalletStatusValue === '1'
         ? $textbotlang['Admin']['Status']['statuson']
         : $textbotlang['Admin']['Status']['statusoff'];
 
-    $infocardStatusRow = \Faoxima\Core\Database\Db::select("shopSetting", "*", "Namevalue", "infocard_status", "select");
+    $infocardStatusRow = \SenXify\Core\Database\Db::select("shopSetting", "*", "Namevalue", "infocard_status", "select");
     $infocardStatusValue = (is_array($infocardStatusRow) && isset($infocardStatusRow['value']))
         ? (string)$infocardStatusRow['value'] : '0';
-    $infocardColorRow = \Faoxima\Core\Database\Db::select("shopSetting", "*", "Namevalue", "infocard_color", "select");
+    $infocardColorRow = \SenXify\Core\Database\Db::select("shopSetting", "*", "Namevalue", "infocard_color", "select");
     $infocardColorValue = (is_array($infocardColorRow) && isset($infocardColorRow['value']))
         ? (string)$infocardColorRow['value'] : 'yellow';
     $infocardStatusText = $infocardStatusValue === '1'
@@ -291,23 +291,23 @@ final class FeatureViews
         ];
         $rxFeatTitle = "📌 <b>وضعیت قابلیت‌ها</b>\n\nاز کدام دسته از قابلیت‌ها می‌خواهید استفاده کنید؟\n\n💡 برای تنظیمات هر بخش، روی دکمه دسته بزنید.";
     } elseif ($rxFeatView === 'bot') {
-        $rxFeatKb = \Faoxima\Admin\Keyboard\FeatureRowsHelpers::rx_featCategoryRows('bot');
+        $rxFeatKb = \SenXify\Admin\Keyboard\FeatureRowsHelpers::rx_featCategoryRows('bot');
         $rxFeatKb[] = $rxBackRow;
         $rxFeatTitle = "🤖 <b>آپشن‌های اصلی ربات</b>\n\nقابلیت‌های اصلی ربات را در اینجا تنظیم کنید.";
     } elseif ($rxFeatView === 'users') {
-        $rxFeatKb = \Faoxima\Admin\Keyboard\FeatureRowsHelpers::rx_featCategoryRows('users');
+        $rxFeatKb = \SenXify\Admin\Keyboard\FeatureRowsHelpers::rx_featCategoryRows('users');
         $rxFeatKb[] = $rxBackRow;
         $rxFeatTitle = "👥 <b>کاربران و پشتیبانی</b>\n\nقابلیت‌های مربوط به کاربران، اعلان‌ها و پشتیبانی را اینجا تنظیم کنید.";
     } elseif ($rxFeatView === 'shop') {
-        $rxFeatKb = \Faoxima\Admin\Keyboard\FeatureRowsHelpers::rx_featCategoryRows('shop');
+        $rxFeatKb = \SenXify\Admin\Keyboard\FeatureRowsHelpers::rx_featCategoryRows('shop');
         $rxFeatKb[] = $rxBackRow;
         $rxFeatTitle = "🛍 <b>فروش و خدمات</b>\n\nقابلیت‌های فروشگاه، کانفیگ و خدمات جانبی را اینجا تنظیم کنید.";
     } elseif ($rxFeatView === 'lottery') {
-        $rxFeatKb = \Faoxima\Admin\Keyboard\FeatureRowsHelpers::rx_featCategoryRows('lottery');
+        $rxFeatKb = \SenXify\Admin\Keyboard\FeatureRowsHelpers::rx_featCategoryRows('lottery');
         $rxFeatKb[] = $rxBackRow;
         $rxFeatTitle = "🎁 <b>گردونه و قرعه‌کشی</b>\n\nقابلیت‌های گردونه شانس، قرعه‌کشی و زیرمجموعه را اینجا تنظیم کنید.";
     } elseif ($rxFeatView === 'crons') {
-        $rxFeatKb = \Faoxima\Admin\Keyboard\FeatureRowsHelpers::rx_featCategoryRows('crons');
+        $rxFeatKb = \SenXify\Admin\Keyboard\FeatureRowsHelpers::rx_featCategoryRows('crons');
         $rxFeatKb[] = $rxBackRow;
         $rxFeatTitle = "⏱ <b>کرون‌ها و زمان‌بندی</b>\n\nقابلیت‌های مربوط به کرون‌ها (cronjobs) و زمان‌بندی را اینجا تنظیم کنید.";
     } elseif ($rxFeatView === 'antispam') {
@@ -333,10 +333,10 @@ final class FeatureViews
             . "پس از پایان این مدت، با ارسال مجدد /start کاربر مجدداً پاسخ می‌گیرد.\n\n"
             . "ℹ️ <b>توجه:</b> این محدودیت فقط برای کاربران معمولی اعمال می‌شود. ادمین‌ها هرگز محدود نمی‌شوند.";
     } elseif ($rxFeatView === 'redis') {
-        $rxRedisExtOk = method_exists(\Faoxima\Core\Cache\RedisCache::class, 'rx_redis_extension_available') && \Faoxima\Core\Cache\RedisCache::rx_redis_extension_available();
+        $rxRedisExtOk = method_exists(\SenXify\Core\Cache\RedisCache::class, 'rx_redis_extension_available') && \SenXify\Core\Cache\RedisCache::rx_redis_extension_available();
         $rxRedisAdminOn = (string)($setting['redis_enabled'] ?? '0') === '1';
-        $rxRedisReachable = $rxRedisExtOk && method_exists(\Faoxima\Core\Cache\RedisCache::class, 'rx_redis_is_active') && \Faoxima\Core\Cache\RedisCache::rx_redis_is_active();
-        $rxRedisCooldown = method_exists(\Faoxima\Core\Cache\RedisCache::class, 'rx_redis_cooldown_remaining') ? \Faoxima\Core\Cache\RedisCache::rx_redis_cooldown_remaining() : 0;
+        $rxRedisReachable = $rxRedisExtOk && method_exists(\SenXify\Core\Cache\RedisCache::class, 'rx_redis_is_active') && \SenXify\Core\Cache\RedisCache::rx_redis_is_active();
+        $rxRedisCooldown = method_exists(\SenXify\Core\Cache\RedisCache::class, 'rx_redis_cooldown_remaining') ? \SenXify\Core\Cache\RedisCache::rx_redis_cooldown_remaining() : 0;
 
         $rxRedisExtText = $rxRedisExtOk ? "✅ فعال" : "❌ غیرفعال";
         $rxRedisReachText = $rxRedisReachable ? "✅ متصل" : "❌ متصل نیست";
@@ -393,9 +393,9 @@ final class FeatureViews
         return false;
     }
     $Bot_Status = json_encode(['inline_keyboard' => $rxFeatKb]);
-    \Faoxima\Telegram\Support\Replies::nm_adminInstantReply($from_id, $rxFeatTitle, $Bot_Status, 'HTML');
-    if (method_exists(\Faoxima\Telegram\Navigation\NavParents::class, 'rxNavSetState')) {
-        \Faoxima\Telegram\Navigation\NavParents::rxNavSetState($from_id, 'featcat_' . $rxFeatView);
+    \SenXify\Telegram\Support\Replies::nm_adminInstantReply($from_id, $rxFeatTitle, $Bot_Status, 'HTML');
+    if (method_exists(\SenXify\Telegram\Navigation\NavParents::class, 'rxNavSetState')) {
+        \SenXify\Telegram\Navigation\NavParents::rxNavSetState($from_id, 'featcat_' . $rxFeatView);
     }
     return true;
 }

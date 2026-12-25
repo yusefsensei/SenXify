@@ -1,7 +1,7 @@
 <?php
 
-use Faoxima\Admin\Security\CsrfToken;
-use Faoxima\Admin\Security\WebAccess;
+use SenXify\Admin\Security\CsrfToken;
+use SenXify\Admin\Security\WebAccess;
 
 require_once dirname(__DIR__, 2) . '/src/bootstrap.php';
 

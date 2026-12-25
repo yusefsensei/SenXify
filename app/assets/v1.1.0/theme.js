@@ -175,7 +175,7 @@ export function applyMode(mode) {
     return m;
 }
 
-const MODE_KEY = 'faoxima.theme.mode';
+const MODE_KEY = 'senxify.theme.mode';
 
 export function getUserMode() {
     try {

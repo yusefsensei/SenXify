@@ -1,14 +1,14 @@
 <?php
 
-namespace Faoxima\Services\Panels;
+namespace SenXify\Services\Panels;
 
 use PDO;
 use Throwable;
 
 final class PanelHttp
 {
-    public static function faoxima_dedup_error_log($key, $message, $ttl = 3600) {
-        $cacheDir = sys_get_temp_dir() . '/faoxima_log_dedup';
+    public static function senxify_dedup_error_log($key, $message, $ttl = 3600) {
+        $cacheDir = sys_get_temp_dir() . '/senxify_log_dedup';
         if (!is_dir($cacheDir)) {
             @mkdir($cacheDir, 0700, true);
         }
@@ -21,7 +21,7 @@ final class PanelHttp
         return true;
     }
 
-    public static function faoxima_panel_timeout_validate($value)
+    public static function senxify_panel_timeout_validate($value)
     {
         if (is_int($value)) {
             $candidate = $value;
@@ -33,13 +33,13 @@ final class PanelHttp
         return ($candidate >= 5 && $candidate <= 120) ? $candidate : null;
     }
 
-    public static function faoxima_panel_connect_timeout($timeoutSeconds)
+    public static function senxify_panel_connect_timeout($timeoutSeconds)
     {
         $timeoutSeconds = max(1, (int) $timeoutSeconds);
         return min($timeoutSeconds, max(6, (int) round($timeoutSeconds * 0.4)));
     }
 
-    public static function faoxima_panel_timeout_info($refresh = false)
+    public static function senxify_panel_timeout_info($refresh = false)
     {
         static $cached = null;
         $default = 20;
@@ -54,10 +54,10 @@ final class PanelHttp
             $source = 'database';
             try {
                 $row = null;
-                if (\Faoxima\Core\Database\Db::runtimeReady()) {
-                    $row = \Faoxima\Core\Database\Db::select('setting', '*', null, null, 'select');
+                if (\SenXify\Core\Database\Db::runtimeReady()) {
+                    $row = \SenXify\Core\Database\Db::select('setting', '*', null, null, 'select');
                 } else {
-                    $pdo = \Faoxima\Core\Database\Db::runtimeReady() ? \Faoxima\Core\Database\Db::getDatabaseConnection() : ($GLOBALS['pdo'] ?? null);
+                    $pdo = \SenXify\Core\Database\Db::runtimeReady() ? \SenXify\Core\Database\Db::getDatabaseConnection() : ($GLOBALS['pdo'] ?? null);
                     if ($pdo instanceof PDO) {
                         $stmt = $pdo->query('SELECT * FROM setting LIMIT 1');
                         $row = $stmt ? $stmt->fetch(PDO::FETCH_ASSOC) : null;
@@ -65,11 +65,11 @@ final class PanelHttp
                 }
                 $raw = is_array($row) && array_key_exists('panel_curl_timeout', $row) ? $row['panel_curl_timeout'] : null;
             } catch (Throwable $e) {
-                error_log('faoxima_panel_timeout_info: ' . $e->getMessage());
+                error_log('senxify_panel_timeout_info: ' . $e->getMessage());
                 $raw = null;
             }
         }
-        $validated = self::faoxima_panel_timeout_validate($raw);
+        $validated = self::senxify_panel_timeout_validate($raw);
         if ($validated === null) {
             $timeout = $default;
             $source = ($raw === null || $raw === '') ? 'default' : 'invalid_default';
@@ -78,7 +78,7 @@ final class PanelHttp
         }
         $info = [
             'timeout' => $timeout,
-            'connect_timeout' => self::faoxima_panel_connect_timeout($timeout),
+            'connect_timeout' => self::senxify_panel_connect_timeout($timeout),
             'source' => $source,
         ];
         if ($source !== 'setting') {
@@ -87,12 +87,12 @@ final class PanelHttp
         return $info;
     }
 
-    public static function faoxima_panel_timeout()
+    public static function senxify_panel_timeout()
     {
-        return self::faoxima_panel_timeout_info()['timeout'];
+        return self::senxify_panel_timeout_info()['timeout'];
     }
 
-    public static function faoxima_curl_tls_options(): array
+    public static function senxify_curl_tls_options(): array
     {
         $verify = true;
         $raw = null;

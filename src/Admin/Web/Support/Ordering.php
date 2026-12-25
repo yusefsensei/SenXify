@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Web\Support;
+namespace SenXify\Admin\Web\Support;
 
 use PDO;
 
@@ -46,10 +46,10 @@ final class Ordering
             return;
         }
         $table = $defs[$entity]['table'];
-        if (\Faoxima\Admin\Web\Support\Schema::faoxima_schema_column_exists($pdo, $table, 'position')) {
+        if (\SenXify\Admin\Web\Support\Schema::senxify_schema_column_exists($pdo, $table, 'position')) {
             return;
         }
-        \Faoxima\Admin\Web\Support\Schema::faoxima_schema_ensure_column($pdo, $table, 'position', 'INT(11) NOT NULL DEFAULT 0');
+        \SenXify\Admin\Web\Support\Schema::senxify_schema_ensure_column($pdo, $table, 'position', 'INT(11) NOT NULL DEFAULT 0');
         try {
             $pdo->exec('SET @fx_pos := 0');
             $pdo->exec("UPDATE `{$table}` SET position = (@fx_pos := @fx_pos + 1) ORDER BY id ASC");
@@ -181,7 +181,7 @@ final class Ordering
         $defs = self::fx_order_entities();
         $def = $defs[$entity];
         $e = function ($v) { return htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8'); };
-        return '<div id="' . $e($modalId) . '" class="modal-overlay ord-overlay" data-order-modal data-entity="' . $e($entity) . '" data-endpoint="order.php" data-csrf="' . $e(\Faoxima\Admin\Web\Support\Csrf::fx_csrf_token()) . '" data-empty="' . $e($def['empty']) . '">'
+        return '<div id="' . $e($modalId) . '" class="modal-overlay ord-overlay" data-order-modal data-entity="' . $e($entity) . '" data-endpoint="order.php" data-csrf="' . $e(\SenXify\Admin\Web\Support\Csrf::fx_csrf_token()) . '" data-empty="' . $e($def['empty']) . '">'
             . '<div class="modal-box ord-modal" role="dialog" aria-modal="true" aria-labelledby="' . $e($modalId) . '-title">'
             . '<div class="modal-head">'
             . '<span class="modal-head__title" id="' . $e($modalId) . '-title">' . $e($def['title']) . '</span>'

@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Telegram\Handlers;
+namespace SenXify\Admin\Telegram\Handlers;
 
 use PDO;
 use PDOException;
@@ -30,7 +30,7 @@ final class OptimizerAndCronReports
         $rxOptTicketStmt,
         $scanResult
     ) {
-        if (!isset($adminExecution) || !$adminExecution instanceof \Faoxima\Admin\Security\TelegramAccess) {
+        if (!isset($adminExecution) || !$adminExecution instanceof \SenXify\Admin\Security\TelegramAccess) {
             return;
         }
 
@@ -39,22 +39,22 @@ final class OptimizerAndCronReports
             if (!empty($callback_query_id)) {
                 telegram('answerCallbackQuery', ['callback_query_id' => $callback_query_id, 'cache_time' => 0]);
             }
-            [$rxOptText, $rxOptKeyboard] = \Faoxima\Admin\Telegram\Support\OptimizerFunctionsHelpers::rx_optimizer_render(\Faoxima\Admin\Telegram\Support\OptimizerFunctionsHelpers::rx_optimizer_state());
+            [$rxOptText, $rxOptKeyboard] = \SenXify\Admin\Telegram\Support\OptimizerFunctionsHelpers::rx_optimizer_render(\SenXify\Admin\Telegram\Support\OptimizerFunctionsHelpers::rx_optimizer_state());
             Editmessagetext($from_id, $message_id, $rxOptText, $rxOptKeyboard);
             break;
         case 2:
-            $rxOptState = \Faoxima\Admin\Telegram\Support\OptimizerFunctionsHelpers::rx_optimizer_state();
+            $rxOptState = \SenXify\Admin\Telegram\Support\OptimizerFunctionsHelpers::rx_optimizer_state();
             $rxOptActive = is_array($rxOptState) && in_array($rxOptState['status'] ?? '', ['starting', 'running', 'cancelling'], true);
             if (!empty($callback_query_id)) {
                 telegram('answerCallbackQuery', ['callback_query_id' => $callback_query_id, 'text' => $rxOptActive ? "⏳ درخواست لغو ثبت شد" : "", 'cache_time' => 0]);
             }
             if ($rxOptActive) {
-                $rxOptCancel = \Faoxima\Admin\Telegram\Support\OptimizerFunctionsHelpers::rx_optimizer_cancel_request($rxOptState, $from_id);
+                $rxOptCancel = \SenXify\Admin\Telegram\Support\OptimizerFunctionsHelpers::rx_optimizer_cancel_request($rxOptState, $from_id);
                 $rxOptState['status'] = 'cancelling';
                 $rxOptState['cancel_requested_at'] = $rxOptCancel['requested_at'] ?? time();
                 $rxOptState['cancel_requested_by'] = $rxOptCancel['requested_by'] ?? (string) $from_id;
             }
-            [$rxOptText, $rxOptKeyboard] = \Faoxima\Admin\Telegram\Support\OptimizerFunctionsHelpers::rx_optimizer_render($rxOptState);
+            [$rxOptText, $rxOptKeyboard] = \SenXify\Admin\Telegram\Support\OptimizerFunctionsHelpers::rx_optimizer_render($rxOptState);
             Editmessagetext($from_id, $message_id, $rxOptText, $rxOptKeyboard);
             break;
         case 3:
@@ -66,7 +66,7 @@ final class OptimizerAndCronReports
             $rxOptRedisTtlMs = RX_OPT_LOCK_TTL * 1000;
             $rxOptLastRefresh = time();
             $rxOptBusy = false;
-            $rxOptLockHandle = @fopen(\Faoxima\Admin\Telegram\Support\OptimizerFunctionsHelpers::rx_optimizer_path('lock'), 'c');
+            $rxOptLockHandle = @fopen(\SenXify\Admin\Telegram\Support\OptimizerFunctionsHelpers::rx_optimizer_path('lock'), 'c');
             if ($rxOptLockHandle !== false && !flock($rxOptLockHandle, LOCK_EX | LOCK_NB)) {
                 fclose($rxOptLockHandle);
                 $rxOptLockHandle = false;
@@ -74,9 +74,9 @@ final class OptimizerAndCronReports
             }
             if (!$rxOptBusy) {
                 try {
-                    if (\Faoxima\Admin\Telegram\Support\OptimizerFunctionsHelpers::rx_optimizer_redis_on()) {
+                    if (\SenXify\Admin\Telegram\Support\OptimizerFunctionsHelpers::rx_optimizer_redis_on()) {
                         $rxOptToken = bin2hex(random_bytes(16));
-                        $rxOptAcquired = \Faoxima\Core\Cache\RedisCache::rx_redis_set_nx($rxOptRedisKey, $rxOptToken, $rxOptRedisTtlMs);
+                        $rxOptAcquired = \SenXify\Core\Cache\RedisCache::rx_redis_set_nx($rxOptRedisKey, $rxOptToken, $rxOptRedisTtlMs);
                         if ($rxOptAcquired === true) {
                             $rxOptRedisToken = $rxOptToken;
                         } elseif ($rxOptAcquired === false) {
@@ -91,7 +91,7 @@ final class OptimizerAndCronReports
                     $rxOptHeldToken = $rxOptRedisToken;
                     $rxOptRedisToken = null;
                     try {
-                        \Faoxima\Core\Cache\RedisCache::rx_redis_release_lock($rxOptRedisKey, $rxOptHeldToken);
+                        \SenXify\Core\Cache\RedisCache::rx_redis_release_lock($rxOptRedisKey, $rxOptHeldToken);
                     } catch (Throwable $e) {
                     }
                 }
@@ -108,21 +108,21 @@ final class OptimizerAndCronReports
                 }
                 $rxOptLastRefresh = time();
                 try {
-                    \Faoxima\Core\Cache\RedisCache::rx_redis_extend_lock($rxOptRedisKey, $rxOptRedisToken, $rxOptRedisTtlMs);
+                    \SenXify\Core\Cache\RedisCache::rx_redis_extend_lock($rxOptRedisKey, $rxOptRedisToken, $rxOptRedisTtlMs);
                 } catch (Throwable $e) {
                 }
             };
             if ($rxOptBusy) {
                 $rxOptRelease();
-                [$rxOptText, $rxOptKeyboard] = \Faoxima\Admin\Telegram\Support\OptimizerFunctionsHelpers::rx_optimizer_render(\Faoxima\Admin\Telegram\Support\OptimizerFunctionsHelpers::rx_optimizer_state());
+                [$rxOptText, $rxOptKeyboard] = \SenXify\Admin\Telegram\Support\OptimizerFunctionsHelpers::rx_optimizer_render(\SenXify\Admin\Telegram\Support\OptimizerFunctionsHelpers::rx_optimizer_state());
                 Editmessagetext($from_id, $message_id, $rxOptText, $rxOptKeyboard);
             } else {
-                $rxOptPrevious = \Faoxima\Admin\Telegram\Support\OptimizerFunctionsHelpers::rx_optimizer_progress_read();
+                $rxOptPrevious = \SenXify\Admin\Telegram\Support\OptimizerFunctionsHelpers::rx_optimizer_progress_read();
                 if (is_array($rxOptPrevious) && in_array($rxOptPrevious['status'] ?? '', ['starting', 'running', 'cancelling'], true)) {
                     error_log('[optimizebot] superseding unfinished run ' . ($rxOptPrevious['run_id'] ?? '') . ' (' . $rxOptPrevious['status'] . ')');
                 }
-                \Faoxima\Admin\Telegram\Support\OptimizerFunctionsHelpers::rx_optimizer_cancel_clear($rxOptPrevious['run_id'] ?? '');
-                $rxOptProgress = \Faoxima\Admin\Telegram\Support\OptimizerFunctionsHelpers::rx_optimizer_progress_write([
+                \SenXify\Admin\Telegram\Support\OptimizerFunctionsHelpers::rx_optimizer_cancel_clear($rxOptPrevious['run_id'] ?? '');
+                $rxOptProgress = \SenXify\Admin\Telegram\Support\OptimizerFunctionsHelpers::rx_optimizer_progress_write([
                     'run_id' => bin2hex(random_bytes(8)),
                     'owner_token' => $rxOptRedisToken ?? bin2hex(random_bytes(16)),
                     'status' => 'starting',
@@ -143,7 +143,7 @@ final class OptimizerAndCronReports
                     'chat_id' => (string) $from_id,
                     'message_id' => (int) $message_id,
                 ]);
-                [$rxOptText, $rxOptKeyboard] = \Faoxima\Admin\Telegram\Support\OptimizerFunctionsHelpers::rx_optimizer_render($rxOptProgress);
+                [$rxOptText, $rxOptKeyboard] = \SenXify\Admin\Telegram\Support\OptimizerFunctionsHelpers::rx_optimizer_render($rxOptProgress);
                 $rxOptEdit = Editmessagetext($from_id, $message_id, $rxOptText, $rxOptKeyboard);
                 if (is_array($rxOptEdit) && !empty($rxOptEdit['result']['message_id'])) {
                     $rxOptProgress['message_id'] = (int) $rxOptEdit['result']['message_id'];
@@ -152,17 +152,17 @@ final class OptimizerAndCronReports
                 $rxOptTouched = [];
                 $rxOptCancelSignal = new RuntimeException('optimizer cancelled');
                 $rxOptSave = function () use (&$rxOptProgress) {
-                    $rxOptProgress = \Faoxima\Admin\Telegram\Support\OptimizerFunctionsHelpers::rx_optimizer_progress_write($rxOptProgress);
+                    $rxOptProgress = \SenXify\Admin\Telegram\Support\OptimizerFunctionsHelpers::rx_optimizer_progress_write($rxOptProgress);
                 };
                 $rxOptFlushCache = function () use (&$rxOptTouched) {
                     foreach (array_keys($rxOptTouched) as $rxOptTable) {
-                        \Faoxima\Core\Database\SelectCache::clearSelectCache($rxOptTable);
+                        \SenXify\Core\Database\SelectCache::clearSelectCache($rxOptTable);
                     }
                     $rxOptTouched = [];
                 };
                 $rxOptCheckpoint = function () use (&$rxOptProgress, $rxOptCancelSignal, $rxOptRefresh) {
                     $rxOptRefresh();
-                    $rxOptCancel = \Faoxima\Admin\Telegram\Support\OptimizerFunctionsHelpers::rx_optimizer_cancel_get($rxOptProgress['run_id'], $rxOptProgress['owner_token']);
+                    $rxOptCancel = \SenXify\Admin\Telegram\Support\OptimizerFunctionsHelpers::rx_optimizer_cancel_get($rxOptProgress['run_id'], $rxOptProgress['owner_token']);
                     if ($rxOptCancel !== null) {
                         $rxOptProgress['cancel_requested_at'] = $rxOptCancel['requested_at'] ?? time();
                         $rxOptProgress['cancel_requested_by'] = $rxOptCancel['requested_by'] ?? null;
@@ -192,14 +192,14 @@ final class OptimizerAndCronReports
                     $rxOptProgress['status'] = $status;
                     $rxOptProgress['completed_at'] = time();
                     try {
-                        $rxOptProgress = \Faoxima\Admin\Telegram\Support\OptimizerFunctionsHelpers::rx_optimizer_progress_write($rxOptProgress);
-                        \Faoxima\Admin\Telegram\Support\OptimizerFunctionsHelpers::rx_optimizer_cancel_clear($rxOptProgress['run_id']);
+                        $rxOptProgress = \SenXify\Admin\Telegram\Support\OptimizerFunctionsHelpers::rx_optimizer_progress_write($rxOptProgress);
+                        \SenXify\Admin\Telegram\Support\OptimizerFunctionsHelpers::rx_optimizer_cancel_clear($rxOptProgress['run_id']);
                     } catch (Throwable $e) {
                         error_log('[optimizebot] final progress write failed: ' . $e->getMessage());
                     }
                     $rxOptRelease();
                     try {
-                        [$rxOptFinalText, $rxOptFinalKeyboard] = \Faoxima\Admin\Telegram\Support\OptimizerFunctionsHelpers::rx_optimizer_render($rxOptProgress);
+                        [$rxOptFinalText, $rxOptFinalKeyboard] = \SenXify\Admin\Telegram\Support\OptimizerFunctionsHelpers::rx_optimizer_render($rxOptProgress);
                         Editmessagetext($rxOptProgress['chat_id'], $rxOptProgress['message_id'], $rxOptFinalText, $rxOptFinalKeyboard);
                     } catch (Throwable $e) {
                         error_log('[optimizebot] final status message failed: ' . $e->getMessage());
@@ -230,7 +230,7 @@ final class OptimizerAndCronReports
                     $countorphanedpanel = 0;
                     do {
                         $rxOptCheckpoint();
-                        $rxOptOrphanedBatch = \Faoxima\Admin\Reporting\Statistics::rx_stats_preserve_invoice_batch(
+                        $rxOptOrphanedBatch = \SenXify\Admin\Reporting\Statistics::rx_stats_preserve_invoice_batch(
                             $pdo,
                             "Status IN ('active','end_of_time','end_of_volume','sendedwarn','send_on_hold')
                      AND Service_location IS NOT NULL AND Service_location <> ''
@@ -261,7 +261,7 @@ final class OptimizerAndCronReports
                     $rxOptScanNext = $pdo->prepare($rxOptScanSql . " AND id_invoice > ? ORDER BY id_invoice ASC LIMIT " . $rxOptScanBatch);
                     $rxOptSetInvalidated = $pdo->prepare("UPDATE invoice SET invalidated_at = ? WHERE id_invoice = ?");
                     $rxOptSetInvalidatedStatus = function ($stamp, $status, $id) use ($pdo) {
-                        \Faoxima\Admin\Reporting\Statistics::rx_stats_preserve_invoice_batch($pdo, "id_invoice = ?", [$id],
+                        \SenXify\Admin\Reporting\Statistics::rx_stats_preserve_invoice_batch($pdo, "id_invoice = ?", [$id],
                             "UPDATE invoice SET invalidated_at = ?, Status = ?", [$stamp, $status], 1);
                     };
                     $rxOptClearInvalidated = $pdo->prepare("UPDATE invoice SET invalidated_at = NULL WHERE id_invoice = ?");
@@ -342,7 +342,7 @@ final class OptimizerAndCronReports
                             }
                         } finally {
                             if ($rxOptBatchChanged) {
-                                \Faoxima\Core\Database\SelectCache::clearSelectCache('invoice');
+                                \SenXify\Core\Database\SelectCache::clearSelectCache('invoice');
                             }
                         }
                         unset($liveInvoices, $liveInvoice, $scanResult);
@@ -358,7 +358,7 @@ final class OptimizerAndCronReports
                             $rxOptCheckpoint();
                             if ($table === 'invoice') {
                                 $rxOptWhere = preg_split('/\s+WHERE\s+/i', $sql, 2)[1];
-                                $rxOptAffected = \Faoxima\Admin\Reporting\Statistics::rx_stats_preserve_invoice_batch($pdo, $rxOptWhere, $params,
+                                $rxOptAffected = \SenXify\Admin\Reporting\Statistics::rx_stats_preserve_invoice_batch($pdo, $rxOptWhere, $params,
                                     'DELETE FROM invoice', [], $rxOptDeleteBatch);
                             } else {
                                 $rxOptDelStmt->execute($params);

@@ -1,9 +1,9 @@
 <?php
 
-namespace Faoxima\Cron\Jobs;
+namespace SenXify\Cron\Jobs;
 
-use Faoxima\Cron\Runtime\CronRuntime;
-use Faoxima\Cron\Services\IpLimitNotifier;
+use SenXify\Cron\Runtime\CronRuntime;
+use SenXify\Cron\Services\IpLimitNotifier;
 
 final class IpBlockNotifyJob
 {

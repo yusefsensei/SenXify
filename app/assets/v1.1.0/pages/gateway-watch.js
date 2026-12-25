@@ -42,11 +42,11 @@ function fmtHhMmSs(totalSec) {
 
 
 function _gwGetActive() {
-    return (typeof window !== 'undefined') ? window.__faoximaGatewayWatchCleanup : null;
+    return (typeof window !== 'undefined') ? window.__senxifyGatewayWatchCleanup : null;
 }
 function _gwSetActive(fn) {
     if (typeof window !== 'undefined') {
-        window.__faoximaGatewayWatchCleanup = (typeof fn === 'function') ? fn : null;
+        window.__senxifyGatewayWatchCleanup = (typeof fn === 'function') ? fn : null;
     }
 }
 

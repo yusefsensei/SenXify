@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Admin\Web\Pages;
+namespace SenXify\Admin\Web\Pages;
 
 use PDO;
 
@@ -12,7 +12,7 @@ final class LoginRequestHelpers
     if ($result) {
         $rawAdminIp = $result['iplogin'] ?? null;
         if ($rawAdminIp !== null && $rawAdminIp !== '') {
-            $adminIpDecoded = \Faoxima\Admin\Web\Support\Csrf::fx_admin_decode_ip_entries((string)$rawAdminIp);
+            $adminIpDecoded = \SenXify\Admin\Web\Support\Csrf::fx_admin_decode_ip_entries((string)$rawAdminIp);
             if ($adminIpDecoded !== null) {
                 if (in_array('*', $adminIpDecoded, true) || in_array('all', $adminIpDecoded, true) || in_array('unlimited', $adminIpDecoded, true)) {
                     $adminIpOk = true;

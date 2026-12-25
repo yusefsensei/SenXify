@@ -1,6 +1,6 @@
 <?php
 
-namespace Faoxima\Services\Fulfillment;
+namespace SenXify\Services\Fulfillment;
 
 use Throwable;
 
@@ -23,11 +23,11 @@ final class ProviderState
 
     public static function panelType(string $namePanel): string
     {
-        if ($namePanel === '' || !\Faoxima\Core\Database\Db::runtimeReady()) {
+        if ($namePanel === '' || !\SenXify\Core\Database\Db::runtimeReady()) {
             return '';
         }
         try {
-            $row = \Faoxima\Core\Database\Db::select('marzban_panel', 'type', 'name_panel', $namePanel, 'select');
+            $row = \SenXify\Core\Database\Db::select('marzban_panel', 'type', 'name_panel', $namePanel, 'select');
         } catch (Throwable $e) {
             return '';
         }
@@ -42,7 +42,7 @@ final class ProviderState
         if (($data['status'] ?? '') === 'Unsuccessful') {
             $msg = $data['msg'] ?? '';
             $msg = is_scalar($msg) ? (string) $msg : (string) json_encode($msg, JSON_UNESCAPED_UNICODE);
-            if (\Faoxima\Services\Fulfillment\Delivery::userMissingMessage($msg)) {
+            if (\SenXify\Services\Fulfillment\Delivery::userMissingMessage($msg)) {
                 return ['ok' => true, 'exists' => false, 'error' => $msg];
             }
             return ['ok' => false, 'error' => $msg !== '' ? $msg : 'panel_unsuccessful'];
@@ -94,23 +94,23 @@ final class ProviderState
     public static function limits(array $snapshot): array
     {
         return [
-            'data_limit' => \Faoxima\Payments\Fulfillment\Claims::int($snapshot['data_limit'] ?? 0),
-            'expire' => \Faoxima\Payments\Fulfillment\Claims::int($snapshot['expire'] ?? 0),
-            'used_traffic' => \Faoxima\Payments\Fulfillment\Claims::int($snapshot['used_traffic'] ?? 0),
+            'data_limit' => \SenXify\Payments\Fulfillment\Claims::int($snapshot['data_limit'] ?? 0),
+            'expire' => \SenXify\Payments\Fulfillment\Claims::int($snapshot['expire'] ?? 0),
+            'used_traffic' => \SenXify\Payments\Fulfillment\Claims::int($snapshot['used_traffic'] ?? 0),
         ];
     }
 
     public static function stateMatches(array $snapshot, array $expected): bool
     {
         if (!empty($expected['rx_renewal_plan'])) {
-            return !empty(\Faoxima\Services\Renewal\Plans::renewalVerify($snapshot, $expected)['ok']);
+            return !empty(\SenXify\Services\Renewal\Plans::renewalVerify($snapshot, $expected)['ok']);
         }
-        if (array_key_exists('data_limit', $expected) && \Faoxima\Payments\Fulfillment\Claims::int($snapshot['data_limit'] ?? 0) !== \Faoxima\Payments\Fulfillment\Claims::int($expected['data_limit'])) {
+        if (array_key_exists('data_limit', $expected) && \SenXify\Payments\Fulfillment\Claims::int($snapshot['data_limit'] ?? 0) !== \SenXify\Payments\Fulfillment\Claims::int($expected['data_limit'])) {
             return false;
         }
         if (array_key_exists('expire', $expected)) {
-            $current = \Faoxima\Payments\Fulfillment\Claims::int($snapshot['expire'] ?? 0);
-            $wanted = \Faoxima\Payments\Fulfillment\Claims::int($expected['expire']);
+            $current = \SenXify\Payments\Fulfillment\Claims::int($snapshot['expire'] ?? 0);
+            $wanted = \SenXify\Payments\Fulfillment\Claims::int($expected['expire']);
             if ($wanted <= 0 || $current <= 0) {
                 return $wanted <= 0 && $current <= 0;
             }
@@ -124,7 +124,7 @@ final class ProviderState
     public static function classify(array $snapshot, ?array $before, ?array $target): string
     {
         if (is_array($target) && !empty($target['rx_renewal_plan'])) {
-            return \Faoxima\Services\Renewal\Plans::renewalClassify($snapshot, $target);
+            return \SenXify\Services\Renewal\Plans::renewalClassify($snapshot, $target);
         }
         if (empty($snapshot['ok'])) {
             return 'unknown';
