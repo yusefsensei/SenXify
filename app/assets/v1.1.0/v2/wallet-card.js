@@ -11,7 +11,7 @@ export const CARD_FINISHES = [
 ];
 
 export const FINISH_KEY = 'faoxima.card.finish';
-const DEFAULT_FINISH = 'amethyst';
+const DEFAULT_FINISH = 'ruby';
 
 export function getCardFinish() {
     try {
@@ -64,7 +64,7 @@ function cardDepthHtml() {
 
 export function walletCardHtml({ finish } = {}) {
     const active = CARD_FINISHES.some((f) => f.id === finish) ? finish : getCardFinish();
-    const label = CARD_FINISHES.find((f) => f.id === active)?.label || 'آمتیست';
+    const label = CARD_FINISHES.find((f) => f.id === active)?.label || 'یاقوت سرخ';
     const name = displayName();
     const id = String(telegramUser()?.id || '');
     const last4 = id ? id.slice(-4).padStart(4, '0') : '3585';
